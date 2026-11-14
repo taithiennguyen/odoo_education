@@ -1,0 +1,35 @@
+# Sao lưu, database, du lieu Odoo
+backups/
+patch_backups/
+filestore/
+sessions/
+*.dump
+*.sql
+*.zip
+
+# Cau hinh va thong tin bi mat
+odoo.conf*
+*.conf
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# File tam va ban sao code
+*.bak*
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# Log va ket qua kiem tra
+*.log
+system_access_check.txt
+
+# Cau hinh VS Code
+.vscode/
+
+# Ma nguon ben thu ba
+/odoo19/
+/openeducat19/
