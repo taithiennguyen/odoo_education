@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_edu_hr_root" name="Nhân sự trường" sequence="5"
+              groups="edu_hr.group_edu_hr_manager"/>
+
+    <menuitem id="menu_edu_hr_profiles" name="Hồ sơ nhân sự" parent="menu_edu_hr_root"
+              action="action_employee_profiles" sequence="10"/>
+    <menuitem id="menu_edu_hr_units" name="Danh mục đơn vị" parent="menu_edu_hr_root"
+              action="action_units" sequence="20"/>
+
+    <menuitem id="menu_edu_hr_import" name="Nhập dữ liệu" parent="menu_edu_hr_root" sequence="30"/>
+    <menuitem id="menu_edu_hr_import_units" name="1. Nhập đơn vị" parent="menu_edu_hr_import"
+              action="action_import_units" sequence="10"/>
+    <menuitem id="menu_edu_hr_import_staff" name="2. Nhập nhân sự" parent="menu_edu_hr_import"
+              action="action_import_staff" sequence="20"/>
+
+    <menuitem id="menu_edu_hr_accounts" name="3. Cấp tài khoản" parent="menu_edu_hr_import"
+              action="action_grant_user" sequence="30"/>
+
+    <menuitem id="menu_edu_hr_logs" name="Nhật ký" parent="menu_edu_hr_root" sequence="40"/>
+    <menuitem id="menu_edu_hr_status_log" name="Lịch sử trạng thái" parent="menu_edu_hr_logs"
+              action="action_status_log" sequence="10"/>
+    <menuitem id="menu_edu_hr_audit_log" name="Nhật ký thay đổi hồ sơ" parent="menu_edu_hr_logs"
+              action="action_audit_log" sequence="20"/>
+
+    <menuitem id="menu_edu_hr_catalogs" name="Danh mục" parent="menu_edu_hr_root" sequence="50"/>
+    <menuitem id="menu_edu_hr_cat_unit_type" name="Loại đơn vị" parent="menu_edu_hr_catalogs"
+              action="action_unit_type" sequence="10"/>
+    <menuitem id="menu_edu_hr_cat_display_group" name="Nhóm hiển thị đơn vị" parent="menu_edu_hr_catalogs"
+              action="action_display_group" sequence="20"/>
+    <menuitem id="menu_edu_hr_cat_degree" name="Học vị" parent="menu_edu_hr_catalogs"
+              action="action_degree" sequence="30"/>
+    <menuitem id="menu_edu_hr_cat_rank" name="Học hàm" parent="menu_edu_hr_catalogs"
+              action="action_academic_rank" sequence="40"/>
+    <menuitem id="menu_edu_hr_cat_lecturer_type" name="Loại giảng viên" parent="menu_edu_hr_catalogs"
+              action="action_lecturer_type" sequence="50"/>
+    <menuitem id="menu_edu_hr_cat_ethnicity" name="Dân tộc" parent="menu_edu_hr_catalogs"
+              action="action_ethnicity" sequence="60"/>
+    <menuitem id="menu_edu_hr_cat_religion" name="Tôn giáo" parent="menu_edu_hr_catalogs"
+              action="action_religion" sequence="70"/>
+</odoo>

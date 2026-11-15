@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Wizard cấp tài khoản -->
+    <record id="view_grant_user_wizard_form" model="ir.ui.view">
+        <field name="name">edu.hr.grant.user.wizard.form</field>
+        <field name="model">edu.hr.grant.user.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cấp tài khoản nhân sự" create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_prepare" string="Chuẩn bị danh sách" type="object"
+                            class="btn-primary" invisible="state != 'select'"/>
+                    <button name="action_grant" string="Cấp tài khoản" type="object"
+                            class="btn-primary" invisible="state != 'select' or not line_ids"
+                            confirm="Hệ thống sẽ tạo tài khoản mới (email công việc làm tên đăng nhập, mật khẩu ngẫu nhiên, gửi email mời đặt mật khẩu). Tiếp tục?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="select,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'select'">
+                        <strong>Quy trình:</strong>
+                        <ol>
+                            <li>Chọn nhân sự chưa có tài khoản (chỉ cần chọn, không cần nhập gì thêm).</li>
+                            <li>Bấm <b>Chuẩn bị danh sách</b> để xem trước: tài khoản nào sẽ được tạo/liên kết/bỏ qua.</li>
+                            <li>Kiểm tra và bấm <b>Cấp tài khoản</b>.</li>
+                        </ol>
+                        <p><b>Không cấp tài khoản</b> cho nhân sự <i>Đã nghỉ việc</i>, <i>Đã nghỉ hưu</i> hoặc <i>Tạm nghỉ</i>.</p>
+                    </div>
+
+                    <group invisible="state != 'select'">
+                        <field name="employee_ids" widget="many2many_tags"
+                               domain="[('user_id', '=', False), ('staff_code', '!=', False)]"/>
+                    </group>
+
+                    <group invisible="state == 'select'" colspan="2">
+                        <field name="line_ids" nolabel="1"/>
+                    </group>
+
+                    <div invisible="state != 'done'" colspan="2">
+                        <field name="result_summary" nolabel="1"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_grant_user_line_list" model="ir.ui.view">
+        <field name="name">edu.hr.grant.user.line.list</field>
+        <field name="model">edu.hr.grant.user.line</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0">
+                <field name="employee_id"/>
+                <field name="name"/>
+                <field name="work_email"/>
+                <field name="staff_role"/>
+                <field name="status"/>
+                <field name="action"/>
+                <field name="link_user_id" invisible="action != 'link'"/>
+                <field name="result"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_grant_user" model="ir.actions.act_window">
+        <field name="name">Cấp/liên kết tài khoản</field>
+        <field name="res_model">edu.hr.grant.user.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_state': 'select'}</field>
+    </record>
+</odoo>

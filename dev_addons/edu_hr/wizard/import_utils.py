@@ -1,0 +1,192 @@
+"""Hàm tiện ích đọc và chuẩn hóa file Excel nhập đơn vị / nhân sự."""
+import datetime
+import io
+import re
+import unicodedata
+
+from odoo import _
+from odoo.exceptions import UserError
+
+CLEAR_TOKEN = '[XOA]'
+
+UNIT_COLUMNS = {
+    'unit_code': ['ma don vi'],
+    'name': ['ten don vi'],
+    'unit_type': ['loai don vi'],
+    'parent_code': ['ma don vi cha'],
+    'display_group': ['nhom hien thi'],
+}
+
+STAFF_COLUMNS = {
+    'staff_code': ['ma nhan su'],
+    'name': ['ho va ten', 'ho ten'],
+    'email': ['email'],
+    'unit_code': ['ma don vi'],
+    'faculty_code': ['khoa'],
+    'dept_code': ['bo mon'],
+    'is_lecturer': ['giang vien'],
+    'is_staff': ['chuyen vien'],
+    'civil_servant_no': ['so hieu cong chuc'],
+    'alias_name': ['ten goi khac'],
+    'sex': ['gioi tinh'],
+    'birthday': ['ngay sinh'],
+    'place_of_birth': ['noi sinh'],
+    'native_place': ['que quan'],
+    'identification_id': ['cccd'],
+    'ethnicity': ['dan toc'],
+    'religion': ['ton giao'],
+    'phone': ['dien thoai'],
+    'permanent_address': ['dia chi thuong tru'],
+    'contact_address': ['dia chi lien lac'],
+    'position_title': ['chuc vu'],
+    'job': ['chuc danh'],
+    'degree': ['hoc vi'],
+    'academic_rank': ['hoc ham'],
+    'lecturer_type': ['loai giang vien'],
+    'bank_account': ['so tai khoan'],
+    'bank_name': ['ten ngan hang'],
+    'tax_code': ['ma so thue'],
+    'height': ['chieu cao'],
+    'weight': ['can nang'],
+    'health_status': ['tinh trang suc khoe'],
+    'blood_group': ['nhom mau'],
+    'status': ['trang thai nhan su', 'trang thai'],
+    'status_date': ['ngay hieu luc trang thai', 'ngay hieu luc'],
+    'status_reason': ['ly do trang thai', 'ly do'],
+}
+
+STATUS_ALIASES = {
+    'dang cong tac': 'active',
+    'tam nghi': 'on_leave',
+    'da nghi viec': 'resigned',
+    'nghi viec': 'resigned',
+    'da nghi huu': 'retired',
+    'nghi huu': 'retired',
+}
+
+SEX_ALIASES = {'nam': 'male', 'nu': 'female', 'khac': 'other'}
+
+
+def strip_accents(text):
+    text = unicodedata.normalize('NFD', str(text))
+    text = ''.join(c for c in text if unicodedata.category(c) != 'Mn')
+    return text.replace('đ', 'd').replace('Đ', 'D')
+
+
+def norm_text(value):
+    """Chuẩn hóa để so khớp: bỏ dấu, chữ thường, gộp khoảng trắng/ký tự đặc biệt."""
+    text = strip_accents(value).lower()
+    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', text).split())
+
+
+def norm_code(value):
+    value = cell_text(value)
+    return value.upper() if value else None
+
+
+def cell_text(value):
+    """Đọc ô thành văn bản (None nếu trống)."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return str(value)
+    if isinstance(value, (datetime.datetime, datetime.date)):
+        return value.strftime('%Y-%m-%d')
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    text = str(value).strip()
+    return text or None
+
+
+def is_numeric_cell(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def parse_date(value):
+    """Nhận ô kiểu ngày hoặc chuỗi dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd. Từ chối định dạng mơ hồ."""
+    if value is None:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value.date()
+    if isinstance(value, datetime.date):
+        return value
+    text = cell_text(value)
+    if not text:
+        return None
+    for fmt in ('%d/%m/%Y', '%d-%m-%Y', '%Y-%m-%d'):
+        try:
+            return datetime.datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(_('Ngày "%s" không hợp lệ (dùng dd/mm/yyyy).', text))
+
+
+def parse_flag(value):
+    """1/x/có -> True; 0/không/trống -> False; không có cột -> None do nơi gọi xử lý."""
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    if is_numeric_cell(value):
+        if value in (0, 1):
+            return bool(value)
+        raise ValueError(_('Giá trị "%s" không hợp lệ (chỉ 1 hoặc 0).', value))
+    text = norm_text(value)
+    if text in ('1', 'x', 'co', 'true', 'yes', 'y'):
+        return True
+    if text in ('0', '', 'khong', 'false', 'no', 'n'):
+        return False
+    raise ValueError(_('Giá trị "%s" không hợp lệ (chỉ 1 hoặc 0).', cell_text(value)))
+
+
+def parse_float(value):
+    if value is None:
+        return None
+    if is_numeric_cell(value):
+        return float(value)
+    text = cell_text(value)
+    try:
+        return float(text.replace(',', '.'))
+    except (ValueError, AttributeError):
+        raise ValueError(_('Giá trị số "%s" không hợp lệ.', text))
+
+
+def read_sheet(data, columns):
+    """Đọc sheet đầu tiên.
+
+    Trả về (cột_có_trong_file: set khóa nội bộ, danh_sách [(số_dòng, {khóa_nội_bộ: giá_trị_gốc})]).
+    Dòng tiêu đề là dòng đầu tiên khớp ít nhất 2 tiêu đề đã biết.
+    """
+    try:
+        import openpyxl
+    except ImportError:  # pragma: no cover
+        raise UserError(_('Thiếu thư viện openpyxl để đọc file Excel.'))
+    try:
+        workbook = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    except Exception as exc:  # noqa: BLE001
+        raise UserError(_('Không đọc được file Excel (.xlsx): %s', exc))
+    sheet = workbook.worksheets[0]
+    alias_to_key = {alias: key for key, aliases in columns.items() for alias in aliases}
+    header = None
+    rows = []
+    for row_no, row in enumerate(sheet.iter_rows(values_only=True), start=1):
+        if header is None:
+            normed = [norm_text(c) if c is not None else '' for c in row]
+            if sum(1 for h in normed if h in alias_to_key) >= 2:
+                header = []
+                for h in normed:
+                    header.append(alias_to_key.get(h))
+                continue
+            continue
+        if all(c is None or (isinstance(c, str) and not c.strip()) for c in row):
+            continue
+        rec = {}
+        for key, value in zip(header, row):
+            if key and key not in rec:
+                rec[key] = value
+        rows.append((row_no, rec))
+    workbook.close()
+    if header is None:
+        raise UserError(_(
+            'Không tìm thấy dòng tiêu đề hợp lệ trong file. Hãy dùng file mẫu của hệ thống.'))
+    return {k for k in header if k}, rows

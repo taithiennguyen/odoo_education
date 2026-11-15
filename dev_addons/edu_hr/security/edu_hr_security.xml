@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mỗi nhóm một "privilege" riêng để có thể cấp đồng thời (người "Cả hai"). -->
+    <record id="privilege_edu_hr_lecturer" model="res.groups.privilege">
+        <field name="name">Nhân sự trường - Giảng viên</field>
+        <field name="sequence">31</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+    <record id="privilege_edu_hr_staff" model="res.groups.privilege">
+        <field name="name">Nhân sự trường - Chuyên viên</field>
+        <field name="sequence">32</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+    <record id="privilege_edu_hr_manager" model="res.groups.privilege">
+        <field name="name">Nhân sự trường - Phụ trách</field>
+        <field name="sequence">33</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+
+    <!-- Quyền sử dụng Trang cá nhân (Đợt 2). Không cấp quyền gì trên hr.employee. -->
+    <record id="group_edu_hr_lecturer" model="res.groups">
+        <field name="name">Giảng viên</field>
+        <field name="privilege_id" ref="privilege_edu_hr_lecturer"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_edu_hr_staff" model="res.groups">
+        <field name="name">Chuyên viên</field>
+        <field name="privilege_id" ref="privilege_edu_hr_staff"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Quyền quản lý nhân sự: cấp riêng. KHÔNG kế thừa base.group_system. -->
+    <record id="group_edu_hr_manager" model="res.groups">
+        <field name="name">Phụ trách nhân sự</field>
+        <field name="privilege_id" ref="privilege_edu_hr_manager"/>
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Xem, thêm, nhập Excel và cập nhật hồ sơ nhân sự toàn trường. Không cho phép cấp quyền quản trị hệ thống.</field>
+    </record>
+</odoo>

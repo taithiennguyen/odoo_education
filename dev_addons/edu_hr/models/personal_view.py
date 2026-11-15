@@ -1,0 +1,353 @@
+# -*- coding: utf-8 -*-
+"""Model transient hiển thị trang cá nhân cho Giảng viên/Chuyên viên."""
+from odoo import models, fields, api, _
+from odoo.exceptions import AccessError, UserError
+
+# Hai ngữ cảnh giao diện của trang cá nhân. Đây CHỈ là ngữ cảnh hiển thị: không đổi
+# loại nhân sự trên hồ sơ và không đổi nhóm quyền của tài khoản.
+VIEW_MODES = ('lecturer', 'staff')
+MODE_LABELS = {'lecturer': 'Giảng viên', 'staff': 'Chuyên viên'}
+
+
+class PersonalView(models.TransientModel):
+    """Trang cá nhân: hồ sơ chỉ đọc của nhân sự đang đăng nhập."""
+    _name = 'edu.hr.personal.view'
+    _description = 'Trang cá nhân'
+
+    # Thông tin cá nhân (đọc từ hr.employee và hr.version)
+    staff_code = fields.Char('Mã nhân sự', readonly=True)
+    civil_servant_no = fields.Char('Số hiệu công chức', readonly=True)
+    name = fields.Char('Họ và tên', readonly=True)
+    alias_name = fields.Char('Tên gọi khác', readonly=True)
+    sex = fields.Selection([
+        ('male', 'Nam'),
+        ('female', 'Nữ'),
+        ('other', 'Khác'),
+    ], string='Giới tính', readonly=True)
+    birthday = fields.Date('Ngày sinh', readonly=True)
+    place_of_birth = fields.Char('Nơi sinh', readonly=True)
+    native_place = fields.Char('Quê quán', readonly=True)
+    ethnicity_id = fields.Many2one('edu.hr.ethnicity', 'Dân tộc', readonly=True)
+    country_id = fields.Many2one('res.country', 'Quốc tịch', readonly=True)
+    height = fields.Integer('Chiều cao (cm)', readonly=True)
+    weight = fields.Integer('Cân nặng (kg)', readonly=True)
+    health_status = fields.Char('Tình trạng sức khỏe', readonly=True)
+    blood_group = fields.Selection([
+        ('A+', 'A+'), ('A-', 'A-'), ('B+', 'B+'), ('B-', 'B-'),
+        ('AB+', 'AB+'), ('AB-', 'AB-'), ('O+', 'O+'), ('O-', 'O-'),
+    ], string='Nhóm máu', readonly=True)
+
+    identification_id = fields.Char('CCCD/CMT', readonly=True)
+    work_email = fields.Char('Email công việc', readonly=True)
+    work_phone = fields.Char('Điện thoại cơ quan', readonly=True)
+    mobile_phone = fields.Char('Di động', readonly=True)
+
+    # Công tác
+    department_id = fields.Many2one('hr.department', 'Đơn vị', readonly=True)
+    faculty_id = fields.Many2one('hr.department', 'Khoa/Viện', readonly=True)
+    job_id = fields.Many2one('hr.job', 'Chức danh', readonly=True)
+    job_title = fields.Char('Chức danh (chuyên môn)', readonly=True)
+    position_title = fields.Char('Chức vụ', readonly=True)
+    degree_id = fields.Many2one('edu.hr.degree', 'Học vị', readonly=True)
+    academic_rank_id = fields.Many2one('edu.hr.academic.rank', 'Học hàm', readonly=True)
+    lecturer_type_id = fields.Many2one('edu.hr.lecturer.type', 'Loại giảng viên', readonly=True)
+    contact_address = fields.Char('Địa chỉ liên lạc', readonly=True)
+
+    # Loại nhân sự
+    staff_type_display = fields.Char('Loại nhân sự', readonly=True, compute='_compute_staff_type')
+    staff_role = fields.Selection([
+        ('lecturer', 'Giảng viên'),
+        ('staff', 'Chuyên viên'),
+        ('both', 'Cả hai'),
+    ], string='Loại nhân sự (mã)', readonly=True)
+
+    # Ngữ cảnh giao diện Giảng viên / Chuyên viên (chỉ lưu trên phiên làm việc)
+    view_mode = fields.Selection([
+        ('lecturer', 'Giảng viên'),
+        ('staff', 'Chuyên viên'),
+    ], string='Đang xem với vai trò', readonly=True)
+    is_dual_role = fields.Boolean('Có cả hai vai trò', readonly=True)
+    available_modes = fields.Char('Vai trò có thể xem', readonly=True)
+
+    # Trạng thái
+    work_status = fields.Selection([
+        ('active', 'Đang công tác'),
+        ('on_leave', 'Tạm nghỉ'),
+        ('terminated', 'Đã nghỉ việc'),
+        ('retired', 'Đã nghỉ hưu'),
+    ], string='Trạng thái công tác', readonly=True)
+
+    @api.depends('staff_role')
+    def _compute_staff_type(self):
+        """Nhãn loại nhân sự suy từ 2 cờ trên hồ sơ."""
+        labels = {'lecturer': 'Giảng viên', 'staff': 'Chuyên viên', 'both': 'Cả hai'}
+        for rec in self:
+            rec.staff_type_display = labels.get(rec.staff_role, '')
+
+    # ------------------------------------------------------------------
+    # Dịch vụ hồ sơ: luôn xác định nhân sự từ phiên đăng nhập
+    # ------------------------------------------------------------------
+    @api.model
+    def _edu_employee(self):
+        """Hồ sơ của chính người đăng nhập (sudo chỉ để đọc đúng bản ghi của mình)."""
+        emp = self.env.user.employee_id
+        if not emp:
+            raise AccessError(_('Tài khoản của bạn chưa được liên kết với hồ sơ nhân sự.'))
+        return emp.sudo()
+
+    @api.model
+    def _edu_available_modes(self, emp):
+        """Vai trò giao diện mà hồ sơ được phép xem (suy từ 2 cờ, không từ nhóm quyền)."""
+        modes = []
+        if emp.is_lecturer:
+            modes.append('lecturer')
+        if emp.is_staff:
+            modes.append('staff')
+        return modes
+
+    @api.model
+    def _edu_resolve_mode(self, emp, requested=None):
+        """Xác thực vai trò được yêu cầu; không hợp lệ thì báo lỗi, không tự đoán."""
+        modes = self._edu_available_modes(emp)
+        if not modes:
+            raise UserError(_('Hồ sơ nhân sự của bạn chưa được khai báo loại nhân sự.'))
+        if not requested:
+            return modes[0]
+        if requested not in VIEW_MODES:
+            raise UserError(_('Vai trò giao diện "%s" không hợp lệ.', requested))
+        if requested not in modes:
+            raise UserError(_(
+                'Bạn không có vai trò %s nên không thể xem trang theo vai trò này.',
+                MODE_LABELS[requested]))
+        return requested
+
+    @api.model
+    def default_get(self, fields_list):
+        """Tải hồ sơ của nhân sự đăng nhập."""
+        res = super().default_get(fields_list)
+        emp = self._edu_employee()
+        modes = self._edu_available_modes(emp)
+
+        # Chỉ lấy trường trong whitelist (không trả ngân hàng, giấy tờ nhạy cảm)
+        res.update({
+            'staff_code': emp.staff_code,
+            'civil_servant_no': emp.civil_servant_no,
+            'name': emp.name,
+            'alias_name': emp.alias_name,
+            'birthday': emp.birthday,
+            'place_of_birth': emp.place_of_birth,
+            'native_place': emp.native_place,
+            'ethnicity_id': emp.ethnicity_id.id if emp.ethnicity_id else False,
+            'height': emp.height,
+            'weight': emp.weight,
+            'health_status': emp.health_status,
+            'blood_group': emp.blood_group,
+            'work_email': emp.work_email,
+            'work_phone': emp.work_phone,
+            'mobile_phone': emp.mobile_phone,
+            'contact_address': emp.contact_address,
+            'department_id': emp.department_id.id if emp.department_id else False,
+            'faculty_id': emp.faculty_id.id if emp.faculty_id else False,
+            'job_title': emp.job_title,
+            'position_title': emp.position_title,
+            'degree_id': emp.degree_id.id if emp.degree_id else False,
+            'academic_rank_id': emp.academic_rank_id.id if emp.academic_rank_id else False,
+            'lecturer_type_id': emp.lecturer_type_id.id if emp.lecturer_type_id else False,
+            'staff_role': emp.staff_role,
+            'work_status': emp.work_status,
+            'is_dual_role': len(modes) > 1,
+            'available_modes': ', '.join(MODE_LABELS[m] for m in modes),
+            'view_mode': self._edu_resolve_mode(
+                emp, self.env.context.get('edu_hr_view_mode')),
+        })
+        # Đọc từ version hiện tại (sex, identification_id, job_id, country_id từ version)
+        ver = emp.current_version_id
+        if ver:
+            res.update({
+                'sex': ver.sex,
+                'identification_id': ver.identification_id,
+                'country_id': ver.country_id.id if ver.country_id else False,
+                'job_id': ver.job_id.id if ver.job_id else False,
+            })
+        return res
+
+    @api.model
+    def action_open_personal_page(self):
+        """Mở Trang cá nhân dạng OWL, mang theo vai trò đang xem (nếu có)."""
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'edu_hr.action_personal_page')
+        context = dict(self.env.context)
+        mode = context.pop('edu_hr_view_mode', None)
+        if mode:
+            context['edu_hr_view_mode'] = mode
+        action['context'] = context
+        return action
+
+    @api.model
+    def get_personal_page(self, view_mode=None):
+        """Dữ liệu cho Trang cá nhân OWL.
+
+        Trả đúng danh sách trường whitelist; toàn bộ dữ liệu lấy từ hồ sơ của
+        người đăng nhập, không nhận `employee_id` từ client.
+        """
+        emp = self._edu_employee()
+        modes = self._edu_available_modes(emp)
+        mode = self._edu_resolve_mode(emp, view_mode)
+        ver = emp.current_version_id
+        fields_data = {
+            'staff_code': emp.staff_code,
+            'civil_servant_no': emp.civil_servant_no,
+            'name': emp.name,
+            'alias_name': emp.alias_name,
+            'sex': dict(self._fields['sex']._description_selection(self.env)).get(
+                ver.sex, '') if ver else '',
+            'birthday': fields.Date.to_string(emp.birthday) if emp.birthday else '',
+            'place_of_birth': emp.place_of_birth,
+            'native_place': emp.native_place,
+            'ethnicity': emp.ethnicity_id.name,
+            'country': ver.country_id.name if ver else '',
+            'identification_id': ver.identification_id if ver else '',
+            'work_email': emp.work_email,
+            'work_phone': emp.work_phone,
+            'mobile_phone': emp.mobile_phone,
+            'contact_address': emp.contact_address,
+            'height': emp.height,
+            'weight': emp.weight,
+            'health_status': emp.health_status,
+            'blood_group': emp.blood_group,
+            'department': emp.department_id.name,
+            'faculty': emp.faculty_id.name,
+            'job': (ver.job_id.name if ver else '') or emp.job_title,
+            'position_title': emp.position_title,
+            'degree': emp.degree_id.name,
+            'academic_rank': emp.academic_rank_id.name,
+            'lecturer_type': emp.lecturer_type_id.name,
+            'work_status': dict(self._fields['work_status']._description_selection(
+                self.env)).get(emp.work_status, ''),
+            'staff_type': self._edu_staff_type_label(emp),
+        }
+        return {
+            'mode': mode,
+            'modes': [{'key': m, 'label': MODE_LABELS[m]} for m in modes],
+            'dual': len(modes) > 1,
+            'employee': fields_data,
+            'groups': self._edu_groups(fields_data, mode),
+            'payslip': self._edu_payslip(mode),
+        }
+
+    @api.model
+    def _edu_staff_type_label(self, emp):
+        if emp.is_lecturer and emp.is_staff:
+            return 'Cả hai'
+        if emp.is_lecturer:
+            return 'Giảng viên'
+        if emp.is_staff:
+            return 'Chuyên viên'
+        return ''
+
+    @api.model
+    def _edu_groups(self, data, mode):
+        """Các nhóm thông tin hiển thị. Giảng viên thấy nhóm chuyên môn giảng dạy,
+        Chuyên viên thấy nhóm nghiệp vụ — nội dung khác nhau theo vai trò."""
+        def rows(*keys):
+            return [{'label': label, 'value': data[key] or '—'} for key, label in keys]
+
+        groups = [{
+            'title': 'Thông tin công tác',
+            'rows': rows(
+                ('department', 'Đơn vị'), ('faculty', 'Khoa/Viện'),
+                ('job', 'Chức danh'), ('position_title', 'Chức vụ'),
+                ('work_status', 'Trạng thái công tác'), ('staff_type', 'Loại nhân sự')),
+        }]
+        if mode == 'lecturer':
+            groups.append({
+                'title': 'Chuyên môn giảng dạy',
+                'rows': rows(
+                    ('academic_rank', 'Học hàm'), ('degree', 'Học vị'),
+                    ('lecturer_type', 'Loại giảng viên')),
+            })
+        else:
+            groups.append({
+                'title': 'Nghiệp vụ chuyên viên',
+                'rows': rows(
+                    ('job', 'Vị trí công việc'), ('position_title', 'Chức vụ'),
+                    ('department', 'Đơn vị công tác')),
+            })
+        groups += [
+            {'title': 'Thông tin định danh', 'rows': rows(
+                ('staff_code', 'Mã nhân sự'), ('civil_servant_no', 'Số hiệu công chức'),
+                ('name', 'Họ và tên'), ('alias_name', 'Tên gọi khác'),
+                ('sex', 'Giới tính'), ('birthday', 'Ngày sinh'),
+                ('place_of_birth', 'Nơi sinh'), ('native_place', 'Quê quán'),
+                ('ethnicity', 'Dân tộc'), ('country', 'Quốc tịch'),
+                ('identification_id', 'CCCD/CMT'))},
+            {'title': 'Liên hệ', 'rows': rows(
+                ('work_email', 'Email công việc'), ('work_phone', 'Điện thoại cơ quan'),
+                ('mobile_phone', 'Di động'), ('contact_address', 'Địa chỉ liên lạc'))},
+            {'title': 'Sức khỏe', 'rows': rows(
+                ('height', 'Chiều cao (cm)'), ('weight', 'Cân nặng (kg)'),
+                ('health_status', 'Tình trạng sức khỏe'), ('blood_group', 'Nhóm máu'))},
+        ]
+        return groups
+
+    @api.model
+    def _edu_payslip(self, mode):
+        """Bảng lương MINH HỌA cố định, không lấy dữ liệu thật."""
+        rows = [
+            {'label': 'Lương cơ bản (theo hệ số)', 'amount': '—', 'note': 'MINH HỌA'},
+            {'label': 'Phụ cấp chức vụ', 'amount': '—', 'note': 'MINH HỌA'},
+            {'label': 'Phụ cấp thâm niên', 'amount': '—', 'note': 'MINH HỌA'},
+            {'label': 'Phụ cấp ưu đãi ngành', 'amount': '—', 'note': 'MINH HỌA'},
+        ]
+        if mode == 'lecturer':
+            rows.append({'label': 'Tiền giảng vượt giờ', 'amount': '—', 'note': 'MINH HỌA (nếu có)'})
+        else:
+            rows.append({'label': 'Phụ cấp trách nhiệm', 'amount': '—', 'note': 'MINH HỌA'})
+        rows += [
+            {'label': 'Cộng thu nhập', 'amount': '—', 'note': 'MINH HỌA', 'strong': True},
+            {'label': 'BHXH, BHYT, BHTN (phần nhân sự)', 'amount': '—', 'note': 'MINH HỌA'},
+            {'label': 'Thuế TNCN', 'amount': '—', 'note': 'MINH HỌA'},
+            {'label': 'Khấu trừ khác', 'amount': '—', 'note': 'MINH HỌA'},
+            {'label': 'Thực lĩnh', 'amount': '—', 'note': 'MINH HỌA', 'strong': True},
+        ]
+        return {
+            'note': 'Bảng lương mẫu (minh họa). Hệ thống chưa triển khai tính lương, '
+                    'chọn kỳ, in hoặc công bố lương.',
+            'rows': rows,
+        }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Bỏ qua mọi giá trị client gửi lên: trang cá nhân luôn load từ người đăng nhập.
+
+        (default_get được gọi khi mở form từ action; ở đây đảm bảo cả create() trực tiếp qua RPC.)
+        """
+        records = super().create([{} for _ in vals_list])
+        for rec, _vals in zip(records, vals_list):
+            rec.update(rec.default_get(list(rec._fields)))
+        return records
+
+    def action_change_password(self):
+        """Mở hộp thoại đổi mật khẩu của chính người dùng (yêu cầu mật khẩu cũ)."""
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Đổi mật khẩu',
+            'res_model': 'change.password.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_user_ids': [(0, 0, {
+                    'user_id': self.env.uid,
+                    'user_login': self.env.user.login,
+                })],
+            },
+        }
+
+    @api.model
+    def switch_view_mode(self, view_mode):
+        """Chuyển ngữ cảnh hiển thị Giảng viên/Chuyên viên (của phiên hiện tại)."""
+        if view_mode not in VIEW_MODES:
+            raise UserError(_('Vai trò "%s" không hợp lệ.', view_mode))
+        emp = self._edu_employee()
+        self._edu_resolve_mode(emp, view_mode)  # từ chối nếu không có quyền xem vai trò này
+        return {'view_mode': view_mode}

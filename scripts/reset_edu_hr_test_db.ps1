@@ -1,0 +1,39 @@
+﻿# Dựng lại DB THỬ NGHIỆM từ đầu: xóa DB, cài edu_hr, nạp tiếng Việt, tạo tài khoản thử.
+# CHỈ áp dụng cho DB có tên bắt đầu bằng "edu_hr_test". Phải DỪNG server thử trước khi chạy.
+#   .\scripts\reset_edu_hr_test_db.ps1
+param([string]$Database = 'edu_hr_test')
+$ErrorActionPreference = 'Continue'
+$env:PYTHONUTF8 = '1'
+if ($Database -notmatch '^edu_hr_test') { Write-Error "Chỉ được thao tác DB thử nghiệm (tên bắt đầu bằng edu_hr_test)."; exit 2 }
+$srv = 'C:\Program Files\Odoo 19.0.20261102\server'
+$py  = 'C:\Program Files\Odoo 19.0.20261102\python\python.exe'
+$run = Join-Path $env:TEMP 'edu_hr_test'
+New-Item -ItemType Directory -Force $run | Out-Null
+$addons = "$srv\odoo\addons,D:\ERP_EDUCATION\dev_addons"
+
+$dropScript = Join-Path $run 'drop_db.py'
+@"
+import sys, os
+sys.path.insert(0, r'$srv')
+from odoo.tools import config
+config.parse_config(['-c', r'$srv\odoo.conf', '--logfile', os.path.join(os.environ['TEMP'], 'edu_hr_test', 'drop.log')])
+from odoo.service import db
+name = r'$Database'
+assert name.startswith('edu_hr_test')
+if name in db.list_dbs(True):
+    db.exp_drop(name)
+    print('Da xoa DB', name)
+else:
+    print('DB chua ton tai:', name)
+"@ | Set-Content -Encoding utf8 $dropScript
+
+Push-Location $srv
+try {
+    & $py $dropScript 2>&1 | Select-String -Pattern 'Da xoa|chua ton tai|Error|Traceback'
+    Write-Host "Cài đặt module và nạp tiếng Việt (khoảng 1–2 phút)..."
+    & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $Database -i edu_hr `
+        --load-language=vi_VN --stop-after-init --http-port=8070 --gevent-port=8073 `
+        --max-cron-threads=0 --logfile="$run\reset_install.log" *> $null
+} finally { Pop-Location }
+& $py -I -X utf8 D:\ERP_EDUCATION\scripts\setup_edu_hr_test_users.py $Database 2>&1 | Select-String -Pattern 'Tao moi|Cap nhat|Xong|Error|Traceback'
+Write-Host "Xong. Mở hệ thống bằng: .\scripts\start_edu_hr_test_server.ps1"

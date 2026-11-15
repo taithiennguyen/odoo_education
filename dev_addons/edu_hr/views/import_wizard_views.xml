@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_import_wizard_form" model="ir.ui.view">
+        <field name="name">edu.hr.import.wizard.form</field>
+        <field name="model">edu.hr.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Nhập Excel" create="0" delete="0">
+                <header>
+                    <button name="action_preview" string="Xem trước" type="object" class="btn-primary"
+                            invisible="state != 'upload'"/>
+                    <button name="action_confirm" string="Xác nhận lưu các dòng hợp lệ" type="object"
+                            class="btn-primary" invisible="state != 'preview'"
+                            confirm="Chỉ các dòng Tạo mới / Cập nhật hợp lệ được lưu. Dòng lỗi và xung đột sẽ bị bỏ qua. Tiếp tục?"/>
+                    <button name="action_reset" string="Chọn file khác" type="object"
+                            invisible="state == 'upload'"/>
+                    <button name="action_download_template" string="Tải file mẫu" type="object"
+                            invisible="state != 'upload'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="upload,preview,done"/>
+                </header>
+                <sheet>
+                    <group invisible="state != 'upload'">
+                        <field name="import_type" readonly="1" force_save="1"/>
+                        <field name="file" filename="filename"/>
+                        <field name="filename" invisible="1"/>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="state != 'upload'">
+                        Ô trống khi cập nhật = giữ nguyên dữ liệu cũ; muốn xóa một giá trị hãy ghi <b>[XOA]</b>.
+                        Mã nhân sự phải để dạng văn bản (giữ số 0 đầu). Nhập danh mục đơn vị trước khi nhập nhân sự.
+                    </div>
+                    <group invisible="state == 'upload'" col="8">
+                        <field name="count_create" string="Tạo mới" invisible="state == 'done'"/>
+                        <field name="count_update" string="Cập nhật" invisible="state == 'done'"/>
+                        <field name="count_nochange" string="Không đổi" invisible="state == 'done'"/>
+                        <field name="count_error" string="Lỗi" invisible="state == 'done'"/>
+                        <field name="count_conflict" string="Xung đột" invisible="state == 'done'"/>
+                        <field name="count_done" string="Đã lưu" invisible="state != 'done'"/>
+                        <field name="count_failed" string="Lưu thất bại" invisible="state != 'done'"/>
+                    </group>
+                    <field name="line_ids" invisible="state == 'upload'" readonly="1">
+                        <list create="0" delete="0" edit="0"
+                              decoration-danger="action in ('error', 'conflict') or result == 'failed'"
+                              decoration-success="result == 'done'"
+                              decoration-info="action in ('create', 'update') and result == 'pending'"
+                              decoration-muted="action == 'nochange'">
+                            <field name="row_no"/>
+                            <field name="key"/>
+                            <field name="name"/>
+                            <field name="action"/>
+                            <field name="result"/>
+                            <field name="diff"/>
+                            <field name="message"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_units" model="ir.actions.act_window">
+        <field name="name">Nhập danh mục đơn vị</field>
+        <field name="res_model">edu.hr.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_import_type': 'unit'}</field>
+    </record>
+    <record id="action_import_staff" model="ir.actions.act_window">
+        <field name="name">Nhập hồ sơ nhân sự</field>
+        <field name="res_model">edu.hr.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_import_type': 'staff'}</field>
+    </record>
+</odoo>

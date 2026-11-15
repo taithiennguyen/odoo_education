@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_department_form_edu_hr" model="ir.ui.view">
+        <field name="name">hr.department.form.edu_hr</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="unit_code"/>
+                <field name="unit_type_id"/>
+                <field name="display_group_id"/>
+                <field name="faculty_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_unit_list" model="ir.ui.view">
+        <field name="name">hr.department.list.edu_hr</field>
+        <field name="model">hr.department</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not active">
+                <field name="unit_code"/>
+                <field name="name"/>
+                <field name="unit_type_id"/>
+                <field name="parent_id"/>
+                <field name="faculty_id"/>
+                <field name="display_group_id"/>
+                <field name="total_employee" string="Số nhân sự"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_unit_search" model="ir.ui.view">
+        <field name="name">hr.department.search.edu_hr</field>
+        <field name="model">hr.department</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="unit_code"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <filter name="no_code" string="Chưa có mã đơn vị" domain="[('unit_code', '=', False)]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Loại đơn vị" context="{'group_by': 'unit_type_id'}"/>
+                    <filter name="group_display" string="Nhóm hiển thị" context="{'group_by': 'display_group_id'}"/>
+                    <filter name="group_faculty" string="Khoa/Viện" context="{'group_by': 'faculty_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_units" model="ir.actions.act_window">
+        <field name="name">Danh mục đơn vị</field>
+        <field name="res_model">hr.department</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_unit_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_unit_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr.view_department_form')})]"/>
+    </record>
+</odoo>

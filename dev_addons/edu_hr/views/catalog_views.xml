@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Loại đơn vị -->
+    <record id="view_unit_type_list" model="ir.ui.view">
+        <field name="name">edu.hr.unit.type.list</field>
+        <field name="model">edu.hr.unit.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="is_faculty"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_unit_type" model="ir.actions.act_window">
+        <field name="name">Loại đơn vị</field>
+        <field name="res_model">edu.hr.unit.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Nhóm hiển thị -->
+    <record id="view_display_group_list" model="ir.ui.view">
+        <field name="name">edu.hr.display.group.list</field>
+        <field name="model">edu.hr.display.group</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_display_group" model="ir.actions.act_window">
+        <field name="name">Nhóm hiển thị đơn vị</field>
+        <field name="res_model">edu.hr.display.group</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Dân tộc -->
+    <record id="view_ethnicity_list" model="ir.ui.view">
+        <field name="name">edu.hr.ethnicity.list</field>
+        <field name="model">edu.hr.ethnicity</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ethnicity" model="ir.actions.act_window">
+        <field name="name">Dân tộc</field>
+        <field name="res_model">edu.hr.ethnicity</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Tôn giáo -->
+    <record id="view_religion_list" model="ir.ui.view">
+        <field name="name">edu.hr.religion.list</field>
+        <field name="model">edu.hr.religion</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_religion" model="ir.actions.act_window">
+        <field name="name">Tôn giáo</field>
+        <field name="res_model">edu.hr.religion</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Học vị -->
+    <record id="view_degree_list" model="ir.ui.view">
+        <field name="name">edu.hr.degree.list</field>
+        <field name="model">edu.hr.degree</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_degree" model="ir.actions.act_window">
+        <field name="name">Học vị</field>
+        <field name="res_model">edu.hr.degree</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Học hàm -->
+    <record id="view_academic_rank_list" model="ir.ui.view">
+        <field name="name">edu.hr.academic.rank.list</field>
+        <field name="model">edu.hr.academic.rank</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_academic_rank" model="ir.actions.act_window">
+        <field name="name">Học hàm</field>
+        <field name="res_model">edu.hr.academic.rank</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Loại giảng viên -->
+    <record id="view_lecturer_type_list" model="ir.ui.view">
+        <field name="name">edu.hr.lecturer.type.list</field>
+        <field name="model">edu.hr.lecturer.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_lecturer_type" model="ir.actions.act_window">
+        <field name="name">Loại giảng viên</field>
+        <field name="res_model">edu.hr.lecturer.type</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

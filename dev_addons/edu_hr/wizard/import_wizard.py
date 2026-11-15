@@ -1,0 +1,702 @@
+import base64
+from collections import Counter, defaultdict
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+from odoo.models import BaseModel
+
+from ..models.hr_employee import EMAIL_RE
+from . import import_utils as U
+
+QUIET = dict(
+    tracking_disable=True,
+    mail_create_nolog=True,
+    mail_create_nosubscribe=True,
+    mail_notrack=True,
+)
+GEN_CODE = '@gen'
+BLOOD_GROUPS = {'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'}
+TEMPLATE_FILES = {
+    'unit': '/edu_hr/static/xls/mau_don_vi.xlsx',
+    'staff': '/edu_hr/static/xls/mau_nhan_su.xlsx',
+}
+
+# (cột Excel, trường hr.employee) chép nguyên văn; ô trống = giữ dữ liệu cũ, [XOA] = xóa.
+STAFF_TEXT_FIELDS = [
+    ('civil_servant_no', 'civil_servant_no'),
+    ('alias_name', 'alias_name'),
+    ('place_of_birth', 'place_of_birth'),
+    ('native_place', 'native_place'),
+    ('identification_id', 'identification_id'),
+    ('position_title', 'position_title'),
+    ('contact_address', 'contact_address'),
+    ('tax_code', 'tax_code'),
+    ('health_status', 'health_status'),
+    ('phone', 'private_phone'),
+    ('permanent_address', 'private_street'),
+]
+# (cột Excel, trường m2o, model danh mục)
+STAFF_CATALOG_FIELDS = [
+    ('ethnicity', 'ethnicity_id', 'edu.hr.ethnicity'),
+    ('religion', 'religion_id', 'edu.hr.religion'),
+    ('degree', 'degree_id', 'edu.hr.degree'),
+    ('academic_rank', 'academic_rank_id', 'edu.hr.academic.rank'),
+    ('lecturer_type', 'lecturer_type_id', 'edu.hr.lecturer.type'),
+]
+
+
+class EduHrImportLine(models.TransientModel):
+    _name = 'edu.hr.import.line'
+    _description = 'Dòng nhập Excel (xem trước / kết quả)'
+    _order = 'row_no, id'
+
+    wizard_id = fields.Many2one('edu.hr.import.wizard', required=True, ondelete='cascade')
+    row_no = fields.Integer('Dòng Excel')
+    key = fields.Char('Khóa (mã)')
+    name = fields.Char('Tên')
+    action = fields.Selection([
+        ('create', 'Tạo mới'),
+        ('update', 'Cập nhật'),
+        ('nochange', 'Không thay đổi'),
+        ('error', 'Lỗi'),
+        ('conflict', 'Xung đột'),
+    ], 'Dự kiến')
+    result = fields.Selection([
+        ('pending', 'Chưa lưu'),
+        ('done', 'Đã lưu'),
+        ('failed', 'Lưu thất bại'),
+        ('skipped', 'Bỏ qua'),
+    ], 'Kết quả', default='pending')
+    message = fields.Text('Thông báo')
+    diff = fields.Text('Giá trị cũ → mới')
+
+
+class EduHrImportWizard(models.TransientModel):
+    _name = 'edu.hr.import.wizard'
+    _description = 'Nhập Excel đơn vị / nhân sự'
+
+    import_type = fields.Selection(
+        [('unit', 'Danh mục đơn vị'), ('staff', 'Hồ sơ nhân sự')],
+        'Loại dữ liệu', required=True, default='unit')
+    file = fields.Binary('File Excel (.xlsx)', attachment=False)
+    filename = fields.Char('Tên file')
+    state = fields.Selection(
+        [('upload', 'Chọn file'), ('preview', 'Xem trước'), ('done', 'Đã nhập')],
+        default='upload', required=True)
+    line_ids = fields.One2many('edu.hr.import.line', 'wizard_id', 'Chi tiết')
+    count_create = fields.Integer(compute='_compute_counts')
+    count_update = fields.Integer(compute='_compute_counts')
+    count_nochange = fields.Integer(compute='_compute_counts')
+    count_error = fields.Integer(compute='_compute_counts')
+    count_conflict = fields.Integer(compute='_compute_counts')
+    count_done = fields.Integer(compute='_compute_counts')
+    count_failed = fields.Integer(compute='_compute_counts')
+
+    # ------------------------------------------------------------------
+    # Tiện ích chung
+    # ------------------------------------------------------------------
+    def _check_manager(self):
+        if not self.env.user.has_group('edu_hr.group_edu_hr_manager'):
+            raise AccessError(_('Chỉ người phụ trách nhân sự được nhập dữ liệu.'))
+
+    @api.depends('line_ids.action', 'line_ids.result')
+    def _compute_counts(self):
+        for wiz in self:
+            actions = Counter(wiz.line_ids.mapped('action'))
+            results = Counter(wiz.line_ids.mapped('result'))
+            wiz.count_create = actions['create']
+            wiz.count_update = actions['update']
+            wiz.count_nochange = actions['nochange']
+            wiz.count_error = actions['error']
+            wiz.count_conflict = actions['conflict']
+            wiz.count_done = results['done']
+            wiz.count_failed = results['failed']
+
+    def _get_data(self):
+        self.ensure_one()
+        if not self.file:
+            raise UserError(_('Hãy chọn file Excel (.xlsx) trước.'))
+        return base64.b64decode(self.file)
+
+    def _plan_new(self, row_no, key, name):
+        return {
+            'row': row_no, 'key': key or '', 'name': name or '', 'action': None,
+            'errors': [], 'warnings': [], 'vals': {}, 'record': None,
+            'diff': [], 'bank': None, 'conflict': False, 'depth': 0,
+        }
+
+    @staticmethod
+    def _finish_plan(plan, has_changes):
+        if plan['errors']:
+            plan['action'] = 'conflict' if plan['conflict'] else 'error'
+        elif plan['record'] is None:
+            plan['action'] = 'create'
+        else:
+            plan['action'] = 'update' if has_changes else 'nochange'
+
+    def _display(self, Model, key, value):
+        if isinstance(value, tuple):
+            return _('%s (danh mục mới)', value[-1])
+        if isinstance(value, BaseModel):
+            return value.display_name or ''
+        if value is False or value is None or value == '':
+            return ''
+        field = Model._fields.get(key)
+        if field is not None:
+            if field.type == 'selection':
+                return dict(field._description_selection(self.env)).get(value, value)
+            if field.type == 'boolean':
+                return _('Có') if value else _('Không')
+            if field.type == 'date':
+                return fields.Date.to_string(value)
+        if isinstance(value, bool):
+            return _('Có') if value else _('Không')
+        return str(value)
+
+    @staticmethod
+    def _changed(current, new):
+        if isinstance(new, tuple):
+            return True
+        if isinstance(current, BaseModel):
+            current = current.id or False
+        if isinstance(new, BaseModel):
+            return current != new.id
+        if new is False:
+            return bool(current)
+        if isinstance(new, float):
+            return abs((current or 0.0) - new) > 1e-9
+        return (current or False) != new
+
+    def _add_diff(self, plan, Model, key, current, new, label=None):
+        if not self._changed(current, new):
+            return False
+        label = label or (Model._fields[key].string if key in Model._fields else key)
+        plan['diff'].append((
+            label,
+            self._display(Model, key, current),
+            self._display(Model, key, new),
+        ))
+        return True
+
+    def _catalog_value(self, plan, model, raw_value, label):
+        """Trả về bản ghi danh mục, hoặc tuple chờ tạo mới (có cảnh báo), hoặc False nếu xóa."""
+        text = U.cell_text(raw_value)
+        if not text:
+            return None
+        if text.upper() == U.CLEAR_TOKEN:
+            return False
+        rec = self.env[model]._edu_find(text)
+        if rec:
+            return rec
+        name = ' '.join(text.split())
+        plan['warnings'].append(_('Sẽ tạo mới danh mục %s "%s".', label, name))
+        return ('@cat', model, name)
+
+    def _resolve(self, value):
+        """Chuyển giá trị trong kế hoạch thành giá trị ghi vào ORM."""
+        if isinstance(value, tuple):
+            if value[0] == '@cat':
+                Model = self.env[value[1]]
+                rec = Model._edu_find(value[2]) or Model.create({'name': value[2]})
+                return rec.id
+            if value[0] == '@job':
+                Job = self.env['hr.job']
+                rec = Job.search([('name', '=ilike', value[1])], limit=1) or Job.create({'name': value[1]})
+                return rec.id
+        if isinstance(value, BaseModel):
+            return value.id
+        return value
+
+    # ------------------------------------------------------------------
+    # Kế hoạch: đơn vị
+    # ------------------------------------------------------------------
+    def _plan_units(self, data):
+        cols, rows = U.read_sheet(data, U.UNIT_COLUMNS)
+        if 'unit_code' not in cols:
+            raise UserError(_('File thiếu cột "Mã đơn vị".'))
+        Dept = self.env['hr.department'].with_context(active_test=False)
+        existing = {d.unit_code: d for d in Dept.search([('unit_code', '!=', False)])}
+        parsed = []
+        for row_no, raw in rows:
+            parsed.append((row_no, raw, U.norm_code(raw.get('unit_code'))))
+        file_counts = Counter(code for _r, _raw, code in parsed if code)
+        file_parent = {}
+        for _r, raw, code in parsed:
+            if code:
+                file_parent.setdefault(code, U.norm_code(raw.get('parent_code')))
+        plans = []
+        for row_no, raw, code in parsed:
+            name = U.cell_text(raw.get('name'))
+            plan = self._plan_new(row_no, code, name)
+            plans.append(plan)
+            if not code:
+                plan['errors'].append(_('Thiếu mã đơn vị.'))
+                self._finish_plan(plan, False)
+                continue
+            if file_counts[code] > 1:
+                plan['errors'].append(_('Mã đơn vị trùng trong file.'))
+            rec = existing.get(code)
+            plan['record'] = rec
+            if rec is None and not name:
+                plan['errors'].append(_('Thiếu tên đơn vị.'))
+            if name:
+                plan['vals']['name'] = name
+            type_name = U.cell_text(raw.get('unit_type'))
+            if type_name:
+                plan['vals']['unit_type_id'] = self._catalog_value(
+                    plan, 'edu.hr.unit.type', type_name, _('loại đơn vị'))
+            elif rec is None:
+                plan['errors'].append(_('Thiếu loại đơn vị.'))
+            group_name = U.cell_text(raw.get('display_group'))
+            if group_name:
+                plan['vals']['display_group_id'] = self._catalog_value(
+                    plan, 'edu.hr.display.group', group_name, _('nhóm hiển thị'))
+            parent_code = U.norm_code(raw.get('parent_code'))
+            if parent_code:
+                if parent_code == code:
+                    plan['errors'].append(_('Đơn vị không thể là cha của chính nó.'))
+                elif parent_code not in file_counts and parent_code not in existing:
+                    plan['errors'].append(_(
+                        'Không tìm thấy đơn vị cha "%s" (trong file hoặc trong hệ thống).', parent_code))
+                else:
+                    plan['vals']['parent_code'] = parent_code
+            # Vòng lặp cha-con trong file
+            seen, cur = {code}, file_parent.get(code)
+            depth = 0
+            while cur and cur in file_parent:
+                if cur in seen:
+                    plan['errors'].append(_('Cây đơn vị bị vòng lặp quanh "%s".', cur))
+                    break
+                seen.add(cur)
+                cur = file_parent.get(cur)
+                depth += 1
+            plan['depth'] = depth
+            has_changes = False
+            if rec is not None and not plan['errors']:
+                has_changes |= self._add_diff(plan, Dept, 'name', rec.name, plan['vals'].get('name', rec.name))
+                for key in ('unit_type_id', 'display_group_id'):
+                    if key in plan['vals']:
+                        has_changes |= self._add_diff(plan, Dept, key, rec[key], plan['vals'][key])
+                if 'parent_code' in plan['vals']:
+                    has_changes |= self._add_diff(
+                        plan, Dept, 'parent_code', rec.parent_id.unit_code or False,
+                        plan['vals']['parent_code'], label=_('Đơn vị cha'))
+            self._finish_plan(plan, has_changes)
+        return plans
+
+    def _apply_unit(self, plan):
+        Dept = self.env['hr.department'].with_context(**QUIET)
+        vals = {}
+        for key in ('name', 'unit_type_id', 'display_group_id'):
+            if key in plan['vals']:
+                vals[key] = self._resolve(plan['vals'][key])
+        if 'parent_code' in plan['vals']:
+            parent = Dept.with_context(active_test=False).search(
+                [('unit_code', '=', plan['vals']['parent_code'])], limit=1)
+            vals['parent_id'] = parent.id
+        if plan['record'] is None:
+            vals['unit_code'] = plan['key']
+            Dept.create(vals)
+        else:
+            plan['record'].with_context(**QUIET).write(vals)
+
+    # ------------------------------------------------------------------
+    # Kế hoạch: nhân sự
+    # ------------------------------------------------------------------
+    def _plan_staff(self, data):
+        cols, rows = U.read_sheet(data, U.STAFF_COLUMNS)
+        missing = [c for c in ('staff_code', 'name', 'email') if c not in cols]
+        if missing:
+            raise UserError(_('File thiếu cột bắt buộc: Mã nhân sự, Họ và tên, Email.'))
+        Emp = self.env['hr.employee'].with_context(active_test=False)
+        Dept = self.env['hr.department'].with_context(active_test=False)
+        today = fields.Date.context_today(self)
+        by_code, by_email = {}, defaultdict(list)
+        for emp in Emp.search([]):
+            if emp.staff_code:
+                by_code[emp.staff_code] = emp
+            if emp.work_email:
+                by_email[emp.work_email.strip().lower()].append(emp)
+        units = {d.unit_code: d for d in Dept.search([('unit_code', '!=', False)])}
+
+        def code_of(raw):
+            return U.cell_text(raw.get('staff_code'))
+
+        def email_of(raw):
+            return (U.cell_text(raw.get('email')) or '').lower()
+
+        code_counts = Counter(code_of(raw) for _r, raw in rows if code_of(raw))
+        email_counts = Counter(email_of(raw) for _r, raw in rows if email_of(raw))
+        plans = []
+        for row_no, raw in rows:
+            code, email = code_of(raw), email_of(raw)
+            name = U.cell_text(raw.get('name'))
+            plan = self._plan_new(row_no, code or email, name)
+            plans.append(plan)
+            errors, vals = plan['errors'], plan['vals']
+
+            # --- Định danh và đối chiếu ---
+            if U.is_numeric_cell(raw.get('staff_code')):
+                errors.append(_(
+                    'Mã nhân sự "%s" là ô số, có thể đã mất số 0 đầu. Hãy định dạng cột dạng văn bản.', code))
+            if code and code_counts[code] > 1:
+                errors.append(_('Mã nhân sự "%s" trùng trong file.', code))
+            if email and email_counts[email] > 1:
+                errors.append(_('Email "%s" trùng trong file.', email))
+            if email and email.upper() != U.CLEAR_TOKEN and not EMAIL_RE.match(email):
+                errors.append(_('Email "%s" không hợp lệ.', email))
+            target = None
+            mail_owners = by_email.get(email, []) if email else []
+            if code:
+                target = by_code.get(code)
+                if target:
+                    others = [e for e in mail_owners if e != target]
+                    if others:
+                        plan['conflict'] = True
+                        errors.append(_(
+                            'Xung đột: mã %(code)s thuộc %(a)s nhưng email %(mail)s thuộc hồ sơ khác '
+                            '(%(b)s). Không tự gộp.', code=code, a=target.name, mail=email,
+                            b=others[0].staff_code or others[0].name))
+                elif mail_owners:
+                    plan['conflict'] = True
+                    errors.append(_(
+                        'Xung đột: mã %(code)s chưa có nhưng email %(mail)s đã thuộc hồ sơ "%(b)s" '
+                        '(mã %(c)s). Không tự gộp.', code=code, mail=email, b=mail_owners[0].name,
+                        c=mail_owners[0].staff_code or _('chưa có')))
+            elif email:
+                if len(mail_owners) > 1:
+                    plan['conflict'] = True
+                    errors.append(_('Xung đột: email %s thuộc nhiều hồ sơ.', email))
+                elif mail_owners:
+                    target = mail_owners[0]
+            else:
+                errors.append(_('Thiếu cả mã nhân sự và email.'))
+            plan['record'] = target
+            creating = target is None
+            if creating and not errors and not code:
+                vals['staff_code'] = GEN_CODE
+                plan['warnings'].append(_('Thiếu mã nhân sự: hệ thống sẽ tự sinh khi lưu.'))
+            elif code and (target is None or target.staff_code != code):
+                vals['staff_code'] = code
+            elif target is not None and not target.staff_code:
+                vals['staff_code'] = GEN_CODE
+                plan['warnings'].append(_('Hồ sơ chưa có mã: hệ thống sẽ tự sinh mã khi lưu.'))
+
+            # --- Họ tên, email ---
+            if name and name.upper() == U.CLEAR_TOKEN:
+                errors.append(_('Không thể xóa Họ và tên (trường bắt buộc).'))
+            elif name:
+                vals['name'] = name
+            elif creating:
+                errors.append(_('Thiếu họ và tên.'))
+            if email.upper() == U.CLEAR_TOKEN:
+                errors.append(_('Không thể xóa Email (trường bắt buộc).'))
+            elif email:
+                if creating:
+                    vals['work_email'] = email
+                elif (target.work_email or '').strip().lower() != email:
+                    if target.user_id:
+                        plan['warnings'].append(_(
+                            'Email trong file khác email hồ sơ (%s) và hồ sơ đã có tài khoản: không đổi '
+                            'qua nhập Excel.', target.work_email))
+                    else:
+                        vals['work_email'] = email
+            elif creating:
+                errors.append(_('Thiếu email.'))
+
+            # --- Đơn vị: bộ môn nếu có, nếu không thì mã đơn vị (D5) ---
+            unit_c = U.norm_code(raw.get('unit_code'))
+            fac_c = U.norm_code(raw.get('faculty_code'))
+            dept_c = U.norm_code(raw.get('dept_code'))
+            target_code = dept_c or unit_c or fac_c
+            if target_code:
+                dep = units.get(target_code)
+                if not dep:
+                    errors.append(_(
+                        'Không tìm thấy đơn vị "%s". Hãy nhập danh mục đơn vị trước.', target_code))
+                else:
+                    if unit_c and unit_c != target_code:
+                        chain, parent = set(), dep.parent_id
+                        while parent:
+                            chain.add(parent.unit_code)
+                            parent = parent.parent_id
+                        if unit_c not in chain:
+                            errors.append(_(
+                                'Mã đơn vị "%(u)s" không khớp: "%(d)s" không thuộc đơn vị này.',
+                                u=unit_c, d=target_code))
+                    if fac_c and (not dep.faculty_id or dep.faculty_id.unit_code != fac_c):
+                        errors.append(_(
+                            'Khoa "%(f)s" không khớp cây đơn vị: "%(d)s" thuộc khoa "%(r)s".',
+                            f=fac_c, d=target_code, r=dep.faculty_id.unit_code or _('không có')))
+                    vals['department_id'] = dep
+            elif creating:
+                errors.append(_('Thiếu đơn vị (Mã đơn vị / Khoa / Bộ môn).'))
+
+            # --- Loại nhân sự (hai cờ) ---
+            for col, key in (('is_lecturer', 'is_lecturer'), ('is_staff', 'is_staff')):
+                if raw.get(col) is None:
+                    continue
+                try:
+                    vals[key] = U.parse_flag(raw.get(col))
+                except ValueError as exc:
+                    errors.append(str(exc))
+            final_lecturer = vals.get('is_lecturer', target.is_lecturer if target else False)
+            final_staff = vals.get('is_staff', target.is_staff if target else False)
+            if not (final_lecturer or final_staff):
+                errors.append(_('Phải chọn ít nhất một loại: Giảng viên hoặc Chuyên viên.'))
+
+            # --- Giới tính, ngày sinh, số ---
+            sex_text = U.cell_text(raw.get('sex'))
+            if sex_text:
+                sex = U.SEX_ALIASES.get(U.norm_text(sex_text))
+                if sex:
+                    vals['sex'] = sex
+                else:
+                    errors.append(_('Giới tính "%s" không hợp lệ (Nam/Nữ).', sex_text))
+            try:
+                birthday = U.parse_date(raw.get('birthday'))
+                if birthday:
+                    vals['birthday'] = birthday
+            except ValueError as exc:
+                errors.append(_('Ngày sinh: %s', exc))
+            for col, key in (('height', 'height'), ('weight', 'weight')):
+                try:
+                    num = U.parse_float(raw.get(col))
+                    if num is not None:
+                        vals[key] = num
+                except ValueError as exc:
+                    errors.append(_('%(c)s: %(e)s', c=col, e=exc))
+            blood = U.cell_text(raw.get('blood_group'))
+            if blood:
+                if blood.upper() == U.CLEAR_TOKEN:
+                    vals['blood_group'] = False
+                elif blood.upper() in BLOOD_GROUPS:
+                    vals['blood_group'] = blood.upper()
+                else:
+                    errors.append(_('Nhóm máu "%s" không hợp lệ.', blood))
+
+            # --- Văn bản tự do ---
+            for col, key in STAFF_TEXT_FIELDS:
+                text = U.cell_text(raw.get(col))
+                if not text:
+                    continue
+                if text.upper() == U.CLEAR_TOKEN:
+                    vals[key] = False
+                    continue
+                if key == 'identification_id' and U.is_numeric_cell(raw.get(col)):
+                    plan['warnings'].append(_('CCCD là ô số, có thể mất số 0 đầu.'))
+                vals[key] = text
+
+            # --- Danh mục ---
+            for col, key, model in STAFF_CATALOG_FIELDS:
+                value = self._catalog_value(
+                    plan, model, raw.get(col), self.env[model]._description.lower())
+                if value is not None:
+                    vals[key] = value
+            job_name = U.cell_text(raw.get('job'))
+            if job_name:
+                if job_name.upper() == U.CLEAR_TOKEN:
+                    vals['job_id'] = False
+                else:
+                    job = self.env['hr.job'].search([('name', '=ilike', job_name)], limit=1)
+                    vals['job_id'] = job or ('@job', job_name)
+                    if not job:
+                        plan['warnings'].append(_('Sẽ tạo mới chức danh "%s".', job_name))
+
+            # --- Trạng thái công tác ---
+            status_text = U.cell_text(raw.get('status'))
+            new_status = None
+            if status_text:
+                new_status = U.STATUS_ALIASES.get(U.norm_text(status_text))
+                if not new_status:
+                    errors.append(_('Trạng thái "%s" không hợp lệ.', status_text))
+            try:
+                status_date = U.parse_date(raw.get('status_date'))
+            except ValueError as exc:
+                errors.append(_('Ngày hiệu lực trạng thái: %s', exc))
+                status_date = None
+            status_reason = U.cell_text(raw.get('status_reason'))
+            effective_status = new_status or (target.work_status if target else 'active')
+            if new_status and (creating or target.work_status != new_status):
+                vals['work_status'] = new_status
+            if status_date:
+                vals['work_status_date'] = status_date
+            if status_reason:
+                vals['work_status_reason'] = status_reason
+            if effective_status in ('resigned', 'retired'):
+                final_date = status_date or (target.work_status_date if target else None)
+                final_reason = status_reason or (target.work_status_reason if target else None)
+                label = dict(self.env['hr.employee']._fields['work_status']
+                             ._description_selection(self.env))[effective_status]
+                if not final_date:
+                    errors.append(_('Trạng thái "%s" bắt buộc có Ngày hiệu lực trạng thái.', label))
+                if not final_reason:
+                    errors.append(_('Trạng thái "%s" bắt buộc có Lý do trạng thái.', label))
+            elif effective_status == 'on_leave' and not (
+                    status_date or (target and target.work_status_date)):
+                plan['warnings'].append(_('Tạm nghỉ chưa có ngày hiệu lực (khuyến nghị bổ sung).'))
+            if status_date and effective_status != 'active' and status_date > today:
+                errors.append(_(
+                    'Ngày hiệu lực trạng thái nằm trong tương lai: chưa được hỗ trợ ở phiên bản này.'))
+
+            # --- Ngân hàng ---
+            account = U.cell_text(raw.get('bank_account'))
+            if account:
+                plan['bank'] = (account, U.cell_text(raw.get('bank_name')))
+                if U.is_numeric_cell(raw.get('bank_account')):
+                    plan['warnings'].append(_('Số tài khoản là ô số, có thể mất số 0 đầu.'))
+
+            # --- Xóa trường bắt buộc không cho phép ---
+            for key in ('name', 'work_email', 'department_id'):
+                if vals.get(key) is False:
+                    errors.append(_('Không thể xóa trường bắt buộc.'))
+
+            # --- So sánh với hồ sơ hiện có ---
+            has_changes = False
+            if target is not None and not errors:
+                for key, new in vals.items():
+                    if key == 'staff_code' and new == GEN_CODE:
+                        has_changes |= self._add_diff(
+                            plan, Emp, key, target.staff_code, _('(tự sinh)'), label=_('Mã nhân sự'))
+                        continue
+                    has_changes |= self._add_diff(plan, Emp, key, target[key], new)
+                if plan['bank']:
+                    current_accounts = target.sudo().bank_account_ids.mapped('acc_number')
+                    if plan['bank'][0] not in current_accounts:
+                        plan['diff'].append((
+                            _('Tài khoản ngân hàng'), ', '.join(current_accounts), plan['bank'][0]))
+                        has_changes = True
+            self._finish_plan(plan, has_changes)
+        return plans
+
+    def _apply_staff(self, plan):
+        Emp = self.env['hr.employee'].with_context(**QUIET, edu_hr_source='import')
+        vals = {}
+        for key, value in plan['vals'].items():
+            if key == 'staff_code' and value == GEN_CODE:
+                vals[key] = Emp._edu_next_staff_code()
+            else:
+                vals[key] = self._resolve(value)
+        if plan['record'] is None:
+            vals.setdefault('is_lecturer', False)
+            vals.setdefault('is_staff', False)
+            employee = Emp.create(vals)
+        else:
+            employee = plan['record'].with_context(**QUIET, edu_hr_source='import')
+            if vals:
+                employee.write(vals)
+        if plan['bank']:
+            self._apply_bank(employee, *plan['bank'])
+
+    def _apply_bank(self, employee, account, bank_name):
+        emp = employee.sudo()
+        partner = emp.work_contact_id
+        if not partner or account in emp.bank_account_ids.mapped('acc_number'):
+            return
+        bank = self.env['res.bank']
+        if bank_name:
+            Bank = self.env['res.bank'].sudo()
+            bank = Bank.search([('name', '=ilike', bank_name)], limit=1) or Bank.create({'name': bank_name})
+        partner_bank = self.env['res.partner.bank'].sudo().create({
+            'acc_number': account,
+            'partner_id': partner.id,
+            'bank_id': bank.id or False,
+        })
+        employee.write({'bank_account_ids': [(4, partner_bank.id)]})
+
+    # ------------------------------------------------------------------
+    # Hành động
+    # ------------------------------------------------------------------
+    def _build_plans(self):
+        data = self._get_data()
+        return self._plan_units(data) if self.import_type == 'unit' else self._plan_staff(data)
+
+    @staticmethod
+    def _plan_message(plan):
+        return '\n'.join(plan['errors'] + plan['warnings'])
+
+    @staticmethod
+    def _plan_diff_text(plan):
+        return '\n'.join('%s: %s → %s' % (label, old or '∅', new or '∅')
+                         for label, old, new in plan['diff'])
+
+    def _write_lines(self, plans, results=None):
+        results = results or {}
+        self.line_ids.unlink()
+        vals_list = []
+        for plan in plans:
+            result, extra = results.get(plan['row'], ('pending', ''))
+            if plan['action'] in ('nochange', 'error', 'conflict') and result == 'pending':
+                result = 'skipped' if results else 'pending'
+            message = self._plan_message(plan)
+            if extra:
+                message = (message + '\n' if message else '') + extra
+            vals_list.append({
+                'wizard_id': self.id,
+                'row_no': plan['row'],
+                'key': plan['key'],
+                'name': plan['name'],
+                'action': plan['action'],
+                'result': result,
+                'message': message,
+                'diff': self._plan_diff_text(plan),
+            })
+        self.env['edu.hr.import.line'].create(vals_list)
+
+    def action_preview(self):
+        self._check_manager()
+        self.ensure_one()
+        plans = self._build_plans()
+        self._write_lines(plans)
+        self.state = 'preview'
+        return self._reopen()
+
+    def action_confirm(self):
+        """Chỉ ghi các dòng Tạo mới / Cập nhật hợp lệ; dòng lỗi, xung đột, không đổi được bỏ qua."""
+        self._check_manager()
+        self.ensure_one()
+        if self.state != 'preview':
+            raise UserError(_('Hãy xem trước trước khi xác nhận.'))
+        plans = self._build_plans()
+        ordered = sorted(plans, key=lambda p: (p['depth'], p['row'])) \
+            if self.import_type == 'unit' else plans
+        results = {}
+        for plan in ordered:
+            if plan['action'] not in ('create', 'update'):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    if self.import_type == 'unit':
+                        self._apply_unit(plan)
+                    else:
+                        self._apply_staff(plan)
+                results[plan['row']] = ('done', '')
+            except Exception as exc:  # noqa: BLE001 - mỗi dòng độc lập
+                results[plan['row']] = ('failed', _('Lưu thất bại: %s', exc))
+        self._write_lines(plans, results or {0: ('pending', '')})
+        self.state = 'done'
+        return self._reopen()
+
+    def action_reset(self):
+        self._check_manager()
+        self.ensure_one()
+        self.line_ids.unlink()
+        self.state = 'upload'
+        return self._reopen()
+
+    def action_download_template(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': TEMPLATE_FILES[self.import_type],
+            'target': 'self',
+        }
+
+    def _reopen(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }

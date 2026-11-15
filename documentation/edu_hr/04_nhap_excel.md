@@ -1,0 +1,40 @@
+# Nhập Excel
+
+Luồng: **Nhập đơn vị → tải Excel nhân sự → xem trước & kiểm tra → xác nhận lưu hồ sơ.** (Cấp tài khoản là bước riêng ở Đợt 2.)
+Menu: Nhân sự trường → Nhập dữ liệu → *1. Nhập đơn vị* / *2. Nhập nhân sự*. Có nút **Tải file mẫu**.
+
+## Quy tắc chung
+- Chỉ nhận `.xlsx`; dòng tiêu đề là dòng đầu có ≥ 2 tiêu đề đã biết. Tiêu đề không phân biệt hoa/thường và dấu tiếng Việt.
+- Bước **Xem trước không ghi gì** vào dữ liệu. Mỗi dòng được phân loại: **Tạo mới / Cập nhật (hiện giá trị cũ → mới) / Không thay đổi / Lỗi / Xung đột**.
+- Nút **Xác nhận lưu** chỉ lưu các dòng Tạo mới/Cập nhật hợp lệ; dòng lỗi, xung đột bị bỏ qua và liệt kê. Lỗi ghi một dòng không làm hỏng dòng khác.
+- **Ô trống khi cập nhật = giữ dữ liệu cũ.** Muốn xóa một giá trị ghi `[XOA]` (không áp dụng cho Họ tên, Email, Đơn vị: báo lỗi).
+- Nhập lại cùng file: mọi dòng thành "Không thay đổi", không tạo trùng, không đụng tới tài khoản/mật khẩu.
+- Giá trị danh mục mới (loại đơn vị, dân tộc, học vị…) được tự tạo khi lưu, có cảnh báo ở bước xem trước.
+- Chỉ nhóm Phụ trách nhân sự dùng được (kiểm tra ở máy chủ).
+
+## Nhập đơn vị – cột
+`STT` (bỏ qua) · **Mã đơn vị** · Tên đơn vị · Loại đơn vị · Mã đơn vị cha · Nhóm hiển thị
+- Khóa đối chiếu: mã đơn vị, chuẩn hóa `strip().upper()` (`truong` = `TRUONG`).
+- Lỗi: thiếu mã; mã trùng trong file; thiếu tên/loại khi tạo mới; đơn vị cha không tồn tại (file hoặc hệ thống); tự làm cha; vòng lặp cha–con.
+- Thứ tự dòng trong file không quan trọng (cha có thể ghi sau con).
+
+## Nhập nhân sự – cột bắt buộc: Mã nhân sự, Họ và tên, Email
+Các cột tùy chọn: xem bảng ánh xạ ở [02](02_to_chuc_va_du_lieu.md). Cột bổ sung **Ngày hiệu lực trạng thái**, **Lý do trạng thái**.
+- Khóa đối chiếu chính: **mã nhân sự**; email là kiểm tra bổ sung. Thiếu mã: tìm theo email, không có thì tự sinh mã (số lớn nhất + 1, ≥ 4 chữ số).
+- **Xung đột** (không tự gộp, không ghi): mã thuộc người A nhưng email thuộc hồ sơ khác; mã chưa có nhưng email đã thuộc hồ sơ khác; email thuộc nhiều hồ sơ.
+- **Lỗi**: mã/email trùng trong file; ô mã nhân sự là số (mất số 0 đầu); email sai định dạng; đơn vị không tồn tại; bộ môn không thuộc Mã đơn vị/Khoa; thiếu đơn vị/email/họ tên khi tạo; không chọn Giảng viên/Chuyên viên; trạng thái không hợp lệ; Đã nghỉ việc/hưu thiếu ngày hiệu lực hoặc lý do; ngày hiệu lực tương lai; ngày/số không hợp lệ.
+- Đơn vị: Bộ môn nếu có, không thì Mã đơn vị (hoặc Khoa); Khoa trong file phải trùng khoa suy ra từ cây.
+- Hai cột Giảng viên/Chuyên viên nhận 1/0 (hoặc x/có/không). Ô trống khi cập nhật = giữ.
+- Email khác hồ sơ hiện có: nếu hồ sơ **chưa có tài khoản** thì cập nhật; nếu đã có tài khoản chỉ cảnh báo, không đổi login.
+- Tạm nghỉ: ngày hiệu lực chưa bắt buộc (cảnh báo). Đã nghỉ việc/hưu: bắt buộc; thành công thì lưu trữ hồ sơ.
+- Không tạo `res.users`, không gửi email.
+
+## File mẫu (`dev_addons\edu_hr\static\xls\`)
+| File | Dùng để |
+|---|---|
+| `mau_don_vi.xlsx`, `mau_nhan_su.xlsx` | Template tải từ nút "Tải file mẫu" |
+| `du_lieu_don_vi_mau.xlsx` | 37 đơn vị: 20 dòng thấy trong ảnh + 17 dòng suy ra từ sơ đồ (đánh dấu ở cột Ghi chú) |
+| `du_lieu_nhan_su_mau_50.xlsx` | 50 hồ sơ 0760–0809 dựng theo đúng quy luật dữ liệu mẫu (thêm ngày hiệu lực/lý do **minh họa** cho 0808, 0809) |
+| `nghiem_thu_10_lan1.xlsx` | 10 hồ sơ nghiệm thu, **không** có 2 cột ngày/lý do → 0809 báo lỗi |
+| `nghiem_thu_10_lan2.xlsx` | Cùng 10 hồ sơ, đã có ngày hiệu lực/lý do → 0809 nhập được |
+Sinh lại bằng `tools\generate_samples.py`. Khi có file `.xlsx` thật của bạn, hãy dùng file đó để nghiệm thu.

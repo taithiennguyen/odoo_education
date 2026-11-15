@@ -1,0 +1,109 @@
+// Trang cá nhân edu_hr – tông xanh navy #0B2A5B / xanh dương #1E6FD9.
+$eduhr-navy: #0b2a5b;
+$eduhr-blue: #1e6fd9;
+$eduhr-bg: #f4f6fa;
+
+.o_eduhr_personal {
+    background-color: $eduhr-bg;
+
+    .o_eduhr_header {
+        background: linear-gradient(90deg, $eduhr-navy 0%, $eduhr-blue 100%);
+        color: #fff;
+        flex: 0 0 auto;
+        min-height: 64px;
+
+        .o_eduhr_subtitle {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+    }
+
+    .o_eduhr_avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        font-weight: 700;
+        font-size: 18px;
+        text-transform: uppercase;
+    }
+
+    .o_eduhr_mode {
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        color: #fff;
+        background: transparent;
+
+        &.active,
+        &:hover {
+            background-color: #fff;
+            color: $eduhr-navy;
+            border-color: #fff;
+        }
+    }
+
+    .o_eduhr_btn_primary {
+        background-color: #fff;
+        color: $eduhr-navy;
+        border: 1px solid #fff;
+        font-weight: 600;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.85);
+            color: $eduhr-navy;
+        }
+    }
+
+    .o_eduhr_side {
+        flex: 0 0 240px;
+        background-color: #fff;
+        border-right: 1px solid #e3e7ef;
+        overflow-y: auto;
+    }
+
+    .o_eduhr_role-card {
+        background-color: $eduhr-bg;
+        border-left: 3px solid $eduhr-blue;
+        border-radius: 4px;
+        padding: 8px 10px;
+    }
+
+    .o_eduhr_tab {
+        color: $eduhr-navy;
+        border-radius: 4px;
+        font-weight: 500;
+
+        &:hover {
+            background-color: rgba($eduhr-blue, 0.08);
+        }
+
+        &.active {
+            background-color: $eduhr-blue;
+            color: #fff;
+        }
+    }
+
+    .o_eduhr_card {
+        background-color: #fff;
+        border: 1px solid #e3e7ef;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .o_eduhr_card-title {
+        background-color: $eduhr-navy;
+        color: #fff;
+        font-weight: 600;
+        padding: 6px 12px;
+    }
+
+    .o_eduhr_label {
+        color: #5b6577;
+        width: 45%;
+    }
+
+    .o_eduhr_value {
+        color: #1b2434;
+        font-weight: 500;
+        word-break: break-word;
+    }
+}

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="edu_hr.PersonalPage">
+        <div class="o_eduhr_personal d-flex flex-column h-100">
+            <!-- Thanh đầu trang -->
+            <div class="o_eduhr_header d-flex align-items-center justify-content-between px-3 py-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="o_eduhr_avatar d-flex align-items-center justify-content-center">
+                        <t t-if="data"><t t-out="data.employee.name[0] or '?'"/></t>
+                        <t t-else=""><i class="fa fa-user"></i></t>
+                    </div>
+                    <div>
+                        <div class="o_eduhr_name fw-bold">
+                            <t t-if="data"><t t-out="data.employee.name"/></t>
+                            <t t-else="">Trang cá nhân</t>
+                        </div>
+                        <div class="o_eduhr_subtitle small text-muted">
+                            <t t-if="data">
+                                <t t-out="data.employee.staff_code"/>
+                                <span class="mx-2">·</span>
+                                <t t-out="data.employee.staff_type"/>
+                                <span class="mx-2">·</span>
+                                <t t-out="data.employee.department or '—'"/>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Bộ chuyển vai trò: chỉ hiện với người có cả hai loại -->
+                    <div class="btn-group" t-if="data and data.dual" role="group"
+                         aria-label="Chuyển vai trò hiển thị">
+                        <t t-foreach="data.modes" t-as="m" t-key="m.key">
+                            <button type="button"
+                                    t-att-class="'btn btn-sm o_eduhr_mode' + (data.mode === m.key ? ' active' : '')"
+                                    t-on-click="() => this.switchMode(m.key)">
+                                <i t-att-class="m.key === 'lecturer' ? 'fa fa-graduation-cap me-1' : 'fa fa-briefcase me-1'"/>
+                                <t t-out="m.label"/>
+                            </button>
+                        </t>
+                    </div>
+                    <button type="button" class="btn btn-sm o_eduhr_btn_primary"
+                            t-on-click="() => this.onChangePassword()">
+                        <i class="fa fa-key me-1"/>Đổi mật khẩu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Trạng thái tải / lỗi -->
+            <div t-if="state.loading" class="flex-grow-1 d-flex align-items-center justify-content-center">
+                <div class="text-center text-muted">
+                    <i class="fa fa-spinner fa-spin fa-2x mb-2"/>
+                    <div>Đang tải hồ sơ…</div>
+                </div>
+            </div>
+            <div t-elif="state.error" class="flex-grow-1 d-flex align-items-center justify-content-center">
+                <div class="alert alert-danger m-4" role="alert">
+                    <strong>Không mở được Trang cá nhân.</strong>
+                    <p class="mb-0 mt-2"><t t-out="state.error"/></p>
+                </div>
+            </div>
+
+            <!-- Nội dung -->
+            <div t-elif="data" class="d-flex flex-grow-1 overflow-hidden">
+                <!-- Cột trái: vai trò + tab -->
+                <aside class="o_eduhr_side d-flex flex-column p-3 gap-2">
+                    <div class="o_eduhr_role-card">
+                        <div class="small text-uppercase text-muted mb-1">Vai trò</div>
+                        <div class="fw-bold"><t t-out="data.employee.staff_type or '—'"/></div>
+                        <div class="small text-muted mt-1">
+                            Trạng thái: <t t-out="data.employee.work_status or '—'"/>
+                        </div>
+                    </div>
+                    <nav class="nav flex-column gap-1 mt-2">
+                        <t t-foreach="tabs" t-as="tab" t-key="tab.key">
+                            <a href="#" class="nav-link o_eduhr_tab"
+                               t-att-class="state.tab === tab.key ? ' active' : ''"
+                               t-on-click.prevent="() => this.selectTab(tab.key)">
+                                <i t-att-class="tab.icon + ' me-2'"/><t t-out="tab.label"/>
+                            </a>
+                        </t>
+                    </nav>
+                    <div class="mt-auto small text-muted">
+                        <t t-if="data.dual">
+                            Bạn có cả hai vai trò; nút phía trên chuyển cách hiển thị,
+                            không đổi quyền tài khoản.
+                        </t>
+                        <t t-else="">
+                            Trang chỉ đọc. Mọi thay đổi hồ sơ do người phụ trách nhân sự thực hiện.
+                        </t>
+                    </div>
+                </aside>
+
+                <!-- Cột phải: nội dung tab -->
+                <section class="flex-grow-1 overflow-auto p-3">
+                    <!-- Tab Hồ sơ -->
+                    <t t-if="state.tab === 'profile'">
+                        <div class="row g-3">
+                            <t t-foreach="data.groups" t-as="group" t-key="group.title">
+                                <div class="col-12 col-xl-6">
+                                    <div class="o_eduhr_card h-100">
+                                        <div class="o_eduhr_card-title">
+                                            <t t-out="group.title"/>
+                                        </div>
+                                        <table class="table table-sm mb-0 align-middle">
+                                            <tbody>
+                                                <t t-foreach="group.rows" t-as="row" t-key="row.label">
+                                                    <tr>
+                                                        <td class="o_eduhr_label"><t t-out="row.label"/></td>
+                                                        <td class="o_eduhr_value"><t t-out="row.value"/></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- Tab Quá trình -->
+                    <t t-elif="state.tab === 'history'">
+                        <div class="alert alert-info" role="alert">
+                            <strong>Thông tin về quá trình (công tác, đào tạo, bổ nhiệm,
+                                khen thưởng, kỷ luật…) đang được xây dựng.</strong>
+                            <p class="mb-0">Trang này sẽ hiển thị 8 nhóm quá trình sau khi hoàn thành Đợt 3.</p>
+                        </div>
+                    </t>
+
+                    <!-- Tab Bảng lương -->
+                    <t t-elif="state.tab === 'payslip'">
+                        <div class="alert alert-warning" role="alert">
+                            <strong>MINH HỌA – Bảng lương mẫu.</strong>
+                            Đây là bảng lương mẫu để tham khảo định dạng, không chứa số liệu thật.
+                        </div>
+                        <div class="o_eduhr_card">
+                            <table class="table table-sm table-bordered mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Khoản mục</th>
+                                        <th class="text-end">Số tiền (VNĐ)</th>
+                                        <th>Ghi chú</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="data.payslip.rows" t-as="row" t-key="row.label">
+                                        <tr t-att-class="row.strong ? 'table-secondary fw-bold' : ''">
+                                            <td><t t-out="row.label"/></td>
+                                            <td class="text-end"><t t-out="row.amount"/></td>
+                                            <td><t t-out="row.note"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted fst-italic mt-2"><t t-out="data.payslip.note"/></p>
+                    </t>
+                </section>
+            </div>
+        </div>
+    </t>
+
+</templates>

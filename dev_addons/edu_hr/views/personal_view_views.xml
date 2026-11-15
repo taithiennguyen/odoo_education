@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Trang cá nhân: form chỉ đọc, có tabs -->
+    <record id="view_personal_view_form" model="ir.ui.view">
+        <field name="name">edu.hr.personal.view.form</field>
+        <field name="model">edu.hr.personal.view</field>
+        <field name="arch" type="xml">
+            <form string="Thông tin cá nhân" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_change_password" string="Đổi mật khẩu" type="object"
+                            class="btn-primary" groups="base.group_user"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h3 class="text-muted">
+                            <field name="staff_code" class="oe_inline"/>
+                            <span> · </span>
+                            <field name="staff_type_display" class="oe_inline"/>
+                            <span> · </span>
+                            <field name="work_status" class="oe_inline"/>
+                        </h3>
+                    </div>
+
+                    <notebook>
+                        <page string="Hồ sơ" name="profile">
+                            <group>
+                                <group string="Thông tin định danh">
+                                    <field name="staff_code"/>
+                                    <field name="civil_servant_no"/>
+                                    <field name="name"/>
+                                    <field name="alias_name"/>
+                                    <field name="sex"/>
+                                    <field name="birthday"/>
+                                    <field name="place_of_birth"/>
+                                    <field name="native_place"/>
+                                    <field name="ethnicity_id"/>
+                                    <field name="country_id"/>
+                                    <field name="identification_id"/>
+                                </group>
+                                <group string="Sức khỏe">
+                                    <field name="height"/>
+                                    <field name="weight"/>
+                                    <field name="health_status"/>
+                                    <field name="blood_group"/>
+                                </group>
+                                <group string="Liên hệ">
+                                    <field name="work_email"/>
+                                    <field name="work_phone"/>
+                                    <field name="mobile_phone"/>
+                                </group>
+                                <group string="Công tác hiện tại">
+                                    <field name="department_id"/>
+                                    <field name="faculty_id"/>
+                                    <field name="job_id"/>
+                                    <field name="position_title"/>
+                                    <field name="staff_type_display"/>
+                                    <field name="work_status"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Quá trình" name="history">
+                            <div class="alert alert-info" role="alert">
+                                <strong>Thông tin về quá trình (công tác, đào tạo, bổ nhiệm, khen thưởng, kỷ luật…) đang được xây dựng.</strong>
+                                <p>Trang này sẽ hiển thị 8 nhóm quá trình sau khi hoàn thành Đợt 3.</p>
+                            </div>
+                        </page>
+
+                        <page string="Bảng lương" name="payslip">
+                            <div class="alert alert-warning" role="alert">
+                                <strong>MINH HỌA – Bảng lương mẫu</strong>
+                                <p>Đây là bảng lương mẫu để tham khảo định dạng. Không chứa số liệu thật.</p>
+                            </div>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Khoản mục</th>
+                                        <th class="text-end">Số tiền (VNĐ)</th>
+                                        <th>Ghi chú</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Lương cơ bản (theo hệ số)</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>Phụ cấp chức vụ</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>Phụ cấp thâm niên</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>Phụ cấp ưu đãi ngành</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>Tiền giảng vượt giờ</td><td class="text-end">—</td><td>MINH HỌA (nếu có)</td></tr>
+                                    <tr class="table-secondary fw-bold"><td>Cộng thu nhập</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>BHXH, BHYT, BHTN (phần nhân sự)</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>Thuế TNCN</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr><td>Khấu trừ khác</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                    <tr class="table-secondary fw-bold"><td>Thực lĩnh</td><td class="text-end">—</td><td>MINH HỌA</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted fst-italic">
+                                Bảng lương mẫu (minh họa). Hệ thống chưa triển khai chức năng tính lương, chọn kỳ, in hoặc công bố lương.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_personal_view" model="ir.actions.act_window">
+        <field name="name">Thông tin cá nhân</field>
+        <field name="res_model">edu.hr.personal.view</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_personal_view_form"/>
+        <field name="target">current</field>
+        <field name="group_ids" eval="[(4, ref('edu_hr.group_edu_hr_lecturer')), (4, ref('edu_hr.group_edu_hr_staff'))]"/>
+    </record>
+
+    <!-- Trang cá nhân giao diện OWL (client action). ir.actions.client không có
+         group_ids; quyền truy cập do menu quyết định. -->
+    <record id="action_personal_page" model="ir.actions.client">
+        <field name="name">Thông tin cá nhân</field>
+        <field name="tag">edu_hr_personal_page</field>
+    </record>
+
+    <!-- Menu "Thông tin cá nhân" ở cấp gốc (hiển thị cho mọi nhân sự có quyền) -->
+    <menuitem id="menu_personal_view"
+              name="Thông tin cá nhân"
+              action="action_personal_page"
+              sequence="10"
+              groups="edu_hr.group_edu_hr_lecturer,edu_hr.group_edu_hr_staff"/>
+</odoo>

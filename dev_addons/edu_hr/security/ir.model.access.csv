@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_edu_hr_unit_type_manager,edu.hr.unit.type manager,model_edu_hr_unit_type,group_edu_hr_manager,1,1,1,1
+access_edu_hr_display_group_manager,edu.hr.display.group manager,model_edu_hr_display_group,group_edu_hr_manager,1,1,1,1
+access_edu_hr_ethnicity_manager,edu.hr.ethnicity manager,model_edu_hr_ethnicity,group_edu_hr_manager,1,1,1,1
+access_edu_hr_religion_manager,edu.hr.religion manager,model_edu_hr_religion,group_edu_hr_manager,1,1,1,1
+access_edu_hr_degree_manager,edu.hr.degree manager,model_edu_hr_degree,group_edu_hr_manager,1,1,1,1
+access_edu_hr_academic_rank_manager,edu.hr.academic.rank manager,model_edu_hr_academic_rank,group_edu_hr_manager,1,1,1,1
+access_edu_hr_lecturer_type_manager,edu.hr.lecturer.type manager,model_edu_hr_lecturer_type,group_edu_hr_manager,1,1,1,1
+access_edu_hr_status_log_manager,edu.hr.status.log manager,model_edu_hr_status_log,group_edu_hr_manager,1,0,0,0
+access_edu_hr_audit_log_manager,edu.hr.audit.log manager,model_edu_hr_audit_log,group_edu_hr_manager,1,0,0,0
+access_edu_hr_import_wizard_manager,edu.hr.import.wizard manager,model_edu_hr_import_wizard,group_edu_hr_manager,1,1,1,1
+access_edu_hr_import_line_manager,edu.hr.import.line manager,model_edu_hr_import_line,group_edu_hr_manager,1,1,1,1
+access_edu_hr_grant_wizard_manager,edu.hr.grant.user.wizard manager,model_edu_hr_grant_user_wizard,group_edu_hr_manager,1,1,1,1
+access_edu_hr_grant_line_manager,edu.hr.grant.user.line manager,model_edu_hr_grant_user_line,group_edu_hr_manager,1,1,1,1
+access_edu_hr_personal_view_user,edu.hr.personal.view user,model_edu_hr_personal_view,base.group_user,1,1,1,1

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Loại đơn vị: Trường, Khoa, Viện, Phòng thấy trong Excel đơn vị mẫu;
+         Bộ môn, Ban, Trung tâm suy ra từ sơ đồ tổ chức (chưa xác minh đủ danh sách). -->
+    <record id="unit_type_truong" model="edu.hr.unit.type">
+        <field name="name">Trường</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="unit_type_khoa" model="edu.hr.unit.type">
+        <field name="name">Khoa</field>
+        <field name="sequence">2</field>
+        <field name="is_faculty" eval="True"/>
+    </record>
+    <record id="unit_type_vien" model="edu.hr.unit.type">
+        <field name="name">Viện</field>
+        <field name="sequence">3</field>
+        <field name="is_faculty" eval="True"/>
+    </record>
+    <record id="unit_type_bo_mon" model="edu.hr.unit.type">
+        <field name="name">Bộ môn</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="unit_type_phong" model="edu.hr.unit.type">
+        <field name="name">Phòng</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="unit_type_ban" model="edu.hr.unit.type">
+        <field name="name">Ban</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="unit_type_trung_tam" model="edu.hr.unit.type">
+        <field name="name">Trung tâm</field>
+        <field name="sequence">7</field>
+    </record>
+
+    <!-- Nhóm hiển thị: "Đào tạo", "Chức năng" thấy trong Excel đơn vị mẫu; "Hỗ trợ" suy ra từ sơ đồ. -->
+    <record id="display_group_dao_tao" model="edu.hr.display.group">
+        <field name="name">Đào tạo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="display_group_chuc_nang" model="edu.hr.display.group">
+        <field name="name">Chức năng</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="display_group_ho_tro" model="edu.hr.display.group">
+        <field name="name">Hỗ trợ</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <!-- Giá trị thấy trong hồ sơ mẫu; các giá trị khác được tạo khi nhập Excel. -->
+    <record id="lecturer_type_co_huu" model="edu.hr.lecturer.type">
+        <field name="name">Cơ hữu</field>
+    </record>
+    <record id="degree_cu_nhan" model="edu.hr.degree">
+        <field name="name">Cử nhân</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="degree_thac_si" model="edu.hr.degree">
+        <field name="name">Thạc sĩ</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="degree_tien_si" model="edu.hr.degree">
+        <field name="name">Tiến sĩ</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="ethnicity_kinh" model="edu.hr.ethnicity">
+        <field name="name">Kinh</field>
+    </record>
+    <record id="religion_khong" model="edu.hr.religion">
+        <field name="name">Không</field>
+    </record>
+</odoo>

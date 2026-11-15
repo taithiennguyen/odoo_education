@@ -50,7 +50,7 @@ Môi trường chạy thực tế: Odoo cài ở `C:\Program Files\Odoo 19.0.202
 ## 5. Phân quyền (kiểm soát ở máy chủ, không chỉ ẩn menu)
 - Nhóm mới: `group_edu_hr_manager` (Phụ trách nhân sự – cấp riêng, không mặc định cho chuyên viên), `group_edu_hr_lecturer`, `group_edu_hr_staff`. **Không** implied `base.group_system`.
 - **Không dùng `openeducat_core.group_op_back_office_admin`** làm quyền nhân sự: nhóm này implied `base.group_system`. Kiểm kê tài khoản đang giữ nhóm OpenEduCat Manager.
-- `base.group_user` không có quyền trực tiếp trên `hr.employee`/`hr.version` (chỉ `hr.employee.public`) – phải kiểm thử, không giả định rule "chỉ xem bản thân" giới hạn được mọi quyền sẵn có.
+- `base.group_user` không có ACL trên `hr.employee`/`hr.version`, nhưng Odoo cho tìm và đọc **trường công khai** qua `hr.employee.public` (override `search_fetch`/`fetch`); trường riêng bị AccessError. Vì vậy **mọi trường mới thêm vào `hr.employee` phải có `groups="hr.group_hr_user"`** (thiếu thì người dùng thường đọc tên cũng lỗi – đã gặp). Hàm nội bộ đọc trường edu_hr bằng `sudo()`. Luôn kiểm thử, không giả định rule "chỉ xem bản thân" giới hạn được mọi quyền sẵn có.
 - Trang cá nhân xác định nhân sự từ `env.user` ở server, **không tin `employee_id` từ client**; nếu cần sudo thì chỉ cho đúng bản ghi và **danh sách trường whitelist**.
 - Chặn người dùng tự ghi `work_email`, `private_*`, ngân hàng, `barcode`, `pin` qua `res.users` (`HR_WRITABLE_FIELDS` trong `odoo19\odoo\addons\hr\models\res_users.py`).
 - Người phụ trách chỉ gán/gỡ nhóm nhân sự trong **whitelist** qua phương thức server; **không** được gán `base.group_system`, `base.group_erp_manager`, nhóm OpenEduCat Manager, hay `group_edu_hr_manager` (chỉ quản trị hệ thống).
@@ -70,14 +70,25 @@ Luồng: **Nhập đơn vị → tải Excel nhân sự → xem trước & kiể
 - Cấp tài khoản (Đợt 2): login = email công việc; mật khẩu ngẫu nhiên; mời đặt mật khẩu qua `res.users.action_reset_password` (`auth_signup`); đổi email đăng nhập là hành động riêng, có kiểm tra và ghi log. SMTP trên bản cài thực tế có dấu hiệu lỗi kết nối – cần xác minh trước.
 
 ## 7. Lộ trình theo đợt (chỉ làm đúng đợt được duyệt)
-- **Đợt 0**: DB bản sao, conf thử nghiệm riêng (thêm `dev_addons`, `list_db=False`, tắt mail), git init, xác minh U1–U6 trong tài liệu.
-- **Đợt 1**: danh mục đơn vị, hồ sơ, mã nhân sự, loại nhân sự, trạng thái, quyền, nhập Excel, audit log. *Không* tạo `res.users`, không gửi mail, không cron, không OWL hoàn chỉnh.
+- **Đợt 0** (xong): DB thử riêng `edu_hr_test*` tạo bằng chính odoo-bin (không sửa `odoo.conf`, `dev_addons` truyền qua `--addons-path`), git đã khởi tạo.
+- **Đợt 1** (xong, 58 test đạt; chờ bạn nghiệm thu giao diện): danh mục đơn vị, hồ sơ, mã nhân sự, loại nhân sự, trạng thái, quyền, nhập Excel, audit log. *Không* tạo `res.users`, không gửi mail, không cron, giao diện là list/form/search chuẩn (chưa OWL).
 - **Đợt 2**: liên kết/cấp tài khoản, trang cá nhân, đổi mật khẩu, bảng lương mẫu, module cầu nối OpenEduCat.
 - **Đợt 3**: 8 quá trình, kiêm nhiệm, điều chuyển + engine hiệu lực, báo cáo, hồ sơ nghỉ việc/hưu.
 - Nghiệm thu đầu tiên: nhập thử 5–10 hồ sơ trên DB thử nghiệm; nhập lại không trùng; đơn vị/loại/trạng thái đúng; quyền được kiểm chứng (phân biệt *search trả danh sách đã lọc* với *đọc trực tiếp bị từ chối*).
 
-## 8. Tài liệu căn cứ
-Bộ tài liệu đặt ở `D:\ERP_EDUCATION\documentation\edu_hr\` (sẽ tạo sau khi người dùng duyệt kế hoạch v3): `00_README`, `01_nghiep_vu_workflow`, `02_to_chuc_va_du_lieu`, `03_phan_quyen`, `04_nhap_excel`, `05_kiem_thu_nghiem_thu`, `06_cau_hoi_mo_va_chua_xac_minh`. Bản kế hoạch hiện tại: `C:\Users\LENOVO\.claude\plans\t-i-ang-ph-t-tri-n-modular-kernighan.md`. Khi có tài liệu trong dự án, tài liệu đó là căn cứ; mâu thuẫn thì hỏi người dùng.
+## 8. Tài liệu căn cứ và tiến độ
+- Tiến độ thực tế (đã kiểm chứng): `STATUS.md` ở gốc dự án — **đọc trước khi làm tiếp, và cập nhật sau mỗi bước**.
+- Tài liệu thiết kế: `documentation\edu_hr\` (`00_README` … `06_cau_hoi_mo`). Đây là căn cứ; mâu thuẫn thì hỏi người dùng rồi cập nhật tài liệu.
+- Đợt 1 đã triển khai trong `dev_addons\edu_hr` (58 test đạt). Đợt 2–3 chưa làm.
+
+### Lệnh thường dùng (PowerShell, thư mục `D:\ERP_EDUCATION`)
+```powershell
+.\scripts\run_edu_hr_tests.ps1                            # chạy test trên DB edu_hr_test
+.\scripts\run_edu_hr_tests.ps1 -Database edu_hr_test_oe   # DB có OpenEduCat
+.\scripts\start_edu_hr_test_server.ps1                    # mở http://localhost:8070 (nghiệm thu)
+.\scripts\reset_edu_hr_test_db.ps1                        # dựng lại DB thử sạch (dừng server thử trước)
+```
+Các script chỉ chạy trên DB `edu_hr_test*`, server thử chỉ nghe `127.0.0.1`, không chạy tác vụ nền. File `.ps1` phải lưu **UTF-8 có BOM** (Windows PowerShell 5.1 hiểu sai tiếng Việt nếu không có BOM). Khi chạy Python của Odoo cần `PYTHONUTF8=1` hoặc `-X utf8`.
 
 Câu hỏi còn mở: nội dung Sơ yếu lý lịch (chờ ảnh ghi chú); Excel đơn vị đầy đủ từ dòng 21 và file `.xlsx` nhân sự gốc; Tạm nghỉ có bắt buộc ngày/lý do; trường riêng của Chuyên viên; quy tắc sinh mã (đề xuất tiếp nối 4 chữ số); ai xem dữ liệu sức khỏe/MST.
 

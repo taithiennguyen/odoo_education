@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_edu_hr" model="ir.ui.view">
+        <field name="name">hr.employee.form.edu_hr</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="edu_hr_profile" string="Hồ sơ nhân sự trường"
+                      groups="edu_hr.group_edu_hr_manager">
+                    <group>
+                        <group string="Định danh và loại nhân sự">
+                            <field name="staff_code"/>
+                            <field name="civil_servant_no"/>
+                            <field name="is_lecturer"/>
+                            <field name="is_staff"/>
+                            <field name="staff_role"/>
+                            <field name="faculty_id"/>
+                        </group>
+                        <group string="Trạng thái công tác">
+                            <field name="work_status"/>
+                            <field name="work_status_date"/>
+                            <field name="work_status_reason"/>
+                        </group>
+                        <group string="Công tác và chuyên môn">
+                            <field name="position_title"/>
+                            <field name="degree_id"/>
+                            <field name="academic_rank_id"/>
+                            <field name="lecturer_type_id"/>
+                        </group>
+                        <group string="Thông tin cá nhân bổ sung">
+                            <field name="alias_name"/>
+                            <field name="native_place"/>
+                            <field name="ethnicity_id"/>
+                            <field name="religion_id"/>
+                            <field name="contact_address"/>
+                            <field name="tax_code"/>
+                        </group>
+                        <group string="Sức khỏe (nhạy cảm)">
+                            <field name="height"/>
+                            <field name="weight"/>
+                            <field name="health_status"/>
+                            <field name="blood_group"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_profile_list" model="ir.ui.view">
+        <field name="name">hr.employee.list.edu_hr</field>
+        <field name="model">hr.employee</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+        <field name="arch" type="xml">
+            <list decoration-muted="not active">
+                <field name="staff_code"/>
+                <field name="name"/>
+                <field name="work_email"/>
+                <field name="department_id"/>
+                <field name="faculty_id"/>
+                <field name="staff_role"/>
+                <field name="work_status"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_employee_profile_search" model="ir.ui.view">
+        <field name="name">hr.employee.search.edu_hr</field>
+        <field name="model">hr.employee</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Mã, tên hoặc email"
+                       filter_domain="['|', '|', '|', ('name', 'ilike', self), ('staff_code', 'ilike', self), ('civil_servant_no', 'ilike', self), ('work_email', 'ilike', self)]"/>
+                <field name="department_id"/>
+                <field name="faculty_id"/>
+                <separator/>
+                <filter name="lecturer" string="Giảng viên" domain="[('is_lecturer', '=', True)]"/>
+                <filter name="staff" string="Chuyên viên" domain="[('is_staff', '=', True)]"/>
+                <filter name="both" string="Cả hai" domain="[('is_lecturer', '=', True), ('is_staff', '=', True)]"/>
+                <separator/>
+                <filter name="st_active" string="Đang công tác" domain="[('work_status', '=', 'active'), ('active', '=', True)]"/>
+                <filter name="st_leave" string="Tạm nghỉ" domain="[('work_status', '=', 'on_leave')]"/>
+                <filter name="st_resigned" string="Đã nghỉ việc" domain="[('work_status', '=', 'resigned'), ('active', 'in', [True, False])]"/>
+                <filter name="st_retired" string="Đã nghỉ hưu" domain="[('work_status', '=', 'retired'), ('active', 'in', [True, False])]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="no_code" string="Chưa có mã nhân sự" domain="[('staff_code', '=', False)]"/>
+                <group>
+                    <filter name="group_dept" string="Đơn vị" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_faculty" string="Khoa/Viện" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_role" string="Loại nhân sự" context="{'group_by': 'staff_role'}"/>
+                    <filter name="group_status" string="Trạng thái công tác" context="{'group_by': 'work_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_employee_profiles" model="ir.actions.act_window">
+        <field name="name">Hồ sơ nhân sự</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_employee_profile_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_employee_profile_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr.view_employee_form')})]"/>
+    </record>
+</odoo>
