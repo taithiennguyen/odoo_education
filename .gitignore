@@ -30,6 +30,3 @@ system_access_check.txt
 # Cau hinh VS Code
 .vscode/
 
-# Ma nguon ben thu ba
-/odoo19/
-/openeducat19/
