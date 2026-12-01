@@ -5,6 +5,7 @@ filestore/
 sessions/
 *.dump
 *.sql
+!/odoo19/odoo/addons/**/*.sql
 *.zip
 
 # Cau hinh va thong tin bi mat
@@ -29,4 +30,3 @@ system_access_check.txt
 
 # Cau hinh VS Code
 .vscode/
-
