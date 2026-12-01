@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_edu_hr_dept_map_tree" model="ir.ui.view">
+        <field name="name">edu.hr.dept.map.tree</field>
+        <field name="model">edu.hr.dept.map</field>
+        <field name="arch" type="xml">
+            <list string="Ánh xạ đơn vị">
+                <field name="hr_department_id"/>
+                <field name="op_department_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_edu_hr_dept_map_form" model="ir.ui.view">
+        <field name="name">edu.hr.dept.map.form</field>
+        <field name="model">edu.hr.dept.map</field>
+        <field name="arch" type="xml">
+            <form string="Ánh xạ đơn vị">
+                <sheet>
+                    <group>
+                        <field name="hr_department_id"/>
+                        <field name="op_department_id"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_edu_hr_dept_map" model="ir.actions.act_window">
+        <field name="name">Ánh xạ đơn vị edu_hr ↔ OpenEduCat</field>
+        <field name="res_model">edu.hr.dept.map</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_edu_hr_dept_map_wizard_form" model="ir.ui.view">
+        <field name="name">edu.hr.dept.map.wizard.form</field>
+        <field name="model">edu.hr.dept.map.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Đề xuất ánh xạ theo mã">
+                <header>
+                    <button name="action_apply" string="Lưu ánh xạ đã chọn" type="object"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Đề xuất tạo khi mã <b>op.department.code</b> khớp <b>unit_code</b> của edu_hr.
+                        Bạn chọn từng dòng rồi bấm <b>Lưu</b>.</div>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="apply"/>
+                            <field name="hr_department_id"/>
+                            <field name="op_department_id"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_edu_hr_dept_map_wizard" model="ir.actions.act_window">
+        <field name="name">Đề xuất ánh xạ đơn vị theo mã</field>
+        <field name="res_model">edu.hr.dept.map.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_edu_hr_oe_map" name="Ánh xạ đơn vị OpenEduCat"
+              parent="edu_hr.menu_edu_hr_root" sequence="22"
+              action="action_edu_hr_dept_map"/>
+    <menuitem id="menu_edu_hr_oe_suggest" name="Đề xuất ánh xạ theo mã"
+              parent="edu_hr.menu_edu_hr_root" sequence="23"
+              action="action_edu_hr_dept_map_wizard"/>
+</odoo>

@@ -1,20 +1,14 @@
 # -*- coding: utf-8 -*-
 """Wizard cấp/liên kết tài khoản cho nhân sự."""
-import secrets
-import string
+from markupsafe import Markup
+from psycopg2.errors import UniqueViolation
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, Command
 from odoo.exceptions import AccessError, UserError
 
-ALLOWED_GROUPS = {
-    'edu_hr.group_edu_hr_lecturer',
-    'edu_hr.group_edu_hr_staff',
-}
+from ..models.status_log import WORK_STATUS
 
-
-def _random_password(length=20):
-    alphabet = string.ascii_letters + string.digits + '!@#$%'
-    return ''.join(secrets.choice(alphabet) for _ in range(length))
+INELIGIBLE_STATUSES = ('resigned', 'retired', 'on_leave')
 
 
 class GrantUserLine(models.TransientModel):
@@ -36,32 +30,37 @@ class GrantUserLine(models.TransientModel):
     status = fields.Char('Trạng thái hiện tại', compute='_compute_status')
     result = fields.Char('Kết quả', readonly=True)
 
-    @api.depends('employee_id')
+    @api.depends('employee_id.user_id', 'employee_id.active', 'employee_id.work_status')
     def _compute_status(self):
         for line in self:
-            emp = line.employee_id.sudo()
+            emp = line.employee_id
             if emp.user_id:
                 line.status = 'Đã có: %s' % emp.user_id.login
-            elif emp.work_status in ('terminated', 'retired'):
-                line.status = 'Không được cấp (đã nghỉ)'
-            elif emp.work_status == 'on_leave':
-                line.status = 'Không được cấp (tạm nghỉ)'
+            elif emp.work_status in INELIGIBLE_STATUSES:
+                line.status = _('Không được cấp (%s)', dict(WORK_STATUS)[emp.work_status])
+            elif not emp.active:
+                line.status = _('Không được cấp (hồ sơ đã lưu trữ)')
             else:
                 line.status = 'Chưa có tài khoản'
 
     def _can_grant(self):
-        """Kiểm tra nhân sự có được phép cấp tài khoản không."""
+        """Kiểm tra lại hồ sơ tại thời điểm tạo hoặc liên kết."""
         self.ensure_one()
-        emp = self.employee_id.sudo()
+        emp = self.employee_id
+        emp.check_access('write')
+        emp.lock_for_update()
         if emp.user_id:
             raise UserError(_('Nhân sự %s đã có tài khoản: %s.', emp.name, emp.user_id.login))
-        if emp.work_status in ('terminated', 'retired', 'on_leave'):
-            status_label = dict(emp._fields['work_status'].selection).get(emp.work_status, emp.work_status)
+        if emp.work_status in INELIGIBLE_STATUSES:
             raise UserError(_(
                 'Không thể cấp tài khoản cho nhân sự %s vì trạng thái: %s.',
-                emp.name, status_label))
-        if not emp.work_email:
+                emp.name, dict(WORK_STATUS)[emp.work_status]))
+        if not emp.active or not emp.staff_code:
+            raise UserError(_('Chỉ cấp tài khoản cho hồ sơ đang sử dụng và có mã nhân sự.'))
+        email = (emp.work_email or '').strip().lower()
+        if not email:
             raise UserError(_('Nhân sự %s chưa có email công việc.', emp.name))
+        return email
 
 
 class GrantUserWizard(models.TransientModel):
@@ -86,20 +85,16 @@ class GrantUserWizard(models.TransientModel):
         """Tạo lines từ danh sách nhân sự đã chọn."""
         self._check_manager()
         self.ensure_one()
+        self.check_access('write')
         if not self.employee_ids:
             raise UserError(_('Vui lòng chọn ít nhất một nhân sự.'))
-        lines = []
-        for emp in self.employee_ids.sudo():
-            status = emp.work_status
-            if status in ('terminated', 'retired', 'on_leave'):
-                action = 'skip'
-            elif emp.user_id:
-                action = 'skip'
-            else:
-                action = 'create'
-            lines.append((0, 0, {
+        self.employee_ids.check_access('read')
+        lines = [Command.clear()]
+        for emp in self.employee_ids:
+            skip = emp.user_id or not emp.active or emp.work_status in INELIGIBLE_STATUSES
+            lines.append(Command.create({
                 'employee_id': emp.id,
-                'action': action,
+                'action': 'skip' if skip else 'create',
             }))
         self.line_ids = lines
         return {'type': 'ir.actions.act_window', 'res_model': self._name,
@@ -109,97 +104,122 @@ class GrantUserWizard(models.TransientModel):
         """Thực thi cấp tài khoản cho các dòng được chọn."""
         self._check_manager()
         self.ensure_one()
+        self.check_access('write')
         created, linked, skipped, failed = [], [], [], []
 
         for line in self.line_ids:
-            if line.action == 'skip':
-                skipped.append(line.employee_id.name)
-                line.result = 'Bỏ qua'
-                continue
-
-            emp_sudo = line.employee_id.sudo()
+            emp = line.employee_id
             try:
                 with self.env.cr.savepoint():
+                    if emp not in self.employee_ids:
+                        raise UserError(_('Hồ sơ không có trong danh sách nhân sự đã chọn.'))
+                    if line.action == 'skip':
+                        skipped.append(emp.name)
+                        line.result = _('Bỏ qua')
+                        continue
+                    email = line._can_grant()
+                    matches = self._users_by_email(email)
                     if line.action == 'link':
-                        self._link_user(emp_sudo, line.link_user_id.sudo())
-                        linked.append(emp_sudo.name)
-                        line.result = 'Liên kết → %s' % line.link_user_id.login
+                        user = self._link_user(
+                            emp, line.link_user_id.with_context({}).sudo(), email, matches,
+                        )
+                        line.result = _('Liên kết → %s', user.login)
                     else:
-                        new_user = self._create_user(emp_sudo)
-                        created.append('%s (%s)' % (emp_sudo.name, new_user.login))
-                        line.result = 'Tạo → %s' % new_user.login
-            except Exception as exc:  # noqa: BLE001
-                failed.append('%s: %s' % (emp_sudo.name, exc))
-                line.result = 'Lỗi: %s' % str(exc)[:60]
+                        if matches:
+                            raise UserError(_('Email công việc đã được dùng cho một tài khoản Odoo.'))
+                        user = self._create_user(emp, email)
+                        line.result = _('Tạo → %s (%s)', user.login, self._queue_invitation(user))
+            except (UserError, UniqueViolation) as exc:
+                message = (str(exc) if isinstance(exc, UserError)
+                           else _('Tài khoản hoặc liên kết đã tồn tại.'))
+                line.result = _('Lỗi: %s', message)
+                failed.append(line.result)
+            else:
+                if line.action == 'link':
+                    linked.append(line.result)
+                else:
+                    created.append(line.result)
 
-        summary = '<ul>'
-        if created:
-            summary += '<li><b>Tạo mới (%d):</b> %s</li>' % (len(created), ', '.join(created))
-        if linked:
-            summary += '<li><b>Liên kết (%d):</b> %s</li>' % (len(linked), ', '.join(linked))
-        if skipped:
-            summary += '<li><b>Bỏ qua (%d):</b> %s</li>' % (len(skipped), ', '.join(skipped))
-        if failed:
-            summary += '<li><b>Lỗi (%d):</b> %s</li>' % (len(failed), ', '.join(failed))
-        summary += '</ul>'
-        self.result_summary = summary
+        sections = [
+            Markup('<li><b>%s (%d):</b> %s</li>') % (label, len(items), ', '.join(items))
+            for label, items in (
+                (_('Tạo mới'), created), (_('Liên kết'), linked),
+                (_('Bỏ qua'), skipped), (_('Lỗi'), failed),
+            ) if items
+        ]
+        self.result_summary = Markup('<ul>%s</ul>') % Markup('').join(sections)
         self.state = 'done'
         return {'type': 'ir.actions.act_window', 'res_model': self._name,
                 'res_id': self.id, 'view_mode': 'form', 'target': 'new'}
 
-    def _build_groups(self, emp):
-        """Tạo danh sách group_ids theo loại nhân sự, chỉ từ whitelist."""
+    def _employee_groups(self, emp):
+        """Chỉ trả về hai nhóm nghiệp vụ mà wizard được cấp."""
         groups = []
-        base_user = self.env.ref('base.group_user')
-        groups.append(base_user.id)
         if emp.is_lecturer:
             groups.append(self.env.ref('edu_hr.group_edu_hr_lecturer').id)
         if emp.is_staff:
             groups.append(self.env.ref('edu_hr.group_edu_hr_staff').id)
-        return [(6, 0, groups)]
+        return groups
 
-    def _create_user(self, emp):
+    def _users_by_email(self, email):
+        users = self.env['res.users'].sudo().with_context(active_test=False)
+        # =ilike phân biệt chuỗi đầy đủ, nhưng vẫn hiểu % và _ là ký tự đại diện.
+        pattern = email.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        return users.search(['|', ('login', '=ilike', pattern), ('email', '=ilike', pattern)])
+
+    def _create_user(self, emp, email):
         """Tạo tài khoản mới cho nhân sự, gán nhóm theo loại nhân sự."""
-        email = (emp.work_email or '').strip().lower()
-        if not email:
-            raise UserError(_('Nhân sự %s chưa có email công việc.', emp.name))
-        if emp.work_status in ('terminated', 'retired', 'on_leave'):
-            raise UserError(_('Không cấp tài khoản cho nhân sự đã nghỉ/tạm nghỉ.'))
-
-        # Kiểm tra login trùng
-        existing = self.env['res.users'].with_context(active_test=False).sudo().search(
-            [('login', '=', email)], limit=1)
-        if existing:
-            raise UserError(_('Email %s đã là tên đăng nhập của tài khoản "%s".', email, existing.name))
-
-        new_user = self.env['res.users'].with_context(no_reset_password=True).sudo().create({
+        users = self.env['res.users'].with_context({}).sudo()
+        partner = emp.work_contact_id
+        if partner:
+            partner.lock_for_update()
+            if users.with_context(active_test=False).search_count([
+                ('partner_id', '=', partner.id),
+            ], limit=1):
+                raise UserError(_('Liên hệ công việc đã thuộc một tài khoản Odoo.'))
+        groups = [self.env.ref('base.group_user').id, *self._employee_groups(emp)]
+        new_user = users.with_context(no_reset_password=True).create({
             'name': emp.name,
             'login': email,
             'email': email,
-            'partner_id': emp.work_contact_id.id if emp.work_contact_id else False,
-            'group_ids': self._build_groups(emp),
+            'partner_id': partner.id,
+            'company_id': emp.company_id.id,
+            'company_ids': [Command.set(emp.company_id.ids)],
+            'group_ids': [Command.set(groups)],
         })
-        # Liên kết employee ↔ user
         emp.write({'user_id': new_user.id})
-        # Gửi email mời đặt mật khẩu (không bắt lỗi nếu SMTP chưa cấu hình)
-        try:
-            new_user.with_context(create_user=True).sudo().action_reset_password()
-        except Exception:  # noqa: BLE001
-            pass  # Log ở Đợt sau khi cấu hình SMTP
         return new_user
 
-    def _link_user(self, emp, user):
+    def _queue_invitation(self, user):
+        """Đưa thư mời vào hàng đợi cùng giao dịch tạo tài khoản."""
+        try:
+            with self.env.cr.savepoint():
+                user.partner_id.signup_prepare()
+                template = user.env.ref('auth_signup.set_password_email')
+                mail_id = template.send_mail(user.id, force_send=False, email_values={
+                    'email_to': user.email, 'email_cc': False, 'recipient_ids': [],
+                })
+                if not mail_id:
+                    raise UserError(_('Không tạo được email mời.'))
+        except (UserError, ValueError):
+            return _('chưa xếp được thư mời')
+        return _('đã xếp thư mời')
+
+    def _link_user(self, emp, user, email, matches):
         """Liên kết nhân sự với tài khoản có sẵn sau khi xác nhận thủ công."""
         if not user:
             raise UserError(_('Vui lòng chọn tài khoản cần liên kết.'))
-        if user.employee_ids:
-            raise UserError(_(
-                'Tài khoản %s đã liên kết với nhân sự khác.', user.login))
-        # Chỉ cập nhật nhóm quyền theo whitelist, không đụng nhóm khác
-        current_groups = set(user.group_ids.ids)
-        if emp.is_lecturer:
-            current_groups.add(self.env.ref('edu_hr.group_edu_hr_lecturer').id)
-        if emp.is_staff:
-            current_groups.add(self.env.ref('edu_hr.group_edu_hr_staff').id)
-        user.write({'group_ids': [(6, 0, list(current_groups))]})
+        user.lock_for_update()
+        if not user.active or not user._is_internal() or user._is_admin():
+            raise UserError(_('Chỉ liên kết tài khoản nội bộ đang hoạt động và không có quyền quản trị.'))
+        if emp.company_id not in user.company_ids:
+            raise UserError(_('Tài khoản không có quyền truy cập công ty của hồ sơ.'))
+        if matches != user or (user.email or '').strip().lower() != email:
+            raise UserError(_('Email công việc phải khớp duy nhất với tài khoản đã chọn.'))
+        if self.env['hr.employee'].sudo().with_context(active_test=False).search_count([
+            ('user_id', '=', user.id),
+        ], limit=1):
+            raise UserError(_('Tài khoản đã liên kết với nhân sự khác.'))
+        user.write({'group_ids': [Command.link(group_id) for group_id in self._employee_groups(emp)]})
         emp.write({'user_id': user.id})
+        return user

@@ -1,15 +1,19 @@
 import re
+from contextvars import ContextVar
 
 from odoo import _, api, fields, models, tools
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .status_log import WORK_STATUS
+from .status_log import DEPARTURE_STATUS, WORK_STATUS
 
 HR_GROUP = 'hr.group_hr_user'
+EDU_HR_MANAGER = 'edu_hr.group_edu_hr_manager'
+DEPARTURE_STATES = frozenset(status for status, _label in DEPARTURE_STATUS)
+_CONFIRMED_DEPARTURE = ContextVar('edu_hr_confirmed_departure', default=None)
 
 # Các trường được ghi vào nhật ký thay đổi (người sửa, thời điểm, trước/sau).
 AUDIT_FIELDS = [
-    'name', 'work_email', 'staff_code', 'civil_servant_no', 'is_lecturer', 'is_staff',
+    'name', 'work_email', 'work_phone', 'staff_code', 'civil_servant_no', 'is_lecturer', 'is_staff',
     'department_id', 'job_id', 'job_title', 'position_title', 'degree_id', 'academic_rank_id',
     'lecturer_type_id', 'alias_name', 'sex', 'birthday', 'place_of_birth', 'native_place',
     'identification_id', 'ethnicity_id', 'religion_id', 'private_phone', 'private_street',
@@ -65,7 +69,11 @@ class HrEmployee(models.Model):
     work_status = fields.Selection(
         WORK_STATUS, 'Trạng thái công tác', default='active', required=True, index=True,
         groups=HR_GROUP)
-    work_status_date = fields.Date('Ngày hiệu lực trạng thái', groups=HR_GROUP)
+    work_status_date = fields.Date(
+        'Ngày hiệu lực trạng thái', groups=HR_GROUP,
+        help='Khi Admin lưu trạng thái nghỉ việc hoặc nghỉ hưu, quyết định xuất hiện trong danh sách. '
+             'Ngày hiệu lực trong tương lai tạo quyết định Chờ hiệu lực.',
+    )
     work_status_reason = fields.Char('Lý do trạng thái', groups=HR_GROUP)
 
     _staff_code_uniq = models.Constraint(
@@ -120,7 +128,7 @@ class HrEmployee(models.Model):
     def _check_work_status(self):
         today = fields.Date.context_today(self)
         for rec in self.sudo().filtered('staff_code'):
-            if rec.work_status in ('resigned', 'retired'):
+            if rec.work_status in DEPARTURE_STATES:
                 if not rec.work_status_date:
                     raise ValidationError(_(
                         'Nhân sự %s: trạng thái "%s" bắt buộc có ngày hiệu lực.',
@@ -129,10 +137,18 @@ class HrEmployee(models.Model):
                     raise ValidationError(_(
                         'Nhân sự %s: trạng thái "%s" bắt buộc có lý do.',
                         rec.staff_code, dict(WORK_STATUS)[rec.work_status]))
-            if rec.work_status != 'active' and rec.work_status_date and rec.work_status_date > today:
+            if rec.work_status in DEPARTURE_STATES and rec.work_status_date > today:
+                raise ValidationError(_('Dùng Quyết định nghỉ việc và nghỉ hưu để đặt ngày hiệu lực trong tương lai.'))
+            if rec.work_status == 'on_leave' and rec.work_status_date and rec.work_status_date > today:
                 raise ValidationError(_(
                     'Nhân sự %s: ngày hiệu lực trạng thái nằm trong tương lai, '
                     'chưa được hỗ trợ ở phiên bản này.', rec.staff_code))
+
+    @api.onchange('work_status')
+    def _onchange_edu_departure_status(self):
+        if self.work_status in DEPARTURE_STATES and self.work_status != self._origin.work_status:
+            self.work_status_date = self.env['edu.hr.departure']._today()
+            self.work_status_reason = False
 
     # ------------------------------------------------------------------
     # Helpers
@@ -210,6 +226,30 @@ class HrEmployee(models.Model):
         if vals_list:
             self.env['edu.hr.audit.log'].sudo().create(vals_list)
 
+    @api.model
+    def _edu_own_profile(self):
+        """Hồ sơ cá nhân theo người đăng nhập và công ty hiện tại."""
+        user = self.env.user
+        if not user.has_groups(','.join((
+            EDU_HR_MANAGER, 'edu_hr.group_edu_hr_lecturer', 'edu_hr.group_edu_hr_staff',
+        ))):
+            raise AccessError(_('Bạn không có quyền truy cập Trang cá nhân.'))
+        employee = user.employee_id
+        if not employee or not employee.sudo().active:
+            raise AccessError(_('Tài khoản của bạn chưa được liên kết với hồ sơ nhân sự.'))
+        return employee
+
+    def _edu_check_private_profile_access(self):
+        if not self.env.user.has_group(EDU_HR_MANAGER):
+            raise AccessError(_('Chỉ người phụ trách nhân sự được xem dữ liệu này.'))
+        self.check_access('read')
+
+    def edu_hr_work_timeline(self):
+        """Timeline công tác của hồ sơ này (dùng trong báo cáo QWeb)."""
+        self.ensure_one()
+        self._edu_check_private_profile_access()
+        return self.env['edu.hr.work.timeline']._edu_timeline_for(self)
+
     # ------------------------------------------------------------------
     # ORM overrides
     # ------------------------------------------------------------------
@@ -221,14 +261,39 @@ class HrEmployee(models.Model):
         # Đọc trường edu_hr bằng sudo (không phụ thuộc quyền người gọi); ghi vẫn dùng quyền thật.
         managed = records.sudo().filtered('staff_code')
         if managed:
+            managed.filtered(lambda rec: rec.work_status in DEPARTURE_STATES)._edu_require_departure_decision()
             managed._edu_audit_log('create')
             pending = managed.filtered(lambda r: r.work_status != 'active')
             if pending:
                 records.browse(pending.ids)._edu_apply_work_status({i: 'active' for i in pending.ids})
         return records
 
+    def _edu_write_departure(self, decision, vals):
+        self.ensure_one()
+        # Keep other addons' write overrides and grant this exception only within this call.
+        approval = _CONFIRMED_DEPARTURE.set((self.env.cr, self.id, decision.id))
+        try:
+            return self.write(vals)
+        finally:
+            _CONFIRMED_DEPARTURE.reset(approval)
+
     def write(self, vals):
         vals = self._edu_clean_vals(dict(vals))
+        if vals.get('work_status') in DEPARTURE_STATES:
+            approval = _CONFIRMED_DEPARTURE.get() or (None, None, None)
+            changing = self.sudo().filtered(
+                lambda rec: (
+                    (rec.env.cr, rec.id) != approval[:2] and vals.get('staff_code', rec.staff_code)
+                    and rec.work_status != vals['work_status']
+                ),
+            )
+            if changing and self.env['edu.hr.departure']._can_confirm_departure():
+                employees = self.browse(changing.ids)
+                remaining = self - employees
+                if remaining:
+                    remaining.write(vals)
+                return employees._edu_confirm_profile_departure(vals)
+            changing._edu_require_departure_decision(vals.get('user_id'))
         audited = [f for f in vals if f in AUDIT_FIELDS]
         old_values = {}
         if audited and not self.env.context.get('edu_hr_skip_audit'):
@@ -258,6 +323,43 @@ class HrEmployee(models.Model):
     # ------------------------------------------------------------------
     # Trạng thái công tác
     # ------------------------------------------------------------------
+    def _edu_confirm_profile_departure(self, vals):
+        decisions = self.env['edu.hr.departure']
+        effective_date = vals.get('work_status_date', decisions._today())
+        reason = (vals.get('work_status_reason') or '').strip()
+        if not effective_date or not reason:
+            raise ValidationError(_('Cần nhập ngày hiệu lực và lý do nghỉ việc hoặc nghỉ hưu.'))
+        if 'active' in vals and any(employee.active != vals['active'] for employee in self):
+            raise ValidationError(_('Trạng thái lưu trữ được cập nhật khi quyết định tới ngày hiệu lực.'))
+        other_vals = {
+            field_name: value for field_name, value in vals.items()
+            if field_name not in ('work_status', 'work_status_date', 'work_status_reason')
+        }
+        self.check_access('write')
+        if other_vals:
+            self.write(other_vals)
+        for employee in self:
+            decisions.create({
+                'employee_id': employee.id,
+                'departure_type': vals['work_status'],
+                'effective_date': effective_date,
+                'reason': reason,
+            }).action_confirm()
+        return True
+
+    def _edu_require_departure_decision(self, assigned_user_id=False):
+        if self and (assigned_user_id or any(self.sudo().mapped('user_id'))):
+            raise UserError(_('Dùng Quyết định nghỉ việc và nghỉ hưu để cập nhật hồ sơ đã có tài khoản.'))
+
+    def action_edu_hr_departures(self):
+        self.ensure_one()
+        self.env['edu.hr.departure']._check_administrator()
+        self.check_access('read')
+        action = self.env['ir.actions.actions']._for_xml_id('edu_hr.action_edu_hr_departure')
+        action['domain'] = [('employee_id', '=', self.id)]
+        action['context'] = {'default_employee_id': self.id}
+        return action
+
     def _edu_apply_work_status(self, previous):
         """Ghi lịch sử trạng thái; nghỉ việc/hưu thì lưu trữ hồ sơ (giữ để tra cứu)."""
         for rec in self:
@@ -266,7 +368,7 @@ class HrEmployee(models.Model):
             new = data.work_status
             if old == new:
                 continue
-            self.env['edu.hr.status.log'].sudo().create({
+            log = self.env['edu.hr.status.log'].sudo().create({
                 'employee_id': rec.id,
                 'staff_code': data.staff_code,
                 'status_from': old,
@@ -275,7 +377,13 @@ class HrEmployee(models.Model):
                 'reason': data.work_status_reason,
                 'user_id': self.env.user.id,
             })
-            if new in ('resigned', 'retired'):
+            if new in DEPARTURE_STATES:
+                decisions = self.env['edu.hr.departure'].sudo().with_context({})
+                approval = _CONFIRMED_DEPARTURE.get() or (None, None, None)
+                if (self.env.cr, rec.id) == approval[:2]:
+                    decisions.browse(approval[2])._link_status_log(log)
+                elif data.staff_code:
+                    decisions._record_applied_status(log)
                 xmlid = 'hr.departure_resigned' if new == 'resigned' else 'hr.departure_retired'
                 reason = self.env.ref(xmlid, raise_if_not_found=False)
                 dep_vals = {
@@ -287,5 +395,5 @@ class HrEmployee(models.Model):
                 rec.with_context(edu_hr_skip_audit=True).write(dep_vals)
                 if rec.active:
                     rec.with_context(no_wizard=True).action_archive()
-            elif old in ('resigned', 'retired') and not rec.active:
+            elif old in DEPARTURE_STATES and not rec.active:
                 rec.action_unarchive()

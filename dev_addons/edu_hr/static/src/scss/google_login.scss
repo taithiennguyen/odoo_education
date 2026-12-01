@@ -1,0 +1,156 @@
+.edu-hr-google-page {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    button {
+        font-family: inherit;
+    }
+}
+
+.edu-hr-google {
+    --edu-login-navy: #0b2a5b;
+    --edu-login-blue: #185ba1;
+    --edu-login-ink: #172d48;
+    --edu-login-muted: #465c77;
+
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: #f2f6fb;
+    color: var(--edu-login-ink);
+}
+
+.edu-hr-google-shell {
+    display: grid;
+    width: 100%;
+    max-width: 57rem;
+    overflow: hidden;
+    border: 1px solid #d5e1ee;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 16px 56px rgba(11, 42, 91, .12);
+}
+
+.edu-hr-google-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    gap: .75rem;
+    padding: clamp(1.5rem, 5vw, 3.75rem);
+    background: linear-gradient(145deg, #0b2a5b, #124b8c);
+    color: #fff;
+}
+
+.edu-hr-google-mark {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: .055em;
+}
+
+.edu-hr-google-university {
+    max-width: 20rem;
+    margin: 0;
+    color: #eef6ff;
+    font-size: clamp(.9375rem, 2vw, 1.125rem);
+    line-height: 1.45;
+}
+
+.edu-hr-google-card {
+    min-width: 0;
+    padding: clamp(1.5rem, 5vw, 3.75rem);
+}
+
+.edu-hr-google-card h1 {
+    margin: 0 0 .875rem;
+    color: var(--edu-login-navy);
+    font-size: clamp(1.65rem, 4vw, 2.25rem);
+    line-height: 1.16;
+    font-weight: 700;
+}
+
+.edu-hr-google-help {
+    margin-bottom: 1.5rem;
+    color: var(--edu-login-muted);
+    line-height: 1.65;
+}
+
+.edu-hr-google-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .625rem .75rem;
+    border: 1px solid #747775;
+    border-radius: .5rem;
+    background: #fff;
+    color: #1f1f1f;
+    font-size: .9375rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+
+    img {
+        flex: none;
+        object-fit: contain;
+    }
+
+    &:hover:not(:disabled) {
+        background: #f7faff;
+        color: #1f1f1f;
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: .64;
+    }
+}
+
+.edu-hr-google-notice {
+    margin: .75rem 0;
+    color: var(--edu-login-muted);
+
+    &[role="alert"] {
+        padding: .75rem;
+        border: 1px solid #edc4c4;
+        border-radius: .5rem;
+        background: #fff4f4;
+        color: #8b2323;
+    }
+}
+
+.edu-hr-google-admin {
+    margin-top: 1.625rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid #dce5ef;
+
+    a {
+        color: var(--edu-login-blue);
+        font-size: .875rem;
+        font-weight: 600;
+        text-underline-offset: .18em;
+    }
+}
+
+.edu-hr-google a:focus-visible {
+    outline: 2px solid var(--edu-login-blue);
+    outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+    .edu-hr-google-shell {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+}

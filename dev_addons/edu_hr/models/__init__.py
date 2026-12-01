@@ -3,5 +3,15 @@ from . import hr_department
 from . import status_log
 from . import audit_log
 from . import hr_employee
+from . import departure
+from . import process
+from . import concurrent
+from . import transfer
+from . import work_timeline
+from . import report_service
 from . import personal_view
 from . import res_users
+from . import scope_grant
+from . import scoped_profile
+from . import organization_chart
+from . import ir_http

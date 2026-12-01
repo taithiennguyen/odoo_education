@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Danh sách nhân sự ============ -->
+    <template id="report_staff_list">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 class="text-center mb-1">DANH SÁCH NHÂN SỰ</h2>
+                    <p class="text-center text-muted mb-3">
+                        In ngày <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>
+                    </p>
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:5%">STT</th>
+                                <th style="width:10%">Mã NS</th>
+                                <th>Họ và tên</th>
+                                <th>Đơn vị</th>
+                                <th>Khoa/Viện</th>
+                                <th>Loại nhân sự</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="role_labels"
+                               t-value="{'lecturer': 'Giảng viên', 'staff': 'Chuyên viên', 'both': 'Cả hai'}"/>
+                            <t t-set="status_labels"
+                               t-value="{'active': 'Đang công tác', 'on_leave': 'Tạm nghỉ',
+                                         'resigned': 'Đã nghỉ việc', 'retired': 'Đã nghỉ hưu'}"/>
+                            <t t-set="idx" t-value="0"/>
+                            <t t-foreach="docs" t-as="employee">
+                                <t t-set="idx" t-value="idx + 1"/>
+                                <tr>
+                                    <td class="text-center"><t t-out="idx"/></td>
+                                    <td><t t-out="employee.staff_code or ''"/></td>
+                                    <td><t t-out="employee.name"/></td>
+                                    <td><t t-out="employee.department_id.name or ''"/></td>
+                                    <td><t t-out="employee.faculty_id.name or ''"/></td>
+                                    <td><t t-out="role_labels.get(employee.staff_role, '')"/></td>
+                                    <td><t t-out="status_labels.get(employee.work_status, '')"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted small">Tổng số: <t t-out="len(docs)"/> hồ sơ.</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Sơ yếu lý lịch ============ -->
+    <template id="report_resume">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 class="text-center mb-3">SƠ YẾU LÝ LỊCH NHÂN SỰ</h2>
+                    <t t-foreach="docs" t-as="employee">
+                        <div style="page-break-inside: avoid;">
+                            <h4 class="mb-2">I. Thông tin định danh</h4>
+                            <table class="table table-sm table-bordered">
+                                <tr><td style="width:35%">Mã nhân sự</td>
+                                    <td><t t-out="employee.staff_code or ''"/></td></tr>
+                                <tr><td>Số hiệu công chức</td>
+                                    <td><t t-out="employee.civil_servant_no or ''"/></td></tr>
+                                <tr><td>Họ và tên</td>
+                                    <td><t t-out="employee.name"/></td></tr>
+                                <tr><td>Tên gọi khác</td>
+                                    <td><t t-out="employee.alias_name or ''"/></td></tr>
+                                <tr><td>Giới tính</td>
+                                    <td><t t-out="dict(employee.current_version_id._fields['sex']
+                                        ._description_selection(employee.env)).get(
+                                        employee.current_version_id.sex, '')"/></td></tr>
+                                <tr><td>Ngày sinh</td>
+                                    <td><t t-out="employee.birthday and
+                                        employee.birthday.strftime('%d/%m/%Y') or ''"/></td></tr>
+                                <tr><td>Nơi sinh</td>
+                                    <td><t t-out="employee.place_of_birth or ''"/></td></tr>
+                                <tr><td>Quê quán</td>
+                                    <td><t t-out="employee.native_place or ''"/></td></tr>
+                                <tr><td>Dân tộc</td>
+                                    <td><t t-out="employee.ethnicity_id.name or ''"/></td></tr>
+                                <tr><td>Tôn giáo</td>
+                                    <td><t t-out="employee.religion_id.name or ''"/></td></tr>
+                                <tr><td>CCCD/CMT</td>
+                                    <td><t t-out="employee.current_version_id.identification_id or ''"/></td></tr>
+                                <tr><td>Địa chỉ liên lạc</td>
+                                    <td><t t-out="employee.contact_address or ''"/></td></tr>
+                                <tr><td>Điện thoại</td>
+                                    <td><t t-out="employee.mobile_phone or employee.work_phone or ''"/></td></tr>
+                                <tr><td>Email</td>
+                                    <td><t t-out="employee.work_email or ''"/></td></tr>
+                            </table>
+
+                            <h4 class="mb-2 mt-3">II. Công tác hiện tại</h4>
+                            <table class="table table-sm table-bordered">
+                                <tr><td style="width:35%">Đơn vị</td>
+                                    <td><t t-out="employee.department_id.name or ''"/></td></tr>
+                                <tr><td>Khoa/Viện</td>
+                                    <td><t t-out="employee.faculty_id.name or ''"/></td></tr>
+                                <tr><td>Chức danh</td>
+                                    <td><t t-out="employee.current_version_id.job_id.name or ''"/></td></tr>
+                                <tr><td>Chức vụ</td>
+                                    <td><t t-out="employee.position_title or ''"/></td></tr>
+                                <tr><td>Học vị / Học hàm</td>
+                                    <td><t t-out="employee.degree_id.name or ''"/>
+                                        <t t-if="employee.academic_rank_id">
+                                            / <t t-out="employee.academic_rank_id.name"/>
+                                        </t></td></tr>
+                                <tr><td>Loại nhân sự</td>
+                                    <td><t t-out="{'lecturer': 'Giảng viên', 'staff': 'Chuyên viên',
+                                        'both': 'Cả hai'}.get(employee.staff_role, '')"/></td></tr>
+                                <tr><td>Trạng thái công tác</td>
+                                    <td><t t-out="{'active': 'Đang công tác',
+                                        'on_leave': 'Tạm nghỉ', 'resigned': 'Đã nghỉ việc',
+                                        'retired': 'Đã nghỉ hưu'}.get(employee.work_status, '')"/></td></tr>
+                            </table>
+
+                            <h4 class="mb-2 mt-3">III. Quá trình công tác</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr><th>Từ ngày</th><th>Đến ngày</th>
+                                        <th>Đơn vị / Nội dung</th><th>Loại</th></tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="work_timeline" t-value="employee.edu_hr_work_timeline()"/>
+                                    <t t-foreach="work_timeline" t-as="row">
+                                        <tr>
+                                            <td><t t-out="row['date_from'] or '—'"/></td>
+                                            <td><t t-out="row['date_to'] or 'nay'"/></td>
+                                            <td><t t-out="(row['department'] + ' – ' if row['department'] else '')
+                                                + (row['job'] or '')"/></td>
+                                            <td><t t-out="row['label']"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not work_timeline">
+                                        <td colspan="4" class="text-muted text-center">
+                                            Chưa có dữ liệu quá trình công tác.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="small text-muted mt-3">
+                                Ghi chú: các mục "Quan hệ gia đình", "Đào tạo chi tiết",
+                                "Khen thưởng – Kỷ luật" theo mẫu ghi chú chưa được thống nhất (O1),
+                                sẽ bổ sung sau khi có danh sách trường.
+                            </p>
+                            <div t-if="not employee_last" style="page-break-after: always;"/>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

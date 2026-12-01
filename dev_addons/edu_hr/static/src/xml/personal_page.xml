@@ -39,10 +39,6 @@
                             </button>
                         </t>
                     </div>
-                    <button type="button" class="btn btn-sm o_eduhr_btn_primary"
-                            t-on-click="() => this.onChangePassword()">
-                        <i class="fa fa-key me-1"/>Đổi mật khẩu
-                    </button>
                 </div>
             </div>
 
@@ -120,11 +116,73 @@
 
                     <!-- Tab Quá trình -->
                     <t t-elif="state.tab === 'history'">
-                        <div class="alert alert-info" role="alert">
-                            <strong>Thông tin về quá trình (công tác, đào tạo, bổ nhiệm,
-                                khen thưởng, kỷ luật…) đang được xây dựng.</strong>
-                            <p class="mb-0">Trang này sẽ hiển thị 8 nhóm quá trình sau khi hoàn thành Đợt 3.</p>
+                        <!-- Quá trình công tác: dựng từ hr.version + kiêm nhiệm + nhập tay -->
+                        <div class="o_eduhr_card mb-3">
+                            <div class="o_eduhr_card-title">Quá trình công tác</div>
+                            <table class="table table-sm mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Giai đoạn</th>
+                                        <th>Từ ngày</th>
+                                        <th>Đến ngày</th>
+                                        <th>Đơn vị</th>
+                                        <th>Chức danh / Nội dung</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="data.work_timeline" t-as="row" t-key="row_index">
+                                        <tr>
+                                            <td>
+                                                <span t-att-class="'badge ' + (row.type === 'main'
+                                                        ? 'text-bg-primary'
+                                                        : (row.type === 'concurrent'
+                                                            ? 'text-bg-info' : 'text-bg-secondary'))">
+                                                    <t t-out="row.label"/>
+                                                </span>
+                                            </td>
+                                            <td><t t-out="row.date_from or '—'"/></td>
+                                            <td><t t-out="row.date_to or 'nay'"/></td>
+                                            <td><t t-out="row.department or '—'"/></td>
+                                            <td><t t-out="row.job or '—'"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="!data.work_timeline.length">
+                                        <td colspan="5" class="text-muted text-center">
+                                            Chưa có dữ liệu quá trình công tác.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
+
+                        <!-- 7 nhóm quá trình còn lại -->
+                        <t t-foreach="data.processes" t-as="proc" t-key="proc.title">
+                            <div class="o_eduhr_card mb-3">
+                                <div class="o_eduhr_card-title">
+                                    <t t-out="proc.title"/>
+                                    <span class="badge text-bg-light ms-2">
+                                        <t t-out="proc.rows.length"/>
+                                    </span>
+                                </div>
+                                <table class="table table-sm mb-0 align-middle">
+                                    <tbody>
+                                        <t t-foreach="proc.rows" t-as="prow" t-key="prow_index">
+                                            <tr>
+                                                <td class="o_eduhr_label" style="width: 30%;">
+                                                    <t t-out="prow.period or '—'"/>
+                                                </td>
+                                                <td><t t-out="prow.content or '—'"/></td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!proc.rows.length">
+                                            <td class="text-muted text-center" colspan="2">
+                                                Chưa có dữ liệu.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
                     </t>
 
                     <!-- Tab Bảng lương -->

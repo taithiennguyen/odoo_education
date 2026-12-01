@@ -146,8 +146,11 @@ class TestEmployee(EduHrCase):
         self.assertEqual(self.env['edu.hr.audit.log'].search_count([('employee_id', '=', emp.id)]), before)
 
     def test_next_staff_code(self):
-        self.assertEqual(self.env['hr.employee']._edu_next_staff_code(), '0001')
+        """Mã kế tiếp = số lớn nhất hiện có + 1 (không phụ thuộc DB trống hay có dữ liệu)."""
+        baseline = int(self.env['hr.employee']._edu_next_staff_code())
         self._create('0809')
-        self.assertEqual(self.env['hr.employee']._edu_next_staff_code(), '0810')
+        self.assertEqual(self.env['hr.employee']._edu_next_staff_code(), '%04d' % max(
+            baseline, 810))
         self._create('ABC')
-        self.assertEqual(self.env['hr.employee']._edu_next_staff_code(), '0810')
+        self.assertEqual(self.env['hr.employee']._edu_next_staff_code(), '%04d' % max(
+            baseline, 810))

@@ -13,3 +13,15 @@ access_edu_hr_import_line_manager,edu.hr.import.line manager,model_edu_hr_import
 access_edu_hr_grant_wizard_manager,edu.hr.grant.user.wizard manager,model_edu_hr_grant_user_wizard,group_edu_hr_manager,1,1,1,1
 access_edu_hr_grant_line_manager,edu.hr.grant.user.line manager,model_edu_hr_grant_user_line,group_edu_hr_manager,1,1,1,1
 access_edu_hr_personal_view_user,edu.hr.personal.view user,model_edu_hr_personal_view,base.group_user,1,1,1,1
+access_edu_hr_salary_history_manager,edu.hr.salary.history manager,model_edu_hr_salary_history,group_edu_hr_manager,1,1,1,1
+access_edu_hr_personal_history_manager,edu.hr.personal.history manager,model_edu_hr_personal_history,group_edu_hr_manager,1,1,1,1
+access_edu_hr_work_history_manager,edu.hr.work.history manager,model_edu_hr_work_history,group_edu_hr_manager,1,1,1,1
+access_edu_hr_training_manager,edu.hr.training manager,model_edu_hr_training,group_edu_hr_manager,1,1,1,1
+access_edu_hr_refresher_manager,edu.hr.refresher manager,model_edu_hr_refresher,group_edu_hr_manager,1,1,1,1
+access_edu_hr_appointment_manager,edu.hr.appointment manager,model_edu_hr_appointment,group_edu_hr_manager,1,1,1,1
+access_edu_hr_reward_manager,edu.hr.reward manager,model_edu_hr_reward,group_edu_hr_manager,1,1,1,1
+access_edu_hr_discipline_manager,edu.hr.discipline manager,model_edu_hr_discipline,group_edu_hr_manager,1,1,1,1
+access_edu_hr_concurrent_manager,edu.hr.concurrent.post manager,model_edu_hr_concurrent_post,group_edu_hr_manager,1,1,1,1
+access_edu_hr_transfer_manager,edu.hr.transfer manager,model_edu_hr_transfer,group_edu_hr_manager,1,1,1,1
+access_edu_hr_scope_grant_admin,edu.hr.scope.grant admin,model_edu_hr_scope_grant,base.group_system,1,1,1,1
+access_edu_hr_departure_admin,edu.hr.departure admin,model_edu_hr_departure,base.group_system,1,1,1,0

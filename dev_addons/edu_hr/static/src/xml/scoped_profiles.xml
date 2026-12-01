@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="edu_hr.ScopedProfiles">
+        <section class="o_action overflow-auto bg-light">
+            <div class="container-xl py-4">
+                <header t-if="state.workspace" class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                    <div>
+                        <p class="text-muted mb-1" t-esc="state.workspace.role"/>
+                        <h1 t-if="state.workspace.scope === 'school'" class="h2 mb-0">Dashboard nhân sự toàn trường</h1>
+                        <h1 t-else="" class="h2 mb-0">Quản lý <t t-esc="state.workspace.department"/></h1>
+                    </div>
+                    <div t-if="state.workspaces.length > 1">
+                        <label for="edu_hr_workspace" class="form-label">Vai trò đang sử dụng</label>
+                        <select id="edu_hr_workspace" class="form-select" t-on-change="changeWorkspace"
+                                t-att-disabled="state.busy">
+                            <option t-foreach="state.workspaces" t-as="workspace" t-key="workspace.id"
+                                    t-att-value="workspace.id" t-att-selected="workspace.id === state.workspace.id">
+                                <t t-esc="workspace.role"/><t t-if="workspace.department"> · <t t-esc="workspace.department"/></t>
+                            </option>
+                        </select>
+                    </div>
+                </header>
+
+                <p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+                <p t-if="state.message" class="alert alert-success" role="status" t-esc="state.message"/>
+                <section t-if="state.profile or state.creating" class="card p-3 p-md-4">
+                    <button type="button" class="btn btn-secondary align-self-start mb-3"
+                            t-on-click="back" t-att-disabled="state.busy">
+                        Quay lại danh sách
+                    </button>
+                    <h2 class="h4 mb-3" t-esc="state.creating ? 'Thêm nhân sự' : state.profile.name"/>
+                    <dl t-if="state.profile" class="row">
+                        <t t-if="!state.profile.editable_fields.includes('staff_code')">
+                            <dt class="col-sm-3">Mã nhân sự</dt>
+                            <dd class="col-sm-9" t-esc="state.profile.staff_code || '—'"/>
+                        </t>
+                        <dt class="col-sm-3">Đơn vị chính</dt>
+                        <dd class="col-sm-9" t-esc="state.profile.department || '—'"/>
+                        <t t-if="!state.profile.editable_fields.includes('work_email')">
+                            <dt class="col-sm-3">Email công việc</dt>
+                            <dd class="col-sm-9 text-break" t-esc="state.profile.work_email || '—'"/>
+                        </t>
+                    </dl>
+                    <form t-if="formFields.length" t-on-submit.prevent="save" class="row g-3">
+                        <div t-if="state.creating" class="col-12 col-md-6">
+                            <label for="edu_hr_create_department" class="form-label">Đơn vị công tác chính</label>
+                            <select id="edu_hr_create_department" class="form-select" t-model="state.departmentId"
+                                    t-att-disabled="state.busy" required="required">
+                                <option t-foreach="state.workspace.units" t-as="unit" t-key="unit.id"
+                                        t-att-value="unit.id" t-att-selected="state.departmentId === '' + unit.id"
+                                        t-esc="unit.name"/>
+                            </select>
+                        </div>
+                        <div t-foreach="formFields" t-as="field" t-key="field.name" class="col-12 col-md-6">
+                            <div t-if="field.type === 'checkbox'" class="form-check">
+                                <input type="checkbox" class="form-check-input" t-att-id="'edu_hr_' + field.name"
+                                       t-model="state.draft[field.name]" t-att-disabled="state.busy"/>
+                                <label class="form-check-label" t-att-for="'edu_hr_' + field.name" t-esc="field.label"/>
+                            </div>
+                            <t t-else="">
+                                <label class="form-label" t-att-for="'edu_hr_' + field.name" t-esc="field.label"/>
+                                <input class="form-control" t-att-id="'edu_hr_' + field.name"
+                                       t-att-type="field.type || 'text'" t-att-maxlength="field.max"
+                                       t-att-required="field.required" t-model="state.draft[field.name]"
+                                       t-att-disabled="state.busy"/>
+                            </t>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary" t-att-disabled="state.busy">Lưu hồ sơ</button>
+                        </div>
+                    </form>
+                    <div t-if="state.profile and state.profile.removal_targets.length" class="border-top pt-3 mt-3">
+                        <h3 class="h6 mb-2">Lưu trữ và kết thúc phân công</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button t-foreach="state.profile.removal_targets" t-as="target" t-key="target.id"
+                                    type="button" class="btn btn-outline-danger" t-att-disabled="state.busy"
+                                    t-on-click="() => this.confirmRemoval(target)">
+                                <t t-if="target.kind === 'main'">Lưu trữ hồ sơ</t>
+                                <t t-else="">Kết thúc kiêm nhiệm tại <t t-esc="target.name"/></t>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                <t t-elif="state.workspace">
+                    <dl t-if="state.dashboard" class="row g-3 mb-4">
+                        <div class="col-6 col-lg-3">
+                            <div class="card p-3 h-100">
+                                <dt>Hồ sơ đang sử dụng</dt><dd class="h3 mb-0" t-esc="state.dashboard.total"/>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="card p-3 h-100">
+                                <dt>Giảng viên</dt><dd class="h3 mb-0" t-esc="state.dashboard.lecturers"/>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="card p-3 h-100">
+                                <dt>Chuyên viên</dt><dd class="h3 mb-0" t-esc="state.dashboard.staff"/>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="card p-3 h-100">
+                                <dt>Thuộc cả hai nhóm</dt><dd class="h3 mb-0" t-esc="state.dashboard.both"/>
+                            </div>
+                        </div>
+                    </dl>
+                    <section class="card p-3 p-md-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h4 mb-0">Danh sách nhân sự</h2>
+                        <button t-if="state.workspace.scope === 'unit'" type="button" class="btn btn-primary"
+                                t-on-click="create" t-att-disabled="state.busy">Thêm nhân sự</button>
+                    </div>
+                    <form class="d-flex gap-2 mb-3" t-on-submit.prevent="searchProfiles">
+                        <input class="form-control" type="search" maxlength="100" aria-label="Tìm theo tên hoặc mã nhân sự"
+                               placeholder="Tìm theo tên hoặc mã nhân sự" t-model="state.draftSearch"/>
+                        <button type="submit" class="btn btn-primary text-nowrap" t-att-disabled="state.busy">Tìm kiếm</button>
+                    </form>
+                    <div t-if="state.rows.length" class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr><th>Mã nhân sự</th><th>Họ tên</th><th>Đơn vị chính</th><th>Email công việc</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.rows" t-as="row" t-key="row.id">
+                                    <td t-esc="row.staff_code || '—'"/>
+                                    <td>
+                                        <button type="button" class="btn btn-link p-0 text-start"
+                                                t-on-click="() => this.open(row.id)" t-att-disabled="state.busy" t-esc="row.name"/>
+                                    </td>
+                                    <td t-esc="row.department || '—'"/>
+                                    <td t-esc="row.work_email || '—'"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p t-if="!state.rows.length and !state.busy and !state.error" class="text-muted">
+                        Không có hồ sơ phù hợp.
+                    </p>
+                    <div t-if="state.offset || state.hasNext" class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary" t-on-click="previous"
+                                t-att-disabled="state.busy || !state.offset">Trang trước</button>
+                        <button type="button" class="btn btn-secondary" t-on-click="next"
+                                t-att-disabled="state.busy || !state.hasNext">Trang sau</button>
+                    </div>
+                    </section>
+                </t>
+                <p t-if="state.busy" role="status" class="text-muted">Đang tải…</p>
+            </div>
+        </section>
+    </t>
+</templates>

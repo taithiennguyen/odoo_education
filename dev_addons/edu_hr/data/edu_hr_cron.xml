@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Áp dụng các quyết định điều chuyển đã tới ngày hiệu lực.
+         Idempotent: chỉ lấy quyết định còn "Đã xác nhận". -->
+    <record id="ir_cron_edu_hr_apply_transfers" model="ir.cron">
+        <field name="name">Nhân sự: áp dụng điều chuyển tới ngày hiệu lực</field>
+        <field name="model_id" ref="model_edu_hr_transfer"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_apply_due_transfers()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <data noupdate="1">
+        <record id="ir_cron_edu_hr_apply_departures" model="ir.cron">
+            <field name="name">Nhân sự: áp dụng quyết định nghỉ việc và nghỉ hưu đến hạn</field>
+            <field name="model_id" ref="model_edu_hr_departure"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_apply_due_departures()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

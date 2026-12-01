@@ -5,7 +5,7 @@
 |---|---|---|
 | O1 | **Sơ yếu lý lịch**: danh sách trường ("ảnh ghi chú") — câu trả lời đã gửi bị trùng với câu hỏi khác | Chưa làm; cần bạn gửi ảnh ghi chú |
 | O2 | Excel đơn vị đầy đủ (từ dòng 21) và file nhân sự `.xlsx` gốc | Đang dùng file dựng lại; loại Ban/Trung tâm/Bộ môn và nhóm "Hỗ trợ" là suy ra |
-| O3 | Tạm nghỉ có bắt buộc ngày hiệu lực + lý do? | Hiện **không bắt buộc** (cảnh báo); Đã nghỉ việc/hưu **bắt buộc** |
+| O3 | Tạm nghỉ và quay lại làm việc | Đã chốt đổi trạng thái trực tiếp trên hồ sơ. Khi tạm nghỉ, tài khoản tiếp tục truy cập theo quyền hiện có. Khi đi làm lại, chọn **Đang công tác**. |
 | O4 | Xác nhận D8 (nhóm quyền không tự đổi theo kiêm nhiệm) ghi đè trả lời vòng 1; quy tắc hiển thị trang ở Đợt 2 | Trang hiển thị khi có **cả cờ role lẫn nhóm quyền**; lệch thì cảnh báo người phụ trách |
 | O5 | Trường riêng của Chuyên viên và nội dung khác nhau giữa trang Giảng viên/Chuyên viên | Đợt 2 |
 | O6 | "Số hiệu" trong WF có phải mã nhân sự? | Giả định đúng; số hiệu công chức là trường riêng; tìm kiếm chấp nhận cả hai |

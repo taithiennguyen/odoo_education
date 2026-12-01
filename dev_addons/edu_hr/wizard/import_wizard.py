@@ -536,8 +536,15 @@ class EduHrImportWizard(models.TransientModel):
                     status_date or (target and target.work_status_date)):
                 plan['warnings'].append(_('Tạm nghỉ chưa có ngày hiệu lực (khuyến nghị bổ sung).'))
             if status_date and effective_status != 'active' and status_date > today:
+                if effective_status in ('resigned', 'retired'):
+                    errors.append(_(
+                        'Ngày hiệu lực nằm trong tương lai. '
+                        'Đặt lịch tại mục Quyết định nghỉ việc và nghỉ hưu.'))
+                else:
+                    errors.append(_('Ngày hiệu lực tạm nghỉ nằm trong tương lai, chưa được hỗ trợ.'))
+            if target and target.user_id and vals.get('work_status') in ('resigned', 'retired'):
                 errors.append(_(
-                    'Ngày hiệu lực trạng thái nằm trong tương lai: chưa được hỗ trợ ở phiên bản này.'))
+                    'Hồ sơ đã có tài khoản. Hãy dùng Quyết định nghỉ việc và nghỉ hưu để xác nhận và khóa tài khoản.'))
 
             # --- Ngân hàng ---
             account = U.cell_text(raw.get('bank_account'))

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="edu_hr.OrganizationChartMember">
+        <button type="button" class="edu_hr_chart_person"
+                t-att-data-rank="member.group" t-on-click="() => this.openMember(member.id)"
+                t-att-disabled="state.busy">
+            <span class="edu_hr_chart_avatar" aria-hidden="true" t-esc="initials(member.name)"/>
+            <span class="edu_hr_chart_person_info">
+                <strong t-esc="member.name"/>
+                <span t-if="member.title" class="edu_hr_chart_person_title" t-esc="member.title"/>
+                <span t-if="member.concurrent" class="edu_hr_chart_badge">Kiêm nhiệm</span>
+            </span>
+            <i class="fa fa-chevron-right edu_hr_chart_arrow" aria-hidden="true"/>
+        </button>
+    </t>
+
+    <t t-name="edu_hr.OrganizationChartUnits">
+        <div class="edu_hr_chart_section_head">
+            <h2 id="edu_hr_chart_units_title" t-if="branch.overview">Danh mục đơn vị</h2>
+            <h3 id="edu_hr_chart_units_title" t-else="">Đơn vị trực thuộc</h3>
+            <div t-if="hasUnits" class="edu_hr_chart_filter">
+                <i class="fa fa-search" aria-hidden="true"/>
+                <input type="search" class="form-control" aria-label="Tìm đơn vị"
+                       placeholder="Tìm theo tên hoặc mã đơn vị" t-model="state.filter"/>
+            </div>
+        </div>
+
+        <div t-if="branch.overview and branch.overview.board" class="edu_hr_chart_top">
+            <button type="button" class="edu_hr_chart_board"
+                    t-on-click="() => this.openBranch(branch.overview.board.id)" t-att-disabled="state.busy">
+                <span class="edu_hr_chart_node_icon" aria-hidden="true"><i class="fa fa-sitemap"/></span>
+                <strong t-esc="branch.overview.board.name"/>
+                <i class="fa fa-chevron-right edu_hr_chart_arrow" aria-hidden="true"/>
+            </button>
+        </div>
+
+        <p t-if="hasUnits and !groups.length" class="edu_hr_chart_empty" role="status">
+            Không tìm thấy đơn vị phù hợp.
+        </p>
+        <div t-elif="groups.length"
+             t-att-class="{
+                 'edu_hr_chart_columns': branch.overview,
+                 'edu_hr_chart_children': !branch.overview,
+                 'edu_hr_chart_connected': branch.overview and branch.overview.board,
+                 'edu_hr_chart_child_connections': !branch.overview and groups[0].units.length &lt;= 4,
+             }"
+             t-att-style="'--chart-columns: ' + (branch.overview ? groups.length : groups[0].units.length)">
+            <div t-foreach="groups" t-as="group" t-key="group.key"
+                 class="edu_hr_chart_group" t-att-data-group="group.key">
+                <header t-if="branch.overview" class="edu_hr_chart_group_header">
+                    <i class="edu_hr_chart_group_icon fa" aria-hidden="true" t-att-class="{
+                        'fa-graduation-cap': group.key === 'academic',
+                        'fa-briefcase': group.key === 'office',
+                        'fa-building-o': group.key === 'center',
+                        'fa-book': group.key === 'subject',
+                        'fa-sitemap': group.key === 'other',
+                    }"/>
+                    <h3 t-esc="group.label"/>
+                    <span t-esc="group.units.length"/>
+                </header>
+                <ul class="edu_hr_chart_unit_list">
+                    <li t-foreach="group.units" t-as="unit" t-key="unit.id">
+                        <button type="button" class="edu_hr_chart_unit" t-on-click="() => this.openBranch(unit.id)"
+                                t-att-disabled="state.busy">
+                            <span>
+                                <strong t-esc="unit.name"/>
+                                <small t-if="unit.code" t-esc="unit.code"/>
+                            </span>
+                            <i class="fa fa-chevron-right edu_hr_chart_arrow" aria-hidden="true"/>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="edu_hr.OrganizationChart">
+        <section class="o_action edu_hr_chart overflow-auto" t-ref="viewport">
+            <div class="edu_hr_chart_wrap">
+                <t t-set="branch" t-value="state.branch"/>
+                <t t-set="profile" t-value="state.profile"/>
+                <header class="edu_hr_chart_toolbar">
+                    <div class="edu_hr_chart_heading">
+                        <span class="edu_hr_chart_node_icon" aria-hidden="true"><i class="fa fa-sitemap"/></span>
+                        <div>
+                            <h1>Sơ đồ tổ chức</h1>
+                            <button t-if="branch and branch.overview and branch.overview.school" type="button"
+                                    class="edu_hr_chart_link"
+                                    t-on-click="() => this.openBranch(branch.overview.school.id)"
+                                    t-att-disabled="state.busy">
+                                <span t-esc="branch.overview.school.name"/>
+                                <i class="fa fa-angle-right" aria-hidden="true"/>
+                            </button>
+                        </div>
+                    </div>
+                    <button t-if="branch and branch.can_manage" type="button" class="edu_hr_chart_action"
+                            t-on-click="openAllStaff" t-att-disabled="state.busy">
+                        <i class="fa fa-users" aria-hidden="true"/> Tất cả nhân sự
+                    </button>
+                </header>
+
+                <p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+                <button t-if="!branch and state.error" type="button" class="edu_hr_chart_action"
+                        t-on-click="openRoot" t-att-disabled="state.busy">Về tổng quan</button>
+
+                <t t-if="branch">
+                    <nav t-if="branch.breadcrumbs.length" aria-label="Đường dẫn đơn vị" class="edu_hr_chart_breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">
+                                <button type="button" class="edu_hr_chart_link"
+                                        t-on-click="openRoot" t-att-disabled="state.busy">Tổng quan</button>
+                            </li>
+                            <li t-foreach="branch.breadcrumbs" t-as="crumb" t-key="crumb.id" class="breadcrumb-item">
+                                <span t-if="crumb_last and !profile" aria-current="page" t-esc="crumb.name"/>
+                                <button t-else="" type="button" class="edu_hr_chart_link"
+                                        t-on-click="() => this.openBranch(crumb.id)" t-att-disabled="state.busy"
+                                        t-esc="crumb.name"/>
+                            </li>
+                            <li t-if="profile" class="breadcrumb-item" aria-current="page" t-esc="profile.name"/>
+                        </ol>
+                    </nav>
+
+                    <div class="edu_hr_chart_content" t-att-aria-busy="state.busy ? 'true' : 'false'">
+                        <section t-if="profile" class="edu_hr_chart_detail" aria-labelledby="edu_hr_chart_profile_title">
+                            <button type="button" class="edu_hr_chart_link" t-on-click="closeProfile"
+                                    t-att-disabled="state.busy">
+                                <i class="fa fa-arrow-left" aria-hidden="true"/> Quay lại đơn vị
+                            </button>
+                            <header class="edu_hr_chart_profile_head">
+                                <span class="edu_hr_chart_avatar" aria-hidden="true" t-esc="initials(profile.name)"/>
+                                <div>
+                                    <h2 id="edu_hr_chart_profile_title" t-esc="profile.name"/>
+                                    <p t-if="profile.title" t-esc="profile.title"/>
+                                </div>
+                            </header>
+                            <dl class="edu_hr_chart_profile_data">
+                                <div>
+                                    <dt>Mã nhân sự</dt>
+                                    <dd t-esc="profile.staff_code || '—'"/>
+                                </div>
+                                <div>
+                                    <dt>Đơn vị chính</dt>
+                                    <dd t-esc="profile.department || '—'"/>
+                                </div>
+                                <div>
+                                    <dt>Email công việc</dt>
+                                    <dd t-esc="profile.work_email || '—'"/>
+                                </div>
+                            </dl>
+                            <button t-if="profile.management_action" type="button"
+                                    class="edu_hr_chart_action edu_hr_chart_action_primary"
+                                    t-on-click="openManagementProfile" t-att-disabled="state.busy">Mở hồ sơ quản lý</button>
+                        </section>
+                        <t t-else="">
+                            <t t-set="hasUnits" t-value="branch.overview ? branch.overview.groups.length : branch.children.length"/>
+                            <t t-set="groups" t-value="unitGroups"/>
+                            <t t-if="branch.overview">
+                                <section t-if="hasUnits or branch.overview.board" class="edu_hr_chart_overview"
+                                         aria-labelledby="edu_hr_chart_units_title">
+                                    <t t-call="edu_hr.OrganizationChartUnits"/>
+                                </section>
+                                <div t-else="" class="edu_hr_chart_empty">
+                                    <p>Chưa có đơn vị để hiển thị.</p>
+                                    <button t-if="branch.can_manage" type="button" class="edu_hr_chart_action"
+                                            t-on-click="openUnits">Danh mục đơn vị</button>
+                                </div>
+                            </t>
+                            <section t-else="" class="edu_hr_chart_branch" aria-labelledby="edu_hr_chart_branch_title">
+                                <t t-set="leaders" t-value="leadership"/>
+                                <t t-set="team" t-value="roster"/>
+                                <header class="edu_hr_chart_branch_head">
+                                    <span class="edu_hr_chart_node_icon" aria-hidden="true"><i class="fa fa-building-o"/></span>
+                                    <span t-if="branch.unit.type" class="edu_hr_chart_unit_type" t-esc="branch.unit.type"/>
+                                    <h2 id="edu_hr_chart_branch_title" t-esc="branch.unit.name"/>
+                                    <span t-if="branch.unit.code" class="edu_hr_chart_branch_code" t-esc="branch.unit.code"/>
+                                </header>
+
+                                <section t-if="leaders.length" class="edu_hr_chart_leadership"
+                                         aria-labelledby="edu_hr_chart_leadership_title">
+                                    <h3 id="edu_hr_chart_leadership_title">Lãnh đạo đơn vị</h3>
+                                    <div t-foreach="leaders" t-as="level" t-key="level.rank" class="edu_hr_chart_rank"
+                                         t-att-data-rank="level.rank">
+                                        <h4 t-if="level.rank === 'head'">Cấp trưởng</h4>
+                                        <h4 t-else="">Cấp phó</h4>
+                                        <ul class="edu_hr_chart_people">
+                                            <li t-foreach="level.members" t-as="member" t-key="member.id">
+                                                <t t-call="edu_hr.OrganizationChartMember"/>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </section>
+
+                                <section t-if="hasUnits" class="edu_hr_chart_unit_section"
+                                         aria-labelledby="edu_hr_chart_units_title">
+                                    <t t-call="edu_hr.OrganizationChartUnits"/>
+                                </section>
+
+                                <section t-if="team.length or !branch.members.length" class="edu_hr_chart_roster"
+                                         aria-labelledby="edu_hr_chart_roster_title">
+                                    <h3 id="edu_hr_chart_roster_title">Nhân sự tại đơn vị</h3>
+                                    <p t-if="!branch.members.length" class="edu_hr_chart_empty">
+                                        Chưa có nhân sự được phân công tại đơn vị này.
+                                    </p>
+                                    <div t-else="" class="edu_hr_chart_roster_grid">
+                                        <section t-foreach="team" t-as="group" t-key="group.key"
+                                                 class="edu_hr_chart_roster_group">
+                                            <h4 t-esc="group.label"/>
+                                            <ul class="edu_hr_chart_people">
+                                                <li t-foreach="group.members" t-as="member" t-key="member.id">
+                                                    <t t-call="edu_hr.OrganizationChartMember"/>
+                                                </li>
+                                            </ul>
+                                        </section>
+                                    </div>
+                                </section>
+                            </section>
+                        </t>
+                    </div>
+                </t>
+                <p t-if="state.busy" class="edu_hr_chart_loading" role="status">Đang tải…</p>
+            </div>
+        </section>
+    </t>
+</templates>

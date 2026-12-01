@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_edu_hr_departure_list" model="ir.ui.view">
+        <field name="name">edu.hr.departure.list</field>
+        <field name="model">edu.hr.departure</field>
+        <field name="arch" type="xml">
+            <list delete="false">
+                <field name="employee_id"/>
+                <field name="departure_type"/>
+                <field name="effective_date"/>
+                <field name="state" widget="badge" decoration-info="state == 'confirmed'"
+                       decoration-success="state == 'applied'" decoration-muted="state == 'cancelled'"/>
+                <field name="confirmed_by"/>
+                <field name="recorded_by" optional="hide"/>
+                <field name="applied_at" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_edu_hr_departure_form" model="ir.ui.view">
+        <field name="name">edu.hr.departure.form</field>
+        <field name="model">edu.hr.departure</field>
+        <field name="arch" type="xml">
+            <form string="Quyết định nghỉ việc và nghỉ hưu" delete="false">
+                <header>
+                    <button name="action_confirm" type="object" string="Xác nhận quyết định" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="Quyết định sẽ lưu trữ hồ sơ và khóa tài khoản liên kết khi tới ngày hiệu lực. Bạn muốn xác nhận?"/>
+                    <button name="action_apply" type="object" string="Áp dụng quyết định"
+                            invisible="state != 'confirmed' or effective_date > today"/>
+                    <button name="action_cancel" type="object" string="Hủy quyết định"
+                            invisible="state not in ('draft', 'confirmed')"
+                            confirm="Bạn muốn hủy quyết định chưa áp dụng này?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,applied"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id" domain="[('staff_code', '!=', False)]"
+                                   options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="departure_type" readonly="state != 'draft'"/>
+                            <field name="effective_date" readonly="state != 'draft'"/>
+                            <field name="reason" readonly="state != 'draft'"/>
+                        </group>
+                        <group invisible="state == 'draft'">
+                            <field name="confirmed_by"/>
+                            <field name="recorded_by" invisible="state != 'applied' or confirmed_by"/>
+                            <field name="applied_at" invisible="state != 'applied'"/>
+                            <field name="revoked_user_id" invisible="state != 'applied'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_edu_hr_departure" model="ir.actions.act_window">
+        <field name="name">Nghỉ việc và nghỉ hưu</field>
+        <field name="res_model">edu.hr.departure</field>
+        <field name="view_mode">list,form</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <menuitem id="menu_edu_hr_departure" name="Nghỉ việc và nghỉ hưu"
+              parent="menu_edu_hr_processes" sequence="15" action="action_edu_hr_departure"
+              groups="base.group_system"/>
+</odoo>

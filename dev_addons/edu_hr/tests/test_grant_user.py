@@ -1,5 +1,7 @@
-from odoo.exceptions import AccessError, UserError
+from odoo import fields
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import EduHrCase
 
@@ -30,7 +32,12 @@ class TestGrantUser(EduHrCase):
         })
 
     def test_grant_lecturer_only_gets_lecturer_group(self):
-        wiz = self._wizard(self.lecturer)
+        action = self.env.ref('edu_hr.action_grant_user_from_employee')
+        self.assertEqual(action.target, 'new')
+        context = safe_eval(action.context, {'active_id': self.lecturer.id})
+        wiz = self.env[action.res_model].with_user(self.manager).with_context(**context).create({})
+        self.assertEqual(wiz.employee_ids, self.lecturer)
+        self.assertFalse(self.lecturer.user_id)
         wiz.action_prepare()
         wiz.action_grant()
         user = wiz.line_ids.employee_id.user_id
@@ -41,6 +48,7 @@ class TestGrantUser(EduHrCase):
         self.assertFalse(user.has_group('edu_hr.group_edu_hr_staff'))
         self.assertFalse(user.has_group('edu_hr.group_edu_hr_manager'))
         self.assertFalse(user.has_group('base.group_system'))
+        self.assertIn('đã xếp thư mời', wiz.line_ids.result)
 
     def test_grant_staff_gets_staff_group(self):
         wiz = self._wizard(self.staff)
@@ -122,6 +130,7 @@ class TestGrantUser(EduHrCase):
 
     def test_link_existing_user(self):
         free_user = self._make_user('free_acc', [self.env.ref('base.group_user').id])
+        free_user.email = self.lecturer.work_email
         wiz = self._wizard(self.lecturer)
         wiz.action_prepare()
         wiz.line_ids.action = 'link'
@@ -129,3 +138,35 @@ class TestGrantUser(EduHrCase):
         wiz.action_grant()
         self.assertEqual(self.lecturer.user_id, free_user)
         self.assertTrue(free_user.has_group('edu_hr.group_edu_hr_lecturer'))
+
+    def test_employee_resigns_after_prepare(self):
+        wiz = self._wizard(self.lecturer)
+        wiz.action_prepare()
+        self.lecturer.write({
+            'work_status': 'resigned',
+            'work_status_date': fields.Date.today(),
+            'work_status_reason': 'Nghỉ việc sau khi chuẩn bị danh sách',
+        })
+        wiz.action_grant()
+        self.assertFalse(self.lecturer.user_id)
+        self.assertIn('Lỗi', wiz.line_ids.result)
+
+    def test_link_rechecks_employee_and_email(self):
+        free_user = self._make_user('free_acc', [self.env.ref('base.group_user').id])
+        wiz = self._wizard(self.lecturer)
+        wiz.action_prepare()
+        wiz.line_ids.write({'action': 'link', 'link_user_id': free_user.id})
+        wiz.action_grant()
+        self.assertFalse(self.lecturer.user_id)
+        self.assertIn('Email công việc phải khớp', wiz.line_ids.result)
+
+        free_user.email = self.lecturer.work_email
+        wiz = self._wizard(self.lecturer)
+        wiz.action_prepare()
+        wiz.line_ids.write({'action': 'link', 'link_user_id': free_user.id})
+        original = self._make_user('original_acc', [self.env.ref('base.group_user').id])
+        self.lecturer.write({'user_id': original.id})
+        wiz.action_grant()
+        self.assertEqual(self.lecturer.user_id, original)
+        self.assertIn('đã có tài khoản', wiz.line_ids.result)
+        self.assertFalse(free_user.has_group('edu_hr.group_edu_hr_lecturer'))

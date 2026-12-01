@@ -1,10 +1,14 @@
 from odoo import fields, models
 
+DEPARTURE_STATUS = [
+    ('resigned', 'Đã nghỉ việc'),
+    ('retired', 'Đã nghỉ hưu'),
+]
+
 WORK_STATUS = [
     ('active', 'Đang công tác'),
     ('on_leave', 'Tạm nghỉ'),
-    ('resigned', 'Đã nghỉ việc'),
-    ('retired', 'Đã nghỉ hưu'),
+    *DEPARTURE_STATUS,
 ]
 
 

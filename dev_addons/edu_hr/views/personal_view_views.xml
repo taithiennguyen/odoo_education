@@ -6,10 +6,6 @@
         <field name="model">edu.hr.personal.view</field>
         <field name="arch" type="xml">
             <form string="Thông tin cá nhân" create="false" edit="false" delete="false">
-                <header>
-                    <button name="action_change_password" string="Đổi mật khẩu" type="object"
-                            class="btn-primary" groups="base.group_user"/>
-                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>

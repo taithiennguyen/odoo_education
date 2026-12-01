@@ -85,6 +85,43 @@ class TestSecurity(EduHrCase):
         found.write({'health_status': 'Khá'})
         self.assertEqual(found.health_status, 'Khá')
 
+    def test_timeline_checks_record_and_group_before_reading(self):
+        self.target.write({'user_id': self.plain.id})
+        timeline = self.env['edu.hr.work.timeline'].with_user(self.plain)
+        self.assertEqual(
+            timeline.get_work_timeline(),
+            self.target.with_user(self.manager).edu_hr_work_timeline(),
+        )
+        with self.assertRaises(AccessError):
+            self.target.with_user(self.plain).edu_hr_work_timeline()
+
+        other_company = self.env['res.company'].create({'name': 'Công ty ngoài phạm vi'})
+        employee = self.env['hr.employee'].create({
+            'name': 'Hồ sơ ngoài công ty', 'company_id': other_company.id,
+        })
+        with self.assertRaises(AccessError):
+            employee.with_user(self.manager).edu_hr_work_timeline()
+
+    def test_direct_reports_require_edu_hr_manager(self):
+        hr_user = self._make_user('standard_hr', [self.env.ref('hr.group_hr_user').id])
+        reports = self.env['ir.actions.report'].with_user(hr_user)
+        for action in ('staff_list', 'resume'):
+            with self.assertRaises(AccessError):
+                reports._render_qweb_html(
+                    'edu_hr.action_report_edu_hr_' + action, self.target.ids,
+                )
+
+    def test_linked_internal_user_without_edu_hr_role_cannot_read_private_profile(self):
+        user = self._make_user('no_edu_hr_role', [self.env.ref('base.group_user').id])
+        self.target.write({'user_id': user.id})
+        for model, method in (
+            ('edu.hr.personal.view', 'get_personal_page'),
+            ('edu.hr.work.timeline', 'get_work_timeline'),
+            ('edu.hr.report.service', 'get_resume_data'),
+        ):
+            with self.assertRaises(AccessError, msg=model):
+                getattr(self.env[model].with_user(user), method)()
+
     def test_audit_and_status_logs_are_read_only_even_for_manager(self):
         log = self.env['edu.hr.audit.log'].with_user(self.manager).search(
             [('employee_id', '=', self.target.id)], limit=1)

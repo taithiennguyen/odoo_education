@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_edu_hr_dept_map_manager,edu.hr.dept.map manager,model_edu_hr_dept_map,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_dept_map_wizard_manager,edu.hr.dept.map.wizard manager,model_edu_hr_dept_map_wizard,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_dept_map_wizard_line_manager,edu.hr.dept.map.wizard.line manager,model_edu_hr_dept_map_wizard_line,edu_hr.group_edu_hr_manager,1,1,1,1

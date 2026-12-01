@@ -7,3 +7,9 @@ from . import test_views
 from . import test_openeducat_compat
 from . import test_personal_view
 from . import test_grant_user
+from . import test_processes
+from . import test_transfer
+from . import test_concurrent
+from . import test_scoped_profile
+from . import test_departure
+from . import test_google_login

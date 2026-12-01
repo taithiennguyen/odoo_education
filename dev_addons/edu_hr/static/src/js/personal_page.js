@@ -10,7 +10,6 @@ export class EduHrPersonalPage extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
         this.notification = useService("notification");
         this.state = useState({
             loading: true,
@@ -69,13 +68,6 @@ export class EduHrPersonalPage extends Component {
 
     selectTab(tab) {
         this.state.tab = tab;
-    }
-
-    async onChangePassword() {
-        const recs = await this.orm.call(this.pageModel, "create", [{}]);
-        const id = Array.isArray(recs) ? recs[0] : recs;
-        const action = await this.orm.call(this.pageModel, "action_change_password", [[id]]);
-        this.action.doAction(action);
     }
 }
 

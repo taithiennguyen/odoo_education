@@ -37,4 +37,24 @@
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         <field name="comment">Xem, thêm, nhập Excel và cập nhật hồ sơ nhân sự toàn trường. Không cho phép cấp quyền quản trị hệ thống.</field>
     </record>
+    <record id="privilege_edu_hr_scoped_user" model="res.groups.privilege">
+        <field name="name">Nhân sự trường - Xem theo phạm vi</field>
+        <field name="sequence">34</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+    <record id="group_edu_hr_scoped_user" model="res.groups">
+        <field name="name">Hồ sơ nhân sự theo phạm vi</field>
+        <field name="privilege_id" ref="privilege_edu_hr_scoped_user"/>
+        <field name="comment">Hiện menu khi Admin đã cấp phạm vi. Quyền trên từng hồ sơ được kiểm tra ở máy chủ.</field>
+    </record>
+    <record id="rule_edu_hr_scope_grant_company" model="ir.rule">
+        <field name="name">Quyền theo phạm vi trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_scope_grant"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_departure_company" model="ir.rule">
+        <field name="name">Quyết định nghỉ việc của công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_departure"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

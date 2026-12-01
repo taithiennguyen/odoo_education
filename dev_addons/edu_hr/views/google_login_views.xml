@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="google_login_screen" name="Đăng nhập nhân sự HCMUTE">
+        <t t-call="web.layout">
+            <t t-set="title">Đăng nhập nhân sự | HCMUTE</t>
+            <t t-set="html_data" t-value="{'lang': 'vi'}"/>
+            <t t-set="body_classname" t-value="'edu-hr-google-page'"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <t t-call-assets="edu_hr.assets_google_login" t-js="false"/>
+            </t>
+            <main class="edu-hr-google">
+                <div class="edu-hr-google-shell">
+                    <header class="edu-hr-google-brand">
+                        <p class="edu-hr-google-mark">HCMUTE</p>
+                        <p class="edu-hr-google-university">Trường Đại học Công nghệ Kỹ thuật TP.HCM</p>
+                    </header>
+                    <section class="edu-hr-google-card" aria-labelledby="edu-hr-login-title">
+                        <h1 id="edu-hr-login-title">Đăng nhập nhân sự</h1>
+                        <p class="edu-hr-google-help">Dùng tài khoản Google đã liên kết với hồ sơ nhân sự.</p>
+                        <p t-if="failure" class="edu-hr-google-notice" role="alert" t-out="failure"/>
+                        <a t-if="ready" class="edu-hr-google-button" href="/edu_hr/google/start">
+                            <img src="/edu_hr/static/src/img/google-sign-in.png" alt="" width="20" height="20"/>
+                            <span>Đăng nhập bằng Google</span>
+                        </a>
+                        <t t-else="">
+                            <button type="button" class="edu-hr-google-button" disabled="disabled">
+                                <img src="/edu_hr/static/src/img/google-sign-in.png" alt="" width="20" height="20"/>
+                                <span>Đăng nhập bằng Google</span>
+                            </button>
+                            <p class="edu-hr-google-notice" role="status">Đăng nhập Google chưa được cấu hình.</p>
+                        </t>
+                        <div class="edu-hr-google-admin">
+                            <a href="/web/login?edu_hr_technical=1">Đăng nhập quản trị kỹ thuật</a>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </t>
+    </template>
+</odoo>

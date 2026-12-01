@@ -1,11 +1,11 @@
 """Hàm tiện ích đọc và chuẩn hóa file Excel nhập đơn vị / nhân sự."""
 import datetime
 import io
-import re
-import unicodedata
 
 from odoo import _
 from odoo.exceptions import UserError
+
+from ..text_utils import norm_text
 
 CLEAR_TOKEN = '[XOA]'
 
@@ -65,18 +65,6 @@ STATUS_ALIASES = {
 }
 
 SEX_ALIASES = {'nam': 'male', 'nu': 'female', 'khac': 'other'}
-
-
-def strip_accents(text):
-    text = unicodedata.normalize('NFD', str(text))
-    text = ''.join(c for c in text if unicodedata.category(c) != 'Mn')
-    return text.replace('đ', 'd').replace('Đ', 'D')
-
-
-def norm_text(value):
-    """Chuẩn hóa để so khớp: bỏ dấu, chữ thường, gộp khoảng trắng/ký tự đặc biệt."""
-    text = strip_accents(value).lower()
-    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', text).split())
 
 
 def norm_code(value):

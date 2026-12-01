@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Diễn biến lương ============ -->
+    <record id="view_salary_history_tree" model="ir.ui.view">
+        <field name="name">edu.hr.salary.history.tree</field>
+        <field name="model">edu.hr.salary.history</field>
+        <field name="arch" type="xml">
+            <list string="Diễn biến lương">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date_from"/>
+                <field name="salary_grade_code"/>
+                <field name="coefficient"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_salary_history_form" model="ir.ui.view">
+        <field name="name">edu.hr.salary.history.form</field>
+        <field name="model">edu.hr.salary.history</field>
+        <field name="arch" type="xml">
+            <form string="Diễn biến lương">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="date_from"/>
+                        </group>
+                        <group>
+                            <field name="salary_grade_code"/>
+                            <field name="coefficient"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Ghi chú"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Quá trình công tác (trước vào trường) ============ -->
+    <record id="view_work_history_tree" model="ir.ui.view">
+        <field name="name">edu.hr.work.history.tree</field>
+        <field name="model">edu.hr.work.history</field>
+        <field name="arch" type="xml">
+            <list string="Quá trình công tác">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="content"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_work_history_form" model="ir.ui.view">
+        <field name="name">edu.hr.work.history.form</field>
+        <field name="model">edu.hr.work.history</field>
+        <field name="arch" type="xml">
+            <form string="Quá trình công tác">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <field name="content" placeholder="Nội dung công tác"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Kiêm nhiệm ============ -->
+    <record id="view_concurrent_tree" model="ir.ui.view">
+        <field name="name">edu.hr.concurrent.post.tree</field>
+        <field name="model">edu.hr.concurrent.post</field>
+        <field name="arch" type="xml">
+            <list string="Kiêm nhiệm">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="position_title"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_concurrent_form" model="ir.ui.view">
+        <field name="name">edu.hr.concurrent.post.form</field>
+        <field name="model">edu.hr.concurrent.post</field>
+        <field name="arch" type="xml">
+            <form string="Kiêm nhiệm">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                        </group>
+                        <group>
+                            <field name="position_title"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="state"/>
+                            <field name="decision_no"/>
+                            <field name="decision_date"/>
+                        </group>
+                    </group>
+                    <field name="note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Điều chuyển ============ -->
+    <record id="view_transfer_tree" model="ir.ui.view">
+        <field name="name">edu.hr.transfer.tree</field>
+        <field name="model">edu.hr.transfer</field>
+        <field name="arch" type="xml">
+            <list string="Điều chuyển">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="department_from"/>
+                <field name="department_to"/>
+                <field name="effective_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_transfer_form" model="ir.ui.view">
+        <field name="name">edu.hr.transfer.form</field>
+        <field name="model">edu.hr.transfer</field>
+        <field name="arch" type="xml">
+            <form string="Điều chuyển">
+                <header>
+                    <button name="action_confirm" string="Xác nhận" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_apply" string="Áp dụng" type="object"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_revert" string="Điều chỉnh" type="object"
+                            invisible="state != 'applied'"/>
+                    <button name="action_cancel" string="Hủy" type="object"
+                            invisible="state not in ('draft', 'confirmed')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="department_from"/>
+                            <field name="job_from"/>
+                        </group>
+                        <group>
+                            <field name="department_to"/>
+                            <field name="job_to"/>
+                            <field name="effective_date"/>
+                            <field name="decision_no"/>
+                            <field name="decision_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reverts_id"/>
+                        <field name="applied_date"/>
+                        <field name="version_id"/>
+                    </group>
+                    <field name="note" placeholder="Ghi chú"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_transfer_search" model="ir.ui.view">
+        <field name="name">edu.hr.transfer.search</field>
+        <field name="model">edu.hr.transfer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="department_to"/>
+                <filter name="confirmed" string="Chờ hiệu lực"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <filter name="applied" string="Đã áp dụng"
+                        domain="[('state', '=', 'applied')]"/>
+                <group>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============ Khen thưởng / Kỷ luật ============ -->
+    <record id="view_reward_tree" model="ir.ui.view">
+        <field name="name">edu.hr.reward.tree</field>
+        <field name="model">edu.hr.reward</field>
+        <field name="arch" type="xml">
+            <list string="Khen thưởng">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="reward_type"/>
+                <field name="decision_no"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_reward_form" model="ir.ui.view">
+        <field name="name">edu.hr.reward.form</field>
+        <field name="model">edu.hr.reward</field>
+        <field name="arch" type="xml">
+            <form string="Khen thưởng">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="decision_no"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="reward_type"/>
+                        </group>
+                    </group>
+                    <field name="reason"/>
+                    <field name="note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_discipline_tree" model="ir.ui.view">
+        <field name="name">edu.hr.discipline.tree</field>
+        <field name="model">edu.hr.discipline</field>
+        <field name="arch" type="xml">
+            <list string="Kỷ luật">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="discipline_type"/>
+                <field name="decision_no"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_discipline_form" model="ir.ui.view">
+        <field name="name">edu.hr.discipline.form</field>
+        <field name="model">edu.hr.discipline</field>
+        <field name="arch" type="xml">
+            <form string="Kỷ luật">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="decision_no"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="discipline_type"/>
+                        </group>
+                    </group>
+                    <field name="reason"/>
+                    <field name="note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Actions & menus ============ -->
+    <record id="action_edu_hr_transfer" model="ir.actions.act_window">
+        <field name="name">Điều chuyển công tác</field>
+        <field name="res_model">edu.hr.transfer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_concurrent" model="ir.actions.act_window">
+        <field name="name">Kiêm nhiệm</field>
+        <field name="res_model">edu.hr.concurrent.post</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_work_history" model="ir.actions.act_window">
+        <field name="name">Quá trình công tác (trước khi vào trường)</field>
+        <field name="res_model">edu.hr.work.history</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_salary_history" model="ir.actions.act_window">
+        <field name="name">Diễn biến lương</field>
+        <field name="res_model">edu.hr.salary.history</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_reward" model="ir.actions.act_window">
+        <field name="name">Khen thưởng</field>
+        <field name="res_model">edu.hr.reward</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_discipline" model="ir.actions.act_window">
+        <field name="name">Kỷ luật</field>
+        <field name="res_model">edu.hr.discipline</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_edu_hr_processes" name="Quá trình công tác" parent="menu_edu_hr_root"
+              sequence="25"/>
+    <menuitem id="menu_edu_hr_transfer" name="Điều chuyển" parent="menu_edu_hr_processes"
+              action="action_edu_hr_transfer" sequence="10"/>
+    <menuitem id="menu_edu_hr_concurrent" name="Kiêm nhiệm" parent="menu_edu_hr_processes"
+              action="action_edu_hr_concurrent" sequence="20"/>
+    <menuitem id="menu_edu_hr_work_history" name="Công tác trước khi vào trường"
+              parent="menu_edu_hr_processes" action="action_edu_hr_work_history" sequence="30"/>
+    <menuitem id="menu_edu_hr_salary_history" name="Diễn biến lương" parent="menu_edu_hr_processes"
+              action="action_edu_hr_salary_history" sequence="40"/>
+    <menuitem id="menu_edu_hr_reward" name="Khen thưởng" parent="menu_edu_hr_processes"
+              action="action_edu_hr_reward" sequence="50"/>
+    <menuitem id="menu_edu_hr_discipline" name="Kỷ luật" parent="menu_edu_hr_processes"
+              action="action_edu_hr_discipline" sequence="60"/>
+</odoo>

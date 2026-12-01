@@ -1,13 +1,20 @@
 ﻿# Chạy toàn bộ test của module edu_hr trên DB THỬ NGHIỆM (không đụng DB đang dùng odoo_education).
 # Cách dùng (PowerShell, ở thư mục gốc dự án):
-#   .\scripts\run_edu_hr_tests.ps1
+#   .\scripts\run_edu_hr_tests.ps1                            # thử trên bản sao tạm của edu_hr_test
+#   .\scripts\run_edu_hr_tests.ps1 -InPlace                   # chạy ngay trên edu_hr_test (cần DB sạch)
 #   .\scripts\run_edu_hr_tests.ps1 -Database edu_hr_test_oe   # DB có cài OpenEduCat
+#
+# Mặc định KHÔNG chạy trên DB nghiệm thu: một số test giả định DB trống (đếm dòng nhập Excel),
+# nên dùng bản sao tạm mới "<Database>_ci_<timestamp>" (DB sạch, chỉ cài module edu_hr)
+# rồi xóa sau khi chạy.
 param(
     [string]$Database = 'edu_hr_test',
-    [string]$Tags = '/edu_hr'
+    [string]$Tags = '/edu_hr',
+    [switch]$InPlace,
+    [switch]$Bridge   # cài/chạy thêm module cầu nối edu_hr_openeducat (cần openeducat_core)
 )
 $ErrorActionPreference = 'Continue'
-$env:PYTHONUTF8 = '1'   # tránh lỗi mã hóa tiếng Việt trên console Windows
+$env:PYTHONUTF8 = '1'
 $srv = 'C:\Program Files\Odoo 19.0.20261102\server'
 $py  = 'C:\Program Files\Odoo 19.0.20261102\python\python.exe'
 $run = Join-Path $env:TEMP 'edu_hr_test'
@@ -17,14 +24,32 @@ $log = Join-Path $run ("tests_{0}.log" -f (Get-Date -Format 'yyyyMMdd_HHmmss'))
 
 if ($Database -notmatch '^edu_hr_test') { Write-Error "Chỉ được chạy test trên DB thử nghiệm (tên bắt đầu bằng edu_hr_test)."; exit 2 }
 
+if ($InPlace) {
+    $target = $Database
+} else {
+    $target = "{0}_ci_{1}" -f $Database, (Get-Date -Format 'yyyyMMdd_HHmmss')
+    Write-Host "Tạo DB sạch tạm: $target ..."
+}
+
 Push-Location $srv
 try {
-    # -u edu_hr: nâng cấp module rồi chạy test. Cổng 8070/8073 để không đụng server đang chạy ở 8069.
-    & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $Database -u edu_hr `
-        --test-enable --test-tags $Tags --stop-after-init `
-        --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+    $mods = if ($Bridge) { 'edu_hr,edu_hr_openeducat' } else { 'edu_hr' }
+    $testTags = if ($Bridge) { '/edu_hr,/edu_hr_openeducat' } else { $Tags }
+    if ($InPlace) {
+        & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -u $mods `
+            --test-enable --test-tags $testTags --stop-after-init `
+            --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+    } else {
+        & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -i $mods `
+            --test-enable --test-tags $testTags --stop-after-init `
+            --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+    }
 } finally { Pop-Location }
 
 Write-Host "Log: $log"
 Select-String -Path $log -Pattern 'tests.result|post-tests in' | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
 Select-String -Path $log -Pattern ' (ERROR|FAIL): Test' | ForEach-Object { $_.Line.Substring(0, [Math]::Min(220, $_.Line.Length)) }
+
+if (-not $InPlace) {
+    & $py "-I" "-X" "utf8" "D:\ERP_EDUCATION\scripts\drop_edu_hr_test_db.py" $target
+}

@@ -1,0 +1,235 @@
+from collections import defaultdict, deque
+from datetime import datetime, time, timedelta, timezone
+import logging
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, LockError, UserError, ValidationError
+
+from .hr_employee import DEPARTURE_STATES, EDU_HR_MANAGER
+from .status_log import DEPARTURE_STATUS
+
+
+_logger = logging.getLogger(__name__)
+BANGKOK = timezone(timedelta(hours=7))
+DECISION_FIELDS = {'employee_id', 'departure_type', 'effective_date', 'reason'}
+
+
+class EduHrDeparture(models.Model):
+    _name = 'edu.hr.departure'
+    _description = 'Quyết định nghỉ việc và nghỉ hưu'
+    _order = 'effective_date desc, id desc'
+    _rec_name = 'employee_id'
+
+    employee_id = fields.Many2one(
+        'hr.employee', 'Nhân sự', required=True, index=True, ondelete='restrict',
+    )
+    company_id = fields.Many2one('res.company', related='employee_id.company_id', store=True, index=True)
+    departure_type = fields.Selection(DEPARTURE_STATUS, 'Trạng thái sau khi áp dụng', required=True)
+    effective_date = fields.Date('Ngày hiệu lực', required=True, default=lambda self: self._today())
+    reason = fields.Char('Lý do', required=True)
+    state = fields.Selection([
+        ('draft', 'Nháp'),
+        ('confirmed', 'Chờ hiệu lực'),
+        ('applied', 'Đã áp dụng'),
+        ('cancelled', 'Đã hủy'),
+    ], 'Trạng thái', default='draft', required=True, readonly=True, copy=False, index=True)
+    confirmed_by = fields.Many2one('res.users', 'Người xác nhận', readonly=True, copy=False, ondelete='restrict')
+    applied_at = fields.Datetime('Thời điểm áp dụng', readonly=True, copy=False)
+    revoked_user_id = fields.Many2one('res.users', 'Tài khoản đã khóa', readonly=True, copy=False)
+    status_log_id = fields.Many2one('edu.hr.status.log', 'Lịch sử trạng thái', readonly=True, copy=False)
+    recorded_by = fields.Many2one(related='status_log_id.user_id', string='Người ghi nhận', readonly=True)
+
+    _one_pending_decision = models.UniqueIndex(
+        "(employee_id) WHERE state = 'confirmed'",
+        'Nhân sự này đã có một quyết định nghỉ việc hoặc nghỉ hưu đang chờ hiệu lực.',
+    )
+    _unique_status_log = models.Constraint(
+        'unique(status_log_id)', 'Mỗi lần đổi trạng thái chỉ có một dòng trong danh sách nghỉ việc và nghỉ hưu.',
+    )
+
+    @api.model
+    def _today(self):
+        return fields.Date.context_today(self.with_context(tz='Asia/Bangkok'))
+
+    @api.model
+    def _can_confirm_departure(self):
+        user = self.env.user
+        return user.active and user._is_system() and user.has_group(EDU_HR_MANAGER)
+
+    @api.model
+    def _check_administrator(self):
+        if not self._can_confirm_departure():
+            raise AccessError(_('Chỉ Admin kiêm Phụ trách nhân sự được quản lý quyết định nghỉ việc và nghỉ hưu.'))
+
+    @api.constrains('reason')
+    def _check_reason(self):
+        if any(not (decision.reason or '').strip() for decision in self):
+            raise ValidationError(_('Cần nhập lý do nghỉ việc hoặc nghỉ hưu.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._check_administrator()
+        if any(vals.keys() - DECISION_FIELDS for vals in vals_list):
+            raise AccessError(_('Chỉ được nhập nội dung quyết định ở bước tạo nháp.'))
+        decisions = super().create([
+            dict(vals, state='draft', confirmed_by=False, applied_at=False, revoked_user_id=False, status_log_id=False)
+            for vals in vals_list
+        ])
+        decisions.employee_id.check_access('read')
+        return decisions
+
+    def write(self, vals):
+        self._check_administrator()
+        self.check_access('write')
+        self.lock_for_update()
+        if vals.keys() - DECISION_FIELDS or any(decision.state != 'draft' for decision in self):
+            raise UserError(_('Chỉ sửa nội dung khi quyết định còn ở trạng thái Nháp.'))
+        result = super().write(vals)
+        self.employee_id.check_access('read')
+        return result
+
+    def _link_status_log(self, status_log):
+        self.ensure_one()
+        return super().write({'status_log_id': status_log.id})
+
+    @api.model
+    def _record_applied_status(self, status_log):
+        if not status_log.effective_date or not (status_log.reason or '').strip():
+            return
+        super().create({
+            'employee_id': status_log.employee_id.id,
+            'departure_type': status_log.status_to,
+            'effective_date': status_log.effective_date,
+            'reason': status_log.reason,
+            'state': 'applied',
+            'confirmed_by': False,
+            'applied_at': status_log.create_date,
+            'revoked_user_id': False,
+            'status_log_id': status_log.id,
+        })
+
+    @api.model
+    def _backfill_departure_status_logs(self):
+        """Expose existing status transitions without applying them again."""
+        def key(employee, status, effective, reason, actor):
+            return employee.id, status, effective, (reason or '').strip(), actor.id
+
+        decisions = self.with_context({}).sudo().search([('state', '=', 'applied')], order='applied_at, id')
+        linked = set(decisions.status_log_id.ids)
+        existing = defaultdict(deque)
+        for decision in decisions.filtered(lambda item: not item.status_log_id):
+            existing[key(
+                decision.employee_id, decision.departure_type, decision.effective_date,
+                decision.reason, decision.confirmed_by,
+            )].append(decision)
+
+        logs = self.env['edu.hr.status.log'].sudo().with_context({}).search([
+            ('status_to', 'in', sorted(DEPARTURE_STATES)),
+            ('employee_id.staff_code', '!=', False),
+            ('effective_date', '!=', False),
+        ], order='id')
+        for log in logs:
+            if log.id in linked:
+                continue
+            matches = existing[key(log.employee_id, log.status_to, log.effective_date, log.reason, log.user_id)]
+            if matches:
+                matches.popleft()._link_status_log(log)
+            else:
+                self.with_context({}).sudo()._record_applied_status(log)
+
+    def _check_target(self):
+        self.ensure_one()
+        employee = self.employee_id.sudo()
+        employee.lock_for_update(allow_referencing=True)
+        employee.resource_id.lock_for_update(allow_referencing=True)
+        if not employee.staff_code or employee.work_status in DEPARTURE_STATES:
+            raise UserError(_('Quyết định yêu cầu hồ sơ nhân sự có mã và đang công tác hoặc tạm nghỉ.'))
+        user = employee.user_id
+        user.lock_for_update()
+        if user and (user._is_system() or user._is_admin()):
+            raise UserError(_('Tài khoản quản trị được bảo vệ. Hãy kiểm tra liên kết tài khoản trên hồ sơ.'))
+        if user and self.env['hr.employee'].sudo().with_context({}).search_count([
+            ('user_id', '=', user.id), ('id', '!=', employee.id), ('active', '=', True),
+        ], limit=1):
+            raise UserError(_('Tài khoản còn liên kết với một hồ sơ nhân sự đang hoạt động khác.'))
+        return employee, user
+
+    def action_confirm(self):
+        self.ensure_one()
+        self._check_administrator()
+        self.check_access('write')
+        self.lock_for_update()
+        if self.state != 'draft':
+            raise UserError(_('Chỉ xác nhận được quyết định ở trạng thái Nháp.'))
+        self.employee_id.check_access('write')
+        self._check_target()
+        if self.search_count([
+            ('employee_id', '=', self.employee_id.id), ('state', '=', 'confirmed'),
+        ], limit=1):
+            raise UserError(_('Nhân sự này đã có quyết định đang chờ hiệu lực.'))
+        super().write({'state': 'confirmed', 'confirmed_by': self.env.uid})
+        today = self._today()
+        if self.effective_date <= today:
+            self._apply_due(today)
+        else:
+            midnight = datetime.combine(self.effective_date, time.min, BANGKOK)
+            self.env.ref('edu_hr.ir_cron_edu_hr_apply_departures').sudo()._trigger(
+                at=midnight.astimezone(timezone.utc).replace(tzinfo=None),
+            )
+        return True
+
+    def action_cancel(self):
+        self.ensure_one()
+        self._check_administrator()
+        self.check_access('write')
+        self.lock_for_update()
+        if self.state not in ('draft', 'confirmed'):
+            raise UserError(_('Chỉ hủy được quyết định chưa áp dụng.'))
+        return super().write({'state': 'cancelled'})
+
+    def action_apply(self):
+        self.ensure_one()
+        self._check_administrator()
+        self.check_access('write')
+        self.lock_for_update()
+        if not self._apply_due(self._today()):
+            raise UserError(_('Chỉ áp dụng được quyết định đã xác nhận và đã tới ngày hiệu lực.'))
+        return True
+
+    def _apply_due(self, today):
+        self.ensure_one()
+        if self.state != 'confirmed' or self.effective_date > today:
+            return False
+        employee, user = self._check_target()
+        employee.with_user(self.confirmed_by).sudo().with_context(
+            {}, edu_hr_source='departure', tz='Asia/Bangkok',
+        )._edu_write_departure(self, {
+            'work_status': self.departure_type,
+            'work_status_date': self.effective_date,
+            'work_status_reason': self.reason.strip(),
+        })
+        revoked = user.filtered('active')
+        if revoked:
+            revoked.with_user(self.confirmed_by).sudo().write({'active': False})
+        super().write({
+            'state': 'applied', 'applied_at': fields.Datetime.now(), 'revoked_user_id': revoked.id,
+        })
+        return True
+
+    @api.model
+    def _cron_apply_due_departures(self):
+        today = self._today()
+        due = self.sudo().search([
+            ('state', '=', 'confirmed'), ('effective_date', '<=', today),
+        ], order='effective_date, id')
+        applied = 0
+        for decision in due:
+            try:
+                with self.env.cr.savepoint():
+                    decision.lock_for_update()
+                    applied += decision._apply_due(today)
+            except LockError:
+                continue
+            except (UserError, ValidationError) as error:
+                _logger.warning('Departure decision %s remains pending: %s', decision.id, error)
+        return applied

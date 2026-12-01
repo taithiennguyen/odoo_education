@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_scope_grant_list" model="ir.ui.view">
+        <field name="name">edu.hr.scope.grant.list</field>
+        <field name="model">edu.hr.scope.grant</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="user_id"/>
+                <field name="role"/>
+                <field name="scope"/>
+                <field name="department_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="effective_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_scope_grant_form" model="ir.ui.view">
+        <field name="name">edu.hr.scope.grant.form</field>
+        <field name="model">edu.hr.scope.grant</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}"/>
+                            <field name="company_id"/>
+                            <field name="role"/>
+                            <field name="scope"/>
+                            <field name="department_id" invisible="scope != 'unit'" required="scope == 'unit'"
+                                   domain="[('company_id', '=', company_id)]" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="effective_state"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_scope_grant_search" model="ir.ui.view">
+        <field name="name">edu.hr.scope.grant.search</field>
+        <field name="model">edu.hr.scope.grant</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="department_id"/>
+                <field name="role"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_scope_grant" model="ir.actions.act_window">
+        <field name="name">Quyền truy cập hồ sơ</field>
+        <field name="res_model">edu.hr.scope.grant</field>
+        <field name="view_mode">list,form</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <menuitem id="menu_scope_grant" name="Quyền truy cập hồ sơ"
+              parent="menu_edu_hr_root" action="action_scope_grant" sequence="45" groups="base.group_system"/>
+    <record id="action_scoped_profiles" model="ir.actions.client">
+        <field name="name">Không gian nhân sự</field>
+        <field name="tag">edu_hr_scoped_profiles</field>
+    </record>
+    <menuitem id="menu_scoped_profiles" name="Không gian nhân sự"
+              action="action_scoped_profiles" groups="group_edu_hr_scoped_user"/>
+    <menuitem id="menu_scoped_profile_list" name="Hồ sơ" parent="menu_scoped_profiles"
+              action="action_scoped_profiles" sequence="10" groups="group_edu_hr_scoped_user"/>
+    <menuitem id="menu_scoped_org_chart" name="Sơ đồ tổ chức"
+              parent="menu_scoped_profiles" action="action_edu_hr_org_chart"
+              sequence="20" groups="group_edu_hr_scoped_user"/>
+</odoo>

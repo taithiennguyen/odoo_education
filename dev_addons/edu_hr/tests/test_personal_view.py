@@ -66,13 +66,14 @@ class TestPersonalView(EduHrCase):
         with self.assertRaises(AccessError):
             self.env['edu.hr.personal.view'].with_user(self.plain).create({})
 
-    def test_change_password_action(self):
-        view = self._view(self.manager)
-        action = view.action_change_password()
-        self.assertEqual(action['res_model'], 'change.password.wizard')
-        line = action['context']['default_user_ids'][0][2]
-        self.assertEqual(line['user_id'], self.manager.id)
-        self.assertEqual(line['user_login'], self.manager.login)
+    def test_change_password_is_not_handled_by_module(self):
+        """Đổi mật khẩu dùng tính năng có sẵn của Odoo (Tùy chọn cá nhân → Bảo mật);
+        module edu_hr không tự xử lý hành động này."""
+        view = self.env['edu.hr.personal.view'].with_user(self.manager).create({})
+        self.assertNotIn('action_change_password', type(view)._fields)
+        self.assertFalse(hasattr(type(view), 'action_change_password'))
+        # Trang cá nhân vẫn mở được bình thường (chỉ có nút chuyển vai trò ở header)
+        self.assertEqual(view.get_personal_page()['employee']['name'], 'Phụ Trách Test')
 
     # ------------------------------------------------------------------
     # Trang cá nhân OWL + chuyển vai trò Giảng viên / Chuyên viên

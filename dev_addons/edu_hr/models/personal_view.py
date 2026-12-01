@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Model transient hiển thị trang cá nhân cho Giảng viên/Chuyên viên."""
 from odoo import models, fields, api, _
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import UserError
+
+from .status_log import WORK_STATUS
 
 # Hai ngữ cảnh giao diện của trang cá nhân. Đây CHỈ là ngữ cảnh hiển thị: không đổi
 # loại nhân sự trên hồ sơ và không đổi nhóm quyền của tài khoản.
@@ -70,12 +72,7 @@ class PersonalView(models.TransientModel):
     available_modes = fields.Char('Vai trò có thể xem', readonly=True)
 
     # Trạng thái
-    work_status = fields.Selection([
-        ('active', 'Đang công tác'),
-        ('on_leave', 'Tạm nghỉ'),
-        ('terminated', 'Đã nghỉ việc'),
-        ('retired', 'Đã nghỉ hưu'),
-    ], string='Trạng thái công tác', readonly=True)
+    work_status = fields.Selection(WORK_STATUS, string='Trạng thái công tác', readonly=True)
 
     @api.depends('staff_role')
     def _compute_staff_type(self):
@@ -90,10 +87,7 @@ class PersonalView(models.TransientModel):
     @api.model
     def _edu_employee(self):
         """Hồ sơ của chính người đăng nhập (sudo chỉ để đọc đúng bản ghi của mình)."""
-        emp = self.env.user.employee_id
-        if not emp:
-            raise AccessError(_('Tài khoản của bạn chưa được liên kết với hồ sơ nhân sự.'))
-        return emp.sudo()
+        return self.env['hr.employee']._edu_own_profile().sudo()
 
     @api.model
     def _edu_available_modes(self, emp):
@@ -233,7 +227,67 @@ class PersonalView(models.TransientModel):
             'employee': fields_data,
             'groups': self._edu_groups(fields_data, mode),
             'payslip': self._edu_payslip(mode),
+            'processes': self._edu_processes(emp),
+            'work_timeline': self.env['edu.hr.work.timeline'].get_work_timeline(),
         }
+
+    @api.model
+    def _edu_processes(self, emp):
+        """8 nhóm quá trình của chính nhân sự (chỉ đọc, whitelist trường)."""
+        def rows(model, fmt):
+            recs = self.env[model].sudo().search(
+                [('employee_id', '=', emp.id)], limit=50)
+            return [fmt(rec) for rec in recs]
+
+        def date_range(rec):
+            start = fields.Date.to_string(rec.date_from) if rec.date_from else ''
+            end = fields.Date.to_string(rec.date_to) if rec.date_to else ''
+            return '%s – %s' % (start or '…', end or 'nay')
+
+        def salary(rec):
+            return {'period': fields.Date.to_string(rec.date_from) if rec.date_from else '',
+                    'content': 'Ngạch %s, hệ số %.2f' % (
+                        rec.salary_grade_code or '—', rec.coefficient or 0.0)}
+
+        def personal(rec):
+            years = '%s – %s' % (rec.year_from or '…', rec.year_to or 'nay')
+            return {'period': years, 'content': rec.content or ''}
+
+        def training(rec):
+            years = '%s – %s' % (rec.year_start or '…', rec.year_end or 'nay')
+            return {'period': years, 'content': rec.training_level or ''}
+
+        def refresher(rec):
+            content = ' – '.join(x for x in (rec.content, rec.place) if x)
+            if rec.certificate:
+                content = '%s (chứng chỉ: %s)' % (content, rec.certificate)
+            return {'period': date_range(rec), 'content': content}
+
+        def appointment(rec):
+            content = ' – '.join(x for x in (rec.position_title, rec.decision_no) if x)
+            return {'period': fields.Date.to_string(rec.date) if rec.date else '',
+                    'content': content}
+
+        def reward(rec):
+            content = ' – '.join(x for x in (rec.reward_type, rec.reason) if x)
+            return {'period': fields.Date.to_string(rec.date) if rec.date else '',
+                    'content': content}
+
+        def discipline(rec):
+            content = ' – '.join(x for x in (rec.discipline_type, rec.reason) if x)
+            return {'period': fields.Date.to_string(rec.date) if rec.date else '',
+                    'content': content}
+
+        return [
+            {'title': 'Diễn biến lương', 'rows': rows('edu.hr.salary.history', salary)},
+            {'title': 'Lịch sử bản thân', 'rows': rows('edu.hr.personal.history', personal)},
+            {'title': 'Đào tạo', 'rows': rows('edu.hr.training', training)},
+            {'title': 'Bồi dưỡng', 'rows': rows('edu.hr.refresher', refresher)},
+            {'title': 'Bổ nhiệm', 'rows': rows('edu.hr.appointment', appointment)},
+            {'title': 'Khen thưởng', 'rows': rows('edu.hr.reward', reward)},
+            {'title': 'Kỷ luật', 'rows': rows('edu.hr.discipline', discipline)},
+        ]
+
 
     @api.model
     def _edu_staff_type_label(self, emp):
@@ -326,22 +380,6 @@ class PersonalView(models.TransientModel):
         for rec, _vals in zip(records, vals_list):
             rec.update(rec.default_get(list(rec._fields)))
         return records
-
-    def action_change_password(self):
-        """Mở hộp thoại đổi mật khẩu của chính người dùng (yêu cầu mật khẩu cũ)."""
-        return {
-            'type': 'ir.actions.act_window',
-            'name': 'Đổi mật khẩu',
-            'res_model': 'change.password.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_user_ids': [(0, 0, {
-                    'user_id': self.env.uid,
-                    'user_login': self.env.user.login,
-                })],
-            },
-        }
 
     @api.model
     def switch_view_mode(self, view_mode):

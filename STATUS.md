@@ -1,40 +1,91 @@
-# STATUS – Module Nhân sự `edu_hr` (Đợt 1 + Đợt 2)
+# STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
-Cập nhật lần cuối: 2026-11-15. File này ghi **tiến độ thực tế đã kiểm chứng**, không phải kế hoạch.
-**Đợt 1: xong. Đợt 2: đã triển khai và kiểm thử tự động đạt; chờ duyệt giao diện trên trình duyệt.**
-Lỗi test gần nhất: không còn. Module version `19.0.2.0.0`.
+## Đăng nhập Google cho nhân sự (29/11/2026)
+
+- Mã nguồn `19.0.2.8.0` có trang với một nút Google cho nhân sự. Gmail và Google Workspace từ mọi tên miền có thể đăng nhập nếu email khớp với hồ sơ nhân sự và tài khoản Odoo đã liên kết. Quản trị kỹ thuật dùng lối đăng nhập riêng.
+- Lần kiểm tra gần nhất, `8069` chưa cấu hình Google và đang chạy `19.0.2.7.2`. Chế độ bắt buộc chờ đăng nhập thử với OAuth Client. Xem [cấu hình và chạy thử](documentation/edu_hr/07_dot2_tai_khoan_trang_ca_nhan.md#đăng-nhập-bằng-google-cho-nhân-sự).
+
+## Đồng bộ danh sách Nghỉ việc và nghỉ hưu khi lưu hồ sơ (29/11/2026)
+
+- Đã nâng cấp `edu_hr` lên `19.0.2.7.2` trên `odoo_education`. Odoo `8069` trả HTTP 200 lúc 10:36 giờ Bangkok. Danh sách **Nghỉ việc và nghỉ hưu** có hai dòng **Đã áp dụng**, gồm một lần nghỉ việc và một lần nghỉ hưu được chuyển từ lịch sử. Đã đối chiếu nguyên trạng hồ sơ, tài khoản và nhật ký. Người dùng xác nhận nghiệm thu luồng lưu trạng thái từ hồ sơ Admin.
+- Đã chốt hai thao tác **Tạm nghỉ** và **Đang công tác** có hiệu lực khi lưu hồ sơ. Người tạm nghỉ tiếp tục đăng nhập theo quyền hiện có.
+- Đã gỡ thẻ và mẫu hiển thị thêm ở `19.0.2.7.1`, đưa Trang cá nhân và bản in về cấu trúc trước lần sửa nhầm. Lịch tự động nghỉ việc và nghỉ hưu đang bật.
+- Sao lưu đồng bộ tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-29_103500`. Đã đọc toàn bộ dump, xác minh 555 checksum SHA-256 và 1.133 tham chiếu đến 542 tệp. Chưa diễn tập khôi phục.
+
+## Hiển thị nghỉ việc và nghỉ hưu trong Quá trình công tác (29/11/2026)
+
+- Đã nâng cấp `edu_hr` lên `19.0.2.7.1` trên `odoo_education`. Trang đăng nhập tại `8069` trả HTTP 200 lúc 10:19 giờ Bangkok. Kiểm tra chỉ đọc xác nhận thẻ **Quá trình công tác** trên hồ sơ Admin, mốc **Đã nghỉ hưu** ngày 28/11/2026 xuất hiện một lần trên hồ sơ đã lưu trữ và giai đoạn công tác chính có cùng ngày kết thúc.
+- Sao lưu đồng bộ tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-29_101641`. Đã đọc toàn bộ dump, xác minh 552 checksum SHA-256 và 1.133 tham chiếu đến 542 tệp. Chưa diễn tập khôi phục.
+
+## Luồng nghỉ việc và nghỉ hưu (29/11/2026)
+
+- Đã nâng cấp riêng `edu_hr` lên `19.0.2.7.0` trên `odoo_education`. Odoo `8069` trả HTTP 200 lúc 10:03 theo giờ Bangkok. PostgreSQL tiếp tục chạy trong thời gian bảo trì.
+- Kiểm tra chỉ đọc xác nhận menu và biểu mẫu của Admin, từ chối vai trò quản lý đơn vị, múi giờ Bangkok và lịch tự động đang bật. Lịch đã ghi nhận lần chạy lúc 10:04, lúc đó có 0 quyết định nghỉ việc và nghỉ hưu. Các ca duyệt quyết định và khóa tài khoản trên hồ sơ test còn chờ nghiệm thu. Xem [cách sử dụng quyết định nghỉ việc và nghỉ hưu](documentation/edu_hr/08_dot3_qua_trinh_dieu_chuyen.md#nghỉ-việc-và-nghỉ-hưu-theo-ngày-hiệu-lực).
+- Sao lưu đồng bộ tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-29_100141`. Đã kiểm tra danh mục và đọc toàn bộ dump, 554 checksum SHA-256 và 1.133 tham chiếu đến 542 tệp. Chưa diễn tập khôi phục.
+
+## Nghiệm thu và việc để sau (29/11/2026)
+
+- Người dùng xác nhận các tài khoản test mở được trang theo vai trò và thêm, sửa được hồ sơ test với biểu mẫu hiện có. Phần trường và thao tác bổ sung được để sang đợt sau.
+- Khoa và Viện đã đủ theo xác nhận của người dùng. Bổ sung các Bộ môn còn thiếu và sửa dòng **Thư ký khoa** thiếu loại nhân sự trong Excel ở lượt sau.
+- Danh sách các việc cần bổ sung và các ca chưa nghiệm thu được cập nhật tại [việc cần hoàn thiện sau](documentation/edu_hr/09_ton_dog_dot2_dot3.md).
+
+## Trang theo chức vụ và quyền quản lý đơn vị (28/11/2026)
+
+- Đã nâng cấp riêng `edu_hr` lên `19.0.2.6.0` trên `odoo_education`. Odoo `8069` phục vụ lại lúc 17:10 theo giờ Bangkok. PostgreSQL tiếp tục chạy trong thời gian bảo trì.
+- Đã xác minh phiên bản, 101 addon đã cài, số lượng hồ sơ, đơn vị, lịch sử và quyền. Phiên ORM chỉ đọc xác nhận trang mặc định của Administrator, một quyền Trưởng khoa đang hiệu lực và hai tài khoản Trang cá nhân.
+- Sao lưu trước nâng cấp tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-28_170523`. Đã kiểm tra danh mục và đọc toàn bộ dump, 560 checksum SHA-256, 1.133 tham chiếu đến 542 tệp trong filestore. Chưa diễn tập khôi phục.
+
+## Giao diện Sơ đồ tổ chức theo cấp
+
+- Bản `19.0.2.5.1` sửa khung sơ đồ bị co trong bố cục Odoo và đổi chữ tiêu đề nhóm sang trắng. Đã nâng cấp trên `8069` lúc 13:02 ngày 28/11/2026 (giờ Bangkok). Kiểm tra trên trình duyệt dùng giao diện Odoo thật cho thấy bốn nhóm thử đứng cạnh nhau ở 1.270 px và xếp dọc ở 390 px. Bản sao trước nâng cấp tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-28_130211`.
+- `19.0.2.5.0` thêm tổng quan theo nhóm đơn vị, tìm theo tên/mã và bố cục theo cấp lãnh đạo, đơn vị con và nhóm nhân sự. Giao diện dùng xanh dương làm màu chủ đạo. Xem [hướng dẫn sơ đồ tổ chức](documentation/edu_hr/12_so_do_to_chuc.md).
+- Đã nâng cấp trên `odoo_education` và xác nhận `8069` phục vụ lại lúc 12:53 ngày 28/11/2026 (giờ Bangkok). Đã kiểm tra tổng quan, nhánh Ban Giám hiệu và nhánh khoa bằng dữ liệu hiện có ở máy chủ. Bản sao đã kiểm tra tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-28_125252`.
+
+## Sơ đồ tổ chức và Tất cả nhân sự (28/11/2026)
+
+- `19.0.2.4.0` bổ sung sơ đồ từ cây đơn vị và phân công đang hiệu lực, kiểm tra phạm vi ở máy chủ và giữ nhánh khi quay lại. Màn hình **Tất cả nhân sự** dùng lại danh sách hiện có và thêm nút mở wizard Excel. Xem [hướng dẫn sơ đồ tổ chức](documentation/edu_hr/12_so_do_to_chuc.md).
+- Đã nâng cấp trên `odoo_education` và xác nhận `8069` phục vụ lại lúc 12:07 ngày 28/11/2026 (giờ Bangkok). Hai mục mới đã được kiểm tra ở máy chủ. Dữ liệu của 61 đơn vị và quyền theo phạm vi hiện có đã đối chiếu với bản sao trước nâng cấp tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-28_120433`.
+
+## Quyền hồ sơ theo phạm vi (28/11/2026)
+
+- `19.0.2.3.0` có quyền toàn trường chỉ đọc, quyền theo đơn vị và khoảng hiệu lực, màn hình cấp quyền cho Administrator và màn hình hồ sơ riêng theo phạm vi. Mặc định chưa bật quyền sửa. Xem [hướng dẫn phân quyền](documentation/edu_hr/11_quyen_ho_so_theo_pham_vi.md).
+- Đã nâng cấp `edu_hr` trên `odoo_education` lúc 11:40 ngày 28/11/2026 (giờ Bangkok). Đã kiểm tra hai menu theo phạm vi và view cấp quyền của Administrator ở máy chủ. Người dùng xác nhận đã nghiệm thu đợt này. Chưa chạy bộ kiểm thử hồi quy tự động trên database hiện hữu. Bản sao trước nâng cấp nằm tại `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-11-28_113848`.
+
+## Chuẩn bị bản cài đầu trên `odoo_education` (28/11/2026)
+
+- Cây làm việc có bản ứng viên `edu_hr` `19.0.2.2.0`. Quyền xem hồ sơ cá nhân được kiểm tra ở máy chủ. Lịch sử theo hồ sơ và hai báo cáo yêu cầu nhóm Phụ trách cùng quyền đọc bản ghi. Wizard kiểm tra lại trạng thái, tài khoản và email ở bước thực thi. Thư mời dùng hàng đợi của Odoo.
+- Đã thêm các ca hồi quy về quyền đọc, báo cáo và tài khoản. Kết quả 106 bài đạt bên dưới là lần chạy trước của bản `19.0.2.1.0`; bản ứng viên chưa chạy bộ kiểm thử Odoo. Giữ test, script và dữ liệu mẫu trong repo.
+- Chờ duyệt riêng trước khi sửa cấu hình `8069` hoặc cài addon vào `odoo_education`. Google, cầu nối và nhập dữ liệu thật thuộc các lượt riêng.
+
+## Mốc Đợt 1–4 trước khi chuẩn bị bản cài
+
+Cập nhật lần cuối: 2026-11-16. File này ghi **tiến độ thực tế đã kiểm chứng**, không phải kế hoạch.
+**Đợt 1: xong. Đợt 2: xong (OWL + nút chuyển vai trò; đã bỏ nút đổi mật khẩu). Đợt 3: xong. Đợt 4: đã triển khai và kiểm thử (báo cáo PDF, sơ yếu lý lịch, cầu nối OpenEduCat).**
+Lỗi test gần nhất: không còn. Module `edu_hr` version `19.0.2.1.0`; module cầu nối `edu_hr_openeducat` `19.0.1.0.0`.
+**Việc còn tồn đọng Đợt 2–3 được ghi ở `documentation\edu_hr\09_ton_dog_dot2_dot3.md`.**
 
 ## Git
-- Repo do người dùng khởi tạo; 1 commit `Khoi tao du an ERP Education` (không có file nhạy cảm).
-- Chưa commit: `dev_addons/`, `documentation/`, `scripts/`, `STATUS.md`, thay đổi `CLAUDE.md`. Claude không commit nếu người dùng chưa yêu cầu.
+- Mốc Đợt 2: commit `bb0fcd8` "Hoan thien Dot 2: Trang ca nhan OWL + chuyen vai tro Giang vien/Chuyen vien".
+- **Đợt 3 + Đợt 4 chưa commit** (chờ bạn xem kết quả). Claude không commit nếu bạn chưa yêu cầu.
 
 ## Môi trường thử nghiệm
 | DB | Mục đích | Trạng thái |
 |---|---|---|
-| `edu_hr_test` | Nghiệm thu thủ công + chạy test | Sạch (0 đơn vị, 0 hồ sơ); có 3 tài khoản thử + admin |
-| `edu_hr_test_oe` | Tương thích OpenEduCat | Có `openeducat_core` + `edu_hr` |
+| `edu_hr_test` | Nghiệm thu thủ công + chạy test | 37 đơn vị, 10 hồ sơ, 8 tài khoản thử, 24 dòng quá trình mẫu, 1 kiêm nhiệm, 1 điều chuyển tương lai, báo cáo PDF sẵn sàng |
+| `edu_hr_test_oe` | Tương thích OpenEduCat + nghiệm thu module cầu nối | Có `openeducat_core` + `edu_hr` + `edu_hr_openeducat`; 2 ánh xạ đơn vị mẫu + 1 giảng viên liên kết |
 | `odoo_education` | DB đang dùng | **Không đụng tới**; server thật cổng 8069 vẫn chạy |
 
 ## Kết quả kiểm thử
-- `edu_hr_test`: **74 test, 0 thất bại, 0 lỗi** (Đợt 1: 58 + Đợt 2: 16).
-- `edu_hr_test_oe`: **74 test, 0 thất bại, 0 lỗi** (3 test OpenEduCat chạy thật).
-- Cài/nâng cấp module: 0 lỗi. (Cài lần đầu có cảnh báo `selection` trên related field — đã sửa.)
-- Kiểm tra đầu-cuối qua HTTP/JSON-RPC:
-  - Đợt 1 (DB riêng đã xóa): 16/16 đạt.
-  - Đợt 2 (DB riêng đã xóa): cấp tài khoản 3 hồ sơ + **31/31 đạt** — 3 loại nhân sự (0760 Cả hai, 0761 Giảng viên, 0790 Chuyên viên) đăng nhập, thấy menu "Thông tin cá nhân", không thấy "Nhân sự trường", xem đúng hồ sơ của mình, gửi mã giả bị bỏ qua, không sửa được hồ sơ, không đổi được email qua `res.users`, không vào wizard cấp quyền.
-
-## Trạng thái hạng mục Đợt 1
-| Hạng mục | Trạng thái |
-|---|---|
-| Khung module, nhóm quyền, ACL, danh mục khởi tạo | Xong |
-| Đơn vị `hr.department`: mã, loại, nhóm hiển thị, khoa suy ra từ cây | Xong |
-| Hồ sơ `hr.employee`: mã, số hiệu công chức, 2 cờ loại nhân sự, trạng thái, thông tin cá nhân | Xong |
-| Lịch sử trạng thái + nhật ký thay đổi (người sửa, thời điểm, trước/sau) | Xong |
-| Nhập Excel đơn vị / nhân sự: xem trước, xung đột, nhập lại không trùng, `[XOA]` | Xong |
-| Phân quyền máy chủ | Xong |
-| Màn hình quản lý (list/form/search/menu), file mẫu và template Excel | Xong (dựng view đã kiểm; **chưa duyệt bằng mắt**) |
-| Tương thích OpenEduCat | Xong |
-| Tài liệu `documentation/edu_hr/` (8 file) | Xong |
+- **106 test, 0 thất bại, 0 lỗi** (Đợt 1: 58 · Đợt 2: 16 · Đợt 3: 27 · Đợt 4: 5 cầu nối),
+  chạy `run_edu_hr_tests.ps1 -Bridge` trên DB sạch tạm `edu_hr_test_ci_*` (tự xóa sau khi chạy).
+  Không có `-Bridge`: 101 test.
+- `run_edu_hr_tests.ps1` **tự tạo DB sạch tạm** thay vì dùng DB nghiệm thu (một số test đếm số dòng
+  nhập Excel). Dùng `-InPlace` nếu muốn chạy ngay trên DB có sẵn (kết quả sẽ sai ở nhóm test đếm dòng).
+- Kiểm tra đầu-cuối HTTP/JSON-RPC:
+  - Đợt 2: 31/31 + 17/17 (OWL + vai trò).
+  - Đợt 3: 7/7 (quá trình trên Trang cá nhân, không đọc trực tiếp model quá trình, không tạo điều chuyển).
+  - Đợt 4: render báo cáo PDF thật — Danh sách nhân sự 25.181 bytes, Sơ yếu lý lịch 31.184 bytes
+    (`scripts/check_reports.py`, dùng wkhtmltopdf tại `thirdparty\` của bản cài Odoo).
 
 ## Trạng thái hạng mục Đợt 2
 | Hạng mục | Trạng thái |
@@ -42,36 +93,103 @@ Lỗi test gần nhất: không còn. Module version `19.0.2.0.0`.
 | Wizard cấp/liên kết tài khoản (login = email, mật khẩu ngẫu nhiên, email mời) | Xong |
 | Gán nhóm quyền theo loại nhân sự, chỉ whitelist | Xong |
 | Từ chối Tạm nghỉ/Đã nghỉ việc/hưu; bỏ qua hồ sơ đã có tài khoản; kiểm login trùng | Xong |
-| Trang cá nhân (Tab Hồ sơ / Quá trình / Bảng lương mẫu), xác định từ phiên đăng nhập | Xong |
-| Đổi mật khẩu (wizard chuẩn, yêu cầu mật khẩu cũ) | Xong |
+| Trang cá nhân **OWL client action**: header navy/xanh, menu trái, 3 tab | Xong |
+| **Nút chuyển vai trò Giảng viên ↔ Chuyên viên** (chỉ người có cả hai) | Xong |
+| Nội dung khác nhau theo vai trò (Chuyên môn giảng dạy / Nghiệp vụ chuyên viên; bảng lương khác dòng) | Xong |
+| Đổi mật khẩu | **Không làm riêng** – dùng chức năng có sẵn của Odoo: *Tùy chọn cá nhân → Bảo mật*. Đã bỏ nút và mã xử lý riêng khỏi module. |
 | Chặn tự sửa `work_email`, địa chỉ, ngân hàng, barcode, pin qua `res.users` | Xong |
-| Kiểm thử tự động + kiểm thử HTTP đầu-cuối | Xong |
-| Giao diện đúng ảnh minh họa (OWL, menu trái riêng, tông navy/xanh, tab lương/chuyên môn/hợp đồng…) | **Chưa** – xem giới hạn bên dưới |
+| Tông màu `#0B2A5B` / `#1E6FD9` | Xong (SCSS riêng) |
+| KPIs / Chấm công / E-Office / UIS như ảnh | **Không làm** – ngoài phạm vi edu_hr (bạn đã loại trừ) |
+
+## Trạng thái hạng mục Đợt 3
+| Hạng mục | Trạng thái |
+|---|---|
+| 8 nhóm quá trình (model + màn hình quản lý + ACL) | Xong |
+| Tổng hợp quá trình công tác: trước vào trường (nhập tay) + tại trường (`hr.version`) + kiêm nhiệm | Xong |
+| Kiêm nhiệm `edu.hr.concurrent.post` (ràng buộc trùng/chồng lấn) | Xong |
+| Điều chuyển `edu.hr.transfer` Nháp → Xác nhận → Áp dụng, + Hủy, + Điều chỉnh | Xong |
+| Áp dụng theo `create_version` (không đổi công tác trước ngày hiệu lực) | Xong |
+| Cron hằng ngày idempotent, xử lý quyết định quá hạn | Xong |
+| Hiển thị quá trình thật trên Trang cá nhân (tab **Quá trình**) | Xong |
+| Báo cáo tổng hợp, in ấn | **Chưa** – xem `09_ton_dog_dot2_dot3.md` (B3-3, B3-4) |
+| Sơ yếu lý lịch đầy đủ theo mẫu ảnh ghi chú | **Chưa** – chờ O1; bản in hiện có các mục cố định đã thống nhất |
+| Module cầu nối OpenEduCat (`edu_hr_openeducat`) | **Xong (Đợt 4)** |
+
+## Trạng thái hạng mục Đợt 4 (16/11/2026)
+| Hạng mục | Trạng thái |
+|---|---|
+| Báo cáo PDF **Danh sách nhân sự** (chọn nhiều hồ sơ, chỉ Phụ trách nhân sự) | Xong |
+| Báo cáo PDF **Sơ yếu lý lịch** (1 hồ sơ; chỉ Phụ trách nhân sự) | Xong |
+| Sơ yếu lý lịch: mục "Quan hệ gia đình / Đào tạo chi tiết / Khen thưởng – Kỷ luật" | **Chưa** – chờ O1, bản in ghi chú "chưa thống nhất" |
+| Module cầu nối `edu_hr_openeducat`: bảng ánh xạ `edu.hr.dept.map` 1–1 | Xong |
+| Đề xuất ánh xạ theo mã (`unit_code` ↔ `op.department.code`) có xem trước | Xong |
+| Liên kết `op.faculty.emp_id` với ràng buộc 1–1 | Xong |
+| Không đồng bộ tự động hai chiều; không khai báo trường OpenEduCat trong `edu_hr` | Đúng thiết kế |
 
 ## Lỗi thật đã phát hiện và sửa trong lúc kiểm thử
-1. Trường mới trên `hr.employee` thiếu `groups="hr.group_hr_user"` làm người dùng thường đọc tên nhân viên cũng bị AccessError. Đã gắn groups cho mọi trường mới; hàm nội bộ đọc bằng sudo.
-2. `[XOA]` ở Họ tên/Email bị lưu như chữ; nay báo lỗi "Không thể xóa trường bắt buộc".
-3. Cú pháp Odoo 19: `<group string>` không hợp lệ trong search view; list dùng decoration trên trường bị giới hạn nhóm gây cảnh báo; trường related khai báo thừa tham số.
-4. Script `.ps1` không có BOM làm PowerShell 5.1 hiểu sai tiếng Việt → đã lưu UTF-8 có BOM.
+1. Trường mới trên `hr.employee` thiếu `groups="hr.group_hr_user"` → người dùng thường đọc tên nhân viên bị AccessError. Đã gắn groups cho mọi trường mới.
+2. `[XOA]` ở Họ tên/Email bị lưu như chữ → nay báo lỗi "Không thể xóa trường bắt buộc".
+3. Cú pháp Odoo 19: `<group string>` không hợp lệ trong search view; decoration trên trường bị giới hạn nhóm; related field khai báo thừa tham số.
+4. `.ps1` không có BOM làm PowerShell 5.1 hiểu sai tiếng Việt → lưu UTF-8 có BOM.
+5. **`ir.actions.client` không có `group_ids`** → quyền vào Trang cá nhân do menu quyết định (đã ghi vào tài liệu).
+6. **`ValidationError`/`UserError` không nhận nhiều tham số vị trí** trong Odoo 19 → dùng `%` nối chuỗi.
+7. **`create_version` trả lại version cùng ngày** thay vì tạo mới → khi áp dụng điều chuyển phải ghi bổ sung đơn vị/chức danh nếu version đó còn thiếu.
+8. `views/process_views.xml` khai báo trước `views/menus.xml` → lỗi `External ID not found: menu_edu_hr_root`; đã đổi thứ tự.
+9. `Registry.new(update_module=True)` không tạo bảng cho model mới → phải `odoo-bin -u edu_hr`.
 
-## Hạn chế / chưa làm
-- **Trang cá nhân chưa giống ảnh minh họa**: hiện là form/tab chuẩn Odoo (tiếng Việt, chỉ đọc, đủ 3 tab), **chưa** là OWL client action với menu trái riêng, **chưa** tông navy `#0B2A5B`/xanh `#1E6FD9`, **chưa** các tab "Thông tin lương / Trình độ chuyên môn / Hợp đồng lao động / Quan hệ gia đình / Giấy tờ hồ sơ", và các mục KPIs / Chấm công / E-Office / UIS trong ảnh không thuộc edu_hr.
-- **Chưa duyệt giao diện bằng trình duyệt thật** (đã kiểm test tự động và HTTP/RPC).
-- SMTP trên máy này chưa xác minh: email mời đặt mật khẩu có thể không gửi ra được; tài khoản vẫn tạo với mật khẩu ngẫu nhiên (cần quản trị đặt lại hoặc cấu hình SMTP).
-- Chưa có Đợt 3: 8 quá trình, kiêm nhiệm, điều chuyển, engine ngày hiệu lực, báo cáo, module cầu nối OpenEduCat.
-- Ghi trực tiếp lên `hr.version` chưa vào nhật ký (Đợt 3). Ngày hiệu lực trạng thái tương lai bị từ chối.
-- Sơ yếu lý lịch chưa có (chờ ảnh ghi chú). Excel đơn vị đầy đủ và file `.xlsx` nhân sự gốc chưa nhận: đang dùng file dựng lại; loại Ban/Trung tâm/Bộ môn và nhóm "Hỗ trợ" là suy ra từ sơ đồ.
+## Hạn chế ghi nhận trước bản cài đầu
+
+Xem [việc cần hoàn thiện sau](documentation/edu_hr/09_ton_dog_dot2_dot3.md) để biết trạng thái hiện tại của các mục dưới đây.
+- **Chưa duyệt giao diện bằng trình duyệt thật**: máy không có Playwright/Selenium; đã kiểm bằng HTTP/JSON-RPC, render báo cáo PDF và xác nhận bundle OWL có chứa `edu_hr_personal_page`. Cần bạn mở trình duyệt xem.
+- SMTP chưa xác minh: email mời đặt mật khẩu có thể không gửi được; tài khoản vẫn tạo với mật khẩu ngẫu nhiên.
+- **Chưa có**: báo cáo thống kê đầu/cuối năm; in quyết định điều chuyển/kiêm nhiệm; sơ yếu lý lịch đầy đủ theo mẫu ảnh (chờ O1); `i18n/vi.po`; engine ngày hiệu lực cho trạng thái công tác; khóa tài khoản khi nghỉ việc/hưu; nhật ký `hr.version`.
+- Các mục trên đã được ghi chi tiết tại **`documentation\edu_hr\09_ton_dog_dot2_dot3.md`** (mã B2-*, B3-*, X-*).
+- `hr.version.wage` chưa đồng bộ với "Diễn biến lương" (đúng quyết định: để riêng).
+- Ngày hiệu lực trạng thái công tác trong tương lai vẫn bị từ chối (engine chờ hiệu lực cho trạng thái chưa làm).
+- Excel đơn vị đầy đủ (từ dòng 21) và file `.xlsx` nhân sự gốc chưa nhận; đang dùng file dựng lại.
 - Chưa triển khai lên hệ thống thật: `addons_path` thật chưa có `dev_addons`; chưa cài `edu_hr` vào `odoo_education`.
-- Chưa xử lý các rủi ro hạ tầng đã báo (mật khẩu DB dạng văn bản trong `backups\odoo.conf.backup`, `list_db=True`, nghe 0.0.0.0).
+- Chưa xử lý rủi ro hạ tầng đã báo (`backups\odoo.conf.backup`, `list_db=True`, nghe `0.0.0.0`).
 
 ## Quyết định kỹ thuật tự chọn
 - `edu_hr` chỉ phụ thuộc `hr`, `mail`; mỗi nhóm quyền một `res.groups.privilege`.
-- Ràng buộc loại nhân sự/email/trạng thái chỉ áp dụng cho hồ sơ có `staff_code` (không phá luồng tạo `hr.employee` chuẩn/OpenEduCat).
-- Tạm nghỉ: ngày hiệu lực/lý do không bắt buộc (O3 chưa trả lời); Đã nghỉ việc/hưu: bắt buộc.
-- Danh mục tự tạo khi file Excel có giá trị mới (có cảnh báo). Mã tự sinh: số lớn nhất + 1, tối thiểu 4 chữ số. Ký hiệu xóa: `[XOA]` (chờ xác nhận).
-- Nhãn giao diện viết thẳng tiếng Việt trong mã (chưa có `i18n/vi.po`). Xác nhận nhập chỉ lưu dòng hợp lệ.
+- Loại nhân sự = 2 cờ `is_lecturer`/`is_staff`; **chuyển vai trò giao diện không đổi cờ và không đổi nhóm quyền** (chỉ đổi nội dung hiển thị).
+- Mọi trường mới trên `hr.employee` có `groups="hr.group_hr_user"`; hàm nội bộ đọc bằng `sudo()`.
+- Điều chuyển áp dụng bằng `create_version`; cron idempotent; quyết định đã áp dụng không xóa.
+- Tám quá trình là 8 model riêng; mixin chỉ chứa phần thực sự chung.
+- Nhãn giao diện viết thẳng tiếng Việt (chưa có `i18n/vi.po`).
 
-## Việc tiếp theo (cần người dùng)
-1. Nghiệm thu giao diện theo `documentation/edu_hr/05_kiem_thu_nghiem_thu.md`.
-2. Trả lời các câu hỏi mở trong `documentation/edu_hr/06_cau_hoi_mo.md` (nhất là O1 sơ yếu lý lịch, O2 file Excel thật, O4 quyền theo kiêm nhiệm).
-3. Duyệt trước khi bắt đầu Đợt 2.
+## Kế hoạch trước bản cài đầu
+1. **Nghiệm thu Đợt 4** (xem mục "Hướng dẫn nghiệm thu" ở dưới): in thử 2 báo cáo PDF, chạy thử 2 tiện ích của module cầu nối.
+2. **Duyệt để commit mốc Đợt 3 + Đợt 4** (Claude không tự commit).
+3. Trả lời câu hỏi mở **O1** (sơ yếu lý lịch đầy đủ), **O2** (file Excel gốc), **O4** (quyền theo kiêm nhiệm).
+4. Xác nhận xử lý các tồn đọng trong `09_ton_dog_dot2_dot3.md` — nhất là **B2-5 (Giấy tờ hồ sơ)** và **B3-2 (khóa tài khoản khi nghỉ việc/hưu)** khi đưa vào sử dụng thật.
+
+## Hướng dẫn nghiệm thu Đợt 4 ở môi trường thử trước đây
+
+### A. In thử báo cáo PDF
+1. `.\scripts\start_edu_hr_test_server.ps1` → http://localhost:8070
+2. Đăng nhập `phutrach@test.local` / `Test@2026` → menu **Nhân sự trường**.
+3. **Hồ sơ nhân sự** → chọn một số dòng → menu In (máy in ở góc trên) → **Danh sách nhân sự (PDF)**.
+4. Mở một hồ sơ (VD 0760) → menu In → **Sơ yếu lý lịch (PDF)**.
+5. Kiểm tra: đúng dữ liệu; mục "Quan hệ gia đình / Đào tạo chi tiết / Khen thưởng – Kỷ luật" có ghi chú "chưa thống nhất (O1)".
+
+### B. Cầu nối OpenEduCat (chỉ trên DB `edu_hr_test_oe` — DB có `openeducat_core`)
+6. Cài + nạp dữ liệu mẫu (đã làm sẵn; nếu chưa):
+   ```powershell
+   & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$srv\odoo\addons,D:\ERP_EDUCATION\dev_addons" -d edu_hr_test_oe -i edu_hr_openeducat --stop-after-init --http-port=8079 --max-cron-threads=0 --logfile=$log
+   & $py -I -X utf8 scripts\seed_dot4_bridge.py edu_hr_test_oe
+   ```
+7. Mở server trên DB này: `.\scripts\start_edu_hr_test_server.ps1 -Database edu_hr_test_oe -Port 8071`
+   → http://localhost:8071 → `phutrach@test.local` / `Test@2026` → menu **Nhân sự trường** có thêm
+   **"Ánh xạ đơn vị OpenEduCat"** (đang có 2 dòng mẫu K_KT, K_CK) và **"Đề xuất ánh xạ theo mã"**.
+8. **"Đề xuất ánh xạ theo mã"**: chạy → danh sách khớp `unit_code` ↔ `op.department.code`
+   (chỉ đề xuất những cặp chưa có) → chọn dòng → **Lưu**.
+9. Kiểm tra ràng buộc 1–1: thử tạo bản ghi trùng đơn vị edu_hr hoặc trùng khoa OpenEduCat → bị từ chối.
+10. Mở giảng viên OpenEduCat (Ứng dụng OpenEduCat → Faculty) thấy trường **"Mã nhân sự (edu_hr)"** = 0760.
+
+### C. Chạy test
+```powershell
+.\scripts\run_edu_hr_tests.ps1 -Bridge        # 106 test (edu_hr + cầu nối)
+.\scripts\run_edu_hr_tests.ps1                # 101 test (chỉ edu_hr)
+.\scripts\check_reports.py edu_hr_test        # render báo cáo PDF thật
+```

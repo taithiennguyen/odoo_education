@@ -41,18 +41,6 @@ $eduhr-bg: #f4f6fa;
         }
     }
 
-    .o_eduhr_btn_primary {
-        background-color: #fff;
-        color: $eduhr-navy;
-        border: 1px solid #fff;
-        font-weight: 600;
-
-        &:hover {
-            background-color: rgba(255, 255, 255, 0.85);
-            color: $eduhr-navy;
-        }
-    }
-
     .o_eduhr_side {
         flex: 0 0 240px;
         background-color: #fff;
