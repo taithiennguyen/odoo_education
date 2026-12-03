@@ -5,7 +5,7 @@ Lập ngày 03/12/2026 từ việc đối chiếu `thiet_ke_module_nhan_su.docx`
 Nhãn: **[Code]** đã đọc trong mã · **[TK]** tài liệu thiết kế · **[ND]** quyết định của người dùng · **[Call]** lựa chọn của người lập kế hoạch, có thể chỉnh.
 Ảnh DFD/ERD (17 ảnh trong docx) chưa được xem; kế hoạch dựa trên phần chữ, bảng RD và bảng đối chiếu mục 9.
 
-**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
+**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã viết mã, test đạt trên DB tạm và đã diễn tập migration hai lần** (04/12/2026; **chưa nâng cấp `odoo_education`**, chờ người dùng đồng ý riêng; kết quả ở `STATUS.md`). Đợt D–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
 
 ## Bối cảnh
 
@@ -32,7 +32,7 @@ Hệ thống đã chạy trên `odoo_education` (cổng `8069`, `edu_hr` `19.0.2
 
 - Mỗi đợt tăng `version` trong `__manifest__.py` (19.0.2.9.0, 2.10.0…), có `migrations/<version>/{pre,post}-migrate.py` **idempotent**, chạy lặp không đổi kết quả.
 - Trường mới trên `hr.employee`: bắt buộc `groups="hr.group_hr_user"` (CLAUDE.md §5). Model mới: ACL + `ir.rule` + test phân quyền.
-- Thêm file test mới vào `tests/__init__.py`. Chạy `.\scripts\run_edu_hr_tests.ps1 -Bridge` (DB sạch tạm, tự xóa). **Mốc chuẩn hiện tại: 136 đạt, 1 lỗi đã biết** (`test_link_rechecks_employee_and_email`, sẽ sửa ở Đợt C; xem `STATUS.md`).
+- Thêm file test mới vào `tests/__init__.py`. Chạy `.\scripts\run_edu_hr_tests.ps1 -Bridge` (DB sạch tạm, tự xóa). **Mốc chuẩn hiện tại (sau Đợt C): 212 test, 0 lỗi** (xem `STATUS.md`; lỗi đã biết `test_link_rechecks_employee_and_email` đã sửa ở Đợt C).
 - Trình tự nâng cấp `odoo_education` mỗi đợt: (1) test trên DB tạm → (2) báo kết quả, xin đồng ý → (3) chạy `scripts\backup_odoo_education.ps1 -RequireStopped -VerifyAttachments` khi không có phiên đăng nhập nào khác → (4) nâng cấp riêng `edu_hr` → (5) kiểm tra chỉ đọc → (6) cập nhật `STATUS.md`. Không chạy test tự động trên `odoo_education`.
 - Diễn tập migration chỉ cho các đợt **đổi dữ liệu cũ** (B, C, D, E). Mỗi lần: khôi phục sao lưu **đúng một lần** thành DB `edu_hr_test_copy` (kèm bản sao filestore vào thư mục cùng tên DB nếu đợt đó đụng đính kèm), tắt mail và cron (`--max-cron-threads=0`, không SMTP), nâng cấp, so số liệu trước/sau, chạy migration 2 lần, rồi **xóa DB** bằng `scripts\drop_edu_hr_test_db.py edu_hr_test_copy` (chỉ xóa tên bắt đầu `edu_hr_test`; xóa cả filestore của DB đó). Muốn thử lại thì khôi phục lại từ đầu. Cần `pgpass.conf` có dòng cho DB thử (pgpass khớp theo chữ). Khả năng khôi phục thật (X-7) chưa được kiểm cho tới đợt B.
 - Sau mỗi đợt cập nhật: `STATUS.md`, tài liệu trong `documentation/edu_hr/`, bảng mục 9 của docx (sau khi người dùng duyệt). Chỉ commit khi người dùng cho phép (đã cho phép commit theo mốc trên nhánh `hoan-thien-edu-hr`).
@@ -86,6 +86,26 @@ Không đổi chức năng. Kết quả thật xem `STATUS.md` mục "Đợt A":
 - **Migration:** hồ sơ đang lưu trữ có `work_status` ∈ {active, on_leave} → coi là đã xóa mềm: `deleted_at = write_date`, `deleted_by_id = base.user_root` [Call: không biết người xóa thật; ghi rõ trong nhật ký]. Hồ sơ lưu trữ do nghỉ việc/hưu giữ nguyên. Tài khoản gắn hồ sơ: đang hoạt động → active; không hoạt động mà hồ sơ nghỉ việc/hưu → disable; còn lại → inactive.
 - **Test:** `test_employee.py` (xóa/khôi phục, quyền theo vai), `test_scoped_profile.py` (Thư ký và BGH bị từ chối xóa; Trưởng/phó chỉ xóa trong đơn vị), `test_departure.py` (áp dụng nghỉ → Disable, người Tạm nghỉ vẫn Active), `test_grant_user.py` (gồm ca lỗi đã biết), `test_google_login.py` (Inactive/Disable không đăng nhập Google được), test nhật ký `hr.version`.
 - **Rủi ro:** hai nghĩa của `active` dễ lẫn nếu migration phân loại sai. `res.users.active` đồng bộ hai chiều có thể gây vòng lặp ghi. Người dùng bị khóa khi phiên đang mở.
+
+### Kết quả thực hiện Đợt C (04/12/2026, `edu_hr` 19.0.2.10.0)
+
+- **Đã làm:**
+  - **Sửa lỗi đã biết** `test_link_rechecks_employee_and_email`: bỏ domain khỏi trường `employee_ids` của wizard cấp tài khoản (domain bị `Many2many.read` áp lại nên chặn trước `_can_grant()`); domain vẫn ở view, máy chủ kiểm tra lại.
+  - **Xóa mềm** (`hr.employee.deleted_at`, `deleted_by_id`, nhóm `hr.group_hr_user`, không ghi trực tiếp được): lưu trữ hồ sơ có mã mà **không** do nghỉ việc/hưu = xóa mềm. Chỉ **Admin** (nút trên form) hoặc **Trưởng/phó trong đơn vị mình** (qua `edu.hr.scoped.profile.remove_profile`, cổng ContextVar sau khi đã kiểm quyền) xóa được; chỉ **Admin** khôi phục. BGH bị từ chối (đã có test). Nghỉ việc/hưu không đặt `deleted_*`. `staff_code` vẫn duy nhất kể cả hồ sơ đã xóa.
+  - **Trạng thái tài khoản** (`res.users.edu_hr_account_state`: Đang hoạt động / Tạm khóa / Vô hiệu hóa) đồng bộ hai chiều với `active` bằng **một** lần ghi, cổng chống vòng lặp bằng ContextVar. Chỉ Admin mở lại tài khoản đã khóa hoặc đặt trạng thái trực tiếp. Tài khoản portal/public nằm ngoài. Xóa mềm → Tạm khóa; quyết định nghỉ → Vô hiệu hóa; Tạm nghỉ vẫn Đang hoạt động.
+  - **Chốt an toàn** (không bao giờ khóa): người đang thao tác, tài khoản quản trị (`_is_admin`/`_is_system`/OdooBot), người Phụ trách nhân sự đang hoạt động cuối cùng (tính cả lô). Khóa thủ công vào tài khoản được bảo vệ → báo lỗi, không đổi gì (kiểm tra cả lô trước khi ghi). Quyết định nghỉ: **vẫn áp dụng**, bỏ qua khóa, ghi `account_note` trên quyết định + dòng nhật ký + ghi chú chatter trên hồ sơ (không gửi email) + log máy chủ.
+  - **Nhật ký `hr.version`** (`department_id`, `job_id`, `date_version`; tạo bản ghi công tác mới) vào `edu.hr.audit.log`, nguồn `hr_version`; không ghi trùng khi đổi qua `hr.employee`.
+  - **Migration** `migrations/19.0.2.10.0/post-migrate.py` + `post_init_hook` (DB cài mới): idempotent; log từng tài khoản bị khóa kèm lý do, WARNING cho ca bị bỏ qua; nhật ký hồ sơ nguồn `migration`; hoàn tác từng tài khoản bằng `active=True`.
+- **Quyết định đã được người dùng duyệt (04/12/2026):** phân loại theo số liệu thật (uid 11 và 12, hồ sơ nghỉ hưu/nghỉ việc nhưng tài khoản còn hoạt động → khóa Vô hiệu hóa; các tài khoản còn lại Đang hoạt động; OdooBot Tạm khóa; portal/public ngoài phạm vi); ca an toàn khi áp dụng quyết định nghỉ = áp dụng, bỏ qua khóa, ghi log rõ lý do và báo Phụ trách.
+- **Lệch/diễn giải so với kế hoạch (cần người dùng biết):**
+  1. **Giữ chặn cứng ở bước xác nhận** quyết định nghỉ với tài khoản admin/hệ thống (`departure._check_target`, có test cũ): "áp dụng + bỏ qua khóa" áp dụng cho các ca còn lại (Phụ trách cuối, tài khoản trở thành được bảo vệ sau khi xác nhận). Chưa nới theo chữ rộng vì đó là đổi hành vi đã có.
+  2. **Xóa mềm → khóa tài khoản liên kết (Tạm khóa)**, khôi phục không tự mở lại: kế hoạch không nêu, là [Call].
+  3. **Hành vi mới:** Phụ trách nhân sự không phải Admin **không còn lưu trữ được** hồ sơ có mã (trước đây làm được qua nút Lưu trữ). Test cũ `test_identification_counts_archived_employees` đã đổi sang lưu trữ bằng Admin.
+  4. "Tài khoản đang đăng nhập" được hiểu là **người đang thao tác**; không phát hiện phiên đăng nhập khác (chưa xác minh cách làm được).
+  5. Vai **Thư ký khoa** chưa tồn tại (Đợt F) nên chưa có test "Thư ký bị từ chối xóa".
+  6. Migration xóa mềm chỉ xét hồ sơ **có mã nhân sự** (hồ sơ Odoo chuẩn không mã không bị gán).
+  7. Lưu trữ tài khoản làm Odoo tự gỡ người đó khỏi kênh Discuss; hoàn tác bằng `active=True` không thêm lại.
+- **Chưa làm / chưa xác minh:** chưa kiểm giao diện bằng trình duyệt (nút xóa mềm/khôi phục, ô trạng thái trên form người dùng, bộ lọc "Đã xóa mềm"); chưa kiểm đăng nhập Google thật với tài khoản Tạm khóa/Vô hiệu hóa (chỉ test tự động); trường hợp một tài khoản gắn nhiều hồ sơ chỉ được xử lý bảo thủ (bỏ qua nếu còn hồ sơ đang dùng khác), chưa có dữ liệu thật để thử.
 
 ## Đợt D – Quá trình, Quyết định và File đính kèm (P1)
 
