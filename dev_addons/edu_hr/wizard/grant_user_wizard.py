@@ -70,10 +70,13 @@ class GrantUserWizard(models.TransientModel):
     state = fields.Selection(
         [('select', 'Chọn nhân sự'), ('done', 'Hoàn tất')],
         default='select')
+    # Không đặt domain ở trường: Many2many.read áp domain của trường nên một nhân sự
+    # vừa được gán tài khoản sẽ biến khỏi danh sách và kiểm tra thành viên ở action_grant
+    # báo sai thông báo. Bộ lọc gợi ý nằm ở view; kiểm tra thật do _can_grant() làm.
     employee_ids = fields.Many2many(
         'hr.employee', string='Nhân sự cần cấp tài khoản',
-        domain=[('user_id', '=', False), ('staff_code', '!=', False)],
-        help='Chỉ hiển thị nhân sự chưa có tài khoản và có mã nhân sự.')
+        help='Chỉ nên chọn nhân sự chưa có tài khoản và có mã nhân sự '
+             '(bộ lọc ở màn hình chọn; máy chủ kiểm tra lại khi cấp).')
     line_ids = fields.One2many('edu.hr.grant.user.line', 'wizard_id', 'Chi tiết')
     result_summary = fields.Html('Kết quả', readonly=True)
 
