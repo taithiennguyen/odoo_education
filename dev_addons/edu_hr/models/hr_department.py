@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class HrDepartment(models.Model):
@@ -30,6 +31,25 @@ class HrDepartment(models.Model):
                 dep.faculty_id = dep
             else:
                 dep.faculty_id = dep.parent_id.faculty_id
+
+    @api.constrains('parent_id', 'unit_type_id')
+    def _check_subject_tree(self):
+        """Chỉ bộ môn bắt buộc có cha và cha phải là khoa/viện (thiết kế mục 3, ERD DON_VI).
+
+        Khoa, phòng, trung tâm... vẫn có thể nằm dưới gốc "Trường" như dữ liệu và sơ đồ tổ chức hiện có;
+        ràng buộc này chỉ chặn bộ môn đặt sai chỗ và việc đổi loại làm bộ môn con mất khoa.
+        """
+        subject = self.env.ref('edu_hr.unit_type_bo_mon', raise_if_not_found=False)
+        if not subject:
+            return
+        children = self.with_context(active_test=False).search([('parent_id', 'in', self.ids)])
+        for dep in (self | children).filtered(lambda d: d.unit_type_id == subject):
+            if not dep.parent_id:
+                raise ValidationError(_('Bộ môn "%s" phải thuộc một khoa/viện.', dep.name))
+            if not dep.parent_id.unit_type_id.is_faculty:
+                raise ValidationError(_(
+                    'Bộ môn "%(name)s" chỉ được đặt dưới khoa/viện; "%(parent)s" không phải khoa/viện.',
+                    name=dep.name, parent=dep.parent_id.display_name))
 
     @api.model_create_multi
     def create(self, vals_list):

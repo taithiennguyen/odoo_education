@@ -41,7 +41,7 @@ class TestSecurity(EduHrCase):
         self.assertEqual(record.name, 'Hồ sơ riêng')
         # (2) Trường riêng: tất cả trường mới của edu_hr và vài trường nhạy cảm chuẩn của Odoo
         private = SENSITIVE + [
-            'is_lecturer', 'is_staff', 'staff_role', 'faculty_id', 'position_title', 'degree_id',
+            'is_lecturer', 'is_staff', 'staff_role', 'faculty_id', 'position_title', 'position_id', 'degree_id',
             'academic_rank_id', 'lecturer_type_id', 'alias_name', 'contact_address',
             'work_status_date', 'work_status_reason',
             'birthday', 'private_phone', 'identification_id', 'bank_account_ids']
@@ -77,6 +77,14 @@ class TestSecurity(EduHrCase):
             self.assertNotIn(fname, fields_public, fname)
         # Người dùng thường vẫn dùng được danh bạ chuẩn (hr.employee.public)
         self.env['hr.employee.public'].with_user(self.plain).search([])
+
+    def test_tax_code_hidden_from_form_but_data_kept(self):
+        view = self.env['hr.employee'].with_user(self.manager).get_view(
+            self.env.ref('hr.view_employee_form').id, 'form')
+        self.assertNotIn('name="tax_code"', view['arch'])
+        self.assertIn('name="position_id"', view['arch'])
+        # Dữ liệu cũ không bị xóa
+        self.assertEqual(self.target.sudo().tax_code, '123456789')
 
     def test_manager_can_work_on_profiles(self):
         Emp = self.env['hr.employee'].with_user(self.manager)

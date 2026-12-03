@@ -66,7 +66,7 @@ STAFF_HEADERS = [
     'Chuyên viên', 'Số hiệu công chức', 'Tên gọi khác', 'Giới tính', 'Ngày sinh', 'Nơi sinh',
     'Quê quán', 'CCCD', 'Dân tộc', 'Tôn giáo', 'Điện thoại', 'Địa chỉ thường trú',
     'Địa chỉ liên lạc', 'Chức vụ', 'Chức danh', 'Học vị', 'Học hàm', 'Loại giảng viên',
-    'Số tài khoản', 'Tên ngân hàng', 'Mã số thuế', 'Chiều cao', 'Cân nặng',
+    'Số tài khoản', 'Tên ngân hàng', 'Chiều cao', 'Cân nặng',
     'Tình trạng sức khỏe', 'Nhóm máu', 'Trạng thái nhân sự',
 ]
 STATUS_HEADERS = ['Ngày hiệu lực trạng thái', 'Lý do trạng thái']
@@ -120,7 +120,7 @@ def staff_rows(with_status_extra):
             'Nam' if idx % 2 == 0 else 'Nữ', '%02d/%02d/%d' % (day, month, year),
             CITIES[idx % 5], CITIES[(idx + 1) % 5], '', 'Kinh', 'Không', '', '', '', '',
             'Giảng viên' if lecturer else 'Chuyên viên', degree, '',
-            'Cơ hữu' if lecturer else '', '', '', '', '', '', '', '', status,
+            'Cơ hữu' if lecturer else '', '', '', '', '', '', '', status,
         ]
         if with_status_extra:
             row += extra
@@ -166,7 +166,7 @@ def main():
     headers = STAFF_HEADERS + STATUS_HEADERS
     full = staff_rows(True)
     save(os.path.join(OUT, 'mau_nhan_su.xlsx'), headers, full[:2],
-         ('Mã nhân sự', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Số hiệu công chức', 'CCCD', 'Số tài khoản', 'Mã số thuế'))
+         ('Mã nhân sự', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Số hiệu công chức', 'CCCD', 'Số tài khoản'))
 
     # Dữ liệu mẫu
     text_cols = ('Mã nhân sự', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Số hiệu công chức', 'CCCD', 'Số tài khoản')

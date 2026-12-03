@@ -108,9 +108,19 @@ class EduHrAppointment(models.Model):
 
     decision_no = fields.Char('Số quyết định')
     date = fields.Date('Ngày quyết định')
-    position_title = fields.Char('Chức vụ')
+    position_id = fields.Many2one('edu.hr.position', 'Chức vụ', index=True)
+    position_title = fields.Char('Chức vụ (chữ, cũ)', help='Trường chữ cũ; đồng bộ theo danh mục Chức vụ.')
     allowance_coefficient = fields.Float('Hệ số phụ cấp chức vụ', digits=(6, 2))
     date_enjoyed = fields.Date('Ngày hưởng')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self.env['edu.hr.position']._edu_sync_title(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        return super().write(self.env['edu.hr.position']._edu_sync_title(dict(vals)))
 
 
 class EduHrReward(models.Model):

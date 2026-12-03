@@ -1,6 +1,6 @@
 {
     "name": "Nhân sự trường (edu_hr)",
-    "version": "19.0.2.8.2",
+    "version": "19.0.2.9.0",
     "category": "Human Resources",
     "summary": "Quản lý hồ sơ nhân sự trường đại học: đơn vị, hồ sơ, trạng thái, nhập Excel, trang cá nhân",
     "description": """

@@ -302,3 +302,54 @@ class TestImportStaff(EduHrCase):
         wiz = self.run_import('staff', data)
         self.assertEqual(wiz.line_ids.action, 'create')
         self.assertTrue(self.employee('8201'))
+
+    # ------------------------------------------------------------------
+    # Đợt B: MST bị bỏ qua, chức vụ theo danh mục, CCCD duy nhất
+    # ------------------------------------------------------------------
+    def test_tax_code_column_is_ignored_with_warning(self):
+        headers = STAFF_HEADERS + ['Mã số thuế']
+        data = self.xlsx(headers, [self._row('8301') + ['0123456789']])
+        wiz = self.run_import('staff', data, confirm=False)
+        line = wiz.line_ids
+        self.assertEqual(line.action, 'create')
+        self.assertIn('Mã số thuế', line.message)
+        wiz.action_confirm()
+        self.assertFalse(self.employee('8301').sudo().tax_code)
+        # Nhập lại cùng file vẫn là "không thay đổi" (MST không tạo khác biệt)
+        again = self.run_import('staff', data, confirm=False)
+        self.assertEqual(again.line_ids.action, 'nochange')
+
+    def test_position_column_uses_catalog(self):
+        existing = self.env['edu.hr.position'].create({'name': 'Trưởng khoa', 'permission_hint': 'truong_pho'})
+        headers = STAFF_HEADERS + ['Chức vụ']
+        data = self.xlsx(headers, [
+            self._row('8311') + ['trưởng  KHOA'],
+            self._row('8312') + ['Chức vụ mới lạ'],
+        ])
+        wiz = self.run_import('staff', data, confirm=False)
+        messages = {l.key: l.message for l in wiz.line_ids}
+        self.assertNotIn('danh mục mới', messages['8311'])
+        self.assertIn('Chức vụ mới lạ', messages['8312'])
+        wiz.action_confirm()
+        self.assertEqual(self.employee('8311').position_id, existing)
+        new = self.employee('8312').position_id
+        self.assertEqual(new.name, 'Chức vụ mới lạ')
+        self.assertEqual(new.permission_hint, 'khac')     # không tự suy nhóm quyền
+        self.assertEqual(self.employee('8312').position_title, 'Chức vụ mới lạ')
+
+    def test_duplicate_identification_is_row_error(self):
+        headers = STAFF_HEADERS + ['CCCD']
+        self.run_import('staff', self.xlsx(headers, [self._row('8321') + ['079123123123']]))
+        data = self.xlsx(headers, [
+            self._row('8322') + ['079123123123'],      # trùng hồ sơ đã có
+            self._row('8323') + ['079456456456'],
+            self._row('8324') + ['079456456456'],      # trùng dòng trên trong file
+        ])
+        wiz = self.run_import('staff', data, confirm=True)
+        lines = {l.key: l for l in wiz.line_ids}
+        self.assertEqual(lines['8322'].action, 'error')
+        self.assertIn('CCCD', lines['8322'].message)
+        self.assertEqual(lines['8323'].action, 'error')
+        self.assertEqual(lines['8324'].action, 'error')
+        self.assertFalse(self.employee('8322'))
+        self.assertFalse(self.employee('8323'))

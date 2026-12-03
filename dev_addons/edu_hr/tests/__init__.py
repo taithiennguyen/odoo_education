@@ -1,4 +1,5 @@
 from . import test_units
+from . import test_position
 from . import test_employee
 from . import test_import_units
 from . import test_import_staff

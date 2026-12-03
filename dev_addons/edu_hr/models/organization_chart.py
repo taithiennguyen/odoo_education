@@ -67,12 +67,25 @@ class EduHrOrganizationChart(models.AbstractModel):
             employee = assignment.employee_id
             roles = {'lecturer': _('Giảng viên'), 'staff': _('Chuyên viên'),
                      'both': _('Giảng viên kiêm chuyên viên')}
-            return employee.position_title or assignment.job_id.name or roles.get(employee.staff_role, '')
-        return assignment.position_title or assignment.job_id.name or ''
+            return (employee.position_id.name or employee.position_title or assignment.job_id.name
+                    or roles.get(employee.staff_role, ''))
+        return assignment.position_id.name or assignment.position_title or assignment.job_id.name or ''
 
     @api.model
-    def _member_group(self, title):
+    def _member_position(self, assignment):
+        if assignment._name == 'hr.version':
+            return assignment.employee_id.position_id
+        return assignment.position_id
+
+    @api.model
+    def _member_group(self, title, position=None):
+        """Nhóm hiển thị. Ưu tiên nhóm quyền gợi ý của chức vụ trong danh mục; nhận dạng theo chữ là dự phòng."""
         key = norm_text(title)
+        hint = position.permission_hint if position else 'khac'
+        if hint == 'thu_ky':
+            return 'secretary'
+        if hint in ('ban_giam_hieu', 'truong_pho'):
+            return 'deputy' if DEPUTY_TITLE.match(key) else 'head'
         if DEPUTY_TITLE.match(key):
             return 'deputy'
         if HEAD_TITLE.match(key):
@@ -152,7 +165,8 @@ class EduHrOrganizationChart(models.AbstractModel):
                 title = self._member_label(assignment)
                 members.append({
                     'id': employee_id, 'name': employee.name, 'staff_code': employee.staff_code or '',
-                    'title': title, 'group': self._member_group(title),
+                    'title': title,
+                    'group': self._member_group(title, self._member_position(assignment)),
                     'concurrent': assignment._name != 'hr.version',
                 })
             members.sort(key=lambda member: (member['name'].casefold(), member['id']))

@@ -14,7 +14,9 @@ class EduHrConcurrentPost(models.Model):
     staff_code = fields.Char('Mã nhân sự', related='employee_id.staff_code', store=True)
     department_id = fields.Many2one('hr.department', 'Đơn vị kiêm nhiệm', required=True)
     job_id = fields.Many2one('hr.job', 'Chức danh kiêm nhiệm')
-    position_title = fields.Char('Chức vụ kiêm nhiệm')
+    position_id = fields.Many2one('edu.hr.position', 'Chức vụ kiêm nhiệm', index=True)
+    position_title = fields.Char(
+        'Chức vụ kiêm nhiệm (chữ, cũ)', help='Trường chữ cũ; đồng bộ theo danh mục Chức vụ.')
     date_from = fields.Date('Từ ngày', required=True, default=fields.Date.today)
     date_to = fields.Date('Đến ngày')
     ended_by_scope = fields.Boolean('Đã kết thúc tại đơn vị', readonly=True, copy=False)
@@ -24,6 +26,15 @@ class EduHrConcurrentPost(models.Model):
     state = fields.Selection(
         [('running', 'Đang hiệu lực'), ('done', 'Đã kết thúc')],
         'Trạng thái', compute='_compute_state')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self.env['edu.hr.position']._edu_sync_title(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        return super().write(self.env['edu.hr.position']._edu_sync_title(dict(vals)))
 
     @api.depends('date_to', 'ended_by_scope')
     def _compute_state(self):

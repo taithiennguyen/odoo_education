@@ -154,3 +154,56 @@ class TestEmployee(EduHrCase):
         self._create('ABC')
         self.assertEqual(self.env['hr.employee']._edu_next_staff_code(), '%04d' % max(
             baseline, 810))
+
+    # ------------------------------------------------------------------
+    # Đợt B: CCCD duy nhất giữa các hồ sơ, email kiểm bằng một truy vấn, che CCCD/MST trong nhật ký
+    # ------------------------------------------------------------------
+    def test_identification_unique_between_employees(self):
+        self._create('9201', identification_id='079123456789')
+        with self.assertRaises(ValidationError):
+            self._create('9202', identification_id='079123456789')
+        # So khớp sau khi bỏ khoảng trắng đầu/cuối, không phân biệt hoa/thường
+        with self.assertRaises(ValidationError):
+            self._create('9203', identification_id=' 079123456789 ')
+        other = self._create('9204', identification_id='079000000001')
+        with self.assertRaises(ValidationError):
+            other.write({'identification_id': '079123456789'})
+
+    def test_identification_blank_is_allowed_many_times(self):
+        self._create('9211')
+        self._create('9212', identification_id=False)
+        self._create('9213', identification_id='   ')
+
+    def test_identification_counts_archived_employees(self):
+        old = self._create('9221', identification_id='079555555555')
+        old.action_archive()
+        with self.assertRaises(ValidationError):
+            self._create('9222', identification_id='079555555555')
+
+    def test_identification_same_employee_new_version_is_allowed(self):
+        emp = self._create('9231', identification_id='079777777777')
+        emp.create_version({'date_version': fields.Date.today() + timedelta(days=3)})
+        emp.write({'alias_name': 'Vẫn ghi được'})
+
+    def test_identification_not_enforced_for_unmanaged_employee(self):
+        """Hồ sơ không do edu_hr quản lý (không có mã nhân sự) không bị ràng buộc mới."""
+        self._create('9241', identification_id='079888888888')
+        self.env['hr.employee'].create({'name': 'Luồng chuẩn', 'identification_id': '079888888888'})
+
+    def test_email_check_does_not_treat_underscore_as_wildcard(self):
+        self._create('9251', email='a_b@test.vn')
+        self._create('9252', email='axb@test.vn')       # không được coi là trùng a_b@test.vn
+        with self.assertRaises(ValidationError):
+            self._create('9253', email='A_B@test.vn')
+
+    def test_audit_masks_identification_and_tax_code(self):
+        emp = self._create('9261', identification_id='079111111111', tax_code='0123456789')
+        emp.write({'identification_id': '079222222222', 'tax_code': '0987654321'})
+        logs = self.env['edu.hr.audit.log'].search([
+            ('employee_id', '=', emp.id), ('field_name', 'in', ['identification_id', 'tax_code'])])
+        self.assertEqual(set(logs.mapped('field_name')), {'identification_id', 'tax_code'})
+        for log in logs:
+            for value in (log.old_value, log.new_value):
+                self.assertNotRegex(value or '', r'\d{5,}', 'Nhật ký không được chứa nguyên số CCCD/MST')
+        cccd = logs.filtered(lambda l: l.field_name == 'identification_id')
+        self.assertTrue(cccd.new_value.endswith('222'))

@@ -38,7 +38,9 @@
                                     class="btn-link"/>
                         </group>
                         <group string="Công tác và chuyên môn">
-                            <field name="position_title"/>
+                            <field name="position_id"/>
+                            <field name="position_title" readonly="1" optional="hide"
+                                   invisible="not position_title or position_id"/>
                             <field name="degree_id"/>
                             <field name="academic_rank_id"/>
                             <field name="lecturer_type_id"/>
@@ -49,7 +51,6 @@
                             <field name="ethnicity_id"/>
                             <field name="religion_id"/>
                             <field name="contact_address"/>
-                            <field name="tax_code"/>
                         </group>
                         <group string="Sức khỏe (nhạy cảm)">
                             <field name="height"/>

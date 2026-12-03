@@ -28,9 +28,7 @@ STAFF_TEXT_FIELDS = [
     ('place_of_birth', 'place_of_birth'),
     ('native_place', 'native_place'),
     ('identification_id', 'identification_id'),
-    ('position_title', 'position_title'),
     ('contact_address', 'contact_address'),
-    ('tax_code', 'tax_code'),
     ('health_status', 'health_status'),
     ('phone', 'private_phone'),
     ('permanent_address', 'private_street'),
@@ -42,6 +40,7 @@ STAFF_CATALOG_FIELDS = [
     ('degree', 'degree_id', 'edu.hr.degree'),
     ('academic_rank', 'academic_rank_id', 'edu.hr.academic.rank'),
     ('lecturer_type', 'lecturer_type_id', 'edu.hr.lecturer.type'),
+    ('position_title', 'position_id', 'edu.hr.position'),
 ]
 
 
@@ -318,6 +317,18 @@ class EduHrImportWizard(models.TransientModel):
             if emp.work_email:
                 by_email[emp.work_email.strip().lower()].append(emp)
         units = {d.unit_code: d for d in Dept.search([('unit_code', '!=', False)])}
+        # CCCD hiện có: khóa chuẩn hóa -> các hồ sơ (id) đang giữ; kiểm trùng cùng bộ quy tắc với biểu mẫu.
+        cccd_owners = defaultdict(set)
+        for version in self.env['hr.version'].sudo().with_context(active_test=False).search_read(
+                [('identification_id', '!=', False), ('employee_id', '!=', False)],
+                ['identification_id', 'employee_id']):
+            key = (version['identification_id'] or '').strip().lower()
+            if key:
+                cccd_owners[key].add(version['employee_id'][0])
+
+        def cccd_of(raw):
+            text = U.cell_text(raw.get('identification_id'))
+            return text.lower() if text and text.upper() != U.CLEAR_TOKEN else None
 
         def code_of(raw):
             return U.cell_text(raw.get('staff_code'))
@@ -327,6 +338,7 @@ class EduHrImportWizard(models.TransientModel):
 
         code_counts = Counter(code_of(raw) for _r, raw in rows if code_of(raw))
         email_counts = Counter(email_of(raw) for _r, raw in rows if email_of(raw))
+        cccd_counts = Counter(cccd_of(raw) for _r, raw in rows if cccd_of(raw))
         plans = []
         for row_no, raw in rows:
             code, email = code_of(raw), email_of(raw)
@@ -486,6 +498,17 @@ class EduHrImportWizard(models.TransientModel):
                 if key == 'identification_id' and U.is_numeric_cell(raw.get(col)):
                     plan['warnings'].append(_('CCCD là ô số, có thể mất số 0 đầu.'))
                 vals[key] = text
+
+            cccd = cccd_of(raw)
+            if cccd:
+                if cccd_counts[cccd] > 1:
+                    errors.append(_('CCCD "%s" trùng trong file.', U.cell_text(raw.get('identification_id'))))
+                elif cccd_owners.get(cccd, set()) - ({target.id} if target else set()):
+                    errors.append(_(
+                        'CCCD "%s" đã thuộc hồ sơ nhân sự khác.', U.cell_text(raw.get('identification_id'))))
+            if U.cell_text(raw.get('tax_code')):
+                plan['warnings'].append(_(
+                    'Cột Mã số thuế không được nhập vào hệ thống; giá trị đã bị bỏ qua.'))
 
             # --- Danh mục ---
             for col, key, model in STAFF_CATALOG_FIELDS:

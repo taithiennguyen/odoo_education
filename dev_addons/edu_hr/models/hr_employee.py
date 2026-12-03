@@ -14,7 +14,7 @@ _CONFIRMED_DEPARTURE = ContextVar('edu_hr_confirmed_departure', default=None)
 # Các trường được ghi vào nhật ký thay đổi (người sửa, thời điểm, trước/sau).
 AUDIT_FIELDS = [
     'name', 'work_email', 'work_phone', 'staff_code', 'civil_servant_no', 'is_lecturer', 'is_staff',
-    'department_id', 'job_id', 'job_title', 'position_title', 'degree_id', 'academic_rank_id',
+    'department_id', 'job_id', 'job_title', 'position_title', 'position_id', 'degree_id', 'academic_rank_id',
     'lecturer_type_id', 'alias_name', 'sex', 'birthday', 'place_of_birth', 'native_place',
     'identification_id', 'ethnicity_id', 'religion_id', 'private_phone', 'private_street',
     'contact_address', 'tax_code', 'height', 'weight', 'health_status', 'blood_group',
@@ -22,6 +22,9 @@ AUDIT_FIELDS = [
 ]
 
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+
+# Giá trị định danh/thuế không ghi nguyên văn vào nhật ký: chỉ giữ 3 ký tự cuối để biết có đổi.
+MASKED_AUDIT_FIELDS = frozenset({'identification_id', 'tax_code'})
 
 
 class HrEmployee(models.Model):
@@ -45,7 +48,10 @@ class HrEmployee(models.Model):
     # --- Công tác và chuyên môn ---
     faculty_id = fields.Many2one(
         related='department_id.faculty_id', string='Khoa/Viện', groups=HR_GROUP)
-    position_title = fields.Char('Chức vụ', groups=HR_GROUP)
+    position_id = fields.Many2one('edu.hr.position', 'Chức vụ', index=True, groups=HR_GROUP)
+    position_title = fields.Char(
+        'Chức vụ (chữ, cũ)', groups=HR_GROUP,
+        help='Trường chữ cũ, giữ để tương thích. Dùng "Chức vụ" (danh mục); hai trường được đồng bộ.')
     degree_id = fields.Many2one('edu.hr.degree', 'Học vị', groups=HR_GROUP)
     academic_rank_id = fields.Many2one('edu.hr.academic.rank', 'Học hàm', groups=HR_GROUP)
     lecturer_type_id = fields.Many2one('edu.hr.lecturer.type', 'Loại giảng viên', groups=HR_GROUP)
@@ -119,8 +125,10 @@ class HrEmployee(models.Model):
                 continue
             if not EMAIL_RE.match(email):
                 raise ValidationError(_('Email "%s" không hợp lệ.', rec.work_email))
+            # '=ilike' coi '%' và '_' là ký tự đại diện: thoát trước để so khớp đúng từng ký tự.
+            pattern = email.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
             others = sudo.with_context(active_test=False).search(
-                [('id', '!=', rec.id), ('work_email', '!=', False)])
+                [('id', '!=', rec.id), ('work_email', '=ilike', pattern)])
             if any((o.work_email or '').strip().lower() == email for o in others):
                 raise ValidationError(_('Email "%s" đã thuộc hồ sơ nhân sự khác.', email))
 
@@ -160,7 +168,8 @@ class HrEmployee(models.Model):
                 vals[key] = (vals[key] or '').strip() or False
         if vals.get('work_email'):
             vals['work_email'] = vals['work_email'].strip().lower()
-        return vals
+        # Chức vụ: danh mục là nguồn chính, chữ cũ được đồng bộ theo.
+        return self.env['edu.hr.position']._edu_sync_title(vals)
 
     @api.model
     def _edu_next_staff_code(self):
@@ -196,6 +205,11 @@ class HrEmployee(models.Model):
             return ''
         return str(val)
 
+    @staticmethod
+    def _edu_mask(value):
+        value = (value or '').strip()
+        return ('***' + value[-3:]) if value else ''
+
     def _edu_audit_log(self, action, changes=None):
         """changes: {employee_id: [(fname, old, new)]}; action create ghi 1 dòng."""
         if self.env.context.get('edu_hr_skip_audit'):
@@ -215,6 +229,8 @@ class HrEmployee(models.Model):
                 vals_list.append(dict(base, field_label=_('Tạo hồ sơ')))
                 continue
             for fname, old, new in (changes or {}).get(rec.id, []):
+                if fname in MASKED_AUDIT_FIELDS:
+                    old, new = self._edu_mask(old), self._edu_mask(new)
                 vals_list.append(dict(
                     base,
                     field_name=fname,

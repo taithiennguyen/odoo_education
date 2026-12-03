@@ -83,7 +83,7 @@
                 <field name="staff_code"/>
                 <field name="employee_id"/>
                 <field name="department_id"/>
-                <field name="position_title"/>
+                <field name="position_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="state"/>
@@ -104,7 +104,7 @@
                             <field name="job_id"/>
                         </group>
                         <group>
-                            <field name="position_title"/>
+                            <field name="position_id"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
                             <field name="state"/>

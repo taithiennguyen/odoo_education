@@ -45,4 +45,6 @@
               action="action_ethnicity" sequence="60"/>
     <menuitem id="menu_edu_hr_cat_religion" name="Tôn giáo" parent="menu_edu_hr_catalogs"
               action="action_religion" sequence="70"/>
+    <menuitem id="menu_edu_hr_cat_position" name="Chức vụ" parent="menu_edu_hr_catalogs"
+              action="action_position" sequence="80"/>
 </odoo>

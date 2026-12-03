@@ -6,6 +6,7 @@ access_edu_hr_religion_manager,edu.hr.religion manager,model_edu_hr_religion,gro
 access_edu_hr_degree_manager,edu.hr.degree manager,model_edu_hr_degree,group_edu_hr_manager,1,1,1,1
 access_edu_hr_academic_rank_manager,edu.hr.academic.rank manager,model_edu_hr_academic_rank,group_edu_hr_manager,1,1,1,1
 access_edu_hr_lecturer_type_manager,edu.hr.lecturer.type manager,model_edu_hr_lecturer_type,group_edu_hr_manager,1,1,1,1
+access_edu_hr_position_manager,edu.hr.position manager,model_edu_hr_position,group_edu_hr_manager,1,1,1,1
 access_edu_hr_status_log_manager,edu.hr.status.log manager,model_edu_hr_status_log,group_edu_hr_manager,1,0,0,0
 access_edu_hr_audit_log_manager,edu.hr.audit.log manager,model_edu_hr_audit_log,group_edu_hr_manager,1,0,0,0
 access_edu_hr_import_wizard_manager,edu.hr.import.wizard manager,model_edu_hr_import_wizard,group_edu_hr_manager,1,1,1,1

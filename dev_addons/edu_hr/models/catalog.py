@@ -1,5 +1,10 @@
+import logging
+from collections import Counter, defaultdict
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 class EduHrCatalogMixin(models.AbstractModel):
@@ -91,3 +96,136 @@ class EduHrLecturerType(models.Model):
     _name = 'edu.hr.lecturer.type'
     _inherit = ['edu.hr.catalog.mixin']
     _description = 'Loại giảng viên'
+
+
+PERMISSION_HINTS = [
+    ('ban_giam_hieu', 'Ban Giám hiệu'),
+    ('truong_pho', 'Trưởng/phó đơn vị'),
+    ('thu_ky', 'Thư ký'),
+    ('khac', 'Khác'),
+]
+
+
+class EduHrPosition(models.Model):
+    """Chức vụ (CHUC_VU trong thiết kế). Nhóm quyền chỉ là GỢI Ý vai trò khi bổ nhiệm.
+
+    Quyền thật được cấp ở `edu.hr.scope.grant` (phân quyền theo phạm vi); chức vụ này
+    không cấp quyền, không đổi nhóm quyền của tài khoản.
+    """
+    _name = 'edu.hr.position'
+    _inherit = ['edu.hr.catalog.mixin']
+    _description = 'Chức vụ'
+
+    permission_hint = fields.Selection(
+        PERMISSION_HINTS, 'Nhóm quyền gợi ý', required=True, default='khac',
+        help='Chỉ gợi ý vai trò khi bổ nhiệm; không tự cấp quyền.')
+
+    @api.model
+    def _edu_sync_title(self, vals):
+        """Đồng bộ `position_id` <-> `position_title` trong `vals` (sửa tại chỗ rồi trả về).
+
+        Danh mục là nguồn chính: có `position_id` thì chữ lấy từ danh mục. Chỉ ghi chữ thì thử khớp danh
+        mục (không phân biệt hoa/thường); không khớp thì bỏ liên kết, giữ chữ.
+        """
+        Position = self.sudo()
+        if vals.get('position_id'):
+            vals['position_title'] = Position.browse(vals['position_id']).name
+        elif 'position_id' in vals:
+            vals['position_title'] = False
+        elif 'position_title' in vals:
+            title = self._clean_name(vals['position_title'])
+            vals['position_title'] = title or False
+            vals['position_id'] = Position._edu_find(title).id if title else False
+        return vals
+
+    # ------------------------------------------------------------------
+    # Di chuyển dữ liệu cũ (gọi từ migrations/19.0.2.9.0/post-migrate.py)
+    # ------------------------------------------------------------------
+    @api.model
+    def _migrate_from_titles(self):
+        """Tạo danh mục từ các chữ `position_title` đang có và gán `position_id`.
+
+        - Gộp theo tên chuẩn hóa (bỏ khoảng trắng thừa, không phân biệt hoa/thường); tên hiển thị là
+          cách viết gặp nhiều nhất.
+        - Nhóm quyền gợi ý luôn là "khác": KHÔNG tự suy từ chữ.
+        - Chỉ gán cho dòng chưa có `position_id`; giữ nguyên chữ gốc; ghi bằng SQL nên không sinh nhật ký
+          sửa hồ sơ hàng loạt. Chạy lặp không đổi kết quả.
+        - Không sửa dữ liệu sai: chỉ ghi log và trả về danh sách.
+        """
+        cr = self.env.cr
+        sources = {
+            'employees': 'hr_employee',
+            'concurrent_posts': 'edu_hr_concurrent_post',
+            'appointments': 'edu_hr_appointment',
+        }
+        rows = {}
+        spelling = defaultdict(Counter)
+        for key, table in sources.items():
+            cr.execute(
+                'SELECT id, position_title FROM "%s" '
+                "WHERE position_id IS NULL AND position_title IS NOT NULL AND btrim(position_title) <> ''" % table)
+            rows[key] = cr.fetchall()
+            for _rid, title in rows[key]:
+                clean = self._clean_name(title)
+                spelling[clean.casefold()][clean] += 1
+        existing = {
+            rec.name.casefold(): rec
+            for rec in self.with_context(active_test=False).search([])
+        }
+        created = 0
+        for norm, counter in sorted(spelling.items()):
+            if norm in existing:
+                continue
+            best = sorted(counter.items(), key=lambda item: (-item[1], item[0]))[0][0]
+            existing[norm] = self.create({'name': best, 'permission_hint': 'khac'})
+            created += 1
+        stats = {'created_positions': created}
+        for key, table in sources.items():
+            updates = [
+                (existing[self._clean_name(title).casefold()].id, rid) for rid, title in rows[key]
+            ]
+            for position_id, rid in updates:
+                cr.execute('UPDATE "%s" SET position_id = %%s WHERE id = %%s' % table, [position_id, rid])
+            stats[key] = len(updates)
+        self.env['hr.employee'].invalidate_model(['position_id'])
+        self.env['edu.hr.concurrent.post'].invalidate_model(['position_id'])
+        self.env['edu.hr.appointment'].invalidate_model(['position_id'])
+        stats.update(self._report_bad_legacy_data())
+        _logger.info(
+            'edu_hr Đợt B: tạo %(created_positions)s chức vụ; gán cho %(employees)s hồ sơ, '
+            '%(concurrent_posts)s kiêm nhiệm, %(appointments)s bổ nhiệm.', stats)
+        return stats
+
+    @api.model
+    def _report_bad_legacy_data(self):
+        """Liệt kê (không sửa) dữ liệu cũ vi phạm ràng buộc mới của Đợt B."""
+        Dept = self.env['hr.department'].with_context(active_test=False)
+        subject_type = self.env.ref('edu_hr.unit_type_bo_mon', raise_if_not_found=False)
+        bad_subjects = []
+        if subject_type:
+            for dep in Dept.search([('unit_type_id', '=', subject_type.id)]):
+                if not dep.parent_id or not dep.parent_id.unit_type_id.is_faculty:
+                    bad_subjects.append({
+                        'id': dep.id, 'name': dep.name, 'unit_code': dep.unit_code or '',
+                        'parent': dep.parent_id.display_name or ''})
+        cr = self.env.cr
+        cr.execute(
+            """SELECT lower(btrim(v.identification_id)), array_agg(DISTINCT e.id ORDER BY e.id)
+                 FROM hr_version v JOIN hr_employee e ON e.id = v.employee_id
+                WHERE btrim(coalesce(v.identification_id, '')) <> ''
+                GROUP BY 1 HAVING count(DISTINCT e.id) > 1""")
+        # Không ghi số CCCD đầy đủ vào log: chỉ id hồ sơ.
+        dup_cccd = [{'employee_ids': ids} for _key, ids in cr.fetchall()]
+        cr.execute(
+            """SELECT lower(btrim(work_email)), array_agg(id ORDER BY id) FROM hr_employee
+                WHERE btrim(coalesce(work_email, '')) <> ''
+                GROUP BY 1 HAVING count(*) > 1""")
+        dup_email = [{'employee_ids': ids} for _key, ids in cr.fetchall()]
+        for label, data in (('bộ môn sai cha', bad_subjects), ('CCCD trùng', dup_cccd), ('email trùng', dup_email)):
+            if data:
+                _logger.warning('edu_hr Đợt B: %d mục %s (không tự sửa): %s', len(data), label, data)
+        return {
+            'bad_subject_parent': bad_subjects,
+            'duplicate_identification': dup_cccd,
+            'duplicate_email': dup_email,
+        }
