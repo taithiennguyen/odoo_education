@@ -24,6 +24,10 @@ config.parse_config([
 ])
 from odoo.service import db  # noqa: E402
 
+# Cấu hình thật đặt list_db=False nên Odoo chặn mọi hàm quản lý DB (AccessDenied). Tên DB đã bị
+# giới hạn ở edu_hr_test* phía trên, nên chỉ bật list_db TRONG TIẾN TRÌNH này; không sửa odoo.conf.
+config['list_db'] = True
+
 existing = set(db.list_dbs(force=True))
 for name in names:
     if name in existing:

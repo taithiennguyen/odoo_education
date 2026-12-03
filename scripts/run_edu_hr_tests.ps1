@@ -31,6 +31,9 @@ if ($InPlace) {
     Write-Host "Tạo DB sạch tạm: $target ..."
 }
 
+# conf thật đặt dbfilter=^odoo_education$; test HttpCase gọi HTTP thật nên PHẢI ghi đè filter về DB thử,
+# nếu không request sẽ nạp registry của odoo_education (đã gặp 03/12/2026).
+$dbf = '^' + $target + '$'
 Push-Location $srv
 try {
     $mods = if ($Bridge) { 'edu_hr,edu_hr_openeducat' } else { 'edu_hr' }
@@ -38,11 +41,11 @@ try {
     if ($InPlace) {
         & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -u $mods `
             --test-enable --test-tags $testTags --stop-after-init `
-            --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+            --db-filter=$dbf --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
     } else {
         & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -i $mods `
             --test-enable --test-tags $testTags --stop-after-init `
-            --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+            --db-filter=$dbf --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
     }
 } finally { Pop-Location }
 
