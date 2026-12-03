@@ -1,5 +1,15 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt A – Chốt nền (03/12/2026)
+
+- **Hồi quy `run_edu_hr_tests.ps1 -Bridge`** (mã `19.0.2.8.2`, DB tạm tự xóa): **137 test, 136 đạt, 1 lỗi**. Lỗi: `TestGrantUser.test_link_rechecks_employee_and_email` (`tests/test_grant_user.py:171`) mong thông báo "đã có tài khoản" nhưng nhận "Hồ sơ không có trong danh sách nhân sự đã chọn". Mã trong `dev_addons` chưa bị sửa ở đợt này. Kiểm tra `user_id` vẫn đạt; chỉ sai thông báo. Nguyên nhân gốc chưa xác minh, chưa sửa (ngoài phạm vi Đợt A). Số 106 test cũ (bản 2.1.0) đã lỗi thời.
+- **Phát hiện và sửa `scripts\run_edu_hr_tests.ps1`**: `TestGoogleLoginPage` gọi HTTP thật; do cấu hình thật có `dbfilter=^odoo_education$`, request đã nạp registry của `odoo_education` (0 test chạy ở đó, chưa thấy ghi dữ liệu nhưng chưa kiểm sâu). Script nay truyền `--db-filter=^<DB thử>$`. Đã chạy lại test này: đạt, log không còn nhắc `odoo_education`.
+- **Sửa `scripts\drop_edu_hr_test_db.py`**: do `list_db=False`, Odoo chặn xóa DB (AccessDenied) nên các lần chạy trước có thể để lại DB tạm. Nay bật `list_db` chỉ trong tiến trình của script; vẫn chỉ xóa tên `edu_hr_test*`. Đã thử trên DB vừa tạo (xóa cả filestore), từ chối `odoo_education`; không còn DB `edu_hr_test*` nào sau các lần chạy.
+- **Script sao lưu mới `scripts\backup_odoo_education.ps1`** (pg_dump -Fc, `pg_restore --list`, filestore + đối chiếu số tệp/SHA-256, không chép `odoo.conf`, nhắc chạy khi không có phiên đăng nhập khác). Mới chạy `-DryRun`; **chưa sao lưu thật, chưa nâng cấp gì**. `pgpass.conf` khớp theo chữ (`localhost` + `odoo_education`): sẽ không xác thực được `psql`/`pg_restore` vào DB khác (ví dụ `edu_hr_test_copy`) khi diễn tập migration từ Đợt B.
+- **Kiểm tra sao lưu mới nhất** `2026-11-29_103500` (mức danh mục): `pg_restore --list` đạt, TOC khớp `dump-toc.txt`, 553/554 checksum khớp (1 tệp lệch là `upgrade-transcript.log`, ghi sau file checksum), 546 tệp filestore. **Chưa khôi phục thật lần nào** (X-7).
+- **Bản cài thật** (`SELECT` chỉ đọc): `edu_hr 19.0.2.8.2` đã cài, `edu_hr_openeducat` chưa cài, `openeducat_core` đã cài. Các dòng "2.7.2/2.8.0 trên 8069" bên dưới là lịch sử.
+- CLAUDE.md: viết lại §2.3 (3 điều kiện nâng cấp, kèm filestore), ngoại lệ Q2 (§4), kế hoạch A–H (§7), thông tin hạ tầng (§3, §10). `.gitignore` bổ sung `.claude/settings.local.json`.
+
 ## Đăng nhập Google cho nhân sự (29/11/2026)
 
 - Mã nguồn `19.0.2.8.0` có trang với một nút Google cho nhân sự. Gmail và Google Workspace từ mọi tên miền có thể đăng nhập nếu email khớp với hồ sơ nhân sự và tài khoản Odoo đã liên kết. Quản trị kỹ thuật dùng lối đăng nhập riêng.

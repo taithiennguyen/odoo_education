@@ -12,7 +12,12 @@ Giao diện: backend OWL client action, tiếng Việt, tông xanh navy `#0B2A5B
 ## 2. Quy tắc làm việc (BẮT BUỘC)
 1. **Không tự ý triển khai.** Chỉ viết code/sửa file khi người dùng đã duyệt kế hoạch cho đúng đợt. Mặc định phân tích và lập kế hoạch trước.
 2. **Khảo sát trước khi code**: đọc mã nguồn thực tế và dẫn đường dẫn file. Không đoán tên model/trường, không khẳng định chức năng đã có khi chưa kiểm tra. Điểm chưa xác minh phải ghi rõ "chưa xác minh".
-3. **Không chạm DB đang dùng** (`odoo_education`). Mọi thử nghiệm trên **DB bản sao**; sao lưu trước khi cài/nâng cấp module. Không sửa `odoo.conf` đang chạy – dùng file conf thử nghiệm riêng.
+3. **DB đang dùng (`odoo_education`) chỉ được nâng cấp module khi đủ cả ba điều kiện:**
+   1. Trước mỗi lần nâng cấp phải sao lưu **cả database lẫn filestore** vào một thư mục sao lưu **mới**: `pg_dump` ra file dump (định dạng custom `-Fc`, để kiểm được bằng `pg_restore --list`) và sao chép **filestore** của `odoo_education` vào cùng thư mục. Kiểm tra file dump bằng `pg_restore --list` và đối chiếu số tệp, checksum của bản sao filestore. Chỉ nâng cấp khi cả hai kiểm tra thành công.
+   2. Test tự động chỉ chạy trên **DB tạm do script tạo** (`run_edu_hr_tests.ps1`, `edu_hr_test*`), **không** chạy trên `odoo_education`.
+   3. **Báo cho người dùng trước** khi nâng cấp và chỉ nâng cấp sau khi người dùng đồng ý; đồng ý cho một lần nâng cấp không áp dụng cho lần sau.
+
+   Ngoài việc nâng cấp đã được đồng ý, không sửa dữ liệu `odoo_education`. Thử nghiệm khác (ví dụ diễn tập migration) dùng **DB bản sao**. Không sửa `odoo.conf` đang chạy – dùng file conf thử nghiệm riêng. `pg_dump` xác thực bằng cấu hình do người dùng tự thiết lập; không đọc, in hay ghi lại mật khẩu (quy tắc 6).
 4. **Không gửi email thật** khi thử nghiệm (email mẫu là tên miền thật `@hcmute.edu.vn`); tắt mail và tác vụ tích hợp ngoài trên môi trường thử.
 5. **Không sửa core Odoo và OpenEduCat.** Chỉ mở rộng bằng `_inherit` trong module riêng.
 6. **Không đọc, in, hoặc ghi lại mật khẩu/khóa** (ví dụ `db_password`, `admin_passwd`, API key). Không đưa chúng vào tài liệu, log, commit hay tin nhắn.
@@ -26,16 +31,18 @@ Giao diện: backend OWL client action, tiếng Việt, tông xanh navy `#0B2A5B
 | `odoo19\` | Source Odoo 19.0; module chuẩn ở `odoo19\odoo\addons` (có `hr`, `hr_*`; **không** có payroll/hr_contract Enterprise) |
 | `openeducat19\` | 13 module OpenEduCat 19.0 (core, admission, timetable, attendance, classroom, exam, fees, library, parent, activity, facility, assignment, erp) |
 | `custom_addons\` | `erp_claude_developer` (công cụ AI dev – chỉ dùng ở DB dev), `test_addon` (thử nghiệm, nên xóa) |
-| `dev_addons\` | Nơi phát triển `edu_hr` (đang rỗng) |
+| `dev_addons\` | Nơi phát triển: `edu_hr` (module nhân sự) và `edu_hr_openeducat` (cầu nối OpenEduCat) |
+| `scripts\` | Chạy test (`run_edu_hr_tests.ps1`), dựng/xóa DB thử, server thử, sao lưu trước nâng cấp (`backup_odoo_education.ps1`) |
 | `documentation\` | Tài liệu thiết kế `edu_hr` (xem mục 8) |
 | `tests\`, `backups\`, `patch_backups\` | Test rời, bản sao lưu DB/file (nhạy cảm, không commit) |
 | `config\` | Rỗng; conf thật nằm ở `C:\Program Files\Odoo 19.0.20261102\server\odoo.conf` |
 
-Môi trường chạy thực tế: Odoo cài ở `C:\Program Files\Odoo 19.0.20261102\server`, log `...\server\odoo.log`, PostgreSQL `localhost:5432`, DB `odoo_education`, cổng 8069. **OpenEduCat đang chạy từ bản copy trong `server\odoo\addons`**; bản `D:\ERP_EDUCATION\openeducat19` đã được đối chiếu hash và giống hệt (0 khác biệt) – khi đổi một bên phải đồng bộ bên kia. `addons_path` thật hiện gồm `server\odoo\addons` và `D:\ERP_EDUCATION\custom_addons` (chưa có `dev_addons`).
+Môi trường chạy thực tế: Odoo cài ở `C:\Program Files\Odoo 19.0.20261102\server`, log `...\server\odoo.log`, PostgreSQL `localhost:5432`, DB `odoo_education`, cổng 8069. **OpenEduCat đang chạy từ bản copy trong `server\odoo\addons`**; bản `D:\ERP_EDUCATION\openeducat19` đã được đối chiếu hash và giống hệt (0 khác biệt) – khi đổi một bên phải đồng bộ bên kia. `addons_path` thật hiện gồm `server\odoo\addons`, `D:\ERP_EDUCATION\custom_addons` và `D:\ERP_EDUCATION\dev_addons` (xác minh 03/12/2026 qua cấu hình Odoo nạp, không đọc `odoo.conf`). **Trên `odoo_education`, `edu_hr` đã cài bản `19.0.2.8.2`; `edu_hr_openeducat` chưa cài; `openeducat_core` đã cài** (xác minh 03/12/2026 bằng `SELECT` chỉ đọc trên `ir_module_module`).
 
 ## 4. Kiến trúc & quyết định đã chốt
 - **Hồ sơ gốc = `hr.employee`** (Odoo 19: `hr.employee` `_inherits hr.version`; `hr.version` giữ lịch sử theo `date_version`: `department_id`, `job_id`, `identification_id`, `sex`, `marital`, `wage`…). Không tạo model hồ sơ riêng.
-- **Tách 3 khái niệm độc lập**: (1) loại nhân sự = 2 cờ `is_lecturer` / `is_staff` (≥1; "Cả hai" là nhãn tính), lưu trên hồ sơ kể cả khi chưa có tài khoản; (2) nhóm quyền của `res.users`; (3) trạng thái tài khoản. **Đổi nhóm quyền không đổi loại nhân sự và ngược lại; kiêm nhiệm và nút chuyển giao diện Giảng viên↔Chuyên viên không tự đổi quyền.** Chỉ cảnh báo khi role lệch quyền.
+- **Tách 3 khái niệm độc lập**: (1) loại nhân sự = 2 cờ `is_lecturer` / `is_staff` (≥1; "Cả hai" là nhãn tính), lưu trên hồ sơ kể cả khi chưa có tài khoản; (2) nhóm quyền của `res.users`; (3) trạng thái tài khoản. **Đổi nhóm quyền không đổi loại nhân sự và ngược lại; nút chuyển giao diện Giảng viên↔Chuyên viên không tự đổi quyền.** Chỉ cảnh báo khi role lệch quyền.
+  **Ngoại lệ đã chốt 03/12/2026 (chưa triển khai, thuộc Đợt E):** khi một kiêm nhiệm kết thúc, hệ thống tự tắt cờ `is_staff` và gỡ nhóm Chuyên viên, **chỉ khi** cờ đó do chính kiêm nhiệm này bật (đánh dấu trên bản ghi kiêm nhiệm) và không còn kiêm nhiệm nào khác; có nhật ký. Kiêm nhiệm cũ không bao giờ bị tự tắt. Cho tới khi triển khai, mã hiện tại vẫn chỉ cảnh báo.
 - **Trạng thái công tác**: Đang công tác / Tạm nghỉ / Đã nghỉ việc / Đã nghỉ hưu – tách khỏi hợp đồng, viên chức, đăng nhập. Nghỉ việc/hưu bắt buộc có **ngày hiệu lực và lý do**, đặt `departure_*` chuẩn của Odoo và lưu trữ (archive) hồ sơ; hồ sơ vẫn tra cứu được. Phân biệt **ngày ghi nhận** và **ngày hiệu lực**.
 - **Đơn vị = `hr.department`** + mã đơn vị unique (không phân biệt hoa/thường, chuẩn hóa `strip().upper()`), loại đơn vị (danh mục mở rộng), nhóm hiển thị (Đào tạo/Chức năng/…), đơn vị cha. Khoa suy ra từ cây, không lưu hai giá trị. Gốc xác định bằng "không có cha", không bằng loại. Đơn vị công tác chính = **Bộ môn nếu có, không thì "Mã đơn vị"**; Thư ký khoa thuộc khoa. Ánh xạ `op.department` chỉ qua bảng ánh xạ, **không** đồng bộ tự động hai chiều.
 - **Kiêm nhiệm** lưu riêng (`edu.hr.concurrent.post`); **công tác chính** nằm ở `hr.version`.
@@ -70,25 +77,25 @@ Luồng: **Nhập đơn vị → tải Excel nhân sự → xem trước & kiể
 - Cấp tài khoản (Đợt 2): login = email công việc; mật khẩu ngẫu nhiên; mời đặt mật khẩu qua `res.users.action_reset_password` (`auth_signup`); đổi email đăng nhập là hành động riêng, có kiểm tra và ghi log. SMTP trên bản cài thực tế có dấu hiệu lỗi kết nối – cần xác minh trước.
 
 ## 7. Lộ trình theo đợt (chỉ làm đúng đợt được duyệt)
-- **Đợt 0** (xong): DB thử riêng `edu_hr_test*` tạo bằng chính odoo-bin (không sửa `odoo.conf`, `dev_addons` truyền qua `--addons-path`), git đã khởi tạo.
-- **Đợt 1** (xong, 58 test đạt; chờ bạn nghiệm thu giao diện): danh mục đơn vị, hồ sơ, mã nhân sự, loại nhân sự, trạng thái, quyền, nhập Excel, audit log. *Không* tạo `res.users`, không gửi mail, không cron, giao diện là list/form/search chuẩn (chưa OWL).
-- **Đợt 2**: liên kết/cấp tài khoản, trang cá nhân, đổi mật khẩu, bảng lương mẫu, module cầu nối OpenEduCat.
-- **Đợt 3**: 8 quá trình, kiêm nhiệm, điều chuyển + engine hiệu lực, báo cáo, hồ sơ nghỉ việc/hưu.
+- **Đợt 0–4 đã triển khai** (số test và trạng thái từng hạng mục: xem `STATUS.md`): Đợt 0 DB thử `edu_hr_test*`; Đợt 1 danh mục đơn vị, hồ sơ, mã/loại nhân sự, trạng thái, quyền, nhập Excel, audit log; Đợt 2 cấp tài khoản, Trang cá nhân OWL, bảng lương mẫu; Đợt 3 8 quá trình, kiêm nhiệm, điều chuyển, nghỉ việc/hưu; Đợt 4 báo cáo PDF và cầu nối OpenEduCat. Sau đó thêm đăng nhập Google, quyền theo phạm vi, sơ đồ tổ chức (chưa nghiệm thu đầy đủ, xem `09_ton_dog_dot2_dot3.md`).
+- **Kế hoạch hoàn thiện (duyệt 03/12/2026, đối chiếu `thiet_ke_module_nhan_su.docx`)**: chỉ làm đúng đợt được duyệt. **A** chốt nền (commit mốc, hồi quy, kiểm tra sao lưu); **B** danh mục Chức vụ, ràng buộc cây đơn vị, CCCD duy nhất, ẩn MST; **C** xóa mềm tách khỏi nghỉ việc, trạng thái tài khoản Active/Inactive/Disable, nhật ký `hr.version`; **D** quá trình theo ngày đầy đủ, số quyết định bắt buộc, file đính kèm; **E** điều chuyển/kiêm nhiệm đủ trường (gồm ngoại lệ Q2 ở §4); **F** phân quyền theo phạm vi đầy đủ (Thư ký khoa, Trưởng/phó, Ban Giám hiệu chỉ đọc + nhập quyết định); **G** dashboard thống kê; **H** vận hành (Google đầu-cuối, Excel 4 sheet, i18n, SMTP). Mỗi đợt B–E có diễn tập migration trên DB bản sao (khôi phục đúng một lần rồi xóa; filestore chỉ khôi phục vào thư mục mang tên DB thử, không bao giờ vào thư mục của `odoo_education`).
 - Nghiệm thu đầu tiên: nhập thử 5–10 hồ sơ trên DB thử nghiệm; nhập lại không trùng; đơn vị/loại/trạng thái đúng; quyền được kiểm chứng (phân biệt *search trả danh sách đã lọc* với *đọc trực tiếp bị từ chối*).
 
 ## 8. Tài liệu căn cứ và tiến độ
 - Tiến độ thực tế (đã kiểm chứng): `STATUS.md` ở gốc dự án — **đọc trước khi làm tiếp, và cập nhật sau mỗi bước**.
-- Tài liệu thiết kế: `documentation\edu_hr\` (`00_README` … `06_cau_hoi_mo`). Đây là căn cứ; mâu thuẫn thì hỏi người dùng rồi cập nhật tài liệu.
-- Đợt 1 đã triển khai trong `dev_addons\edu_hr` (58 test đạt). Đợt 2–3 chưa làm.
+- Tài liệu thiết kế: `documentation\edu_hr\` (`00_README` … `12_so_do_to_chuc`, và `thiet_ke_module_nhan_su.docx` với DFD/ERD/RD ngày 02/12/2026). Đây là căn cứ; mâu thuẫn thì hỏi người dùng rồi cập nhật tài liệu.
+- Mã đã triển khai trong `dev_addons\edu_hr` và `dev_addons\edu_hr_openeducat`; số test và trạng thái hiện hành chỉ lấy từ `STATUS.md`.
 
 ### Lệnh thường dùng (PowerShell, thư mục `D:\ERP_EDUCATION`)
 ```powershell
-.\scripts\run_edu_hr_tests.ps1                            # chạy test trên DB edu_hr_test
-.\scripts\run_edu_hr_tests.ps1 -Database edu_hr_test_oe   # DB có OpenEduCat
+.\scripts\run_edu_hr_tests.ps1 -Bridge                    # test edu_hr + cầu nối trên DB sạch tạm (tự xóa)
+.\scripts\run_edu_hr_tests.ps1                            # chỉ edu_hr
 .\scripts\start_edu_hr_test_server.ps1                    # mở http://localhost:8070 (nghiệm thu)
 .\scripts\reset_edu_hr_test_db.ps1                        # dựng lại DB thử sạch (dừng server thử trước)
+.\scripts\backup_odoo_education.ps1 -DryRun               # kiểm tra điều kiện sao lưu, KHÔNG sao lưu
+.\scripts\backup_odoo_education.ps1 -RequireStopped -VerifyAttachments   # sao lưu thật trước nâng cấp (§2.3)
 ```
-Các script chỉ chạy trên DB `edu_hr_test*`, server thử chỉ nghe `127.0.0.1`, không chạy tác vụ nền. File `.ps1` phải lưu **UTF-8 có BOM** (Windows PowerShell 5.1 hiểu sai tiếng Việt nếu không có BOM). Khi chạy Python của Odoo cần `PYTHONUTF8=1` hoặc `-X utf8`.
+Các script test/DB thử chỉ chạy trên DB `edu_hr_test*`, server thử chỉ nghe `127.0.0.1`, không chạy tác vụ nền. Ngoại lệ duy nhất: `backup_odoo_education.ps1` chỉ **đọc** `odoo_education` (dump, `SELECT`) để sao lưu; chạy khi không có phiên đăng nhập nào khác. Nó dùng `--no-password` với `pgpass.conf` của người dùng; `pgpass` khớp theo chữ (host `localhost`, DB `odoo_education`; không khớp `127.0.0.1` hay DB `postgres`). Script xóa DB thử `scripts\drop_edu_hr_test_db.py` chỉ nhận tên bắt đầu `edu_hr_test`. File `.ps1` phải lưu **UTF-8 có BOM** (Windows PowerShell 5.1 hiểu sai tiếng Việt nếu không có BOM). Khi chạy Python của Odoo cần `PYTHONUTF8=1` hoặc `-X utf8`.
 
 Câu hỏi còn mở: nội dung Sơ yếu lý lịch (chờ ảnh ghi chú); Excel đơn vị đầy đủ từ dòng 21 và file `.xlsx` nhân sự gốc; Tạm nghỉ có bắt buộc ngày/lý do; trường riêng của Chuyên viên; quy tắc sinh mã (đề xuất tiếp nối 4 chữ số); ai xem dữ liệu sức khỏe/MST.
 
@@ -103,5 +110,6 @@ Câu hỏi còn mở: nội dung Sơ yếu lý lịch (chờ ảnh ghi chú); Ex
 
 ## 10. Việc cần lưu ý về hạ tầng (đã phát hiện)
 - Mật khẩu DB nằm plaintext trong `backups\odoo.conf.backup` (không nhắc lại giá trị) – khuyến nghị đổi mật khẩu và đưa bản sao lưu ra ngoài thư mục dự án.
-- `list_db=True`, `dbfilter` rỗng, `http_interface=0.0.0.0` ở conf thật – cần siết khi đưa vào dùng thật.
-- Thư mục dự án chưa là git repo; `erp_claude_developer` có nhiều `.bak*` và chỉ nên cài ở DB dev (module có khả năng đọc/ghi mã nguồn).
+- Cấu hình thật (xác minh 03/12/2026): đã `list_db=False`, `dbfilter=^odoo_education$`; **còn `http_interface=0.0.0.0`** – cần siết khi đưa vào dùng thật. Vì `list_db=False`, mọi hàm quản lý DB của Odoo (kể cả xóa DB thử) bị chặn nếu script không bật `list_db` trong tiến trình của nó.
+- Mỗi thư mục sao lưu cũ trong `D:\ERP_EDUCATION_BACKUPS\odoo_education\` chứa một bản sao `odoo.conf` (có mật khẩu DB). Không mở và không xử lý theo yêu cầu của người dùng; script sao lưu mới **không** sao chép tệp này.
+- Thư mục dự án đã là git repo (`master`; làm việc trên nhánh `hoan-thien-edu-hr`). `.gitignore` đã loại `backups/`, `*.dump`, `*.zip`, `odoo.conf*`, `*.conf`, `.env*`, `*.log`, `*.bak*`, `__pycache__/`. `erp_claude_developer` có nhiều `.bak*` và chỉ nên cài ở DB dev (module có khả năng đọc/ghi mã nguồn).

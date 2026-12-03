@@ -16,6 +16,7 @@ odoo.conf*
 !.env.example
 *.pem
 *.key
+.claude/settings.local.json
 
 # File tam va ban sao code
 *.bak*
