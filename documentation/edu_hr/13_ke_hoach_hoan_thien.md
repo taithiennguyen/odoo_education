@@ -167,7 +167,7 @@ Bố cục thư mục giữ như các bản cũ: `D:\ERP_EDUCATION_BACKUPS\odoo_
 - Kiểm tra: `pg_restore --list` thành công và có các bảng chuẩn; số tệp filestore nguồn = đích; SHA-256 từng tệp; tùy chọn `-VerifyAttachments` đối chiếu `ir_attachment.store_fname` với bản sao filestore (`SELECT` chỉ đọc).
 - Nhắc người dùng chạy khi không có phiên đăng nhập nào khác. Không tự dừng/khởi động Odoo, không nâng cấp. Thất bại thì đổi tên thư mục thành `_FAILED`.
 - `restore_rehearsal` ghi `false`: script chỉ chứng minh dump đọc được danh mục và filestore khớp, **không** chứng minh khôi phục thành công.
-- Hiện mới chạy `-DryRun`; chưa có bản sao lưu thật do script này tạo.
+- Đã chạy thật lần đầu 03/12/2026 (`2026-12-03_170436`, thành công sau khi sửa lỗi lệch 1 ký tự do thư mục `OpenERP S.A.` có dấu chấm cuối; chi tiết ở `STATUS.md`). Chạy khi dịch vụ Odoo đang chạy nên không phải bản chụp yên tĩnh; sao lưu lại khi dừng dịch vụ ngay trước nâng cấp thật.
 
 ## Kiểm chứng (mỗi đợt)
 

@@ -164,7 +164,10 @@ if ($srcFiles.Count -ne $dstFiles.Count) {
 
 # 8) Đối chiếu checksum từng tệp filestore: nguồn so với bản sao
 Write-Host 'Đối chiếu checksum filestore ...'
-$srcLen = $srcFull.TrimEnd('\').Length + 1
+# Lấy gốc từ Get-Item (cùng dạng chuẩn hóa với FullName của tệp con). Resolve-Path giữ dấu chấm cuối
+# của thư mục "OpenERP S.A." còn FullName thì cắt nó: dùng $srcFull làm gốc sẽ lệch 1 ký tự và báo
+# mọi tệp là "thiếu" (lỗi gặp ở lần chạy thật đầu tiên, 03/12/2026).
+$srcLen = (Get-Item -LiteralPath $srcFull).FullName.TrimEnd('\').Length + 1
 $mismatch = 0
 foreach ($f in $srcFiles) {
     $rel = $f.FullName.Substring($srcLen)
