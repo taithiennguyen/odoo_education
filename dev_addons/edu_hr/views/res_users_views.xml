@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_edu_hr_account_state" model="ir.ui.view">
+        <field name="name">res.users.form.edu_hr.account_state</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group[1]" position="before">
+                <group name="edu_hr_account_state" string="Trạng thái tài khoản nhân sự"
+                       invisible="share" groups="base.group_system">
+                    <field name="edu_hr_account_state" readonly="0" widget="radio"
+                           options="{'horizontal': true}"/>
+                    <div colspan="2" class="text-muted">
+                        <b>Tạm khóa</b>: Admin mở lại được. <b>Vô hiệu hóa</b>: đặt khi nghỉ việc/nghỉ hưu hoặc Admin
+                        cố ý. Không khóa được tài khoản đang đăng nhập, tài khoản quản trị hoặc người Phụ trách
+                        nhân sự đang hoạt động cuối cùng.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

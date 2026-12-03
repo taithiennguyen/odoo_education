@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 
-from .hr_employee import HR_GROUP
+from .hr_employee import HR_GROUP, soft_delete_approved
 from .scope_grant import ROLE_UNIT_TYPES, SCOPED_GROUP
 
 PROFILE_TEXT_FIELDS = {
@@ -302,7 +302,10 @@ class EduHrScopedProfile(models.AbstractModel):
         main_version = self._main_versions(company_id, today, employee.ids).get(employee.id)
         if main_version and main_version.department_id.id == department_id:
             # Preserve historical reporting links and avoid modifying other units' employees.
-            employee.with_context(edu_hr_source='scoped_profile').write({'active': False})
+            # Xóa mềm (không phải nghỉ việc): quyền Trưởng/phó trong đơn vị đã được kiểm tra ở trên
+            # (_lock_managed_profile + đơn vị thuộc phạm vi); cổng này chỉ mở cho đúng lệnh ghi này.
+            with soft_delete_approved(self.env):
+                employee.with_context(edu_hr_source='scoped_profile').write({'active': False})
             return 'archived'
         posts = self._active_posts(company_id, today, [department_id], employee.ids)
         if not posts:

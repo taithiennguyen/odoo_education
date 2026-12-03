@@ -2,6 +2,7 @@ from datetime import date, datetime
 
 from freezegun import freeze_time
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -60,6 +61,7 @@ class TestDeparture(EduHrCase):
             self.assertEqual(employee.work_status, 'resigned')
             self.assertEqual(employee.user_id, self.plain)
             self.assertFalse(self.plain.active)
+            self.assertEqual(self.plain.edu_hr_account_state, 'disable')
             self.assertNotEqual(self.plain._compute_session_token(sid), token)
             logs = self.env['edu.hr.status.log'].search([
                 ('employee_id', '=', employee.id), ('status_to', '=', 'resigned'),
@@ -197,3 +199,55 @@ class TestDeparture(EduHrCase):
             decision.action_confirm()
         self.assertEqual(decision.state, 'draft')
         self.assertTrue(self.admin.active)
+
+    # ------------------------------------------------------------------
+    # Đợt C: tài khoản chuyển sang Disable; ca bảo vệ vẫn áp dụng quyết định nhưng bỏ qua khóa
+    # ------------------------------------------------------------------
+    def test_on_leave_keeps_account_active(self):
+        self.employee.with_user(self.admin).write({'work_status': 'on_leave'})
+        self.assertTrue(self.plain.active)
+        self.assertEqual(self.plain.edu_hr_account_state, 'active')
+
+    def test_departure_turns_already_inactive_account_into_disable(self):
+        self.plain.write({'active': False})
+        self.assertEqual(self.plain.edu_hr_account_state, 'inactive')
+        with freeze_time('2026-12-01 09:00:00'):
+            decision = self._decision(date(2026, 12, 1))
+            decision.action_confirm()
+        self.assertEqual(decision.state, 'applied')
+        self.assertEqual(self.plain.edu_hr_account_state, 'disable')
+        self.assertFalse(self.plain.active)
+        self.assertFalse(decision.revoked_user_id)      # không khóa thêm gì: đã khóa từ trước
+        self.assertFalse(decision.account_note)
+
+    def test_last_hr_manager_departure_applies_but_skips_lock_and_reports(self):
+        employee = self.env['hr.employee'].create({
+            'name': 'Phụ trách cuối nghỉ việc', 'staff_code': 'DEP-LASTHR', 'is_staff': True,
+            'user_id': self.manager.id,
+        })
+        with freeze_time('2026-12-01 09:00:00'):
+            decision = self._decision(date(2026, 12, 2), employee=employee)
+            decision.action_confirm()
+        # Trước ngày hiệu lực, chỉ còn đúng một người Phụ trách nhân sự đang hoạt động.
+        group = self.env.ref('edu_hr.group_edu_hr_manager')
+        self.env['res.users'].with_context(active_test=False).search([
+            ('group_ids', 'in', group.id), ('id', '!=', self.manager.id),
+        ]).write({'group_ids': [Command.unlink(group.id)]})
+        with freeze_time('2026-12-02 09:00:00'):
+            self.assertEqual(self.decisions._cron_apply_due_departures(), 1)
+            self.assertEqual(self.decisions._cron_apply_due_departures(), 0)   # chạy lặp không báo thêm
+        self.assertEqual(decision.state, 'applied')
+        self.assertEqual(employee.work_status, 'resigned')
+        self.assertFalse(employee.active)
+        # Tài khoản KHÔNG bị khóa
+        self.assertTrue(self.manager.active)
+        self.assertEqual(self.manager.edu_hr_account_state, 'active')
+        self.assertFalse(decision.revoked_user_id)
+        # Báo cho Phụ trách: ghi chú trên quyết định, nhật ký (đúng một dòng) và chatter của hồ sơ
+        self.assertIn('Phụ trách nhân sự', decision.account_note)
+        log = self.env['edu.hr.audit.log'].search([
+            ('employee_id', '=', employee.id), ('field_name', '=', 'user.edu_hr_account_state'),
+        ])
+        self.assertEqual(len(log), 1)
+        self.assertIn('Không khóa', log.new_value)
+        self.assertIn('không khóa', ' '.join(employee.message_ids.mapped('body')).lower())

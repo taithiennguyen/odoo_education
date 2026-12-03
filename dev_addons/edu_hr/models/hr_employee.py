@@ -1,7 +1,9 @@
+import logging
 import re
+from contextlib import contextmanager
 from contextvars import ContextVar
 
-from odoo import _, api, fields, models, tools
+from odoo import SUPERUSER_ID, _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .status_log import DEPARTURE_STATUS, WORK_STATUS
@@ -10,6 +12,24 @@ HR_GROUP = 'hr.group_hr_user'
 EDU_HR_MANAGER = 'edu_hr.group_edu_hr_manager'
 DEPARTURE_STATES = frozenset(status for status, _label in DEPARTURE_STATUS)
 _CONFIRMED_DEPARTURE = ContextVar('edu_hr_confirmed_departure', default=None)
+# Cổng xóa mềm cho mã máy chủ đã TỰ kiểm tra quyền (Trưởng/phó trong đơn vị). Không dùng context ORM vì
+# context do máy khách gửi lên được.
+_SOFT_DELETE_APPROVED = ContextVar('edu_hr_soft_delete_approved', default=None)
+# Đang ghi qua hr.employee: hr.version bỏ qua nhật ký riêng vì hồ sơ đã ghi nhật ký các trường này.
+EMPLOYEE_AUDITING = ContextVar('edu_hr_employee_auditing', default=False)
+_DELETE_STAMP = frozenset({'deleted_at', 'deleted_by_id'})
+
+_logger = logging.getLogger(__name__)
+
+
+@contextmanager
+def soft_delete_approved(env):
+    """Chỉ gọi sau khi máy chủ đã kiểm tra người thao tác có quyền xóa hồ sơ này (ví dụ Trưởng/phó đơn vị)."""
+    token = _SOFT_DELETE_APPROVED.set(env.cr)
+    try:
+        yield
+    finally:
+        _SOFT_DELETE_APPROVED.reset(token)
 
 # Các trường được ghi vào nhật ký thay đổi (người sửa, thời điểm, trước/sau).
 AUDIT_FIELDS = [
@@ -81,6 +101,13 @@ class HrEmployee(models.Model):
              'Ngày hiệu lực trong tương lai tạo quyết định Chờ hiệu lực.',
     )
     work_status_reason = fields.Char('Lý do trạng thái', groups=HR_GROUP)
+
+    # --- Xóa mềm: tách khỏi nghỉ việc/hưu (hồ sơ nghỉ việc/hưu cũng bị lưu trữ nhưng KHÔNG có deleted_*) ---
+    deleted_at = fields.Datetime(
+        'Thời điểm xóa mềm', readonly=True, copy=False, index=True, groups=HR_GROUP,
+        help='Có giá trị khi hồ sơ bị xóa mềm. Chỉ Admin khôi phục. Hồ sơ nghỉ việc/nghỉ hưu không có giá trị này.')
+    deleted_by_id = fields.Many2one(
+        'res.users', 'Người xóa mềm', readonly=True, copy=False, ondelete='set null', groups=HR_GROUP)
 
     _staff_code_uniq = models.Constraint(
         'unique (staff_code)',
@@ -273,7 +300,13 @@ class HrEmployee(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._edu_clean_vals(vals)
-        records = super().create(vals_list)
+        if any(vals.keys() & _DELETE_STAMP for vals in vals_list) and not self._edu_soft_delete_allowed():
+            raise AccessError(_('Không được ghi trực tiếp dấu vết xóa mềm.'))
+        auditing = EMPLOYEE_AUDITING.set(True)
+        try:
+            records = super().create(vals_list)
+        finally:
+            EMPLOYEE_AUDITING.reset(auditing)
         # Đọc trường edu_hr bằng sudo (không phụ thuộc quyền người gọi); ghi vẫn dùng quyền thật.
         managed = records.sudo().filtered('staff_code')
         if managed:
@@ -295,6 +328,8 @@ class HrEmployee(models.Model):
 
     def write(self, vals):
         vals = self._edu_clean_vals(dict(vals))
+        if vals.keys() & _DELETE_STAMP and not self._edu_soft_delete_allowed():
+            raise AccessError(_('Không được ghi trực tiếp dấu vết xóa mềm.'))
         if vals.get('work_status') in DEPARTURE_STATES:
             approval = _CONFIRMED_DEPARTURE.get() or (None, None, None)
             changing = self.sudo().filtered(
@@ -310,6 +345,31 @@ class HrEmployee(models.Model):
                     remaining.write(vals)
                 return employees._edu_confirm_profile_departure(vals)
             changing._edu_require_departure_decision(vals.get('user_id'))
+        if vals.get('active') is False:
+            deleting = self.sudo().filtered(
+                lambda rec: rec.active and rec.staff_code
+                and vals.get('work_status', rec.work_status) not in DEPARTURE_STATES)
+            if deleting:
+                # Lưu trữ hồ sơ không phải do nghỉ việc/hưu = xóa mềm: chỉ Admin hoặc mã máy chủ đã kiểm quyền.
+                if not self._edu_soft_delete_allowed():
+                    raise AccessError(_(
+                        'Chỉ Admin hoặc Trưởng/phó đơn vị (trong đơn vị mình) được xóa hồ sơ nhân sự.'))
+                targets = self.browse(deleting.ids)
+                if targets != self:
+                    (self - targets).write(vals)
+                    return targets.write(vals)
+                targets._edu_lock_accounts_for_deletion()
+                vals = dict(vals, deleted_at=fields.Datetime.now(), deleted_by_id=self.env.uid)
+        elif vals.get('active') is True:
+            restoring = self.sudo().filtered(lambda rec: not rec.active and rec.deleted_at)
+            if restoring:
+                if not self._edu_restore_allowed():
+                    raise AccessError(_('Chỉ Admin được khôi phục hồ sơ đã xóa.'))
+                targets = self.browse(restoring.ids)
+                if targets != self:
+                    (self - targets).write(vals)
+                    return targets.write(vals)
+                vals = dict(vals, deleted_at=False, deleted_by_id=False)
         audited = [f for f in vals if f in AUDIT_FIELDS]
         old_values = {}
         if audited and not self.env.context.get('edu_hr_skip_audit'):
@@ -320,7 +380,11 @@ class HrEmployee(models.Model):
         status_before = {}
         if 'work_status' in vals:
             status_before = {rec.id: rec.work_status for rec in self.sudo()}
-        res = super().write(vals)
+        auditing = EMPLOYEE_AUDITING.set(True)
+        try:
+            res = super().write(vals)
+        finally:
+            EMPLOYEE_AUDITING.reset(auditing)
         if old_values:
             changes = {}
             for rec in self.sudo():
@@ -335,6 +399,79 @@ class HrEmployee(models.Model):
         if status_before:
             self._edu_apply_work_status(status_before)
         return res
+
+    # ------------------------------------------------------------------
+    # Xóa mềm / khôi phục (tách khỏi nghỉ việc/nghỉ hưu)
+    # ------------------------------------------------------------------
+    @api.model
+    def _edu_is_administrator(self):
+        user = self.env.user
+        return user.active and user._is_system() and user.has_group(EDU_HR_MANAGER)
+
+    @api.model
+    def _edu_soft_delete_allowed(self):
+        """Admin, hoặc mã máy chủ đã kiểm quyền Trưởng/phó (cổng ContextVar), hoặc tiến trình hệ thống."""
+        return (self.env.uid == SUPERUSER_ID or _SOFT_DELETE_APPROVED.get() is self.env.cr
+                or self._edu_is_administrator())
+
+    @api.model
+    def _edu_restore_allowed(self):
+        return self.env.uid == SUPERUSER_ID or self._edu_is_administrator()
+
+    def _edu_lock_accounts_for_deletion(self):
+        """Hồ sơ bị xóa mềm thì tài khoản liên kết chuyển Inactive (tạm khóa). Gặp tài khoản được bảo vệ
+        (đang đăng nhập, quản trị, Phụ trách cuối) thì báo lỗi và hồ sơ KHÔNG bị xóa."""
+        users = self.env['res.users'].sudo().browse(self.sudo().user_id.ids)
+        users._edu_set_account_state('inactive', _('Hồ sơ nhân sự bị xóa mềm'), strict=True)
+
+    def action_soft_delete(self):
+        if not self._edu_is_administrator():
+            raise AccessError(_('Chỉ Admin được xóa hồ sơ nhân sự từ màn hình này.'))
+        self.check_access('write')
+        self.lock_for_update(allow_referencing=True)
+        for rec in self.sudo():
+            if not rec.active or not rec.staff_code or rec.work_status in DEPARTURE_STATES:
+                raise UserError(_(
+                    'Chỉ xóa hồ sơ đang sử dụng, có mã nhân sự và chưa nghỉ việc/nghỉ hưu '
+                    '(nghỉ việc/hưu xử lý bằng quyết định).'))
+        self.write({'active': False})
+        return True
+
+    def action_restore(self):
+        if not self._edu_restore_allowed():
+            raise AccessError(_('Chỉ Admin được khôi phục hồ sơ đã xóa.'))
+        self.check_access('write')
+        self.lock_for_update(allow_referencing=True)
+        for rec in self.sudo():
+            if rec.active or not rec.deleted_at:
+                raise UserError(_('Chỉ khôi phục được hồ sơ đã xóa mềm. Hồ sơ nghỉ việc/hưu không thuộc diện này.'))
+        # Tài khoản liên kết vẫn Inactive: Admin mở lại riêng, không tự động.
+        self.write({'active': True})
+        return True
+
+    @api.model
+    def _edu_migrate_soft_delete(self):
+        """Migration 2.10.0: hồ sơ có mã, đang lưu trữ nhưng trạng thái công tác là Đang công tác/Tạm nghỉ
+        => coi là đã xóa mềm. Không biết người xóa thật nên ghi OdooBot; thời điểm lấy từ write_date.
+        Hồ sơ lưu trữ do nghỉ việc/hưu giữ nguyên. Idempotent (chỉ chạm hồ sơ chưa có deleted_at)."""
+        cr = self.env.cr
+        cr.execute(
+            "UPDATE hr_employee SET deleted_at = COALESCE(write_date, now() AT TIME ZONE 'UTC'), "
+            "deleted_by_id = %s WHERE active IS NOT TRUE AND staff_code IS NOT NULL "
+            "AND work_status IN ('active', 'on_leave') AND deleted_at IS NULL RETURNING id", [SUPERUSER_ID])
+        ids = sorted(row[0] for row in cr.fetchall())
+        self.invalidate_model(['deleted_at', 'deleted_by_id'])
+        if ids:
+            employees = self.sudo().with_context(active_test=False).browse(ids)
+            self.env['edu.hr.audit.log'].sudo().create([{
+                'employee_id': employee.id, 'employee_name': employee.name, 'staff_code': employee.staff_code,
+                'action': 'write', 'source': 'migration', 'user_id': SUPERUSER_ID,
+                'field_name': 'deleted_at', 'field_label': _('Xóa mềm (phân loại khi nâng cấp 2.10.0)'),
+                'old_value': '', 'new_value': fields.Datetime.to_string(employee.deleted_at),
+            } for employee in employees])
+        _logger.info('edu_hr 2.10.0: phân loại xóa mềm %s hồ sơ (người xóa không rõ, ghi OdooBot): %s',
+                     len(ids), ids)
+        return {'soft_deleted': ids}
 
     # ------------------------------------------------------------------
     # Trạng thái công tác

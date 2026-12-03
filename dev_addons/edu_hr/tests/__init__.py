@@ -14,3 +14,7 @@ from . import test_concurrent
 from . import test_scoped_profile
 from . import test_departure
 from . import test_google_login
+from . import test_account_state
+from . import test_soft_delete
+from . import test_version_log
+from . import test_account_migration

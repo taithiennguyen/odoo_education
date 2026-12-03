@@ -36,6 +36,10 @@ class EduHrDeparture(models.Model):
     confirmed_by = fields.Many2one('res.users', 'Người xác nhận', readonly=True, copy=False, ondelete='restrict')
     applied_at = fields.Datetime('Thời điểm áp dụng', readonly=True, copy=False)
     revoked_user_id = fields.Many2one('res.users', 'Tài khoản đã khóa', readonly=True, copy=False)
+    account_note = fields.Char(
+        'Ghi chú tài khoản', readonly=True, copy=False,
+        help='Có nội dung khi tài khoản liên kết KHÔNG bị khóa (tài khoản được bảo vệ). '
+             'Quyết định vẫn được áp dụng; Phụ trách nhân sự cần xử lý tài khoản thủ công.')
     status_log_id = fields.Many2one('edu.hr.status.log', 'Lịch sử trạng thái', readonly=True, copy=False)
     recorded_by = fields.Many2one(related='status_log_id.user_id', string='Người ghi nhận', readonly=True)
 
@@ -72,7 +76,8 @@ class EduHrDeparture(models.Model):
         if any(vals.keys() - DECISION_FIELDS for vals in vals_list):
             raise AccessError(_('Chỉ được nhập nội dung quyết định ở bước tạo nháp.'))
         decisions = super().create([
-            dict(vals, state='draft', confirmed_by=False, applied_at=False, revoked_user_id=False, status_log_id=False)
+            dict(vals, state='draft', confirmed_by=False, applied_at=False, revoked_user_id=False,
+                 status_log_id=False, account_note=False)
             for vals in vals_list
         ])
         decisions.employee_id.check_access('read')
@@ -208,13 +213,39 @@ class EduHrDeparture(models.Model):
             'work_status_date': self.effective_date,
             'work_status_reason': self.reason.strip(),
         })
-        revoked = user.filtered('active')
-        if revoked:
-            revoked.with_user(self.confirmed_by).sudo().write({'active': False})
+        # Tài khoản chuyển sang Disable (vô hiệu vĩnh viễn). Tài khoản được bảo vệ (quản trị, người đang
+        # thao tác, Phụ trách nhân sự cuối cùng) KHÔNG bị khóa: quyết định vẫn áp dụng, ghi rõ lý do và báo.
+        was_active = user.active
+        note = False
+        if user:
+            blocked = user.with_user(self.confirmed_by).sudo()._edu_set_account_state(
+                'disable', _('Nghỉ việc/nghỉ hưu theo quyết định'), strict=False)
+            if blocked:
+                note = _(
+                    'Không khóa tài khoản: %s Quyết định nghỉ việc vẫn được áp dụng; '
+                    'Phụ trách nhân sự cần xử lý tài khoản thủ công.', blocked[user.id])
+                self._report_skipped_account_lock(employee, note)
+        revoked = user.filtered(lambda account: was_active and not account.active)
         super().write({
             'state': 'applied', 'applied_at': fields.Datetime.now(), 'revoked_user_id': revoked.id,
+            'account_note': note,
         })
         return True
+
+    def _report_skipped_account_lock(self, employee, note):
+        """Báo cho Phụ trách: nhật ký hồ sơ, ghi chú trên hồ sơ (chatter, không gửi email) và log máy chủ."""
+        self.ensure_one()
+        _logger.warning('Departure decision %s applied without locking account of employee %s: %s',
+                        self.id, employee.id, note)
+        self.env['edu.hr.audit.log'].sudo().create({
+            'employee_id': employee.id, 'employee_name': employee.name, 'staff_code': employee.staff_code,
+            'action': 'write', 'source': 'departure', 'user_id': self.env.user.id,
+            'field_name': 'user.edu_hr_account_state', 'field_label': _('Trạng thái tài khoản'),
+            'old_value': '', 'new_value': note, 'effective_date': self.effective_date,
+        })
+        employee.sudo().message_post(
+            body=note, subtype_xmlid='mail.mt_note', message_type='comment',
+        )
 
     @api.model
     def _cron_apply_due_departures(self):

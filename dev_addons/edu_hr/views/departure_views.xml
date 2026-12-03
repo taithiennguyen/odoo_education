@@ -47,6 +47,7 @@
                             <field name="recorded_by" invisible="state != 'applied' or confirmed_by"/>
                             <field name="applied_at" invisible="state != 'applied'"/>
                             <field name="revoked_user_id" invisible="state != 'applied'"/>
+                            <field name="account_note" invisible="not account_note" class="text-danger"/>
                         </group>
                     </group>
                 </sheet>

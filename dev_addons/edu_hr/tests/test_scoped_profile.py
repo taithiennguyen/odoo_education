@@ -153,11 +153,36 @@ class TestScopedProfile(EduHrCase):
         self.assertEqual(profiles.remove_profile(employee.id, self.subject.id, grant.id), 'archived')
         self.assertTrue(employee.exists())
         self.assertFalse(employee.active)
+        # Xóa mềm có dấu vết riêng: ai xóa, khi nào; không phải nghỉ việc
+        self.assertEqual(employee.deleted_by_id, self.head)
+        self.assertTrue(employee.deleted_at)
+        self.assertEqual(employee.work_status, 'active')
         self.assertTrue(employee.with_context(active_test=False).version_ids)
         self.assertTrue(self.env['edu.hr.audit.log'].search_count([
             ('employee_id', '=', employee.id), ('field_name', '=', 'active'),
             ('user_id', '=', self.head.id),
         ]))
+
+    def test_scoped_removal_locks_linked_account_temporarily(self):
+        grant = self.grant(self.head, 'head_faculty', self.faculty)
+        account = self._make_user('scope_removed', [self.env.ref('base.group_user').id])
+        self.inside.write({'user_id': account.id})
+        self.assertEqual(self.profiles(self.head).remove_profile(self.inside.id, self.subject.id, grant.id),
+                         'archived')
+        self.assertFalse(self.inside.active)
+        self.assertEqual(self.inside.deleted_by_id, self.head)
+        self.assertEqual(account.edu_hr_account_state, 'inactive')   # tạm khóa; Admin mở lại khi khôi phục
+        self.assertFalse(account.active)
+
+    def test_scoped_user_cannot_archive_through_orm_or_forge_deletion(self):
+        self.grant(self.head, 'head_faculty', self.faculty)
+        with self.assertRaises(AccessError):
+            self.inside.with_user(self.head).write({'active': False})
+        with self.assertRaises(AccessError):
+            self.inside.with_user(self.head).sudo().write({'active': False})
+        with self.assertRaises(AccessError):
+            self.inside.with_user(self.head).sudo().write({'deleted_by_id': self.head.id})
+        self.assertTrue(self.inside.active)
 
     def test_remove_concurrent_assignment_effective_today_keeps_employee_and_other_posts(self):
         grant = self.grant(self.center_head, 'head_center', self.center)

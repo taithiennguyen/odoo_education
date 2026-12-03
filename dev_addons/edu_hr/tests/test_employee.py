@@ -176,7 +176,9 @@ class TestEmployee(EduHrCase):
 
     def test_identification_counts_archived_employees(self):
         old = self._create('9221', identification_id='079555555555')
-        old.action_archive()
+        # Từ Đợt C, lưu trữ hồ sơ có mã (xóa mềm) chỉ do Admin hoặc Trưởng/phó trong đơn vị thực hiện.
+        old.with_user(self.env.ref('base.user_admin')).action_archive()
+        self.assertFalse(old.active)
         with self.assertRaises(ValidationError):
             self._create('9222', identification_id='079555555555')
 

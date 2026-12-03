@@ -16,6 +16,16 @@
                         groups="edu_hr.group_edu_hr_manager"
                         invisible="not id or not staff_code or user_id or not active or work_status != 'active'"/>
             </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="deleted_at" invisible="1" groups="edu_hr.group_edu_hr_manager"/>
+                <button name="action_soft_delete" type="object" string="Xóa hồ sơ (xóa mềm)"
+                        groups="base.group_system"
+                        invisible="not id or not staff_code or not active or work_status in ('resigned', 'retired')"
+                        confirm="Hồ sơ sẽ bị lưu trữ như đã xóa và tài khoản liên kết chuyển sang Tạm khóa. Chỉ Admin khôi phục được. Nghỉ việc/nghỉ hưu không dùng nút này. Bạn muốn xóa?"/>
+                <button name="action_restore" type="object" string="Khôi phục hồ sơ"
+                        groups="base.group_system" invisible="active or not deleted_at"
+                        confirm="Khôi phục hồ sơ. Tài khoản liên kết vẫn Tạm khóa cho tới khi Admin mở lại. Bạn muốn khôi phục?"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="edu_hr_profile" string="Hồ sơ nhân sự trường"
                       groups="edu_hr.group_edu_hr_manager">
@@ -36,6 +46,10 @@
                                     string="Quyết định nghỉ việc và nghỉ hưu"
                                     groups="base.group_system" invisible="not id or not staff_code"
                                     class="btn-link"/>
+                        </group>
+                        <group string="Xóa mềm" invisible="not deleted_at">
+                            <field name="deleted_at"/>
+                            <field name="deleted_by_id"/>
                         </group>
                         <group string="Công tác và chuyên môn">
                             <field name="position_id"/>
@@ -106,6 +120,8 @@
                 <filter name="st_resigned" string="Đã nghỉ việc" domain="[('work_status', '=', 'resigned'), ('active', 'in', [True, False])]"/>
                 <filter name="st_retired" string="Đã nghỉ hưu" domain="[('work_status', '=', 'retired'), ('active', 'in', [True, False])]"/>
                 <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <filter name="soft_deleted" string="Đã xóa mềm"
+                        domain="[('deleted_at', '!=', False), ('active', 'in', [True, False])]"/>
                 <separator/>
                 <filter name="no_code" string="Chưa có mã nhân sự" domain="[('staff_code', '=', False)]"/>
                 <group>
