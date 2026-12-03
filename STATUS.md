@@ -1,5 +1,10 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt C – Xóa mềm, trạng thái tài khoản, nhật ký (04/12/2026) — ĐANG LÀM, chưa có migration, chưa nâng cấp `odoo_education`
+
+- **Đã sửa lỗi đã biết `TestGrantUser.test_link_rechecks_employee_and_email`** (`wizard/grant_user_wizard.py`). Tái hiện trước khi sửa: thông báo thật là "Hồ sơ không có trong danh sách nhân sự đã chọn." (đúng giả thuyết ở Đợt A). Nguyên nhân gốc: domain đặt trên trường `employee_ids` bị `Many2many.read` áp lại, nên nhân sự vừa có tài khoản biến khỏi danh sách và kiểm tra thành viên chặn trước `_can_grant()`. Sửa: bỏ domain khỏi trường (view `grant_user_wizard_views.xml` đã có sẵn domain y hệt); máy chủ vẫn kiểm tra lại bằng `action_prepare` (đặt dòng "Bỏ qua") và `_can_grant()`. Chạy lớp `TestGrantUser` trên DB tạm: **12/12 đạt**. Toàn bộ bộ test chưa chạy lại sau sửa (sẽ chạy khi xong Đợt C).
+- **Số liệu thật `odoo_education` để duyệt cách phân loại** (`SELECT` chỉ đọc, phiên `default_transaction_read_only=on`, chỉ số đếm, 04/12/2026): hồ sơ 55 (53 đang dùng, 2 lưu trữ: 1 `resigned`, 1 `retired`; **0 hồ sơ lưu trữ có `work_status` active/on_leave**); tài khoản 14 (11 nội bộ, 3 portal/public đều đang tắt); 2 tài khoản của hồ sơ nghỉ việc/hưu **vẫn đang hoạt động**. Chờ người dùng duyệt phân loại.
+
 ## Đợt B – Danh mục Chức vụ và ràng buộc nền (03/12/2026) — mã `19.0.2.9.0`, ĐÃ nâng cấp `odoo_education` (17:17 giờ Bangkok)
 
 - **Nâng cấp thật `odoo_education` 2.8.2 → 2.9.0 (người dùng đồng ý 03/12/2026):** người dùng dừng dịch vụ `odoo-server-19.0` (tôi không có quyền dừng); sao lưu yên tĩnh **`D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-12-03_171536`** (dịch vụ đã dừng; `pg_dump -Fc` 10,4 MB; `pg_restore --list` thành công, 13.637 mục; filestore 547/547 tệp, checksum khớp; 1.164 tham chiếu `ir_attachment` đủ); chạy `odoo-bin -c odoo.conf -d odoo_education -u edu_hr --stop-after-init --no-http --max-cron-threads=0` (13 giây, exit 0, không ERROR/CRITICAL/Traceback; log `%TEMP%\edu_hr_test\upgrade_odoo_education_2_9_0.log`). Migration: "tạo 12 chức vụ; gán cho 12 hồ sơ, 0 kiêm nhiệm, 0 bổ nhiệm", `permission_hint` đều `khac`.
