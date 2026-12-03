@@ -52,10 +52,10 @@ Giới tính (`sex`) và CCCD (`identification_id`) nằm ở `hr.version` của
 | Dân tộc / Tôn giáo | `ethnicity_id` / `religion_id` |
 | Điện thoại | `private_phone` |
 | Địa chỉ thường trú / liên lạc | `private_street` / `contact_address` |
-| Chức vụ | `position_title` |
+| Chức vụ | `position_id` (danh mục `edu.hr.position`, nhóm quyền chỉ gợi ý); `position_title` là chữ cũ, đồng bộ theo danh mục |
 | Chức danh | `job_id` (tạo `hr.job` nếu chưa có) |
 | Học vị / Học hàm / Loại giảng viên | `degree_id` / `academic_rank_id` / `lecturer_type_id` |
 | Số tài khoản + Tên ngân hàng | `res.partner.bank` liên kết `bank_account_ids` |
-| Mã số thuế, Chiều cao, Cân nặng, Tình trạng sức khỏe, Nhóm máu | `tax_code`, `height`, `weight`, `health_status`, `blood_group` (nhạy cảm) |
+| Mã số thuế (trường còn trong DB, **ẩn khỏi form và không nhập qua Excel** từ 19.0.2.9.0), Chiều cao, Cân nặng, Tình trạng sức khỏe, Nhóm máu | `tax_code`, `height`, `weight`, `health_status`, `blood_group` (nhạy cảm) |
 | Trạng thái nhân sự | `work_status` |
 | Ngày hiệu lực trạng thái, Lý do trạng thái (cột bổ sung) | `work_status_date`, `work_status_reason` |

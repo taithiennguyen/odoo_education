@@ -5,7 +5,7 @@ Lập ngày 03/12/2026 từ việc đối chiếu `thiet_ke_module_nhan_su.docx`
 Nhãn: **[Code]** đã đọc trong mã · **[TK]** tài liệu thiết kế · **[ND]** quyết định của người dùng · **[Call]** lựa chọn của người lập kế hoạch, có thể chỉnh.
 Ảnh DFD/ERD (17 ảnh trong docx) chưa được xem; kế hoạch dựa trên phần chữ, bảng RD và bảng đối chiếu mục 9.
 
-**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
+**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **chưa nâng cấp `odoo_education`**, chờ người dùng đồng ý riêng). Đợt C–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
 
 ## Bối cảnh
 
@@ -57,6 +57,21 @@ Không đổi chức năng. Kết quả thật xem `STATUS.md` mục "Đợt A":
 - **Migration** (`migrations/19.0.2.9.0/post-migrate.py`): tạo `edu.hr.position` từ các giá trị `position_title` hiện có (chuẩn hóa `strip`, không phân biệt hoa/thường, **không tự suy** `permission_hint`; mặc định khac), gán `position_id` cho hồ sơ, kiêm nhiệm, bổ nhiệm. Ghi log danh sách: bộ môn sai cha, CCCD trùng, email trùng. **Không tự sửa** dữ liệu sai.
 - **Test:** `test_position.py` mới (duy nhất không phân biệt hoa/thường, nhóm quyền chỉ gợi ý, không cấp quyền); `test_units.py` (cây khoa → bộ môn, từ chối bộ môn có cha không phải khoa); `test_employee.py` (CCCD trùng/rỗng); `test_import_staff.py` (cột MST bị bỏ qua, có cảnh báo); `test_security.py` (`tax_code` không còn trên form, vẫn không đọc được qua `hr.employee.public`); migration idempotent (chạy 2 lần).
 - **Rủi ro:** dữ liệu cũ vi phạm ràng buộc mới (constraint Python chỉ chặn lúc ghi, không phá hàng cũ, nhưng chặn sửa hàng đó cho đến khi sửa dữ liệu). Chuẩn hóa `position_title` có thể gộp nhầm hai chức vụ khác nhau. File Excel mẫu cũ còn cột MST.
+
+### Kết quả thực hiện Đợt B (03/12/2026, `edu_hr` 19.0.2.9.0)
+
+- **Đã làm:** `edu.hr.position` (tên duy nhất không phân biệt hoa/thường; `permission_hint` mặc định `khac`, chỉ gợi ý); `position_id` trên hồ sơ, kiêm nhiệm, bổ nhiệm, `position_title` giữ làm chữ cũ và **đồng bộ hai chiều** (có danh mục → chữ lấy theo danh mục; ghi chữ khớp danh mục → gán `position_id`, không khớp → bỏ liên kết, giữ chữ; nhờ vậy màn hình Trưởng/phó đang sửa `position_title` vẫn nhất quán); CCCD duy nhất trên `hr.version` (`models/hr_version.py`); email kiểm bằng một truy vấn `=ilike` có thoát `%`/`_`; ràng buộc cây đơn vị; ẩn MST khỏi form/import (cột MST trong file bị bỏ qua kèm cảnh báo; trường và dữ liệu cũ vẫn còn); che CCCD/MST trong nhật ký (`***` + 3 ký tự cuối); Excel nhập kiểm CCCD trùng ở bước xem trước (trùng trong file hoặc với hồ sơ khác → Lỗi); sơ đồ tổ chức dùng `permission_hint`, regex còn là dự phòng; bỏ cột MST khỏi `tools/generate_samples.py` và file Excel mẫu.
+- **Quyết định cần người dùng xác nhận (lệch chữ của kế hoạch):** kế hoạch ghi "phòng/trung tâm/BGH không có cha", nhưng dữ liệu đơn vị mẫu, sơ đồ tổ chức và Excel đều đặt Khoa/Viện/Phòng/Trung tâm **dưới gốc "Trường"**; thiết kế (ERD) chỉ nói "chỉ bộ môn có cha và cha phải là khoa". Đã triển khai theo hướng **không phá dữ liệu thật**: chỉ **Bộ môn** bắt buộc có cha là khoa/viện (`is_faculty`); các loại khác được phép nằm dưới gốc Trường. Nếu muốn cấm hẳn cha cho phòng/trung tâm thì phải đổi cách nhập đơn vị và sơ đồ tổ chức.
+- **Chưa làm / ngoài phạm vi Đợt B:** ràng buộc khi đổi cờ `is_faculty` của một loại đơn vị đang có bộ môn; chọn chức vụ trực tiếp trên màn hình Trưởng/phó (vẫn là ô chữ, xem Đợt F); gán `permission_hint` thật cho 12 chức vụ hiện có (chờ duyệt, xem `STATUS.md`).
+
+#### Thủ tục diễn tập migration đã dùng (dùng lại cho Đợt C–E)
+
+1. `createdb -T template0 -E UTF8 edu_hr_test_copy` rồi `pg_restore --no-owner --no-acl` bản sao lưu mới nhất (`--no-password`, `-U odoo_education`, `localhost`).
+2. Chép filestore của bản sao lưu vào `%LOCALAPPDATA%\OpenERP S.A.\Odoo\filestore\edu_hr_test_copy` (robocopy `/E`), đối chiếu số tệp và SHA-256 từng tệp.
+3. `odoo-bin neutralize -d edu_hr_test_copy --db-filter=^edu_hr_test_copy$` (tắt cron, máy chủ mail giả), rồi chụp số liệu trước (`SELECT` đếm bảng + md5 cột chính, không in dữ liệu cá nhân).
+4. `odoo-bin -u edu_hr -d edu_hr_test_copy --db-filter=^edu_hr_test_copy$ --max-cron-threads=0 --stop-after-init`; chụp số liệu sau.
+5. Chạy migration lần 2: trên **bản sao** đặt `ir_module_module.latest_version` về phiên bản trước rồi `-u edu_hr` lại; chụp số liệu, phải **không khác** lần 1.
+6. `scripts\drop_edu_hr_test_db.py edu_hr_test_copy`; kiểm tra DB và thư mục filestore của bản sao đã mất, filestore `odoo_education` giữ nguyên số tệp.
 
 ## Đợt C – Xóa mềm, trạng thái tài khoản, nhật ký (P1)
 
