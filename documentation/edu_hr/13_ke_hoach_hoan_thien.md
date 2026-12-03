@@ -1,0 +1,163 @@
+# Kế hoạch hoàn thiện `edu_hr` theo đợt A–H
+
+Lập ngày 03/12/2026 từ việc đối chiếu `thiet_ke_module_nhan_su.docx` (mục 2–9, 33 quyết định đã chốt) với mã `19.0.2.8.2`, `STATUS.md`, `09_ton_dog_dot2_dot3.md`. Người dùng đã duyệt. Tiến độ thực tế chỉ lấy từ `STATUS.md`.
+
+Nhãn: **[Code]** đã đọc trong mã · **[TK]** tài liệu thiết kế · **[ND]** quyết định của người dùng · **[Call]** lựa chọn của người lập kế hoạch, có thể chỉnh.
+Ảnh DFD/ERD (17 ảnh trong docx) chưa được xem; kế hoạch dựa trên phần chữ, bảng RD và bảng đối chiếu mục 9.
+
+**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
+
+## Bối cảnh
+
+Thiết kế mục 9 đúng với mã ở phần lớn các dòng. Khoảng cách thật còn lại: thiếu danh mục **Chức vụ**; quá trình lưu năm thay vì ngày; không có file đính kèm; xóa mềm đang dùng chung `active` với nghỉ việc; điều chuyển/kiêm nhiệm thiếu loại "lên chức vụ", chức vụ FK và trạng thái chờ hiệu lực; Trưởng/phó chỉ sửa 7 trường chữ; chưa có vai **Thư ký khoa**; dashboard mới có 4 con số tổng; `tax_code` vẫn hiện ở form và import trái quyết định "ẩn".
+
+Hệ thống đã chạy trên `odoo_education` (cổng `8069`, `edu_hr` `19.0.2.8.2`). Theo CLAUDE.md §2.3, mỗi đợt đi theo trình tự: viết mã và chạy test trên DB tạm của script → báo kết quả và **chờ người dùng đồng ý** → sao lưu mới (`pg_dump -Fc` + `pg_restore --list` + filestore có đối chiếu) → nâng cấp `odoo_education` → kiểm tra chỉ đọc.
+
+## Quyết định đã chốt [ND]
+
+| # | Điểm | Chốt |
+|---|---|---|
+| Q1 | Ban Giám hiệu | Chỉ đọc toàn trường + **nhập quyết định** (Bổ nhiệm/Khen thưởng/Kỷ luật kèm file). Không sửa hồ sơ cá nhân, không xóa, không phân quyền |
+| Q2 | Hết kiêm nhiệm | Tự tắt cờ `is_staff` + gỡ nhóm Chuyên viên, **chỉ khi** cờ do chính kiêm nhiệm đó bật; có nhật ký. Đã ghi ở CLAUDE.md §4 (chưa triển khai, thuộc Đợt E) |
+| Q3 | Năm → ngày | Đổi sang `Date`; dữ liệu cũ: từ = 01/01, đến = 31/12, kèm cờ **ngày ước lượng**; giữ cột năm cũ 1 phiên bản |
+| Q4 | Trạng thái tài khoản | 3 mức lưu riêng: Active / Inactive (tạm khóa, Admin mở lại) / Disable (vô hiệu vĩnh viễn, tự đặt khi nghỉ việc/hưu) |
+| Q5 | Nâng cấp `odoo_education` | Được phép nâng cấp trực tiếp với 3 điều kiện ở CLAUDE.md §2.3 (sao lưu DB + filestore có kiểm tra; test chỉ trên DB tạm; báo trước và chờ đồng ý, mỗi lần một lần đồng ý) |
+| Q6 | Đợt A | Không khôi phục vào `edu_hr_test_copy`; thay bằng kiểm tra file sao lưu mới nhất |
+| Q7 | Filestore | Mỗi lần sao lưu trước nâng cấp **phải kèm filestore** |
+| Q8 | Diễn tập migration (đợt B–E) | Mỗi lần **chỉ khôi phục một lần** vào DB thử, xong **xóa DB đó**. Filestore chỉ khôi phục vào thư mục mang tên DB thử, không bao giờ vào thư mục của `odoo_education`. Thử lệnh xóa trên DB vừa tạo trước khi dùng thật (đã làm ở Đợt A) |
+| Q9 | Xác thực `pg_dump` | Người dùng tự thiết lập `pgpass.conf`; script dùng `--no-password`, không đọc/in mật khẩu |
+| Q10 | Bản sao cũ trong thư mục sao lưu | Không xử lý các bản sao lưu cũ và không mở `odoo.conf` trong chúng |
+
+## Nguyên tắc chung cho mọi đợt
+
+- Mỗi đợt tăng `version` trong `__manifest__.py` (19.0.2.9.0, 2.10.0…), có `migrations/<version>/{pre,post}-migrate.py` **idempotent**, chạy lặp không đổi kết quả.
+- Trường mới trên `hr.employee`: bắt buộc `groups="hr.group_hr_user"` (CLAUDE.md §5). Model mới: ACL + `ir.rule` + test phân quyền.
+- Thêm file test mới vào `tests/__init__.py`. Chạy `.\scripts\run_edu_hr_tests.ps1 -Bridge` (DB sạch tạm, tự xóa). **Mốc chuẩn hiện tại: 136 đạt, 1 lỗi đã biết** (`test_link_rechecks_employee_and_email`, sẽ sửa ở Đợt C; xem `STATUS.md`).
+- Trình tự nâng cấp `odoo_education` mỗi đợt: (1) test trên DB tạm → (2) báo kết quả, xin đồng ý → (3) chạy `scripts\backup_odoo_education.ps1 -RequireStopped -VerifyAttachments` khi không có phiên đăng nhập nào khác → (4) nâng cấp riêng `edu_hr` → (5) kiểm tra chỉ đọc → (6) cập nhật `STATUS.md`. Không chạy test tự động trên `odoo_education`.
+- Diễn tập migration chỉ cho các đợt **đổi dữ liệu cũ** (B, C, D, E). Mỗi lần: khôi phục sao lưu **đúng một lần** thành DB `edu_hr_test_copy` (kèm bản sao filestore vào thư mục cùng tên DB nếu đợt đó đụng đính kèm), tắt mail và cron (`--max-cron-threads=0`, không SMTP), nâng cấp, so số liệu trước/sau, chạy migration 2 lần, rồi **xóa DB** bằng `scripts\drop_edu_hr_test_db.py edu_hr_test_copy` (chỉ xóa tên bắt đầu `edu_hr_test`; xóa cả filestore của DB đó). Muốn thử lại thì khôi phục lại từ đầu. Cần `pgpass.conf` có dòng cho DB thử (pgpass khớp theo chữ). Khả năng khôi phục thật (X-7) chưa được kiểm cho tới đợt B.
+- Sau mỗi đợt cập nhật: `STATUS.md`, tài liệu trong `documentation/edu_hr/`, bảng mục 9 của docx (sau khi người dùng duyệt). Chỉ commit khi người dùng cho phép (đã cho phép commit theo mốc trên nhánh `hoan-thien-edu-hr`).
+
+---
+
+## Đợt A – Chốt nền (ĐÃ XONG 03/12/2026)
+
+Không đổi chức năng. Kết quả thật xem `STATUS.md` mục "Đợt A": hồi quy 137 test (136 đạt, 1 lỗi đã biết), sửa script xóa DB thử và `--db-filter` khi chạy test, thêm `scripts\backup_odoo_education.ps1` (mới chạy `-DryRun`), kiểm tra sao lưu `2026-11-29_103500` ở mức danh mục, cập nhật CLAUDE.md. **Chưa** sao lưu thật, **chưa** nâng cấp, **chưa** khôi phục thử.
+
+## Đợt B – Danh mục Chức vụ và ràng buộc dữ liệu nền (P1)
+
+**Mục tiêu:** có `CHUC_VU` (kèm `nhom_quyen` gợi ý), ràng buộc cây đơn vị, CCCD duy nhất, ẩn MST.
+
+- **File sửa/tạo:**
+  - `models/catalog.py` hoặc `models/position.py` mới (`edu.hr.position`: `name` duy nhất theo `EduHrCatalogMixin`, `permission_hint` ∈ ban_giam_hieu/truong_pho/thu_ky/khac, mặc định khac); `models/__init__.py`, `security/ir.model.access.csv`, `views/catalog_views.xml`, `views/menus.xml`.
+  - `models/hr_employee.py`: thêm `position_id`; `models/concurrent.py`, `models/process.py` (`EduHrAppointment`): thêm `position_id`. Giữ `position_title` chỉ đọc, đánh dấu cũ.
+  - `models/hr_department.py`: `@api.constrains` — chỉ bộ môn có cha, cha phải là đơn vị `is_faculty`; phòng/trung tâm/BGH không có cha [TK mục 3].
+  - `models/hr_employee.py`: ràng buộc CCCD duy nhất giữa các hồ sơ (CCCD nằm trên `hr.version.identification_id`, nên là `@api.constrains` Python, không phải SQL). Thay vòng lặp toàn bảng trong `_check_edu_work_email` (dòng 113–125) bằng một truy vấn `=ilike`.
+  - Ẩn `tax_code`: `views/hr_employee_views.xml:52`, `wizard/import_utils.py:48`, `wizard/import_wizard.py:33`, `tools/generate_samples.py`; che giá trị CCCD/MST trong `edu.hr.audit.log` [Call].
+  - `models/organization_chart.py:73-84` đang nhận Trưởng/Phó/Thư ký bằng regex trên chữ `position_title`; đổi sang dùng `position_id.permission_hint`, regex còn làm dự phòng.
+- **Migration** (`migrations/19.0.2.9.0/post-migrate.py`): tạo `edu.hr.position` từ các giá trị `position_title` hiện có (chuẩn hóa `strip`, không phân biệt hoa/thường, **không tự suy** `permission_hint`; mặc định khac), gán `position_id` cho hồ sơ, kiêm nhiệm, bổ nhiệm. Ghi log danh sách: bộ môn sai cha, CCCD trùng, email trùng. **Không tự sửa** dữ liệu sai.
+- **Test:** `test_position.py` mới (duy nhất không phân biệt hoa/thường, nhóm quyền chỉ gợi ý, không cấp quyền); `test_units.py` (cây khoa → bộ môn, từ chối bộ môn có cha không phải khoa); `test_employee.py` (CCCD trùng/rỗng); `test_import_staff.py` (cột MST bị bỏ qua, có cảnh báo); `test_security.py` (`tax_code` không còn trên form, vẫn không đọc được qua `hr.employee.public`); migration idempotent (chạy 2 lần).
+- **Rủi ro:** dữ liệu cũ vi phạm ràng buộc mới (constraint Python chỉ chặn lúc ghi, không phá hàng cũ, nhưng chặn sửa hàng đó cho đến khi sửa dữ liệu). Chuẩn hóa `position_title` có thể gộp nhầm hai chức vụ khác nhau. File Excel mẫu cũ còn cột MST.
+
+## Đợt C – Xóa mềm, trạng thái tài khoản, nhật ký (P1)
+
+**Mục tiêu:** tách "xóa" khỏi "nghỉ việc"; tài khoản 3 trạng thái; nhật ký đủ. Kèm sửa lỗi đã biết `test_link_rechecks_employee_and_email` (xem `STATUS.md`: `Many2many.read` áp domain của `employee_ids` nên kiểm tra thành viên ở `grant_user_wizard.py:114-115` chặn trước `_can_grant()`; chốt cách sửa khi làm).
+
+- **File sửa/tạo:**
+  - `models/hr_employee.py`: thêm `deleted_at`, `deleted_by_id` (`groups=HR_GROUP`); `action_soft_delete`/`action_restore` (xóa: Admin và Trưởng/phó trong đơn vị mình; **không** BGH, không Thư ký; khôi phục: chỉ Admin). Xóa mềm vẫn đặt `active=False` nhưng nghỉ việc/hưu **không** đặt `deleted_*`. `staff_code` vẫn duy nhất kể cả hồ sơ đã xóa.
+  - `models/scoped_profile.py` (`remove_profile`, dòng 297–323): đặt `deleted_*`, kiểm tra vai Thư ký.
+  - `models/res_users.py`: trường `edu_hr_account_state` (active/inactive/disable) đồng bộ `res.users.active`; Disable chỉ do quyết định nghỉ hoặc Admin cố ý. `_get_session_token_fields` đã có `edu_hr_google_sub`; xem có cần thêm trường mới.
+  - `models/departure.py:211-213` đặt Disable thay vì chỉ `active=False`; `wizard/grant_user_wizard.py` (cấp tài khoản = Active; sửa lỗi đã biết); `views/hr_employee_views.xml`.
+  - Mới `models/hr_version.py`: ghi nhật ký thay đổi `hr.version` (`department_id`, `job_id`, `date_version`) vào `edu.hr.audit.log` (hạng mục B3-5).
+- **Migration:** hồ sơ đang lưu trữ có `work_status` ∈ {active, on_leave} → coi là đã xóa mềm: `deleted_at = write_date`, `deleted_by_id = base.user_root` [Call: không biết người xóa thật; ghi rõ trong nhật ký]. Hồ sơ lưu trữ do nghỉ việc/hưu giữ nguyên. Tài khoản gắn hồ sơ: đang hoạt động → active; không hoạt động mà hồ sơ nghỉ việc/hưu → disable; còn lại → inactive.
+- **Test:** `test_employee.py` (xóa/khôi phục, quyền theo vai), `test_scoped_profile.py` (Thư ký và BGH bị từ chối xóa; Trưởng/phó chỉ xóa trong đơn vị), `test_departure.py` (áp dụng nghỉ → Disable, người Tạm nghỉ vẫn Active), `test_grant_user.py` (gồm ca lỗi đã biết), `test_google_login.py` (Inactive/Disable không đăng nhập Google được), test nhật ký `hr.version`.
+- **Rủi ro:** hai nghĩa của `active` dễ lẫn nếu migration phân loại sai. `res.users.active` đồng bộ hai chiều có thể gây vòng lặp ghi. Người dùng bị khóa khi phiên đang mở.
+
+## Đợt D – Quá trình, Quyết định và File đính kèm (P1)
+
+**Mục tiêu:** 7 quá trình đúng RD: ngày đầy đủ, số quyết định bắt buộc, đính kèm.
+
+- **File sửa:**
+  - `models/process.py`: `EduHrPersonalHistory` (`year_from/year_to` → `date_from/date_to` + `date_approx`), `EduHrTraining` (`year_start/year_end` → `date_start/date_end` + `date_approx`); `EduHrAppointment` thêm `date_from`, `date_to`, `department_id`, `position_id`, ràng buộc duy nhất (nhân sự, đơn vị, chức vụ, từ ngày) bằng `models.Constraint`; `decision_no` **bắt buộc** cho Khen thưởng, Kỷ luật, Bổ nhiệm.
+  - Đính kèm: dùng `ir.attachment` gốc của Odoo gắn theo `res_model/res_id` (không tạo model `FILE_DINH_KEM` riêng, đúng quyết định "đính kèm gắn từng bản ghi") cho Bổ nhiệm, Khen thưởng, Kỷ luật, Điều chuyển, Kiêm nhiệm, Nghỉ việc.
+  - `views/process_views.xml` (317 dòng), `models/personal_view.py:235-289` (`_edu_processes`), `models/work_timeline.py`, `models/report_service.py`, `report/edu_hr_reports.xml`.
+  - `edu.hr.salary.history`: **không đụng** (lương thuộc giai đoạn 2 theo TK).
+- **Migration** (`pre-migrate` thêm cột, `post-migrate` điền): năm → ngày kèm `date_approx=True`; Bổ nhiệm: `date_from := date_enjoyed or date`, `department_id` lấy từ đơn vị chính của nhân sự tại ngày đó, nếu không xác định được thì để trống và ghi vào `note` [Call]. Cột năm cũ giữ lại 1 phiên bản. Bản ghi Khen thưởng/Kỷ luật cũ thiếu số quyết định: **không chặn**, chỉ bắt buộc khi tạo mới hoặc sửa [Call].
+- **Test:** `test_processes.py` (ngày kết thúc ≥ ngày bắt đầu, số quyết định bắt buộc, duy nhất Bổ nhiệm, cờ ước lượng); migration (số bản ghi trước = sau, idempotent); **quyền xem/tải đính kèm**: người thường không tải được, Phụ trách tải được.
+- **Rủi ro:** quyền `ir.attachment` đi theo bản ghi nên người dùng theo phạm vi sẽ không tải được file qua ORM; cần route tải riêng kiểm phạm vi ở máy chủ (làm ở Đợt F). Mất độ chính xác khi suy ngày từ năm. Báo cáo PDF và Trang cá nhân phải đổi theo cột mới.
+
+## Đợt E – Điều chuyển và Kiêm nhiệm theo thiết kế (P1)
+
+**Mục tiêu:** hai lệnh đủ trường và đủ trạng thái như RD; hết kiêm nhiệm xử lý vai trò theo Q2.
+
+- **File sửa:**
+  - `models/transfer.py`: thêm `transfer_type` (đơn vị/chức vụ), `position_to_id` (bắt buộc khi loại = chức vụ), `decision_no` bắt buộc. Khi áp dụng loại chức vụ: tạo bản ghi `edu.hr.appointment`, và nếu đổi đơn vị thì tạo thêm `hr.version` (như hiện nay). Liên kết `appointment_id` để chạy lặp không tạo trùng. Giữ 5 trạng thái hiện có (draft/confirmed/applied/cancelled/superseded) vì `superseded` cần cho quyết định điều chỉnh [Call: sửa RD từ 3 thành 5 trạng thái].
+  - `models/concurrent.py`: `position_id`, `decision_no` bắt buộc, `state` lưu thật (pending/running/ended; hiện `_compute_state` bỏ qua ngày bắt đầu trong tương lai nên ngày sau vẫn hiện "Đang hiệu lực"), ràng buộc **chỉ giảng viên mới kiêm nhiệm chuyên viên** (chuyên viên không kiêm nhiệm giảng viên), cờ `staff_role_granted` (Q2).
+  - Hàm dùng chung `_close(date)` để cron, nút Admin và `scoped_profile.remove_profile` (`ended_by_scope`) cùng gọi, và nó áp dụng Q2: tắt `is_staff` + gỡ `edu_hr.group_edu_hr_staff` nếu `staff_role_granted` và không còn kiêm nhiệm nào khác; ghi nhật ký.
+  - `data/edu_hr_cron.xml`: cron mới cho kiêm nhiệm (bắt đầu/kết thúc theo ngày); chuẩn hóa múi giờ: `transfer.py` dùng `context_today` còn `departure.py`/`scope_grant.py` dùng Bangkok → thống nhất một hàm `_today()`.
+  - `views/process_views.xml` (dòng 79–180), `models/work_timeline.py`, `models/scoped_profile.py` (`_active_posts`).
+- **Migration:** kiêm nhiệm cũ → `staff_role_granted=False` (bảo thủ, **không bao giờ tự tắt** vai trò của dữ liệu cũ); `state` suy từ ngày; `transfer_type='unit'` cho lệnh cũ.
+- **Test:** `test_transfer.py` (điều chuyển lên chức vụ ghi Bổ nhiệm đúng một lần; chạy cron 2 lần không trùng; đổi đơn vị mất quyền Trưởng/phó cũ ngay ngày hiệu lực), `test_concurrent.py` (chuyên viên không kiêm nhiệm giảng viên; kiêm nhiệm ngày sau hiện "chờ hiệu lực"; hết kiêm nhiệm tắt cờ/nhóm đúng điều kiện; người vốn là chuyên viên không bị tắt; hai kiêm nhiệm chồng nhau chỉ tắt khi cái cuối kết thúc), `test_scoped_profile.py`, `test_google_login.py` (gỡ nhóm không khóa nhầm tài khoản đang bắt buộc Google).
+- **Rủi ro:** lỗi đã biết "`create_version` trả version cùng ngày" (STATUS #7). Gỡ nhóm làm người dùng mất menu ngay giữa phiên. `_edu_hr_requires_google` phụ thuộc nhóm nên đổi nhóm có thể đổi cách đăng nhập. Điều chuyển và kiêm nhiệm cùng ngày.
+
+## Đợt F – Phân quyền theo phạm vi đầy đủ: Trưởng/phó, Thư ký khoa, BGH (P1, rủi ro cao nhất)
+
+**Mục tiêu:** đúng bảng quyền mục 2. Giữ mô hình đã có: RPC trên `edu.hr.scoped.profile` do máy chủ kiểm tra, **whitelist trường**, không cấp ACL rộng [Call, nhất quán với `scoped_profile.py` hiện tại].
+
+- **File sửa/tạo:**
+  - `models/scope_grant.py`: thêm vai **Thư ký khoa** (`secretary_faculty`, chỉ gắn với đơn vị loại khoa), cập nhật `UNIT_ROLES`/`ROLE_UNIT_TYPES`/`ROLE_SELECTION`, ràng buộc `_check_scope_grant`; `views/scope_grant_views.xml`; `organization_chart.py` và `static/src/js/organization_chart.js:45` (nhóm `secretary`).
+  - `models/scoped_profile.py`: thêm các phương thức cho 7 quá trình (list/create/update/delete, whitelist theo từng model), đổi **Tạm nghỉ ↔ Đang công tác** [Call: nghỉ việc/hưu vẫn chỉ Admin qua quyết định], xóa mềm (Đợt C), BGH chỉ được ghi Bổ nhiệm/Khen thưởng/Kỷ luật (Q1). Mỗi thay đổi ghi `edu.hr.audit.log` với `source='scoped_profile'` (mẫu sẵn ở `remove_profile`).
+  - Route tải đính kèm riêng `controllers/` kiểm phạm vi ở máy chủ (đã dự phòng ở Đợt D).
+  - `static/src/js/scoped_profiles.js` (188 dòng) + `static/src/xml/scoped_profiles.xml`: thêm khu Quá trình (7 danh sách thêm/sửa/xóa).
+- **Migration:** không đổi dữ liệu; Thư ký khoa là cấp quyền mới. Dòng "Thư ký khoa" trong Excel (STATUS dòng 29) vẫn cần người dùng sửa loại nhân sự.
+- **Test:** mở rộng `test_scoped_profile.py` (ma trận 4 vai × thao tác: Thư ký không xóa; BGH không sửa hồ sơ cá nhân; ngoài đơn vị bị từ chối; trường ngoài whitelist bị từ chối; `grant_id` không phải của mình bị từ chối; nhật ký ghi đúng người). Test gọi trực tiếp ORM/RPC `hr.employee`, `export_data` và `/web/content` để chắc không có đường vòng.
+- **Rủi ro:** đây là bề mặt bảo mật lớn nhất (nhiều `sudo()` trong RPC). Hiệu năng danh sách theo phạm vi. Quy tắc "kiêm nhiệm tại đơn vị B có cho Trưởng đơn vị B sửa hồ sơ không" hiện đã có (B3-6), giữ nguyên, xem câu hỏi mở.
+
+## Đợt G – Dashboard và Báo cáo thống kê (P2)
+
+**Mục tiêu:** 4 báo cáo trên màn hình cho BGH và Admin: nhân sự theo đơn vị, biến động nhân sự, theo trạng thái làm việc, danh sách khen thưởng/kỷ luật.
+
+- **File sửa/tạo:** `models/scoped_profile.py` (`school_dashboard`, hiện chỉ trả 4 con số), model/phương thức dashboard mới (`_read_group`), component OWL mới trong `static/src/js` và `static/src/xml`, `views/menus.xml`, nối vào `organization_chart` của Admin.
+- **Migration:** không.
+- **Test:** quyền (chỉ BGH và Admin), số liệu khớp dữ liệu mẫu cố định, không lộ dữ liệu nhạy cảm, hiệu năng với ≥1.000 hồ sơ.
+- **Rủi ro:** định nghĩa "biến động nhân sự" chưa rõ (xem câu hỏi mở). Quy tắc "báo cáo không xuất file" xung đột với hai báo cáo PDF đã có.
+
+## Đợt H – Hoàn thiện vận hành (P1–P2, chạy song song được)
+
+- **Đăng nhập Google đầu-cuối** (P1): thử trên DB thử `8070` với OAuth Client do người dùng tạo (cần đăng ký callback tương ứng), kiểm cả luồng khóa/mở bắt buộc và lối `edu_hr_technical`. Chưa thử đầu-cuối (`test_google_login.py` chỉ 4 test).
+- **Khởi tạo Excel 4 sheet** (backlog `09_ton_dog`), **i18n `vi.po`** (X-3), **SMTP** (X-5), các tab Trang cá nhân B2-2..B2-5, nghiệm thu Dashboard BGH.
+- **Rủi ro:** SMTP có thể không dùng được; cần người dùng cung cấp OAuth Client (không đọc secret). Siết `http_interface=0.0.0.0` khi đưa vào dùng thật (CLAUDE.md §10).
+
+## Thứ tự và phụ thuộc
+
+A → B → C → D → E → F → G. H chạy song song từ sau B.
+B làm trước vì D, E dùng `position_id`; C trước F vì F dùng xóa mềm; D trước E vì lên chức vụ ghi Bổ nhiệm; F sau cùng trong nhóm dữ liệu vì phụ thuộc mọi thứ trước.
+
+## Câu hỏi còn mở (không chặn Đợt B–C; cần trả lời trước khi làm đợt nêu)
+
+1. **Báo cáo PDF** (Danh sách, Sơ yếu lý lịch) có giữ không, khi TK ghi "báo cáo chỉ xem trên màn hình, không xuất file"? Giữ nguyên cho tới khi có quyết định (Đợt G).
+2. **`hr.job` có đúng là CHUC_DANH** của ERD không? Điều chuyển/kiêm nhiệm đang dùng nó (Đợt B).
+3. **Ngân hàng:** mã dùng `res.partner.bank`/`res.bank` của Odoo; TK ghi "cột thường". Giữ chuẩn Odoo [Call] (Đợt B).
+4. **Biến động nhân sự** gồm những gì (vào, chuyển đơn vị, nghỉ, đổi loại?) và theo kỳ nào (Đợt G).
+5. **Kiêm nhiệm ở đơn vị B** có cho Trưởng/phó đơn vị B sửa hồ sơ người đó không (đang có, Đợt F).
+6. **`edu.hr.salary.history`** đang hiện trên Trang cá nhân dù TK để lương sang giai đoạn 2: giữ hay ẩn (Đợt D).
+7. **Admin = `base.group_system`:** TK mô tả Admin quyền cao nhất; CLAUDE.md §5 muốn tách. Giữ hiện trạng (Admin phải kiêm Phụ trách nhân sự).
+
+(Hai câu cũ về script sao lưu và bản sao `odoo.conf` trong thư mục sao lưu đã được giải quyết: script `scripts\backup_odoo_education.ps1` đã tạo; các bản sao lưu cũ không xử lý.)
+
+## Script sao lưu (`scripts\backup_odoo_education.ps1`, đã tạo ở Đợt A)
+
+Bố cục thư mục giữ như các bản cũ: `D:\ERP_EDUCATION_BACKUPS\odoo_education\<yyyy-MM-dd_HHmmss>\` gồm `odoo_education.dump` (custom, `-Fc`), `dump-toc.txt` (`pg_restore --list`), `SHA256SUMS.txt`, `backup-info.json`, `filestore\odoo_education\`.
+
+- Xác thực bằng `pgpass.conf` của người dùng (`--no-password`, `-U odoo_education`, `localhost:5432`); không đọc/in mật khẩu; **không** sao chép `odoo.conf`.
+- Kiểm tra: `pg_restore --list` thành công và có các bảng chuẩn; số tệp filestore nguồn = đích; SHA-256 từng tệp; tùy chọn `-VerifyAttachments` đối chiếu `ir_attachment.store_fname` với bản sao filestore (`SELECT` chỉ đọc).
+- Nhắc người dùng chạy khi không có phiên đăng nhập nào khác. Không tự dừng/khởi động Odoo, không nâng cấp. Thất bại thì đổi tên thư mục thành `_FAILED`.
+- `restore_rehearsal` ghi `false`: script chỉ chứng minh dump đọc được danh mục và filestore khớp, **không** chứng minh khôi phục thành công.
+- Hiện mới chạy `-DryRun`; chưa có bản sao lưu thật do script này tạo.
+
+## Kiểm chứng (mỗi đợt)
+
+1. `.\scripts\run_edu_hr_tests.ps1 -Bridge` → báo số test và kết quả thật, không bỏ qua test lỗi.
+2. Với đợt B–E: diễn tập migration trên `edu_hr_test_copy` (bản khôi phục của sao lưu, đúng một lần): đối chiếu số hồ sơ, đơn vị, quá trình, tài khoản trước/sau; chạy migration 2 lần; xóa DB thử.
+3. Kiểm quyền qua ORM/RPC (không chỉ ẩn menu): người thường, Trưởng/phó, Thư ký, BGH, Phụ trách, Admin.
+4. Nghiệm thu bằng trình duyệt trên `.\scripts\start_edu_hr_test_server.ps1` (`http://localhost:8070`).
+5. Báo kết quả test → người dùng đồng ý → sao lưu mới thành công → nâng cấp `edu_hr` riêng trên `odoo_education` → kiểm tra chỉ đọc → cập nhật `STATUS.md`.
