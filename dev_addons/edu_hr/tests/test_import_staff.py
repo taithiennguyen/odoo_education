@@ -320,7 +320,7 @@ class TestImportStaff(EduHrCase):
         self.assertEqual(again.line_ids.action, 'nochange')
 
     def test_position_column_uses_catalog(self):
-        existing = self.env['edu.hr.position'].create({'name': 'Trưởng khoa', 'permission_hint': 'truong_pho'})
+        existing = self.env['edu.hr.position'].create({'name': 'Trưởng khoa', 'permission_hint': 'truong_don_vi'})
         headers = STAFF_HEADERS + ['Chức vụ']
         data = self.xlsx(headers, [
             self._row('8311') + ['trưởng  KHOA'],

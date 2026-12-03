@@ -84,7 +84,8 @@ class EduHrOrganizationChart(models.AbstractModel):
         hint = position.permission_hint if position else 'khac'
         if hint == 'thu_ky':
             return 'secretary'
-        if hint in ('ban_giam_hieu', 'truong_pho'):
+        # Trưởng và phó đơn vị được nhận như nhau: phân biệt trưởng/phó theo chữ như trước.
+        if hint in ('ban_giam_hieu', 'truong_don_vi', 'pho_don_vi'):
             return 'deputy' if DEPUTY_TITLE.match(key) else 'head'
         if DEPUTY_TITLE.match(key):
             return 'deputy'

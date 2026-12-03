@@ -21,7 +21,7 @@ class TestPosition(EduHrCase):
 
     def test_hint_values(self):
         values = [key for key, _label in self.env['edu.hr.position']._fields['permission_hint'].selection]
-        self.assertEqual(values, ['ban_giam_hieu', 'truong_pho', 'thu_ky', 'khac'])
+        self.assertEqual(values, ['ban_giam_hieu', 'truong_don_vi', 'pho_don_vi', 'thu_ky', 'khac'])
 
     def test_name_unique_case_insensitive(self):
         self.env['edu.hr.position'].create({'name': 'Phó khoa'})
@@ -76,14 +76,28 @@ class TestPosition(EduHrCase):
 
     def test_org_chart_group_uses_permission_hint(self):
         model = self.env['edu.hr.organization.chart']
-        pos_head = self.env['edu.hr.position'].create({'name': 'Chủ trì đơn vị', 'permission_hint': 'truong_pho'})
-        pos_secretary = self.env['edu.hr.position'].create({'name': 'Người ghi biên bản', 'permission_hint': 'thu_ky'})
-        pos_other = self.env['edu.hr.position'].create({'name': 'Phó trưởng khoa'})
+        Position = self.env['edu.hr.position']
+        pos_head = Position.create({'name': 'Chủ trì đơn vị', 'permission_hint': 'truong_don_vi'})
+        pos_deputy = Position.create({'name': 'Người hỗ trợ chủ trì', 'permission_hint': 'pho_don_vi'})
+        pos_secretary = Position.create({'name': 'Người ghi biên bản', 'permission_hint': 'thu_ky'})
+        pos_other = Position.create({'name': 'Phó trưởng khoa'})
         self.assertEqual(model._member_group('Chủ trì đơn vị', pos_head), 'head')
         self.assertEqual(model._member_group('Người ghi biên bản', pos_secretary), 'secretary')
         # Gợi ý "khác" vẫn dùng nhận dạng theo chữ như trước đây (dự phòng)
         self.assertEqual(model._member_group('Phó trưởng khoa', pos_other), 'deputy')
         self.assertEqual(model._member_group('Giảng viên'), 'lecturer')
+
+    def test_org_chart_treats_head_and_deputy_hints_alike(self):
+        """Hành vi giữ nguyên: truong_don_vi và pho_don_vi được sơ đồ nhận như nhau
+        (phân biệt trưởng/phó theo chữ như cũ); gợi ý không đổi quyền thật."""
+        model = self.env['edu.hr.organization.chart']
+        Position = self.env['edu.hr.position']
+        head = Position.create({'name': 'Chức A', 'permission_hint': 'truong_don_vi'})
+        deputy = Position.create({'name': 'Chức B', 'permission_hint': 'pho_don_vi'})
+        for title, expected in (('Chức lạ', 'head'), ('Phó trưởng khoa', 'deputy'),
+                                ('Trưởng bộ môn', 'head'), ('Viện phó', 'deputy')):
+            self.assertEqual(model._member_group(title, head), expected, title)
+            self.assertEqual(model._member_group(title, deputy), expected, title)
 
     # ------------------------------------------------------------------
     # Di chuyển dữ liệu cũ: position_title -> edu.hr.position (idempotent, không tự suy nhóm quyền)

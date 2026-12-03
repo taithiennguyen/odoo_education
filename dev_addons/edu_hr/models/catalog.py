@@ -100,7 +100,8 @@ class EduHrLecturerType(models.Model):
 
 PERMISSION_HINTS = [
     ('ban_giam_hieu', 'Ban Giám hiệu'),
-    ('truong_pho', 'Trưởng/phó đơn vị'),
+    ('truong_don_vi', 'Trưởng đơn vị'),
+    ('pho_don_vi', 'Phó đơn vị'),
     ('thu_ky', 'Thư ký'),
     ('khac', 'Khác'),
 ]
