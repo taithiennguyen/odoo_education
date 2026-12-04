@@ -23,3 +23,4 @@ from . import test_account_state
 from . import test_soft_delete
 from . import test_version_log
 from . import test_account_migration
+from . import test_personal_concurrent

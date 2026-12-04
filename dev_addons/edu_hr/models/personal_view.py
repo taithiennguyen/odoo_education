@@ -3,6 +3,7 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
+from ..dates import bangkok_today
 from .status_log import WORK_STATUS
 
 # Hai ngữ cảnh giao diện của trang cá nhân. Đây CHỈ là ngữ cảnh hiển thị: không đổi
@@ -225,7 +226,8 @@ class PersonalView(models.TransientModel):
             'modes': [{'key': m, 'label': MODE_LABELS[m]} for m in modes],
             'dual': len(modes) > 1,
             'employee': fields_data,
-            'groups': self._edu_groups(fields_data, mode),
+            'groups': self._edu_groups(
+                fields_data, mode, self._edu_running_posts(emp) if mode == 'staff' else None),
             'payslip': self._edu_payslip(mode),
             'processes': self._edu_processes(emp),
             'work_timeline': self.env['edu.hr.work.timeline'].get_work_timeline(),
@@ -310,7 +312,20 @@ class PersonalView(models.TransientModel):
         return ''
 
     @api.model
-    def _edu_groups(self, data, mode):
+    def _edu_running_posts(self, emp):
+        """Kiêm nhiệm ĐANG hiệu lực của chính nhân sự, tính theo ngày Bangkok (không tin `state` lưu sẵn, vì cron
+        chỉ đồng bộ mỗi 5 phút). Chỉ trả dữ liệu hiển thị (whitelist), không trả bản ghi."""
+        today = bangkok_today(self.env)
+        posts = self.env['edu.hr.concurrent.post'].sudo().search(
+            [('employee_id', '=', emp.id)], order='date_from, id')
+        return [{
+            'department': post.department_id.name or '',
+            'job': post.job_id.name or '',
+            'position_title': post.position_title or '',
+        } for post in posts if post._edu_target_state(today) == 'running']
+
+    @api.model
+    def _edu_groups(self, data, mode, posts=None):
         """Các nhóm thông tin hiển thị. Giảng viên thấy nhóm chuyên môn giảng dạy,
         Chuyên viên thấy nhóm nghiệp vụ — nội dung khác nhau theo vai trò."""
         def rows(*keys):
@@ -331,12 +346,22 @@ class PersonalView(models.TransientModel):
                     ('lecturer_type', 'Loại giảng viên')),
             })
         else:
-            groups.append({
-                'title': 'Nghiệp vụ chuyên viên',
-                'rows': rows(
+            if posts:
+                # Có kiêm nhiệm đang hiệu lực: khối này lấy từ kiêm nhiệm (từng cái một); khối "Thông tin công tác"
+                # ở trên vẫn là đơn vị chính. Nhãn phải duy nhất trong nhóm (OWL dùng nhãn làm khóa).
+                block_rows = []
+                for index, post in enumerate(posts, 1):
+                    prefix = 'Kiêm nhiệm %s – ' % index if len(posts) > 1 else ''
+                    block_rows += [
+                        {'label': prefix + 'Vị trí công việc', 'value': post['job'] or '—'},
+                        {'label': prefix + 'Chức vụ', 'value': post['position_title'] or '—'},
+                        {'label': prefix + 'Đơn vị công tác', 'value': post['department'] or '—'},
+                    ]
+            else:
+                block_rows = rows(
                     ('job', 'Vị trí công việc'), ('position_title', 'Chức vụ'),
-                    ('department', 'Đơn vị công tác')),
-            })
+                    ('department', 'Đơn vị công tác'))
+            groups.append({'title': 'Nghiệp vụ chuyên viên', 'rows': block_rows})
         groups += [
             {'title': 'Thông tin định danh', 'rows': rows(
                 ('staff_code', 'Mã nhân sự'), ('civil_servant_no', 'Số hiệu công chức'),

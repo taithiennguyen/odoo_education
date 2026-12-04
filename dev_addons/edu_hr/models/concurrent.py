@@ -70,6 +70,14 @@ class EduHrConcurrentPost(models.Model):
                 vals.pop(key, None)
         return vals
 
+    @api.depends('employee_id.name', 'department_id.name')
+    def _compute_display_name(self):
+        """Tên hiển thị "Tên nhân sự – Đơn vị kiêm nhiệm" (tiêu đề form, breadcrumb, danh sách), thay cho
+        `edu.hr.concurrent.post,<id>`. Chỉ là cách hiển thị: không thêm cột, không đổi dữ liệu."""
+        for rec in self:
+            rec.display_name = ' – '.join(
+                part for part in (rec.employee_id.name, rec.department_id.name) if part)
+
     @api.model
     def _edu_new_post_vals(self, vals):
         """Kiêm nhiệm tạo từ Đợt E trở đi luôn có cờ legacy_post = False (kiêm nhiệm cũ do migration đặt True)."""
