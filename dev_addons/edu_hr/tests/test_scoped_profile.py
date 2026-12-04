@@ -80,6 +80,12 @@ class TestScopedProfile(EduHrCase):
         self.assertEqual(audit.user_id, self.head)
         self.assertEqual(audit.new_value, 'Tên mới')
 
+    def post_vals(self):
+        """Kiêm nhiệm do người dùng tạo bắt buộc chức vụ và số quyết định (Đợt E)."""
+        position = self.env['edu.hr.position'].search([('name', '=', 'Chức vụ thử phạm vi')]) or \
+            self.env['edu.hr.position'].create({'name': 'Chức vụ thử phạm vi'})
+        return {'position_id': position.id, 'decision_no': 'QĐ-KN'}
+
     def test_concurrent_and_future_assignments_follow_effective_date(self):
         self.grant(self.head, 'head_faculty', self.faculty)
         center_grant = self.grant(self.center_head, 'head_center', self.center)
@@ -87,7 +93,7 @@ class TestScopedProfile(EduHrCase):
         center = self.profiles(self.center_head)
         post = self.env['edu.hr.concurrent.post'].create({
             'employee_id': self.inside.id, 'department_id': self.center.id,
-            'date_from': self.today + timedelta(days=1),
+            'date_from': self.today + timedelta(days=1), **self.post_vals(),
         })
         with self.assertRaises(AccessError):
             center.read_profile(self.inside.id)
@@ -187,7 +193,8 @@ class TestScopedProfile(EduHrCase):
     def test_remove_concurrent_assignment_effective_today_keeps_employee_and_other_posts(self):
         grant = self.grant(self.center_head, 'head_center', self.center)
         posts = self.env['edu.hr.concurrent.post'].create([
-            {'employee_id': self.inside.id, 'department_id': unit.id, 'date_from': self.today}
+            {'employee_id': self.inside.id, 'department_id': unit.id, 'date_from': self.today,
+             **self.post_vals()}
             for unit in (self.center, self.faculty)
         ])
         profiles = self.profiles(self.center_head)
@@ -200,10 +207,12 @@ class TestScopedProfile(EduHrCase):
         self.assertTrue(self.inside.active)
         self.assertEqual(self.inside.department_id, self.subject)
         self.assertEqual((posts[0].date_from, posts[0].date_to, posts[0].state),
-                         (self.today, self.today, 'done'))
+                         (self.today, self.today, 'ended'))
         self.assertFalse(posts[1].date_to)
         self.assertEqual(posts[1].state, 'running')
         self.assertTrue(posts.exists())
+        self.assertTrue(self.inside.sudo().is_staff)    # kiêm nhiệm ở khoa còn chạy: dấu cấp chuyển sang, chưa thu hồi
+        self.assertTrue(posts[1].staff_role_granted)
         with self.assertRaises(AccessError):
             profiles.read_profile(self.inside.id, grant.id)
         self.assertNotIn(self.inside.id, [
@@ -264,7 +273,8 @@ class TestScopedProfile(EduHrCase):
         post = self.env['edu.hr.concurrent.post'].create({
             'employee_id': self.inside.id, 'department_id': self.center.id,
             'date_from': self.today + timedelta(days=1),
-            'position_title': 'Phụ trách chương trình',
+            'position_id': self.env['edu.hr.position'].create({'name': 'Phụ trách chương trình'}).id,
+            'decision_no': 'QĐ-KN',
         })
         self.assertEqual([item['id'] for item in chart.get_branch(self.center.id)['members']],
                          [self.outside.id])

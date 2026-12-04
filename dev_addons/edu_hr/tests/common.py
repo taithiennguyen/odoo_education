@@ -12,6 +12,12 @@ STAFF_HEADERS = [
 ]
 
 
+def system_operation(env):
+    """Cổng thao tác hệ thống (nhập lazy để module test vẫn nạp được khi mã chưa có)."""
+    from odoo.addons.edu_hr.models.process import system_operation as op
+    return op(env)
+
+
 class EduHrCase(TransactionCase):
     """Dựng người dùng thật (Phụ trách nhân sự / người dùng thường) để kiểm tra cả phân quyền."""
 

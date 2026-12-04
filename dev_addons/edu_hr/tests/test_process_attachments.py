@@ -36,7 +36,7 @@ class AttachmentCase(EduHrCase):
         cls.dept = env['hr.department'].create({'name': 'Khoa Đính Kèm', 'unit_code': 'KDK'})
         cls.emp = env['hr.employee'].create({
             'name': 'Nhân Sự Đính Kèm', 'staff_code': '9700', 'work_email': 'dk1@t.vn',
-            'is_staff': True, 'department_id': cls.dept.id,
+            'is_lecturer': True, 'is_staff': True, 'department_id': cls.dept.id,
         })
         cls.emp2 = env['hr.employee'].create({
             'name': 'Nhân Sự Đính Kèm Hai', 'staff_code': '9701', 'work_email': 'dk2@t.vn',
@@ -77,8 +77,10 @@ class TestProcessAttachments(AttachmentCase):
             'edu.hr.appointment': {'decision_no': 'QD-B'},
             'edu.hr.reward': {'decision_no': 'QD-R'},
             'edu.hr.discipline': {'decision_no': 'QD-D'},
-            'edu.hr.transfer': {'department_to': dept2.id},
-            'edu.hr.concurrent.post': {'department_id': dept2.id, 'date_from': '2025-01-01'},
+            'edu.hr.transfer': {'department_to': dept2.id, 'decision_no': 'QD-T'},
+            'edu.hr.concurrent.post': {
+                'department_id': dept2.id, 'date_from': '2025-01-01', 'decision_no': 'QD-KN',
+                'position_id': self.env['edu.hr.position'].create({'name': 'Chức vụ đính kèm KN'}).id},
         }
         for model, vals in records.items():
             rec = self.env[model].with_user(self.manager).create(dict(vals, employee_id=self.emp.id))

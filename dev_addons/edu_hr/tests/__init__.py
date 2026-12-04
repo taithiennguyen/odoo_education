@@ -13,6 +13,9 @@ from . import test_process_attachments
 from . import test_process_migration
 from . import test_transfer
 from . import test_concurrent
+from . import test_transfer_e
+from . import test_concurrent_e
+from . import test_dot_e_migration
 from . import test_scoped_profile
 from . import test_departure
 from . import test_google_login

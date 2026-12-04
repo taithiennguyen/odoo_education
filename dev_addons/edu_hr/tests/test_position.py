@@ -68,7 +68,7 @@ class TestPosition(EduHrCase):
         dept = self.env['hr.department'].create({'name': 'Phòng thử'})
         post = self.env['edu.hr.concurrent.post'].with_user(self.manager).create({
             'employee_id': emp.id, 'department_id': dept.id, 'position_id': pos.id,
-            'date_from': '2024-01-01'})
+            'decision_no': 'QD-KN', 'date_from': '2024-01-01'})
         self.assertEqual(post.position_title, 'Phó trưởng phòng')
         appointment = self.env['edu.hr.appointment'].with_user(self.manager).create({
             'employee_id': emp.id, 'position_id': pos.id, 'decision_no': 'QD-1'})

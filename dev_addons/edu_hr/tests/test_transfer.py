@@ -25,6 +25,7 @@ class TestTransfer(EduHrCase):
             'employee_id': self.emp.id,
             'department_to': (dept or self.dept_b).id,
             'effective_date': date,
+            'decision_no': 'QĐ-T',
         })
         rec.with_user(self.manager).action_confirm()
         return rec
