@@ -9,6 +9,8 @@ from . import test_openeducat_compat
 from . import test_personal_view
 from . import test_grant_user
 from . import test_processes
+from . import test_process_attachments
+from . import test_process_migration
 from . import test_transfer
 from . import test_concurrent
 from . import test_scoped_profile

@@ -1,5 +1,8 @@
+from psycopg2 import IntegrityError
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import EduHrCase
 
@@ -14,6 +17,7 @@ class TestProcesses(EduHrCase):
         env = cls.env
         cls.dept_a = env['hr.department'].create({'name': 'Khoa A Test', 'unit_code': 'KTEST_A'})
         cls.dept_b = env['hr.department'].create({'name': 'Khoa B Test', 'unit_code': 'KTEST_B'})
+        cls.pos = env['edu.hr.position'].create({'name': 'Trưởng bộ môn Test'})
         cls.emp = env['hr.employee'].create({
             'name': 'Nhân Sự Quá Trình', 'staff_code': '9600', 'work_email': 'qt@t.vn',
             'is_lecturer': True, 'is_staff': True, 'department_id': cls.dept_a.id,
@@ -23,26 +27,30 @@ class TestProcesses(EduHrCase):
             'is_staff': True, 'department_id': cls.dept_b.id,
         })
 
+    def appointment_vals(self, **extra):
+        return dict({
+            'employee_id': self.emp.id, 'decision_no': 'QĐ-BN', 'date': '2022-01-01',
+            'date_from': '2022-02-01', 'department_id': self.dept_a.id,
+            'position_id': self.pos.id, 'allowance_coefficient': 0.5}, **extra)
+
     def test_create_all_processes(self):
         env = self.env
         env['edu.hr.salary.history'].create({
             'employee_id': self.emp.id, 'date_from': '2020-01-01',
             'salary_grade_code': '01.003', 'coefficient': 3.66})
         env['edu.hr.personal.history'].create({
-            'employee_id': self.emp.id, 'year_from': 2005, 'year_to': 2010,
+            'employee_id': self.emp.id, 'date_from': '2005-03-10', 'date_to': '2010-06-30',
             'content': 'Sống tại Huế'})
         env['edu.hr.work.history'].create({
             'employee_id': self.emp.id, 'date_from': '2010-01-01', 'date_to': '2015-12-31',
             'content': 'Giảng dạy tại trường X'})
         env['edu.hr.training'].create({
-            'employee_id': self.emp.id, 'year_start': 2006, 'year_end': 2010,
+            'employee_id': self.emp.id, 'date_start': '2006-09-05', 'date_end': '2010-06-20',
             'training_level': 'Đại học'})
         env['edu.hr.refresher'].create({
             'employee_id': self.emp.id, 'date_from': '2021-03-01', 'date_to': '2021-03-10',
             'content': 'Kỹ năng sư phạm', 'place': 'ĐH Sư phạm', 'certificate': 'CC-2021'})
-        env['edu.hr.appointment'].create({
-            'employee_id': self.emp.id, 'decision_no': 'QĐ-01', 'date': '2022-01-01',
-            'position_title': 'Trưởng bộ môn', 'allowance_coefficient': 0.5})
+        env['edu.hr.appointment'].create(self.appointment_vals())
         env['edu.hr.reward'].create({
             'employee_id': self.emp.id, 'decision_no': 'QĐ-02', 'date': '2023-01-01',
             'reward_type': 'Chiến sĩ thi đua', 'reason': 'Hoàn thành xuất sắc'})
@@ -55,23 +63,166 @@ class TestProcesses(EduHrCase):
             'edu.hr.discipline'))
         self.assertEqual(total, 8)
 
-    def test_personal_history_year_constraint(self):
+    # ---- ngày đầy đủ + cờ ước lượng ----
+    def test_personal_history_uses_dates_and_approx_flag(self):
+        rec = self.env['edu.hr.personal.history'].create({
+            'employee_id': self.emp.id, 'date_from': '2005-01-01', 'date_to': '2010-12-31'})
+        self.assertFalse(rec.date_approx)
+        rec.write({'date_approx': True})
+        self.assertTrue(rec.date_approx)
+        self.assertNotIn('year_from', self.env['edu.hr.personal.history']._fields)
+        self.assertNotIn('year_to', self.env['edu.hr.personal.history']._fields)
+
+    def test_training_uses_dates_and_approx_flag(self):
+        rec = self.env['edu.hr.training'].create({
+            'employee_id': self.emp.id, 'date_start': '2006-01-01', 'date_end': '2010-12-31',
+            'date_approx': True})
+        self.assertTrue(rec.date_approx)
+        self.assertNotIn('year_start', self.env['edu.hr.training']._fields)
+        self.assertNotIn('year_end', self.env['edu.hr.training']._fields)
+
+    def test_personal_history_date_constraint(self):
         with self.assertRaises(ValidationError):
             self.env['edu.hr.personal.history'].create({
-                'employee_id': self.emp.id, 'year_from': 2010, 'year_to': 2000})
+                'employee_id': self.emp.id, 'date_from': '2010-01-01', 'date_to': '2000-12-31'})
+        # cùng ngày là hợp lệ; bỏ trống một đầu là hợp lệ
+        self.env['edu.hr.personal.history'].create({
+            'employee_id': self.emp.id, 'date_from': '2010-01-01', 'date_to': '2010-01-01'})
+        self.env['edu.hr.personal.history'].create({
+            'employee_id': self.emp.id, 'date_from': '2010-01-01'})
 
+    def test_training_date_constraint(self):
+        with self.assertRaises(ValidationError):
+            self.env['edu.hr.training'].create({
+                'employee_id': self.emp.id, 'date_start': '2010-01-01', 'date_end': '2009-12-31'})
+
+    def test_refresher_and_work_history_date_constraint(self):
+        with self.assertRaises(ValidationError):
+            self.env['edu.hr.refresher'].create({
+                'employee_id': self.emp.id, 'date_from': '2021-03-10', 'date_to': '2021-03-01'})
+        with self.assertRaises(ValidationError):
+            self.env['edu.hr.work.history'].create({
+                'employee_id': self.emp.id, 'date_from': '2015-01-01', 'date_to': '2014-01-01'})
+
+    # ---- Bổ nhiệm ----
+    def test_appointment_has_period_unit_and_position(self):
+        rec = self.env['edu.hr.appointment'].create(self.appointment_vals(date_to='2025-01-31'))
+        self.assertEqual(rec.department_id, self.dept_a)
+        self.assertEqual(str(rec.date_from), '2022-02-01')
+        self.assertEqual(rec.position_title, 'Trưởng bộ môn Test')
+
+    def test_appointment_end_not_before_start(self):
+        with self.assertRaises(ValidationError):
+            self.env['edu.hr.appointment'].create(self.appointment_vals(date_to='2022-01-31'))
+
+    def test_appointment_unique_per_employee_unit_position_start(self):
+        self.env['edu.hr.appointment'].create(self.appointment_vals())
+        with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError), self.env.cr.savepoint():
+            self.env['edu.hr.appointment'].create(self.appointment_vals(decision_no='QĐ-KHÁC'))
+        # khác ngày bắt đầu, khác đơn vị hoặc khác nhân sự thì được
+        self.env['edu.hr.appointment'].create(self.appointment_vals(date_from='2023-02-01'))
+        self.env['edu.hr.appointment'].create(self.appointment_vals(department_id=self.dept_b.id))
+        self.env['edu.hr.appointment'].create(self.appointment_vals(employee_id=self.other.id))
+
+    # ---- số quyết định bắt buộc ----
+    def test_decision_no_required_on_create(self):
+        for model, vals in (
+                ('edu.hr.appointment', self.appointment_vals()),
+                ('edu.hr.reward', {'employee_id': self.emp.id, 'reward_type': 'X'}),
+                ('edu.hr.discipline', {'employee_id': self.emp.id, 'discipline_type': 'X'})):
+            for blank in (False, '', '   '):
+                with self.assertRaises(ValidationError, msg='%s %r' % (model, blank)), \
+                        self.env.cr.savepoint():
+                    self.env[model].create(dict(vals, decision_no=blank))
+            self.assertTrue(self.env[model].create(dict(vals, decision_no=' QĐ-OK ')))
+
+    def test_decision_no_cannot_be_blanked_on_write(self):
+        rec = self.env['edu.hr.reward'].create({
+            'employee_id': self.emp.id, 'decision_no': 'QĐ-XOA', 'reward_type': 'X'})
+        for blank in (False, '', '  '):
+            with self.assertRaises(ValidationError), self.env.cr.savepoint():
+                rec.write({'decision_no': blank})
+        self.assertEqual(rec.decision_no, 'QĐ-XOA')
+
+    def _legacy_blank_reward(self):
+        rec = self.env['edu.hr.reward'].create({
+            'employee_id': self.emp.id, 'decision_no': 'TẠM', 'reward_type': 'Cũ'})
+        self.env.flush_all()
+        self.env.cr.execute('UPDATE edu_hr_reward SET decision_no = NULL WHERE id = %s', [rec.id])
+        self.env.invalidate_all()
+        return rec
+
+    def test_legacy_row_without_decision_no_is_readable_and_searchable(self):
+        rec = self._legacy_blank_reward()
+        self.assertFalse(rec.decision_no)
+        self.assertIn(rec, self.env['edu.hr.reward'].search([('employee_id', '=', self.emp.id)]))
+        rec.unlink()
+
+    def test_legacy_row_must_get_decision_no_when_edited(self):
+        rec = self._legacy_blank_reward()
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            rec.write({'reason': 'Sửa lý do mà không bổ sung số quyết định'})
+        rec.write({'reason': 'Đã bổ sung', 'decision_no': 'QĐ-BỔ-SUNG'})
+        self.assertEqual(rec.decision_no, 'QĐ-BỔ-SUNG')
+
+    def test_legacy_row_is_not_blocked_by_internal_recompute(self):
+        """Đổi mã nhân sự làm Odoo tính lại `staff_code` lưu trên dòng cũ; không được báo lỗi."""
+        rec = self._legacy_blank_reward()
+        self.emp.write({'staff_code': '9699'})
+        self.env.flush_all()
+        self.assertEqual(rec.staff_code, '9699')
+        self.emp.write({'staff_code': '9600'})
+        self.env.flush_all()
+
+    # ---- Trang cá nhân ----
     def test_processes_are_isolated_per_employee(self):
         """Trang cá nhân chỉ trả quá trình của chính mình."""
         self.env['edu.hr.reward'].create({
-            'employee_id': self.other.id, 'reward_type': 'CỦA NGƯỜI KHÁC'})
+            'employee_id': self.other.id, 'decision_no': 'QĐ-NK', 'reward_type': 'CỦA NGƯỜI KHÁC'})
         self.env['edu.hr.reward'].create({
-            'employee_id': self.emp.id, 'reward_type': 'CỦA TÔI'})
+            'employee_id': self.emp.id, 'decision_no': 'QĐ-TÔI', 'reward_type': 'CỦA TÔI'})
         self.emp.write({'user_id': self.manager.id})
         page = self.env['edu.hr.personal.view'].with_user(self.manager).get_personal_page()
         rewards = [p for p in page['processes'] if p['title'] == 'Khen thưởng'][0]
         contents = [r['content'] for r in rewards['rows']]
         self.assertIn('CỦA TÔI', contents)
         self.assertFalse([c for c in contents if 'CỦA NGƯỜI KHÁC' in c])
+
+    def test_personal_page_shows_dates_and_marks_approximate(self):
+        Hist = self.env['edu.hr.personal.history']
+        Hist.create({'employee_id': self.emp.id, 'date_from': '2005-03-10',
+                     'date_to': '2010-06-30', 'content': 'CHÍNH XÁC'})
+        Hist.create({'employee_id': self.emp.id, 'date_from': '2008-01-01',
+                     'date_to': '2012-12-31', 'date_approx': True, 'content': 'ƯỚC LƯỢNG'})
+        self.env['edu.hr.training'].create({
+            'employee_id': self.emp.id, 'date_start': '2006-09-05', 'date_end': '2010-06-20',
+            'training_level': 'Đại học', 'date_approx': False})
+        self.env['edu.hr.training'].create({
+            'employee_id': self.emp.id, 'date_start': '2011-01-01', 'date_end': '2013-12-31',
+            'date_approx': True, 'training_level': 'Thạc sĩ'})
+        self.emp.write({'user_id': self.plain.id})
+        page = self.env['edu.hr.personal.view'].with_user(self.plain).get_personal_page()
+        by_title = {p['title']: {r['content']: r['period'] for r in p['rows']}
+                    for p in page['processes']}
+        self.assertEqual(by_title['Lịch sử bản thân']['CHÍNH XÁC'], '2005-03-10 – 2010-06-30')
+        self.assertEqual(by_title['Lịch sử bản thân']['ƯỚC LƯỢNG'], '~2008 – ~2012')
+        self.assertEqual(by_title['Đào tạo']['Đại học'], '2006-09-05 – 2010-06-20')
+        self.assertEqual(by_title['Đào tạo']['Thạc sĩ'], '~2011 – ~2013')
+
+    def test_personal_page_appointment_row_uses_period(self):
+        self.env['edu.hr.appointment'].create(self.appointment_vals(date_to='2025-01-31'))
+        self.emp.write({'user_id': self.plain.id})
+        page = self.env['edu.hr.personal.view'].with_user(self.plain).get_personal_page()
+        rows = [p for p in page['processes'] if p['title'] == 'Bổ nhiệm'][0]['rows']
+        self.assertEqual(rows[0]['period'], '2022-02-01 – 2025-01-31')
+        self.assertIn('Trưởng bộ môn Test', rows[0]['content'])
+
+    def test_resume_report_data_still_builds(self):
+        self.env['edu.hr.personal.history'].create({
+            'employee_id': self.emp.id, 'date_from': '2005-01-01', 'content': 'X'})
+        self.emp.write({'user_id': self.manager.id})
+        data = self.env['edu.hr.report.service'].with_user(self.manager).get_resume_data()
+        self.assertTrue([p for p in data['processes'] if p['title'] == 'Lịch sử bản thân'][0]['rows'])
 
     def test_plain_user_cannot_read_process_models(self):
         """Nhân sự thường không đọc trực tiếp các model quá trình."""
@@ -80,12 +231,12 @@ class TestProcesses(EduHrCase):
         self.assertDenied(lambda: self.env['edu.hr.salary.history'].with_user(
             self.plain).search_read([], ['coefficient']))
         self.assertDenied(lambda: self.env['edu.hr.reward'].with_user(
-            self.plain).create({'employee_id': self.emp.id, 'reward_type': 'TỰ KHAI'}))
+            self.plain).create({'employee_id': self.emp.id, 'decision_no': 'X', 'reward_type': 'TỰ KHAI'}))
 
     def test_plain_user_still_sees_processes_on_personal_page(self):
         """Dù không đọc được ORM trực tiếp, trang cá nhân vẫn trả quá trình của mình."""
         self.env['edu.hr.training'].create({
-            'employee_id': self.emp.id, 'year_start': 2006, 'year_end': 2010,
+            'employee_id': self.emp.id, 'date_start': '2006-01-01', 'date_end': '2010-12-31',
             'training_level': 'Thạc sĩ'})
         self.emp.write({'user_id': self.plain.id})
         page = self.env['edu.hr.personal.view'].with_user(self.plain).get_personal_page()

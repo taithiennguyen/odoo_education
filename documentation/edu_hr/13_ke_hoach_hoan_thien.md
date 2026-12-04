@@ -120,6 +120,21 @@ Không đổi chức năng. Kết quả thật xem `STATUS.md` mục "Đợt A":
 - **Test:** `test_processes.py` (ngày kết thúc ≥ ngày bắt đầu, số quyết định bắt buộc, duy nhất Bổ nhiệm, cờ ước lượng); migration (số bản ghi trước = sau, idempotent); **quyền xem/tải đính kèm**: người thường không tải được, Phụ trách tải được.
 - **Rủi ro:** quyền `ir.attachment` đi theo bản ghi nên người dùng theo phạm vi sẽ không tải được file qua ORM; cần route tải riêng kiểm phạm vi ở máy chủ (làm ở Đợt F). Mất độ chính xác khi suy ngày từ năm. Báo cáo PDF và Trang cá nhân phải đổi theo cột mới.
 
+### Kế hoạch chi tiết Đợt D đã duyệt (04/12/2026, `edu_hr` 19.0.2.11.0)
+
+**Số liệu `odoo_education` (SELECT chỉ đọc 04/12/2026):** cả 8 bảng quá trình **0 dòng**; điều chuyển 1 (đã áp dụng, không số quyết định); nghỉ việc/hưu 2 (đã áp dụng); kiêm nhiệm 0; `ir_attachment` 1.457 dòng (1.164 trong filestore), trong đó 275 dòng gắn `hr.employee` đều là ảnh đại diện (`res_field=image_*`); **không** có đính kèm nào gắn model `edu.hr.*`. Vì dữ liệu thật rỗng, diễn tập migration phải chèn dữ liệu giả vào **DB bản sao** (năm hợp lệ, năm = 0, năm = 3000, bổ nhiệm thiếu ngày, file đính kèm giả).
+
+**Quyết định của người dùng:**
+1. Số quyết định **bắt buộc** (Bổ nhiệm, Khen thưởng, Kỷ luật; tạo mới hoặc sửa bản ghi). Bản ghi cũ thiếu số không chặn đọc/migration. File đính kèm **tùy chọn**.
+2. **Không** hiện file đính kèm cho chính chủ trên Trang cá nhân trong Đợt D (route theo phạm vi và hiển thị cho chính chủ: Đợt F).
+3. Giữ nguyên Diễn biến lương trên Trang cá nhân.
+4. Giới hạn file: ≤ 10 MB; đuôi pdf/jpg/jpeg/png/gif/doc/docx/xls/xlsx; kiểm cả **MIME thật theo nội dung** và chặn đuôi thực thi (exe, js, html…), ở máy chủ.
+5. Bỏ `pre-migrate` (ORM tự thêm cột; `post-migrate` đọc cột năm cũ bằng SQL); thêm màn hình cho 4 quá trình chưa có (Lịch sử bản thân, Đào tạo, Bồi dưỡng, Bổ nhiệm).
+
+**Ràng buộc bắt buộc của mixin đính kèm:** chỉ gán lại `res_model/res_id` cho file do **chính người đang thao tác** vừa tạo và còn `res_id=0` (hoặc đã thuộc đúng bản ghi này); file thuộc bản ghi khác → báo lỗi, không gán. Gỡ file khỏi `attachment_ids` → **xóa hẳn** `ir.attachment` và ghi `edu.hr.audit.log`.
+
+Kết quả thực hiện: xem mục "Kết quả thực hiện Đợt D" bên dưới khi hoàn tất.
+
 ## Đợt E – Điều chuyển và Kiêm nhiệm theo thiết kế (P1)
 
 **Mục tiêu:** hai lệnh đủ trường và đủ trạng thái như RD; hết kiêm nhiệm xử lý vai trò theo Q2.
