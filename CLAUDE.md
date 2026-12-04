@@ -30,7 +30,7 @@ Giao diện: backend OWL client action, tiếng Việt, tông xanh navy `#0B2A5B
 |---|---|
 | `odoo19\` | Source Odoo 19.0; module chuẩn ở `odoo19\odoo\addons` (có `hr`, `hr_*`; **không** có payroll/hr_contract Enterprise) |
 | `openeducat19\` | 13 module OpenEduCat 19.0 (core, admission, timetable, attendance, classroom, exam, fees, library, parent, activity, facility, assignment, erp) |
-| `custom_addons\` | `erp_claude_developer` (công cụ AI dev – chỉ dùng ở DB dev), `test_addon` (thử nghiệm, nên xóa) |
+| `custom_addons\` | `test_addon` (thử nghiệm, nên xóa). `erp_claude_developer` (công cụ AI dev, tạo nhầm) **đã gỡ cài đặt khỏi `odoo_education` và xóa mã ngày 04/12/2026** – xem `STATUS.md` |
 | `dev_addons\` | Nơi phát triển: `edu_hr` (module nhân sự) và `edu_hr_openeducat` (cầu nối OpenEduCat) |
 | `scripts\` | Chạy test (`run_edu_hr_tests.ps1`), dựng/xóa DB thử, server thử, sao lưu trước nâng cấp (`backup_odoo_education.ps1`) |
 | `documentation\` | Tài liệu thiết kế `edu_hr` (xem mục 8) |
@@ -112,4 +112,4 @@ Câu hỏi còn mở: nội dung Sơ yếu lý lịch (chờ ảnh ghi chú); Ex
 - Mật khẩu DB nằm plaintext trong `backups\odoo.conf.backup` (không nhắc lại giá trị) – khuyến nghị đổi mật khẩu và đưa bản sao lưu ra ngoài thư mục dự án.
 - Cấu hình thật (xác minh 03/12/2026): đã `list_db=False`, `dbfilter=^odoo_education$`; **còn `http_interface=0.0.0.0`** – cần siết khi đưa vào dùng thật. Vì `list_db=False`, mọi hàm quản lý DB của Odoo (kể cả xóa DB thử) bị chặn nếu script không bật `list_db` trong tiến trình của nó.
 - Mỗi thư mục sao lưu cũ trong `D:\ERP_EDUCATION_BACKUPS\odoo_education\` chứa một bản sao `odoo.conf` (có mật khẩu DB). Không mở và không xử lý theo yêu cầu của người dùng; script sao lưu mới **không** sao chép tệp này.
-- Thư mục dự án đã là git repo (`master`; làm việc trên nhánh `hoan-thien-edu-hr`). `.gitignore` đã loại `backups/`, `*.dump`, `*.zip`, `odoo.conf*`, `*.conf`, `.env*`, `*.log`, `*.bak*`, `__pycache__/`. `erp_claude_developer` có nhiều `.bak*` và chỉ nên cài ở DB dev (module có khả năng đọc/ghi mã nguồn).
+- Thư mục dự án đã là git repo (`master`; làm việc trên nhánh `hoan-thien-edu-hr`). `.gitignore` đã loại `backups/`, `*.dump`, `*.zip`, `odoo.conf*`, `*.conf`, `.env*`, `*.log`, `*.bak*`, `__pycache__/`.
