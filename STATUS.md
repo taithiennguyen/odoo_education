@@ -1,5 +1,12 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt E – Điều chuyển và Kiêm nhiệm (04/12/2026) — ĐANG LÀM (mã đích `19.0.2.12.0`); chưa nâng cấp `odoo_education`
+
+- Người dùng duyệt kế hoạch và 7 quyết định ngày 04/12/2026 (xem `documentation/edu_hr/13_ke_hoach_hoan_thien.md`, mục "Đợt E – Quyết định đã duyệt"). Trình tự: tài liệu → test viết trước (đỏ) → mã → migration 2.12.0 → diễn tập 2 lần với dữ liệu giả → báo kết quả → **chờ người dùng đồng ý riêng** trước khi nâng cấp.
+- Dữ liệu thật trước khi làm (`SELECT` chỉ đọc): điều chuyển 1 dòng `applied` (0787, hiệu lực 30/11/2026, không số quyết định, version 58), kiêm nhiệm 0, bổ nhiệm 0, đính kèm 0 → diễn tập phải chèn dữ liệu giả vào bản sao.
+- **Điểm cần xem sau (có từ trước, chưa xác minh nguyên nhân):** `hr_version` có **2 dòng `employee_id` rỗng** (id 54, 55, `date_version` 2026-11-29, `active`). Đợt E không đụng tới.
+
+
 ## Đợt D – Quá trình theo ngày, số quyết định bắt buộc, đính kèm (04/12/2026) — mã `19.0.2.11.0`: HOÀN TẤT, ĐÃ nâng cấp `odoo_education` 2.10.0 → 2.11.0
 
 - **Nâng cấp thật `odoo_education` 2.10.0 → 2.11.0 (người dùng đồng ý 04/12/2026, theo đúng trình tự):**

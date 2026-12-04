@@ -36,6 +36,7 @@ Mixin chỉ chứa: `employee_id`, `staff_code` (related, stored), `company_id`,
 - Nếu version cùng ngày đã tồn tại, `create_version` trả lại version đó (chạy lặp an toàn); code ghi bổ sung đơn vị/chức danh nếu còn thiếu.
 - Cron hằng ngày `_cron_apply_due_transfers` xử lý cả quyết định **quá hạn** (hệ thống tắt nhiều ngày). Idempotent.
 - Sửa/hủy quyết định đã áp dụng: **không xóa** — nút "Điều chỉnh" tạo quyết định mới (`reverts_id`), bản gốc đánh dấu "Đã bị thay thế".
+  *(Ghi chú 04/12/2026: trước Đợt E mã chưa tự đánh dấu "Đã bị thay thế"; Đợt E làm việc này khi quyết định điều chỉnh được áp dụng. Chi tiết loại điều chuyển, kiêm nhiệm và Q2: `13_ke_hoach_hoan_thien.md`, mục Đợt E.)*
 - Ràng buộc: một quyết định / một ngày hiệu lực / một nhân sự; đơn vị đến ≠ đơn vị hiện tại.
 
 ## Kiêm nhiệm
