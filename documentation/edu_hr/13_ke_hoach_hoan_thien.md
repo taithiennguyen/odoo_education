@@ -5,7 +5,7 @@ Lập ngày 03/12/2026 từ việc đối chiếu `thiet_ke_module_nhan_su.docx`
 Nhãn: **[Code]** đã đọc trong mã · **[TK]** tài liệu thiết kế · **[ND]** quyết định của người dùng · **[Call]** lựa chọn của người lập kế hoạch, có thể chỉnh.
 Ảnh DFD/ERD (17 ảnh trong docx) chưa được xem; kế hoạch dựa trên phần chữ, bảng RD và bảng đối chiếu mục 9.
 
-**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã viết mã, test đạt trên DB tạm và đã diễn tập migration hai lần** (04/12/2026; **chưa nâng cấp `odoo_education`**, chờ người dùng đồng ý riêng; kết quả ở `STATUS.md`). Đợt D–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
+**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã hoàn tất** (04/12/2026): mã và test đạt trên DB tạm, diễn tập migration trên bản sao ba lần (hai lần từ sao lưu 03/12, một lần từ sao lưu yên tĩnh `2026-12-04_135314`), **đã nâng cấp `odoo_education` 2.9.0 → 2.10.0** sau khi người dùng đồng ý; đã kiểm sau khởi động lại (HTTP 200, log không lỗi `edu_hr`, số liệu DB) và người dùng tự xác nhận trên giao diện; kết quả ở `STATUS.md`. Đợt D–H **chưa bắt đầu**; chỉ làm đúng đợt được duyệt.
 
 ## Bối cảnh
 
