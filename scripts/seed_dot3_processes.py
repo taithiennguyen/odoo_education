@@ -85,9 +85,11 @@ with Registry(DB).cursor() as cr:
                 created += 1
         for y1, y2, content in data['personal']:
             if not has(env, 'edu.hr.personal.history',
-                       [('employee_id', '=', emp.id), ('year_from', '=', y1)]):
+                       [('employee_id', '=', emp.id), ('date_from', '=', '%s-01-01' % y1)]):
+                # dữ liệu mẫu chỉ biết năm -> ngày ước lượng (từ 01/01 đến 31/12)
                 env['edu.hr.personal.history'].sudo().create({
-                    'employee_id': emp.id, 'year_from': y1, 'year_to': y2, 'content': content})
+                    'employee_id': emp.id, 'date_from': '%s-01-01' % y1, 'date_to': '%s-12-31' % y2,
+                    'date_approx': True, 'content': content})
                 created += 1
         for d1, d2, content in data['prior']:
             if not has(env, 'edu.hr.work.history',
@@ -97,10 +99,10 @@ with Registry(DB).cursor() as cr:
                 created += 1
         for y1, y2, level in data['training']:
             if not has(env, 'edu.hr.training',
-                       [('employee_id', '=', emp.id), ('year_start', '=', y1)]):
+                       [('employee_id', '=', emp.id), ('date_start', '=', '%s-01-01' % y1)]):
                 env['edu.hr.training'].sudo().create({
-                    'employee_id': emp.id, 'year_start': y1, 'year_end': y2,
-                    'training_level': level})
+                    'employee_id': emp.id, 'date_start': '%s-01-01' % y1, 'date_end': '%s-12-31' % y2,
+                    'date_approx': True, 'training_level': level})
                 created += 1
         for d1, d2, content, place, cert in data['refresher']:
             if not has(env, 'edu.hr.refresher',

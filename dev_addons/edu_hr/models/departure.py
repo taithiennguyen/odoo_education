@@ -16,6 +16,7 @@ DECISION_FIELDS = {'employee_id', 'departure_type', 'effective_date', 'reason'}
 
 class EduHrDeparture(models.Model):
     _name = 'edu.hr.departure'
+    _inherit = ['edu.hr.attachment.mixin']
     _description = 'Quyết định nghỉ việc và nghỉ hưu'
     _order = 'effective_date desc, id desc'
     _rec_name = 'employee_id'
@@ -87,7 +88,9 @@ class EduHrDeparture(models.Model):
         self._check_administrator()
         self.check_access('write')
         self.lock_for_update()
-        if vals.keys() - DECISION_FIELDS or any(decision.state != 'draft' for decision in self):
+        # Tệp đính kèm là chứng từ: bổ sung được ở mọi trạng thái; nội dung quyết định chỉ sửa khi còn Nháp.
+        content_keys = vals.keys() - {'attachment_ids'}
+        if content_keys and (content_keys - DECISION_FIELDS or any(d.state != 'draft' for d in self)):
             raise UserError(_('Chỉ sửa nội dung khi quyết định còn ở trạng thái Nháp.'))
         result = super().write(vals)
         self.employee_id.check_access('read')

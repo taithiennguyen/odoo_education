@@ -50,6 +50,10 @@
                             <field name="account_note" invisible="not account_note" class="text-danger"/>
                         </group>
                     </group>
+                    <group string="Tệp đính kèm (tùy chọn)">
+                        <field name="attachment_ids" widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx'}"/>
+                    </group>
                 </sheet>
             </form>
         </field>

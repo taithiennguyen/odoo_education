@@ -292,7 +292,11 @@ class TestProcessAttachments(AttachmentCase):
         plain_att = self.env['ir.attachment'].with_user(self.plain)
         with self.assertRaises(AccessError):
             plain_att.browse(att.id).read(['name', 'raw'])
-        self.assertFalse(plain_att.search([('res_model', '=', 'edu.hr.reward')]))
+        try:  # tìm kiếm bị từ chối hẳn (AccessError) hoặc không trả dòng nào: cả hai đều không lộ tệp
+            found = plain_att.search([('res_model', '=', 'edu.hr.reward')])
+        except AccessError:
+            found = plain_att.browse()
+        self.assertFalse(found)
         with self.assertRaises(AccessError):
             plain_att.browse(att.id).unlink()
         with self.assertRaises(AccessError):

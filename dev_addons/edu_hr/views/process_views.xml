@@ -113,6 +113,10 @@
                         </group>
                     </group>
                     <field name="note"/>
+                    <group string="Tệp đính kèm (tùy chọn)">
+                        <field name="attachment_ids" widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx'}"/>
+                    </group>
                 </sheet>
             </form>
         </field>
@@ -171,6 +175,10 @@
                         <field name="version_id"/>
                     </group>
                     <field name="note" placeholder="Ghi chú"/>
+                    <group string="Tệp đính kèm (tùy chọn)">
+                        <field name="attachment_ids" widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx'}"/>
+                    </group>
                 </sheet>
             </form>
         </field>
@@ -218,7 +226,7 @@
                         <group>
                             <field name="employee_id"/>
                             <field name="staff_code"/>
-                            <field name="decision_no"/>
+                            <field name="decision_no" required="1"/>
                         </group>
                         <group>
                             <field name="date"/>
@@ -227,6 +235,10 @@
                     </group>
                     <field name="reason"/>
                     <field name="note"/>
+                    <group string="Tệp đính kèm (tùy chọn)">
+                        <field name="attachment_ids" widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx'}"/>
+                    </group>
                 </sheet>
             </form>
         </field>
@@ -254,7 +266,7 @@
                         <group>
                             <field name="employee_id"/>
                             <field name="staff_code"/>
-                            <field name="decision_no"/>
+                            <field name="decision_no" required="1"/>
                         </group>
                         <group>
                             <field name="date"/>
@@ -263,6 +275,177 @@
                     </group>
                     <field name="reason"/>
                     <field name="note"/>
+                    <group string="Tệp đính kèm (tùy chọn)">
+                        <field name="attachment_ids" widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx'}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Lịch sử bản thân ============ -->
+    <record id="view_personal_history_tree" model="ir.ui.view">
+        <field name="name">edu.hr.personal.history.tree</field>
+        <field name="model">edu.hr.personal.history</field>
+        <field name="arch" type="xml">
+            <list string="Lịch sử bản thân">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="date_approx"/>
+                <field name="content"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_personal_history_form" model="ir.ui.view">
+        <field name="name">edu.hr.personal.history.form</field>
+        <field name="model">edu.hr.personal.history</field>
+        <field name="arch" type="xml">
+            <form string="Lịch sử bản thân">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="date_approx"/>
+                        </group>
+                    </group>
+                    <field name="content" placeholder="Nội dung"/>
+                    <field name="note" placeholder="Ghi chú"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Đào tạo ============ -->
+    <record id="view_training_tree" model="ir.ui.view">
+        <field name="name">edu.hr.training.tree</field>
+        <field name="model">edu.hr.training</field>
+        <field name="arch" type="xml">
+            <list string="Đào tạo">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="date_approx"/>
+                <field name="training_level"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_training_form" model="ir.ui.view">
+        <field name="name">edu.hr.training.form</field>
+        <field name="model">edu.hr.training</field>
+        <field name="arch" type="xml">
+            <form string="Đào tạo">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="training_level"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="date_approx"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Ghi chú"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Bồi dưỡng ============ -->
+    <record id="view_refresher_tree" model="ir.ui.view">
+        <field name="name">edu.hr.refresher.tree</field>
+        <field name="model">edu.hr.refresher</field>
+        <field name="arch" type="xml">
+            <list string="Bồi dưỡng">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="content"/>
+                <field name="place"/>
+                <field name="certificate"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_refresher_form" model="ir.ui.view">
+        <field name="name">edu.hr.refresher.form</field>
+        <field name="model">edu.hr.refresher</field>
+        <field name="arch" type="xml">
+            <form string="Bồi dưỡng">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="content"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="place"/>
+                            <field name="certificate"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Ghi chú"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Bổ nhiệm ============ -->
+    <record id="view_appointment_tree" model="ir.ui.view">
+        <field name="name">edu.hr.appointment.tree</field>
+        <field name="model">edu.hr.appointment</field>
+        <field name="arch" type="xml">
+            <list string="Bổ nhiệm">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="position_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="decision_no"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_appointment_form" model="ir.ui.view">
+        <field name="name">edu.hr.appointment.form</field>
+        <field name="model">edu.hr.appointment</field>
+        <field name="arch" type="xml">
+            <form string="Bổ nhiệm">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="staff_code"/>
+                            <field name="department_id"/>
+                            <field name="position_id"/>
+                            <field name="allowance_coefficient"/>
+                        </group>
+                        <group>
+                            <field name="decision_no" required="1"/>
+                            <field name="date"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="date_enjoyed"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Ghi chú"/>
+                    <group string="Tệp đính kèm (tùy chọn)">
+                        <field name="attachment_ids" widget="many2many_binary"
+                           options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx'}"/>
+                    </group>
                 </sheet>
             </form>
         </field>
@@ -282,6 +465,26 @@
     <record id="action_edu_hr_work_history" model="ir.actions.act_window">
         <field name="name">Quá trình công tác (trước khi vào trường)</field>
         <field name="res_model">edu.hr.work.history</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_personal_history" model="ir.actions.act_window">
+        <field name="name">Lịch sử bản thân</field>
+        <field name="res_model">edu.hr.personal.history</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_training" model="ir.actions.act_window">
+        <field name="name">Đào tạo</field>
+        <field name="res_model">edu.hr.training</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_refresher" model="ir.actions.act_window">
+        <field name="name">Bồi dưỡng</field>
+        <field name="res_model">edu.hr.refresher</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_edu_hr_appointment" model="ir.actions.act_window">
+        <field name="name">Bổ nhiệm</field>
+        <field name="res_model">edu.hr.appointment</field>
         <field name="view_mode">list,form</field>
     </record>
     <record id="action_edu_hr_salary_history" model="ir.actions.act_window">
@@ -310,6 +513,14 @@
               parent="menu_edu_hr_processes" action="action_edu_hr_work_history" sequence="30"/>
     <menuitem id="menu_edu_hr_salary_history" name="Diễn biến lương" parent="menu_edu_hr_processes"
               action="action_edu_hr_salary_history" sequence="40"/>
+    <menuitem id="menu_edu_hr_personal_history" name="Lịch sử bản thân"
+              parent="menu_edu_hr_processes" action="action_edu_hr_personal_history" sequence="32"/>
+    <menuitem id="menu_edu_hr_training" name="Đào tạo" parent="menu_edu_hr_processes"
+              action="action_edu_hr_training" sequence="34"/>
+    <menuitem id="menu_edu_hr_refresher" name="Bồi dưỡng" parent="menu_edu_hr_processes"
+              action="action_edu_hr_refresher" sequence="36"/>
+    <menuitem id="menu_edu_hr_appointment" name="Bổ nhiệm" parent="menu_edu_hr_processes"
+              action="action_edu_hr_appointment" sequence="45"/>
     <menuitem id="menu_edu_hr_reward" name="Khen thưởng" parent="menu_edu_hr_processes"
               action="action_edu_hr_reward" sequence="50"/>
     <menuitem id="menu_edu_hr_discipline" name="Kỷ luật" parent="menu_edu_hr_processes"

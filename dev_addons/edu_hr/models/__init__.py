@@ -2,6 +2,7 @@ from . import catalog
 from . import hr_department
 from . import status_log
 from . import audit_log
+from . import attachment
 from . import hr_version
 from . import hr_employee
 from . import departure

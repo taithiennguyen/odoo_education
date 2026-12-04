@@ -6,6 +6,7 @@ from odoo.exceptions import ValidationError
 
 class EduHrConcurrentPost(models.Model):
     _name = 'edu.hr.concurrent.post'
+    _inherit = ['edu.hr.attachment.mixin']
     _description = 'Kiêm nhiệm'
     _order = 'date_from desc, id desc'
 

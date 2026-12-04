@@ -14,6 +14,7 @@ _logger = logging.getLogger(__name__)
 
 class EduHrTransfer(models.Model):
     _name = 'edu.hr.transfer'
+    _inherit = ['edu.hr.attachment.mixin']
     _description = 'Quyết định điều chuyển công tác'
     _order = 'effective_date desc, id desc'
 

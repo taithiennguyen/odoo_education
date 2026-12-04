@@ -239,10 +239,16 @@ class PersonalView(models.TransientModel):
                 [('employee_id', '=', emp.id)], limit=50)
             return [fmt(rec) for rec in recs]
 
+        def period(start, end, approx=False):
+            """Khoảng thời gian: ngày đầy đủ, hoặc "~năm" khi là ngày ước lượng."""
+            def show(value):
+                if not value:
+                    return ''
+                return '~%s' % value.year if approx else fields.Date.to_string(value)
+            return '%s – %s' % (show(start) or '…', show(end) or 'nay')
+
         def date_range(rec):
-            start = fields.Date.to_string(rec.date_from) if rec.date_from else ''
-            end = fields.Date.to_string(rec.date_to) if rec.date_to else ''
-            return '%s – %s' % (start or '…', end or 'nay')
+            return period(rec.date_from, rec.date_to)
 
         def salary(rec):
             return {'period': fields.Date.to_string(rec.date_from) if rec.date_from else '',
@@ -250,12 +256,12 @@ class PersonalView(models.TransientModel):
                         rec.salary_grade_code or '—', rec.coefficient or 0.0)}
 
         def personal(rec):
-            years = '%s – %s' % (rec.year_from or '…', rec.year_to or 'nay')
-            return {'period': years, 'content': rec.content or ''}
+            return {'period': period(rec.date_from, rec.date_to, rec.date_approx),
+                    'content': rec.content or ''}
 
         def training(rec):
-            years = '%s – %s' % (rec.year_start or '…', rec.year_end or 'nay')
-            return {'period': years, 'content': rec.training_level or ''}
+            return {'period': period(rec.date_start, rec.date_end, rec.date_approx),
+                    'content': rec.training_level or ''}
 
         def refresher(rec):
             content = ' – '.join(x for x in (rec.content, rec.place) if x)
@@ -264,9 +270,13 @@ class PersonalView(models.TransientModel):
             return {'period': date_range(rec), 'content': content}
 
         def appointment(rec):
-            content = ' – '.join(x for x in (rec.position_title, rec.decision_no) if x)
-            return {'period': fields.Date.to_string(rec.date) if rec.date else '',
-                    'content': content}
+            content = ' – '.join(x for x in (
+                rec.position_title, rec.department_id.name, rec.decision_no) if x)
+            if rec.date_from:
+                when = date_range(rec)
+            else:  # bản ghi cũ chưa có từ ngày
+                when = fields.Date.to_string(rec.date) if rec.date else ''
+            return {'period': when, 'content': content}
 
         def reward(rec):
             content = ' – '.join(x for x in (rec.reward_type, rec.reason) if x)
