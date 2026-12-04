@@ -313,7 +313,8 @@ class EduHrScopedProfile(models.AbstractModel):
         posts.lock_for_update()
         for post in posts:
             previous = post.date_to
-            post.write({'date_to': today, 'ended_by_scope': True})
+            # Hàm kết thúc dùng chung với cron/nút Admin: áp dụng luôn quy tắc thu hồi vai trò (Q2).
+            post._edu_close(date_to=today, by_scope=True)
             self.env['edu.hr.audit.log'].sudo().with_context({}).create({
                 'employee_id': employee.id, 'employee_name': employee.name, 'staff_code': employee.staff_code,
                 'action': 'write', 'source': 'scoped_profile', 'user_id': self.env.uid,

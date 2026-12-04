@@ -79,14 +79,17 @@
         <field name="name">edu.hr.concurrent.post.tree</field>
         <field name="model">edu.hr.concurrent.post</field>
         <field name="arch" type="xml">
-            <list string="Kiêm nhiệm">
+            <list string="Kiêm nhiệm" decoration-muted="state == 'ended'" decoration-info="state == 'pending'">
                 <field name="staff_code"/>
                 <field name="employee_id"/>
                 <field name="department_id"/>
                 <field name="position_id"/>
+                <field name="decision_no"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
-                <field name="state"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pending'" decoration-success="state == 'running'"
+                       decoration-muted="state == 'ended'"/>
             </list>
         </field>
     </record>
@@ -95,7 +98,19 @@
         <field name="model">edu.hr.concurrent.post</field>
         <field name="arch" type="xml">
             <form string="Kiêm nhiệm">
+                <header>
+                    <button name="action_close" string="Kết thúc kiêm nhiệm" type="object"
+                            invisible="state != 'running'"
+                            confirm="Kết thúc kiêm nhiệm này vào hết hôm nay? Nếu hệ thống đã bật vai trò Chuyên viên cho kiêm nhiệm này, vai trò sẽ được thu hồi khi kết thúc (trừ khi còn kiêm nhiệm khác đang chạy)."/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,running,ended"/>
+                </header>
                 <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state == 'ended'">
+                        Kiêm nhiệm là kiêm nhiệm chuyên viên của giảng viên. Khi bắt đầu hiệu lực, hệ thống bật
+                        loại Chuyên viên cho hồ sơ (nếu chưa có) và chỉ thêm nhóm Chuyên viên cho tài khoản
+                        chưa có; khi kết thúc chỉ thu hồi đúng phần đã cấp và chỉ khi không còn kiêm nhiệm khác.
+                        Tài khoản quản trị và Phụ trách nhân sự không bị đổi nhóm.
+                    </div>
                     <group>
                         <group>
                             <field name="employee_id"/>
@@ -104,13 +119,16 @@
                             <field name="job_id"/>
                         </group>
                         <group>
-                            <field name="position_id"/>
+                            <field name="position_id" required="1"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
-                            <field name="state"/>
-                            <field name="decision_no"/>
+                            <field name="decision_no" required="1"/>
                             <field name="decision_date"/>
                         </group>
+                    </group>
+                    <group string="Vai trò Chuyên viên do kiêm nhiệm này cấp" invisible="not staff_role_granted and not staff_group_granted">
+                        <field name="staff_role_granted"/>
+                        <field name="staff_group_granted"/>
                     </group>
                     <field name="note"/>
                     <group string="Tệp đính kèm (tùy chọn)">
@@ -121,19 +139,41 @@
             </form>
         </field>
     </record>
+    <record id="view_concurrent_search" model="ir.ui.view">
+        <field name="name">edu.hr.concurrent.post.search</field>
+        <field name="model">edu.hr.concurrent.post</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter name="pending" string="Chờ hiệu lực" domain="[('state', '=', 'pending')]"/>
+                <filter name="running" string="Đang kiêm nhiệm" domain="[('state', '=', 'running')]"/>
+                <filter name="ended" string="Đã kết thúc" domain="[('state', '=', 'ended')]"/>
+                <group>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
 
     <!-- ============ Điều chuyển ============ -->
     <record id="view_transfer_tree" model="ir.ui.view">
         <field name="name">edu.hr.transfer.tree</field>
         <field name="model">edu.hr.transfer</field>
         <field name="arch" type="xml">
-            <list string="Điều chuyển">
+            <list string="Điều chuyển" decoration-muted="state in ('cancelled', 'superseded')"
+                  decoration-danger="apply_error">
                 <field name="staff_code"/>
                 <field name="employee_id"/>
+                <field name="transfer_type"/>
                 <field name="department_from"/>
                 <field name="department_to"/>
+                <field name="position_to_id"/>
+                <field name="decision_no"/>
                 <field name="effective_date"/>
                 <field name="state"/>
+                <field name="apply_error" column_invisible="1"/>
             </list>
         </field>
     </record>
@@ -151,21 +191,35 @@
                             invisible="state != 'applied'"/>
                     <button name="action_cancel" string="Hủy" type="object"
                             invisible="state not in ('draft', 'confirmed')"/>
-                    <field name="state" widget="statusbar"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,applied"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not apply_error">
+                        Lần áp dụng gần nhất bị lỗi (hệ thống sẽ thử lại): <field name="apply_error" nolabel="1" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not apply_warning">
+                        <field name="apply_warning" nolabel="1" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not permission_notice">
+                        <field name="permission_notice" nolabel="1" class="oe_inline"/>
+                    </div>
                     <group>
                         <group>
                             <field name="employee_id"/>
                             <field name="staff_code"/>
+                            <field name="transfer_type" widget="radio" options="{'horizontal': true}"/>
                             <field name="department_from"/>
                             <field name="job_from"/>
+                            <field name="position_from_id"/>
                         </group>
                         <group>
-                            <field name="department_to"/>
+                            <field name="department_to" required="transfer_type == 'unit'"/>
                             <field name="job_to"/>
+                            <field name="position_to_id" required="transfer_type == 'position'"
+                                   invisible="transfer_type != 'position'"/>
                             <field name="effective_date"/>
-                            <field name="decision_no"/>
+                            <field name="decision_no" required="1"/>
                             <field name="decision_date"/>
                         </group>
                     </group>
@@ -173,6 +227,8 @@
                         <field name="reverts_id"/>
                         <field name="applied_date"/>
                         <field name="version_id"/>
+                        <field name="appointment_id" invisible="transfer_type != 'position'"/>
+                        <field name="closed_appointment_id" invisible="not closed_appointment_id"/>
                     </group>
                     <field name="note" placeholder="Ghi chú"/>
                     <group string="Tệp đính kèm (tùy chọn)">
@@ -191,12 +247,24 @@
                 <field name="staff_code"/>
                 <field name="employee_id"/>
                 <field name="department_to"/>
+                <field name="position_to_id"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
                 <filter name="confirmed" string="Chờ hiệu lực"
                         domain="[('state', '=', 'confirmed')]"/>
                 <filter name="applied" string="Đã áp dụng"
                         domain="[('state', '=', 'applied')]"/>
+                <filter name="superseded" string="Đã bị thay thế"
+                        domain="[('state', '=', 'superseded')]"/>
+                <filter name="has_error" string="Lỗi áp dụng"
+                        domain="[('apply_error', '!=', False)]"/>
+                <separator/>
+                <filter name="type_unit" string="Điều chuyển đơn vị"
+                        domain="[('transfer_type', '=', 'unit')]"/>
+                <filter name="type_position" string="Lên chức vụ"
+                        domain="[('transfer_type', '=', 'position')]"/>
                 <group>
                     <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="Loại" context="{'group_by': 'transfer_type'}"/>
                 </group>
             </search>
         </field>

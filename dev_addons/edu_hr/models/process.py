@@ -6,10 +6,32 @@ mixin chỉ chứa phần thực sự dùng chung (nhân sự, công ty, ghi ch�
 Từ Đợt D (19.0.2.11.0) Lịch sử bản thân và Đào tạo dùng NGÀY kèm cờ `date_approx` (ngày ước lượng,
 thay cho năm cũ); Bổ nhiệm/Khen thưởng/Kỷ luật bắt buộc số quyết định và có tệp đính kèm tùy chọn.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 HR_GROUP = 'hr.group_hr_user'
+
+# Cổng "thao tác hệ thống" (cron áp dụng quyết định, tự đánh dấu bị thay thế, đóng bổ nhiệm cũ...): bỏ qua
+# việc bắt buộc số quyết định/chức vụ vốn chỉ dành cho người dùng tạo hoặc sửa. Dùng ContextVar gắn với
+# cursor (giống soft_delete_approved) chứ KHÔNG dùng context ORM, vì context do máy khách gửi lên được.
+_SYSTEM_OPERATION = ContextVar('edu_hr_system_operation', default=None)
+
+
+@contextmanager
+def system_operation(env):
+    """Chỉ mã máy chủ (cron, hàm áp dụng quyết định) được dùng; không có đường nào từ máy khách."""
+    token = _SYSTEM_OPERATION.set(env.cr)
+    try:
+        yield
+    finally:
+        _SYSTEM_OPERATION.reset(token)
+
+
+def in_system_operation(env):
+    return _SYSTEM_OPERATION.get() is env.cr
 
 
 class EduHrProcessMixin(models.AbstractModel):
@@ -58,6 +80,8 @@ class EduHrDecisionMixin(models.AbstractModel):
         return vals
 
     def _edu_require_decision_no(self):
+        if in_system_operation(self.env):
+            return
         for rec in self:
             if not (rec.decision_no or '').strip():
                 raise ValidationError(

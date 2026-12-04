@@ -41,6 +41,7 @@ class EduHrWorkTimeline(models.AbstractModel):
                 'department': post.department_id.name or '',
                 'job': post.job_id.name or post.position_title or '',
                 'source': 'Kiêm nhiệm',
+                'state': post.state or '',
             })
         return rows
 

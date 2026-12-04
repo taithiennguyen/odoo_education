@@ -5,6 +5,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 
+from ..dates import bangkok_today
 from .hr_employee import DEPARTURE_STATES, EDU_HR_MANAGER
 from .status_log import DEPARTURE_STATUS
 
@@ -54,7 +55,7 @@ class EduHrDeparture(models.Model):
 
     @api.model
     def _today(self):
-        return fields.Date.context_today(self.with_context(tz='Asia/Bangkok'))
+        return bangkok_today(self.env)
 
     @api.model
     def _can_confirm_departure(self):

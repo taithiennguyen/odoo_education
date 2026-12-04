@@ -1,6 +1,8 @@
 from odoo import _, api, Command, fields, models
 from odoo.exceptions import ValidationError
 
+from ..dates import bangkok_today
+
 
 SCHOOL_ROLES = [('rector', 'Hiệu trưởng'), ('vice_rector', 'Phó Hiệu trưởng')]
 UNIT_ROLES = {
@@ -50,7 +52,7 @@ class EduHrScopeGrant(models.Model):
     ], 'Hiệu lực', compute='_compute_effective_state')
     @api.model
     def _scope_today(self):
-        return fields.Date.context_today(self.with_context(tz='Asia/Bangkok'))
+        return bangkok_today(self.env)
 
     @api.depends('role')
     def _compute_scope(self):

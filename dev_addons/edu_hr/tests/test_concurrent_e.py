@@ -284,7 +284,8 @@ class TestConcurrentDotE(EduHrCase):
             " VALUES (%s, %s, %s, 'running') RETURNING id", [staff_only.id, self.x.id, date(2024, 1, 1)])
         legacy = self.Post.browse(self.env.cr.fetchone()[0])
         self.env.invalidate_all()
-        self.assertEqual(legacy.with_user(self.manager).staff_code, 'CE-STAFF2')
+        self.assertEqual(legacy.with_user(self.manager).state, 'running')
+        self.assertEqual(legacy.with_user(self.manager).employee_id.sudo().staff_code, 'CE-STAFF2')
         legacy.sudo()._edu_close(date_to=D10)
         self.assertTrue(legacy.date_to)
 

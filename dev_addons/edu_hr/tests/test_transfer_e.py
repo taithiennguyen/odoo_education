@@ -194,6 +194,7 @@ class TestTransferDotE(EduHrCase):
     def test_cancelled_or_superseded_transfer_does_not_block_same_date(self):
         first = self.Transfer.with_user(self.manager).create(self._vals(department_to=self.dept_b.id))
         first.with_user(self.manager).action_cancel()
+        self.env.flush_all()
         again = self.Transfer.with_user(self.manager).create(self._vals(department_to=self.dept_b.id))
         self.assertEqual(again.state, 'draft')
         with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError), self.env.cr.savepoint():
@@ -238,6 +239,7 @@ class TestTransferDotE(EduHrCase):
     @freeze_time(NOW)
     def test_system_supersede_is_not_blocked_by_missing_number_on_row_one_like(self):
         legacy = self._legacy_transfer(state='applied', effective_date=date(2026, 12, 1))
+        self.emp.sudo().create_version({'date_version': date(2026, 12, 5), 'department_id': self.dept_b.id})
         adjust = self.Transfer.with_user(self.manager).create(self._vals(
             department_to=self.dept_a.id, reverts_id=legacy.id, effective_date=D10, decision_no='QĐ-ĐC'))
         adjust.with_user(self.manager).action_confirm()

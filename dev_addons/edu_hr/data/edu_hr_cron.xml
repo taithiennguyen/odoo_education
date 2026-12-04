@@ -5,10 +5,23 @@
     <record id="ir_cron_edu_hr_apply_transfers" model="ir.cron">
         <field name="name">Nhân sự: áp dụng điều chuyển tới ngày hiệu lực</field>
         <field name="model_id" ref="model_edu_hr_transfer"/>
+        <field name="user_id" ref="base.user_root"/>
         <field name="state">code</field>
         <field name="code">model._cron_apply_due_transfers()</field>
-        <field name="interval_number">1</field>
-        <field name="interval_type">days</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <!-- Kiêm nhiệm: chờ hiệu lực -> đang kiêm nhiệm -> đã kết thúc theo ngày Bangkok; bật/thu hồi vai trò
+         chuyên viên (Q2). Idempotent: chỉ lấy bản ghi tới hạn chuyển trạng thái. -->
+    <record id="ir_cron_edu_hr_sync_concurrent" model="ir.cron">
+        <field name="name">Nhân sự: cập nhật trạng thái kiêm nhiệm theo ngày</field>
+        <field name="model_id" ref="model_edu_hr_concurrent_post"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sync_states()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
         <field name="active" eval="True"/>
     </record>
     <data noupdate="1">
