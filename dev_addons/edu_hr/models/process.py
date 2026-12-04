@@ -98,6 +98,10 @@ class EduHrPersonalHistory(models.Model):
     date_approx = fields.Boolean(
         'Ngày ước lượng', help='Chỉ biết năm (hoặc ngày chưa chắc chắn): ngày hiển thị là ước lượng.')
     content = fields.Text('Nội dung')
+    # Cột năm CŨ (trước 19.0.2.11.0): giữ 1 phiên bản để đối chiếu. PHẢI còn khai báo: Odoo xóa cột của
+    # trường không còn khai báo khi nâng cấp module. Không hiện trên màn hình; xóa ở một đợt sau.
+    year_from = fields.Integer('Từ năm (cũ)', readonly=True, copy=False)
+    year_to = fields.Integer('Đến năm (cũ)', readonly=True, copy=False)
 
     @api.constrains('date_from', 'date_to')
     def _check_dates(self):
@@ -135,6 +139,9 @@ class EduHrTraining(models.Model):
     date_approx = fields.Boolean(
         'Ngày ước lượng', help='Chỉ biết năm (hoặc ngày chưa chắc chắn): ngày hiển thị là ước lượng.')
     training_level = fields.Char('Trình độ')
+    # Cột năm CŨ (trước 19.0.2.11.0): xem ghi chú ở Lịch sử bản thân.
+    year_start = fields.Integer('Năm nhập học (cũ)', readonly=True, copy=False)
+    year_end = fields.Integer('Năm tốt nghiệp (cũ)', readonly=True, copy=False)
 
     @api.constrains('date_start', 'date_end')
     def _check_dates(self):

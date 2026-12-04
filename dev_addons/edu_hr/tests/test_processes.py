@@ -70,16 +70,34 @@ class TestProcesses(EduHrCase):
         self.assertFalse(rec.date_approx)
         rec.write({'date_approx': True})
         self.assertTrue(rec.date_approx)
-        self.assertNotIn('year_from', self.env['edu.hr.personal.history']._fields)
-        self.assertNotIn('year_to', self.env['edu.hr.personal.history']._fields)
 
     def test_training_uses_dates_and_approx_flag(self):
         rec = self.env['edu.hr.training'].create({
             'employee_id': self.emp.id, 'date_start': '2006-01-01', 'date_end': '2010-12-31',
             'date_approx': True})
         self.assertTrue(rec.date_approx)
-        self.assertNotIn('year_start', self.env['edu.hr.training']._fields)
-        self.assertNotIn('year_end', self.env['edu.hr.training']._fields)
+
+    def test_legacy_year_columns_are_kept_for_one_version(self):
+        """Q3: giữ cột năm cũ 1 phiên bản. Odoo XÓA cột của trường không còn khai báo khi nâng cấp
+        module (đã gặp khi diễn tập 04/12/2026), nên 4 trường năm phải còn khai báo, chỉ đọc."""
+        for model, cols in (('edu.hr.personal.history', ('year_from', 'year_to')),
+                            ('edu.hr.training', ('year_start', 'year_end'))):
+            for col in cols:
+                field = self.env[model]._fields.get(col)
+                self.assertIsNotNone(field, '%s.%s phải còn khai báo' % (model, col))
+                self.assertTrue(field.readonly, '%s.%s phải chỉ đọc' % (model, col))
+                table = self.env[model]._table
+                self.env.cr.execute(
+                    "SELECT 1 FROM information_schema.columns WHERE table_name = %s AND column_name = %s",
+                    [table, col])
+                self.assertTrue(self.env.cr.fetchone(), 'cột %s.%s phải còn trong DB' % (table, col))
+
+    def test_legacy_year_fields_are_not_in_forms_or_lists(self):
+        for model in ('edu.hr.personal.history', 'edu.hr.training'):
+            for view_type in ('form', 'list'):
+                arch = self.env[model].get_view(view_type=view_type)['arch']
+                for col in ('year_from', 'year_to', 'year_start', 'year_end'):
+                    self.assertNotIn(col, arch, '%s %s không được hiện %s' % (model, view_type, col))
 
     def test_personal_history_date_constraint(self):
         with self.assertRaises(ValidationError):

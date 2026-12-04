@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Di chuyển dữ liệu quá trình cho Đợt D (19.0.2.11.0). Idempotent.
 
-- Lịch sử bản thân / Đào tạo: cột năm cũ (`year_*`, còn nguyên trong DB vì Odoo không tự xóa cột) ->
+- Lịch sử bản thân / Đào tạo: cột năm cũ (`year_*`, giữ 1 phiên bản nhờ vẫn khai báo trường chỉ đọc) ->
   ngày (từ = 01/01, đến = 31/12) kèm `date_approx = true`. Năm ngoài 1900–2100 (kể cả 0) KHÔNG chuyển.
 - Bổ nhiệm: `date_from := date_enjoyed hoặc date`; `department_id` lấy từ bản ghi công tác (hr.version)
   mới nhất có ngày <= `date_from`; không xác định được thì để trống và ghi một dòng vào `note`.
