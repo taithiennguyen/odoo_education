@@ -1,8 +1,12 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
-## Đợt E – Điều chuyển và Kiêm nhiệm (04/12/2026) — ĐANG LÀM (mã đích `19.0.2.12.0`); chưa nâng cấp `odoo_education`
+## Đợt E – Điều chuyển và Kiêm nhiệm (04/12/2026) — MÃ XONG + ĐÃ DIỄN TẬP (mã `19.0.2.12.0`); **CHƯA nâng cấp `odoo_education`** (đang là 2.11.0), chờ người dùng đồng ý riêng
 
-- Người dùng duyệt kế hoạch và 7 quyết định ngày 04/12/2026 (xem `documentation/edu_hr/13_ke_hoach_hoan_thien.md`, mục "Đợt E – Quyết định đã duyệt"). Trình tự: tài liệu → test viết trước (đỏ) → mã → migration 2.12.0 → diễn tập 2 lần với dữ liệu giả → báo kết quả → **chờ người dùng đồng ý riêng** trước khi nâng cấp.
+- Người dùng duyệt kế hoạch và 7 quyết định ngày 04/12/2026 (xem `documentation/edu_hr/13_ke_hoach_hoan_thien.md`, mục "Đợt E – Quyết định đã duyệt" và "Kết quả thực hiện Đợt E"). Trình tự: tài liệu → test viết trước (đỏ) → mã → migration 2.12.0 → diễn tập 2 lần với dữ liệu giả → báo kết quả → **chờ người dùng đồng ý riêng** trước khi nâng cấp.
+- **Kết quả:** **332 test, 0 thất bại** (`run_edu_hr_tests.ps1 -Bridge`; Đợt D: 274; test viết trước, 51/56 test mới đỏ đúng lý do). Commit trên `hoan-thien-edu-hr`: `afc57889` (tài liệu), `314a0946` (test), `d1f50c86` (mã + migration), `910c11f4` (cờ `legacy_post`), và commit tài liệu kết quả.
+- **Diễn tập migration 2.11.0 → 2.12.0** trên `edu_hr_test_copy` (từ sao lưu `2026-12-04_154058`, vốn ở 2.10.0 nên nâng lên 2.11.0 bằng mã `2ec4ed19` trước): chạy 2 lần với mã cuối, exit 0, 0 ERROR, snapshot lần 2 **giống hệt** lần 1; khác biệt so với trước chỉ là phiên bản module (+ các cột/dấu mới); dữ liệu xấu giữ nguyên và chỉ được báo cáo. Kiểm chức năng bằng `odoo-bin shell` (rollback): cron áp dụng, xung đột kiêm nhiệm, bật/thu hồi Q2, lên chức vụ, chặn ở Xác nhận đều đúng. **Bản sao và filestore thử đã xóa**; `odoo_education` nguyên vẹn (549 tệp filestore, không đổi).
+- **Chưa kiểm:** giao diện trình duyệt cho form/tree mới; Google đầu-cuối; cron thật trên `odoo_education`. **Việc sau khi người dùng đồng ý:** dừng dịch vụ → `backup_odoo_education.ps1 -RequireStopped -VerifyAttachments` + kiểm → `odoo-bin -c odoo.conf -d odoo_education -u edu_hr --stop-after-init --no-http --max-cron-threads=0` → kiểm chỉ đọc → cập nhật STATUS.
+- RD docx đã sửa: bảng LENH_DIEU_CHUYEN 5 trạng thái, "Admin" = nhóm Phụ trách nhân sự (hình ảnh DFD/ERD chưa cập nhật).
 - Dữ liệu thật trước khi làm (`SELECT` chỉ đọc): điều chuyển 1 dòng `applied` (0787, hiệu lực 30/11/2026, không số quyết định, version 58), kiêm nhiệm 0, bổ nhiệm 0, đính kèm 0 → diễn tập phải chèn dữ liệu giả vào bản sao.
 - **Điểm cần xem sau (có từ trước, chưa xác minh nguyên nhân):** `hr_version` có **2 dòng `employee_id` rỗng** (id 54, 55, `date_version` 2026-11-29, `active`). Đợt E không đụng tới.
 

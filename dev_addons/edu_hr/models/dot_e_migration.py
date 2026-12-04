@@ -92,6 +92,7 @@ def migrate_dot_e(env):
         if result[key]:
             _logger.warning('edu_hr 2.12.0: %s = %s (giữ nguyên, cần người phụ trách xem lại).', key, result[key])
     _logger.info(
-        'edu_hr 2.12.0: điều chuyển cũ đặt loại đơn vị %s; trạng thái kiêm nhiệm suy từ ngày %s; dấu cấp đặt lại %s.',
-        result['transfer_type_set'], result['state_set'], result['markers_reset'])
+        'edu_hr 2.12.0: điều chuyển cũ đặt loại đơn vị %s; trạng thái kiêm nhiệm suy từ ngày %s; dấu cấp đặt lại %s; '
+        'kiêm nhiệm cũ đánh dấu legacy_post %s.',
+        result['transfer_type_set'], result['state_set'], result['markers_reset'], result['legacy_marked'])
     return result
