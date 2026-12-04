@@ -14,15 +14,15 @@
 | Quá trình | Trường |
 |---|---|
 | Diễn biến lương | Từ ngày, mã ngạch, hệ số lương |
-| Lịch sử bản thân | Từ năm, đến năm, nội dung |
+| Lịch sử bản thân | Từ ngày, đến ngày, cờ ngày ước lượng, nội dung (từ 19.0.2.11.0; trước đó là năm) |
 | Công tác (trước khi vào trường) | Từ ngày, đến ngày, nội dung công tác |
-| Đào tạo | Năm nhập học, năm tốt nghiệp, trình độ |
+| Đào tạo | Ngày nhập học, ngày tốt nghiệp, cờ ngày ước lượng, trình độ (từ 19.0.2.11.0; trước đó là năm) |
 | Bồi dưỡng | Từ ngày, đến ngày, nội dung, nơi, chứng chỉ |
 | Bổ nhiệm | Số QĐ, ngày, chức vụ, hệ số phụ cấp, ngày hưởng |
 | Khen thưởng | Số QĐ, ngày, hình thức, lý do |
 | Kỷ luật | Số QĐ, ngày, hình thức, lý do |
 
-Mixin chỉ chứa: `employee_id`, `staff_code` (related, stored), `company_id`, `note`. Không ép `date_from/date_to` cho mọi model (Lịch sử bản thân và Đào tạo dùng năm).
+Mixin chỉ chứa: `employee_id`, `staff_code` (related, stored), `company_id`, `note`. Không ép `date_from/date_to` cho mọi model (Đào tạo dùng `date_start/date_end`). Từ Đợt D (19.0.2.11.0) Bổ nhiệm/Khen thưởng/Kỷ luật bắt buộc số quyết định và có tệp đính kèm tùy chọn (`ir.attachment`); xem `13_ke_hoach_hoan_thien.md`.
 
 ## Quá trình công tác – không nhân đôi dữ liệu
 `edu.hr.work.timeline.get_work_timeline()` trả ba loại dòng.
