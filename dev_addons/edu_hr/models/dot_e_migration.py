@@ -4,7 +4,8 @@
 - Bỏ ràng buộc unique cũ `(employee_id, effective_date)` của điều chuyển (nay là chỉ mục unique một phần
   bỏ qua quyết định đã hủy/bị thay thế). Chỉ bỏ ràng buộc, không đụng dòng nào.
 - Điều chuyển cũ: `transfer_type` = 'unit' khi còn trống.
-- Kiêm nhiệm cũ: `state` suy từ ngày (giờ Bangkok) bằng SQL, KHÔNG gọi kích hoạt/thu hồi, nên không đổi cờ
+- Kiêm nhiệm cũ: `legacy_post` = TRUE (không nhận dấu cấp chuyển giao, không giữ vai trò cho kiêm nhiệm mới);
+  `state` suy từ ngày (giờ Bangkok) bằng SQL, KHÔNG gọi kích hoạt/thu hồi, nên không đổi cờ
   hay nhóm của ai; dấu cấp (`staff_role_granted`, `staff_group_granted`) = False, tức kiêm nhiệm cũ không
   bao giờ bị tự thu hồi.
 - Chỉ ĐẾM và ghi WARNING các dữ liệu xấu (thiếu số quyết định, kiêm nhiệm của người không phải giảng viên,
@@ -62,6 +63,10 @@ def migrate_dot_e(env):
          WHERE staff_role_granted IS NULL OR staff_group_granted IS NULL
     """)
     result['markers_reset'] = cr.rowcount
+
+    # Đánh dấu kiêm nhiệm có từ trước Đợt E (chỉ dòng chưa có giá trị): kiêm nhiệm mới luôn được ORM ghi False.
+    cr.execute("UPDATE edu_hr_concurrent_post SET legacy_post = TRUE WHERE legacy_post IS NULL")
+    result['legacy_marked'] = cr.rowcount
 
     # --- Chỉ đếm và báo: dữ liệu xấu được giữ nguyên ---
     result['transfer_no_decision'] = _count(

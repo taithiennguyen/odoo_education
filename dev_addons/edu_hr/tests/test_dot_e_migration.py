@@ -100,6 +100,8 @@ class TestDotEMigration(EduHrCase):
         self.assertEqual((past.state, scope.state, future.state, running.state),
                          ('ended', 'ended', 'pending', 'running'))
         self.assertEqual(result['state_set'], 4)
+        self.assertEqual(result['legacy_marked'], 4)
+        self.assertTrue(all(post.legacy_post for post in (past, scope, future, running)))
         after = self.snapshot()
         self.assertEqual(before, after)                                   # dữ liệu cũ, cờ, nhóm: không đổi
         for post in (past, scope, future, running):
@@ -133,6 +135,7 @@ class TestDotEMigration(EduHrCase):
         self.assertEqual(self.snapshot(), snap)
         self.assertEqual(second['state_set'], 0)
         self.assertEqual(second['markers_reset'], 0)
+        self.assertEqual(second['legacy_marked'], 0)
         self.assertGreaterEqual(first['state_set'], 1)
 
     def test_existing_transfers_become_unit_type(self):

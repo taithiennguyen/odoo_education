@@ -20,7 +20,7 @@ from .process import in_system_operation, system_operation
 _logger = logging.getLogger(__name__)
 
 STAFF_GROUP = 'edu_hr.group_edu_hr_staff'
-SERVER_FIELDS = ('state', 'staff_role_granted', 'staff_group_granted')
+SERVER_FIELDS = ('state', 'staff_role_granted', 'staff_group_granted', 'legacy_post')
 
 
 class EduHrConcurrentPost(models.Model):
@@ -54,6 +54,12 @@ class EduHrConcurrentPost(models.Model):
         'Kiêm nhiệm đã thêm nhóm Chuyên viên', readonly=True, copy=False,
         help='Có khi chính kiêm nhiệm này đã thêm nhóm Chuyên viên cho tài khoản. Chỉ khi đó mới được gỡ lúc kết thúc.')
 
+    legacy_post = fields.Boolean(
+        'Kiêm nhiệm có từ trước Đợt E', readonly=True, copy=False,
+        help='Migration 2.12.0 đặt cho mọi kiêm nhiệm có sẵn. Kiêm nhiệm cũ không có dấu cấp, không nhận dấu cấp '
+             'chuyển giao và không giữ vai trò chuyên viên "còn sống" cho kiêm nhiệm mới: vai trò do kiêm nhiệm '
+             'mới bật được thu hồi khi chính nó (hoặc kiêm nhiệm mới cuối cùng) kết thúc.')
+
     # ------------------------------------------------------------------
     # Ghi dữ liệu: trường do máy chủ quản lý không nhận từ người dùng
     # ------------------------------------------------------------------
@@ -62,6 +68,12 @@ class EduHrConcurrentPost(models.Model):
         if not in_system_operation(self.env):
             for key in SERVER_FIELDS:
                 vals.pop(key, None)
+        return vals
+
+    @api.model
+    def _edu_new_post_vals(self, vals):
+        """Kiêm nhiệm tạo từ Đợt E trở đi luôn có cờ legacy_post = False (kiêm nhiệm cũ do migration đặt True)."""
+        vals.setdefault('legacy_post', False)
         return vals
 
     def _edu_require_position(self):
@@ -75,7 +87,7 @@ class EduHrConcurrentPost(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        vals_list = [self._edu_user_vals(dict(vals)) for vals in vals_list]
+        vals_list = [self._edu_new_post_vals(self._edu_user_vals(dict(vals))) for vals in vals_list]
         for vals in vals_list:
             self.env['edu.hr.position']._edu_sync_title(vals)
         posts = super().create(vals_list)
@@ -289,8 +301,10 @@ class EduHrConcurrentPost(models.Model):
             if not (role or group_granted):
                 continue
             emp = rec.employee_id.sudo()
+            # Kiêm nhiệm cũ (legacy_post) không giữ vai trò "còn sống" và không nhận dấu cấp chuyển giao.
             others = self.sudo().search([
-                ('employee_id', '=', emp.id), ('id', '!=', rec.id), ('state', '=', 'running')])
+                ('employee_id', '=', emp.id), ('id', '!=', rec.id), ('state', '=', 'running'),
+                ('legacy_post', '!=', True)])
             if others:
                 heir = others.sorted(lambda post: (post.date_from, post.id))[:1]
                 heir._edu_server_write({

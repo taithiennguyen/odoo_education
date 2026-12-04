@@ -216,6 +216,31 @@ class TestConcurrentDotE(EduHrCase):
         self.assertTrue(emp.sudo().is_staff)
 
     @freeze_time(NOW)
+    def test_legacy_running_post_neither_keeps_role_alive_nor_inherits_markers(self):
+        emp = self._employee('CE-LEG2')
+        self.env.flush_all()
+        self.env.cr.execute(
+            "INSERT INTO edu_hr_concurrent_post (employee_id, department_id, date_from, state, legacy_post)"
+            " VALUES (%s, %s, %s, 'running', TRUE) RETURNING id", [emp.id, self.y.id, date(2024, 1, 1)])
+        legacy = self.Post.browse(self.env.cr.fetchone()[0])
+        self.env.invalidate_all()
+        post = self._post(emp, date_to=date(2026, 12, 10))
+        self.assertTrue(post.staff_role_granted)
+        self.assertFalse(post.legacy_post)
+        with freeze_time('2026-12-11 03:00:00'):
+            self.Post._cron_sync_states()
+            self.assertEqual(post.state, 'ended')
+            self.assertFalse(emp.sudo().is_staff)                      # thu hồi đúng phần kiêm nhiệm mới đã cấp
+            self.assertFalse(legacy.staff_role_granted or legacy.staff_group_granted)
+            self.assertEqual(legacy.state, 'running')                   # kiêm nhiệm cũ không bị đụng tới
+
+    def test_user_cannot_set_legacy_flag(self):
+        post = self._post(date_from=date(2030, 1, 1), legacy_post=True)
+        self.assertIs(post.legacy_post, False)
+        post.with_user(self.manager).write({'legacy_post': True})
+        self.assertIs(post.legacy_post, False)
+
+    @freeze_time(NOW)
     def test_does_not_leave_profile_without_any_type(self):
         post = self._post()
         self.emp.sudo().write({'is_lecturer': False})                        # còn mỗi cờ chuyên viên
