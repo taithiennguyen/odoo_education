@@ -9,12 +9,60 @@ const PROFILE_FIELDS = [
     { name: "staff_code", label: "Mã nhân sự", max: 64, required: true },
     { name: "alias_name", label: "Tên gọi khác", max: 120 },
     { name: "civil_servant_no", label: "Số hiệu công chức", max: 120 },
-    { name: "position_title", label: "Chức vụ", max: 200 },
     { name: "work_email", label: "Email công việc", type: "email", max: 254 },
     { name: "work_phone", label: "Điện thoại cơ quan", type: "tel", max: 64 },
     { name: "is_lecturer", label: "Giảng viên", type: "checkbox" },
     { name: "is_staff", label: "Chuyên viên", type: "checkbox" },
 ];
+
+const DATE = "date";
+const TEXT = "text";
+const AREA = "textarea";
+const CHECK = "checkbox";
+// Whitelist trường theo loại quá trình (khớp PROCESS_SPECS ở máy chủ; máy chủ kiểm lại từng lần gọi).
+const NOTE = { name: "note", label: "Ghi chú", type: AREA, max: 4000 };
+const PROCESS_FIELDS = {
+    "edu.hr.personal.history": [
+        { name: "date_from", label: "Từ ngày", type: DATE }, { name: "date_to", label: "Đến ngày", type: DATE },
+        { name: "date_approx", label: "Ngày ước lượng", type: CHECK },
+        { name: "content", label: "Nội dung", type: AREA, max: 4000 }, NOTE,
+    ],
+    "edu.hr.work.history": [
+        { name: "date_from", label: "Từ ngày", type: DATE }, { name: "date_to", label: "Đến ngày", type: DATE },
+        { name: "content", label: "Nội dung công tác", type: AREA, max: 4000 }, NOTE,
+    ],
+    "edu.hr.training": [
+        { name: "date_start", label: "Ngày nhập học", type: DATE }, { name: "date_end", label: "Ngày tốt nghiệp", type: DATE },
+        { name: "date_approx", label: "Ngày ước lượng", type: CHECK },
+        { name: "training_level", label: "Trình độ", type: TEXT, max: 200 }, NOTE,
+    ],
+    "edu.hr.refresher": [
+        { name: "date_from", label: "Từ ngày", type: DATE }, { name: "date_to", label: "Đến ngày", type: DATE },
+        { name: "content", label: "Nội dung", type: TEXT, max: 500 }, { name: "place", label: "Nơi bồi dưỡng", type: TEXT, max: 500 },
+        { name: "certificate", label: "Chứng chỉ", type: TEXT, max: 500 }, NOTE,
+    ],
+    "edu.hr.appointment": [
+        { name: "decision_no", label: "Số quyết định", type: TEXT, max: 120, required: true },
+        { name: "date", label: "Ngày quyết định", type: DATE },
+        { name: "date_from", label: "Từ ngày", type: DATE }, { name: "date_to", label: "Đến ngày", type: DATE },
+        { name: "department_id", label: "Đơn vị", type: "department" },
+        { name: "position_id", label: "Chức vụ", type: "position" },
+        { name: "allowance_coefficient", label: "Hệ số phụ cấp chức vụ", type: "number" },
+        { name: "date_enjoyed", label: "Ngày hưởng", type: DATE }, NOTE,
+    ],
+    "edu.hr.reward": [
+        { name: "decision_no", label: "Số quyết định", type: TEXT, max: 120, required: true },
+        { name: "date", label: "Ngày quyết định", type: DATE },
+        { name: "reward_type", label: "Hình thức", type: TEXT, max: 200 },
+        { name: "reason", label: "Lý do", type: AREA, max: 4000 }, NOTE,
+    ],
+    "edu.hr.discipline": [
+        { name: "decision_no", label: "Số quyết định", type: TEXT, max: 120, required: true },
+        { name: "date", label: "Ngày quyết định", type: DATE },
+        { name: "discipline_type", label: "Hình thức", type: TEXT, max: 200 },
+        { name: "reason", label: "Lý do", type: AREA, max: 4000 }, NOTE,
+    ],
+};
 
 class EduHrScopedProfiles extends Component {
     static template = "edu_hr.ScopedProfiles";
@@ -28,6 +76,8 @@ class EduHrScopedProfiles extends Component {
             search: "", draftSearch: "", offset: 0, hasNext: false, rows: [],
             profile: null, draft: null, creating: false, departmentId: "", busy: false,
             error: "", message: "",
+            options: null, processModel: "", processList: null, processForm: null,
+            statusForm: null,
         });
         onWillStart(() => this.run(async () => {
             this.state.workspaces = await this.call("get_workspace");
@@ -70,6 +120,135 @@ class EduHrScopedProfiles extends Component {
         this.state.creating = false;
         this.state.profile = profile;
         this.state.draft = this.newDraft(profile);
+        this.state.processModel = "";
+        this.state.processList = null;
+        this.state.processForm = null;
+        this.state.statusForm = {
+            date: new Date().toISOString().slice(0, 10), reason: "",
+            target: profile.work_status === "active" ? "on_leave" : "active",
+        };
+    }
+
+    get workspaceId() {
+        return this.state.workspace.id;
+    }
+
+    get processFields() {
+        return PROCESS_FIELDS[this.state.processModel] || [];
+    }
+
+    get statusTargetLabel() {
+        return this.state.statusForm?.target === "on_leave" ? "Chuyển sang Tạm nghỉ" : "Chuyển sang Đang công tác";
+    }
+
+    get canChangeStatus() {
+        const profile = this.state.profile;
+        return Boolean(profile?.capabilities?.set_leave && ["active", "on_leave"].includes(profile.work_status));
+    }
+
+    async saveStatus() {
+        await this.run(async () => {
+            const { profile, statusForm } = this.state;
+            const result = await this.call("set_work_status", [
+                profile.id, statusForm.target, statusForm.date, statusForm.reason, this.workspaceId,
+            ]);
+            this.setProfile(result);
+            this.state.message = "Đã cập nhật trạng thái công tác.";
+        });
+    }
+
+    async openProcess(model) {
+        await this.run(async () => {
+            if (!this.state.options) {
+                this.state.options = await this.call("get_process_options", [this.workspaceId]);
+            }
+            await this.loadProcess(model);
+        });
+    }
+
+    async loadProcess(model) {
+        const result = await this.call("list_processes", [this.state.profile.id, model, this.workspaceId]);
+        this.state.processModel = model;
+        this.state.processList = result;
+        this.state.processForm = null;
+    }
+
+    newProcess() {
+        const draft = {};
+        for (const field of this.processFields) {
+            draft[field.name] = field.type === CHECK ? false : "";
+        }
+        this.state.processForm = { id: null, draft };
+    }
+
+    editProcess(row) {
+        const draft = {};
+        for (const field of this.processFields) {
+            const value = row.values[field.name];
+            draft[field.name] = field.type === CHECK ? Boolean(value) : (value || "");
+        }
+        this.state.processForm = { id: row.id, draft };
+    }
+
+    cancelProcess() {
+        this.state.processForm = null;
+    }
+
+    processValues() {
+        const values = {};
+        for (const field of this.processFields) {
+            let value = this.state.processForm.draft[field.name];
+            if (field.type === "department" || field.type === "position") {
+                value = value === "" ? false : Number(value);
+            } else if (field.type === "number") {
+                value = value === "" ? 0 : Number(value);
+            }
+            values[field.name] = value;
+        }
+        return values;
+    }
+
+    async saveProcess() {
+        await this.run(async () => {
+            const { processModel, processForm, profile } = this.state;
+            const values = this.processValues();
+            if (processForm.id) {
+                await this.call("update_process", [processModel, processForm.id, values, this.workspaceId]);
+            } else {
+                await this.call("create_process", [profile.id, processModel, values, this.workspaceId]);
+            }
+            await this.loadProcess(processModel);
+            this.state.message = "Đã lưu.";
+        });
+    }
+
+    deleteProcess(row) {
+        this.dialog.add(ConfirmationDialog, {
+            title: "Xóa bản ghi",
+            body: "Chỉ xóa được bản ghi do chính bạn nhập. Thao tác được ghi nhật ký.",
+            confirmLabel: "Xóa",
+            cancelLabel: "Hủy",
+            confirm: () => this.run(async () => {
+                await this.call("delete_process", [this.state.processModel, row.id, this.workspaceId]);
+                await this.loadProcess(this.state.processModel);
+                this.state.message = "Đã xóa bản ghi.";
+            }),
+        });
+    }
+
+    rowSummary(row) {
+        const parts = [];
+        for (const field of this.processFields) {
+            if (field.type === CHECK || field.name === "note") {
+                continue;
+            }
+            const display = row.display[field.name];
+            const value = display || row.values[field.name];
+            if (value) {
+                parts.push(`${field.label}: ${value}`);
+            }
+        }
+        return parts.join(" · ");
     }
 
     newDraft(profile = {}) {

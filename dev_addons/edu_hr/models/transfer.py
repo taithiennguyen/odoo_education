@@ -43,6 +43,7 @@ class EduHrTransfer(models.Model):
     job_to = fields.Many2one('hr.job', 'Đến chức danh')
     position_to_id = fields.Many2one('edu.hr.position', 'Chức vụ mới')
     permission_notice = fields.Char('Lưu ý quyền', compute='_compute_permission_notice')
+    scope_warning = fields.Char('Cảnh báo quyền theo phạm vi', compute='_compute_scope_warning')
     effective_date = fields.Date('Ngày hiệu lực', required=True, default=fields.Date.today)
     decision_date = fields.Date('Ngày quyết định')
     note = fields.Text('Ghi chú')
@@ -82,6 +83,33 @@ class EduHrTransfer(models.Model):
             rec.permission_notice = _(
                 'Chức vụ này gợi ý vai trò "%s". Hệ thống KHÔNG tự cấp quyền: nếu cần, hãy cấp ở '
                 'Quyền theo phạm vi.', labels.get(hint, hint)) if hint and hint != 'khac' else False
+
+    @api.depends('employee_id', 'employee_id.user_id', 'department_to')
+    def _compute_scope_warning(self):
+        """Cảnh báo (không chặn, không tự kết thúc quyền): người được điều chuyển đang giữ vai phạm vi tại một
+        đơn vị mà đơn vị đến nằm ngoài. Điều chuyển không động tới quyền; Admin tự xử lý ở Quyền truy cập."""
+        profiles = self.env['edu.hr.scoped.profile']
+        grants_model = self.env['edu.hr.scope.grant'].sudo().with_context({})
+        today = grants_model._scope_today()
+        roles = dict(grants_model._fields['role']._description_selection(self.env))
+        for rec in self:
+            rec.scope_warning = False
+            user = rec.employee_id.sudo().user_id
+            if not user or not rec.department_to:
+                continue
+            grants = grants_model.search([
+                ('user_id', '=', user.id), ('active', '=', True), ('department_id', '!=', False),
+                ('date_from', '<=', today), '|', ('date_to', '=', False), ('date_to', '>=', today)])
+            lines = [
+                _('%(role)s tại %(unit)s', role=roles.get(grant.role, grant.role), unit=grant.department_id.name)
+                for grant in grants
+                if rec.department_to.id not in profiles._unit_ids(grant, grant.company_id.id)]
+            if lines:
+                rec.scope_warning = _(
+                    'CẢNH BÁO QUYỀN: người này đang giữ vai %(roles)s, còn đơn vị đến (%(dest)s) nằm ngoài. '
+                    'Điều chuyển KHÔNG tự kết thúc quyền đó: sau khi điều chuyển họ vẫn giữ quyền cũ. '
+                    'Hãy xem lại ở Quyền truy cập hồ sơ.',
+                    roles='; '.join(lines), dest=rec.department_to.name)
 
     @api.onchange('employee_id')
     def _onchange_employee_id(self):

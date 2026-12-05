@@ -12,7 +12,7 @@ class TestScopeWarnings(ScopeCase):
 
     def link(self, user, unit, **extra):
         return self.env['hr.employee'].create({
-            'name': 'NS ' + user.login, 'staff_code': 'W-' + user.login[-3:].upper(), 'is_lecturer': True,
+            'name': 'NS ' + user.login, 'staff_code': 'W-%d' % user.id, 'is_lecturer': True,
             'department_id': unit.id, 'user_id': user.id, 'work_email': user.login, **extra})
 
     # ---------------------------------------------------------------- Quyền truy cập: tài khoản (K1)

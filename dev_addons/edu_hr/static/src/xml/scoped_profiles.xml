@@ -69,6 +69,97 @@
                             <button type="submit" class="btn btn-primary" t-att-disabled="state.busy">Lưu hồ sơ</button>
                         </div>
                     </form>
+                    <div t-if="state.profile" class="border-top pt-3 mt-3">
+                        <h3 class="h6 mb-2">Trạng thái công tác</h3>
+                        <p class="mb-2">Hiện tại: <strong t-esc="state.profile.work_status_label || '—'"/></p>
+                        <form t-if="canChangeStatus" class="row g-2 align-items-end" t-on-submit.prevent="saveStatus">
+                            <div class="col-12 col-md-3">
+                                <label class="form-label" for="edu_hr_status_date">Ngày hiệu lực</label>
+                                <input id="edu_hr_status_date" type="date" class="form-control" required="required"
+                                       t-model="state.statusForm.date" t-att-disabled="state.busy"/>
+                            </div>
+                            <div class="col-12 col-md-5">
+                                <label class="form-label" for="edu_hr_status_reason">Lý do</label>
+                                <input id="edu_hr_status_reason" class="form-control" maxlength="500" required="required"
+                                       t-model="state.statusForm.reason" t-att-disabled="state.busy"/>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button type="submit" class="btn btn-outline-primary" t-att-disabled="state.busy"
+                                        t-esc="statusTargetLabel"/>
+                            </div>
+                        </form>
+                        <p t-else="" class="text-muted mb-0">Bạn không có quyền đổi trạng thái công tác của hồ sơ này.</p>
+                    </div>
+                    <div t-if="state.profile and state.profile.capabilities.processes.length" class="border-top pt-3 mt-3">
+                        <h3 class="h6 mb-2">Quá trình</h3>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button t-foreach="state.profile.capabilities.processes" t-as="item" t-key="item.model"
+                                    type="button" t-att-disabled="state.busy"
+                                    t-att-class="'btn ' + (state.processModel === item.model ? 'btn-primary' : 'btn-outline-primary')"
+                                    t-on-click="() => this.openProcess(item.model)" t-esc="item.label"/>
+                        </div>
+                        <section t-if="state.processList">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong t-esc="state.processList.label"/>
+                                <button t-if="state.processList.can_create and !state.processForm" type="button"
+                                        class="btn btn-sm btn-primary" t-att-disabled="state.busy"
+                                        t-on-click="newProcess">Thêm bản ghi</button>
+                            </div>
+                            <p t-if="!state.processList.rows.length" class="text-muted">Chưa có bản ghi.</p>
+                            <ul class="list-group mb-3">
+                                <li t-foreach="state.processList.rows" t-as="row" t-key="row.id"
+                                    class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                                    <span class="text-break" t-esc="rowSummary(row)"/>
+                                    <span class="d-flex gap-1 flex-shrink-0">
+                                        <button t-if="row.can_edit" type="button" class="btn btn-sm btn-outline-secondary"
+                                                t-att-disabled="state.busy" t-on-click="() => this.editProcess(row)">Sửa</button>
+                                        <button t-if="row.can_delete" type="button" class="btn btn-sm btn-outline-danger"
+                                                t-att-disabled="state.busy" t-on-click="() => this.deleteProcess(row)">Xóa</button>
+                                    </span>
+                                </li>
+                            </ul>
+                            <form t-if="state.processForm" class="row g-3" t-on-submit.prevent="saveProcess">
+                                <div t-foreach="processFields" t-as="field" t-key="field.name"
+                                     t-att-class="field.type === 'textarea' ? 'col-12' : 'col-12 col-md-6'">
+                                    <div t-if="field.type === 'checkbox'" class="form-check">
+                                        <input type="checkbox" class="form-check-input" t-att-id="'edu_hr_proc_' + field.name"
+                                               t-model="state.processForm.draft[field.name]" t-att-disabled="state.busy"/>
+                                        <label class="form-check-label" t-att-for="'edu_hr_proc_' + field.name" t-esc="field.label"/>
+                                    </div>
+                                    <t t-else="">
+                                        <label class="form-label" t-att-for="'edu_hr_proc_' + field.name" t-esc="field.label"/>
+                                        <textarea t-if="field.type === 'textarea'" rows="3" class="form-control"
+                                                  t-att-id="'edu_hr_proc_' + field.name" t-att-maxlength="field.max"
+                                                  t-model="state.processForm.draft[field.name]" t-att-disabled="state.busy"/>
+                                        <select t-elif="field.type === 'department'" class="form-select"
+                                                t-att-id="'edu_hr_proc_' + field.name"
+                                                t-model="state.processForm.draft[field.name]" t-att-disabled="state.busy">
+                                            <option value="">—</option>
+                                            <option t-foreach="state.options.departments" t-as="unit" t-key="unit.id"
+                                                    t-att-value="unit.id" t-esc="unit.name"/>
+                                        </select>
+                                        <select t-elif="field.type === 'position'" class="form-select"
+                                                t-att-id="'edu_hr_proc_' + field.name"
+                                                t-model="state.processForm.draft[field.name]" t-att-disabled="state.busy">
+                                            <option value="">—</option>
+                                            <option t-foreach="state.options.positions" t-as="position" t-key="position.id"
+                                                    t-att-value="position.id" t-esc="position.name"/>
+                                        </select>
+                                        <input t-else="" class="form-control" t-att-id="'edu_hr_proc_' + field.name"
+                                               t-att-type="field.type === 'number' ? 'number' : (field.type === 'date' ? 'date' : 'text')"
+                                               t-att-step="field.type === 'number' ? '0.01' : undefined"
+                                               t-att-maxlength="field.max" t-att-required="field.required"
+                                               t-model="state.processForm.draft[field.name]" t-att-disabled="state.busy"/>
+                                    </t>
+                                </div>
+                                <div class="col-12 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary" t-att-disabled="state.busy">Lưu</button>
+                                    <button type="button" class="btn btn-secondary" t-att-disabled="state.busy"
+                                            t-on-click="cancelProcess">Hủy</button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
                     <div t-if="state.profile and state.profile.removal_targets.length" class="border-top pt-3 mt-3">
                         <h3 class="h6 mb-2">Lưu trữ và kết thúc phân công</h3>
                         <div class="d-flex flex-wrap gap-2">

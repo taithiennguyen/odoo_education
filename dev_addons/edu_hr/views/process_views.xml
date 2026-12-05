@@ -173,6 +173,7 @@
                 <field name="decision_no"/>
                 <field name="effective_date"/>
                 <field name="state"/>
+                <field name="scope_warning" string="⚠ Quyền" class="text-danger fw-bold"/>
                 <field name="apply_error" column_invisible="1"/>
             </list>
         </field>
@@ -195,6 +196,9 @@
                            statusbar_visible="draft,confirmed,applied"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-danger fw-bold" role="alert" invisible="not scope_warning">
+                        ⚠ <field name="scope_warning" nolabel="1" class="oe_inline"/>
+                    </div>
                     <div class="alert alert-danger" role="alert" invisible="not apply_error">
                         Lần áp dụng gần nhất bị lỗi (hệ thống sẽ thử lại): <field name="apply_error" nolabel="1" class="oe_inline"/>
                     </div>

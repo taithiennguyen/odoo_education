@@ -11,7 +11,11 @@
                 <field name="department_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
-                <field name="effective_state" widget="badge"/>
+                <field name="effective_state" widget="badge"
+                       decoration-warning="effective_state == 'suspended'"
+                       decoration-success="effective_state == 'effective'"/>
+                <field name="account_warning" string="⚠ Tài khoản" class="text-danger fw-bold"/>
+                <field name="unit_warning" string="⚠ Đơn vị" class="text-danger fw-bold"/>
             </list>
         </field>
     </record>
@@ -21,6 +25,12 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <div class="alert alert-danger fw-bold" role="alert" invisible="not account_warning">
+                        ⚠ <field name="account_warning" nolabel="1" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-warning fw-bold" role="alert" invisible="not unit_warning">
+                        ⚠ <field name="unit_warning" nolabel="1" class="oe_inline"/>
+                    </div>
                     <group>
                         <group>
                             <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}"/>

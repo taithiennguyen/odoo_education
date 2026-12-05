@@ -412,3 +412,16 @@ class TestScopeMatrix(ScopeCase):
         self.deny(profiles.create_process, self.emp_a.id, 'edu.hr.reward', None, exc=(AccessError, ValidationError))
         self.deny(profiles.create_process, self.emp_a.id, 'edu.hr.reward', [], exc=(AccessError, ValidationError))
         self.deny(profiles.list_processes, self.emp_a.id, 'edu.hr.reward', 'abc', exc=(AccessError, ValidationError))
+
+    # ---------------------------------------------------------------- Danh sách lựa chọn cho form quá trình
+    def test_process_options_follow_the_scope(self):
+        position = self.env['edu.hr.position'].create({'name': 'Chức vụ chọn F'})
+        options = self.profiles(self.head_a).get_process_options()
+        self.assertEqual({item['id'] for item in options['departments']},
+                         {self.faculty_a.id, self.subject_a.id, self.subject_a2.id})
+        self.assertIn(position.id, {item['id'] for item in options['positions']})
+        self.assertEqual(set(options['departments'][0]), {'id', 'name'})
+        rector_ids = {item['id'] for item in self.profiles(self.rector).get_process_options()['departments']}
+        self.assertTrue({self.faculty_a.id, self.faculty_b.id, self.center.id} <= rector_ids)
+        self.deny(self.profiles(self.plain).get_process_options)
+        self.deny(self.profiles(self.head_a).get_process_options, self.grant_head_b.id)

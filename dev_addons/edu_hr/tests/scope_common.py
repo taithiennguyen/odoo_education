@@ -74,10 +74,13 @@ class ScopeCase(EduHrCase):
         return self.env['edu.hr.scoped.profile'].with_user(user)
 
     def deny(self, func, *args, exc=AccessError, **kwargs):
-        """Lời gọi phải bị từ chối bằng `exc`; savepoint để lỗi không làm hỏng giao dịch test."""
-        with self.assertRaises(exc):
+        """Lời gọi phải bị từ chối bằng `exc` (một lớp lỗi hoặc tuple); savepoint để lỗi không hỏng giao dịch."""
+        try:
             with self.env.cr.savepoint():
                 func(*args, **kwargs)
+        except exc:
+            return
+        self.fail('Lời gọi lẽ ra phải bị từ chối bằng %s.' % (exc,))
 
     def values(self, model, **extra):
         return {**MIN_VALUES[model], **extra}
