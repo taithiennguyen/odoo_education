@@ -4,10 +4,10 @@ from freezegun import freeze_time
 
 from odoo.tests import tagged
 
-from .common import EduHrCase
+from .common import EduHrCase, sd, st
 
-NOW = '2026-12-10 03:00:00'        # 10:00 ngày 10/12/2026 giờ Bangkok
-D10 = date(2026, 12, 10)
+NOW = st('2026-12-10 03:00:00')        # 10:00 ngày 10/12/2026 giờ Bangkok
+D10 = sd(2026, 12, 10)
 BLOCK = 'Nghiệp vụ chuyên viên'
 
 
@@ -37,7 +37,7 @@ class TestPersonalConcurrentBlock(EduHrCase):
         cls.Post = env['edu.hr.concurrent.post']
 
     def _post(self, dept, emp=None, **extra):
-        vals = {'employee_id': (emp or self.emp).id, 'department_id': dept.id, 'date_from': date(2026, 12, 1),
+        vals = {'employee_id': (emp or self.emp).id, 'department_id': dept.id, 'date_from': sd(2026, 12, 1),
                 'position_id': self.pos_x.id, 'decision_no': 'QĐ-PC-1'}
         vals.update(extra)
         return self.Post.with_user(self.manager).create(vals)
@@ -99,8 +99,8 @@ class TestPersonalConcurrentBlock(EduHrCase):
 
     @freeze_time(NOW)
     def test_pending_and_ended_posts_are_not_shown(self):
-        self._post(self.x, date_from=date(2026, 12, 20))                # chờ hiệu lực
-        self._post(self.y, date_from=date(2026, 1, 1), date_to=date(2026, 11, 30), decision_no='QĐ-PC-2')  # đã kết thúc
+        self._post(self.x, date_from=sd(2026, 12, 20))                # chờ hiệu lực
+        self._post(self.y, date_from=sd(2026, 1, 1), date_to=sd(2026, 11, 30), decision_no='QĐ-PC-2')  # đã kết thúc
         block = self._as_dict(self._groups()[BLOCK])
         self.assertEqual(block['Đơn vị công tác'], 'ĐV chính TCN')     # không có kiêm nhiệm hiệu lực -> như cũ
         self.assertEqual(len(block), 3)
@@ -108,7 +108,7 @@ class TestPersonalConcurrentBlock(EduHrCase):
     @freeze_time(NOW)
     def test_running_post_shown_alongside_pending_one_only_running(self):
         self._post(self.x, job_id=self.job_x.id)
-        self._post(self.y, date_from=date(2026, 12, 25), decision_no='QĐ-PC-2')
+        self._post(self.y, date_from=sd(2026, 12, 25), decision_no='QĐ-PC-2')
         rows = self._groups()[BLOCK]
         text = ' '.join(row['value'] for row in rows)
         self.assertIn('ĐV kiêm nhiệm X', text)
@@ -117,9 +117,9 @@ class TestPersonalConcurrentBlock(EduHrCase):
 
     def test_display_follows_dates_not_stale_stored_state(self):
         with freeze_time(NOW):
-            post = self._post(self.x, date_to=date(2026, 12, 12))
+            post = self._post(self.x, date_to=sd(2026, 12, 12))
             self.assertEqual(post.state, 'running')
-        with freeze_time('2026-12-14 03:00:00'):                         # cron chưa kịp đồng bộ trạng thái
+        with freeze_time(st('2026-12-14 03:00:00')):                         # cron chưa kịp đồng bộ trạng thái
             self.assertEqual(post.state, 'running')
             block = self._as_dict(self._groups()[BLOCK])
             self.assertEqual(block['Đơn vị công tác'], 'ĐV chính TCN')

@@ -8,10 +8,10 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from .common import EduHrCase, system_operation
+from .common import EduHrCase, system_operation, sd, st
 
-NOW = '2026-12-10 03:00:00'        # 10:00 ngày 10/12/2026 giờ Bangkok
-D10 = date(2026, 12, 10)
+NOW = st('2026-12-10 03:00:00')        # 10:00 ngày 10/12/2026 giờ Bangkok
+D10 = sd(2026, 12, 10)
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -57,7 +57,7 @@ class TestTransferDotE(EduHrCase):
         rec = self.Transfer.with_user(self.manager).create(self._vals(department_to=self.dept_b.id))
         self.assertEqual(rec.transfer_type, 'unit')
         with self.assertRaises(ValidationError):
-            self.Transfer.with_user(self.manager).create(self._vals(effective_date=date(2026, 12, 11)))
+            self.Transfer.with_user(self.manager).create(self._vals(effective_date=sd(2026, 12, 11)))
 
     def test_position_type_requires_new_position(self):
         with self.assertRaises(ValidationError):
@@ -73,7 +73,7 @@ class TestTransferDotE(EduHrCase):
     def test_position_promotion_in_same_unit_records_appointment_and_position_only(self):
         versions = len(self.emp.sudo().version_ids)
         rec = self._transfer(transfer_type='position', position_to_id=self.pos_head.id,
-                             decision_date=date(2026, 12, 9))
+                             decision_date=sd(2026, 12, 9))
         self.assertEqual(self.Transfer._cron_apply_due_transfers(), 1)
         self.assertEqual(rec.state, 'applied')
         self.assertFalse(rec.version_id)                                   # đơn vị không đổi: không mở version mới
@@ -84,7 +84,7 @@ class TestTransferDotE(EduHrCase):
         self.assertEqual(rec.appointment_id, appointment)
         self.assertEqual((appointment.department_id, appointment.position_id, appointment.date_from,
                           appointment.decision_no, appointment.date),
-                         (self.dept_a, self.pos_head, D10, 'QĐ-E1', date(2026, 12, 9)))
+                         (self.dept_a, self.pos_head, D10, 'QĐ-E1', sd(2026, 12, 9)))
         self.assertEqual(rec.position_from_id, self.pos_deputy)
 
     @freeze_time(NOW)
@@ -116,7 +116,7 @@ class TestTransferDotE(EduHrCase):
             'date_from': date(2025, 1, 1), 'decision_no': 'QĐ-0'})
         rec = self._transfer(transfer_type='position', position_to_id=self.pos_head.id)
         self.Transfer._cron_apply_due_transfers()
-        self.assertEqual(old.date_to, date(2026, 12, 9))                  # hiệu lực − 1 ngày
+        self.assertEqual(old.date_to, sd(2026, 12, 9))                  # hiệu lực − 1 ngày
         self.assertEqual(rec.closed_appointment_id, old)
         self.assertFalse(rec.apply_warning)
 
@@ -144,7 +144,7 @@ class TestTransferDotE(EduHrCase):
                                effective_date=D10, decision_no='QĐ-NEW')
         self.Transfer._cron_apply_due_transfers()
         older = self._transfer(transfer_type='position', position_to_id=self.pos_plain.id,
-                               effective_date=date(2026, 12, 1), decision_no='QĐ-OLD')
+                               effective_date=sd(2026, 12, 1), decision_no='QĐ-OLD')
         self.Transfer._cron_apply_due_transfers()
         self.assertEqual((newer.state, older.state), ('applied', 'applied'))
         self.assertEqual(self.emp.sudo().position_id, self.pos_head)
@@ -158,7 +158,7 @@ class TestTransferDotE(EduHrCase):
         rec.with_user(self.manager).action_confirm()
         self.assertEqual(grants.search_count([]), before)
         plain = self.Transfer.with_user(self.manager).create(self._vals(
-            effective_date=date(2026, 12, 20), transfer_type='position', position_to_id=self.pos_plain.id))
+            effective_date=sd(2026, 12, 20), transfer_type='position', position_to_id=self.pos_plain.id))
         self.assertFalse(plain.permission_notice)
 
     # ---------------- 5 trạng thái ----------------
@@ -180,10 +180,10 @@ class TestTransferDotE(EduHrCase):
         ctx = action['context']
         adjust = self.Transfer.with_user(self.manager).create(self._vals(
             department_to=ctx['default_department_to'], reverts_id=ctx['default_reverts_id'],
-            effective_date=date(2026, 12, 11), decision_no='QĐ-E2'))
+            effective_date=sd(2026, 12, 11), decision_no='QĐ-E2'))
         adjust.with_user(self.manager).action_confirm()
         self.assertEqual(original.state, 'applied')                      # chưa tới hạn: chưa thay thế
-        with freeze_time('2026-12-11 03:00:00'):
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Transfer._cron_apply_due_transfers()
             self.assertEqual(adjust.state, 'applied')
             self.assertEqual(original.state, 'superseded')
@@ -238,8 +238,8 @@ class TestTransferDotE(EduHrCase):
 
     @freeze_time(NOW)
     def test_system_supersede_is_not_blocked_by_missing_number_on_row_one_like(self):
-        legacy = self._legacy_transfer(state='applied', effective_date=date(2026, 12, 1))
-        self.emp.sudo().create_version({'date_version': date(2026, 12, 9), 'department_id': self.dept_b.id})
+        legacy = self._legacy_transfer(state='applied', effective_date=sd(2026, 12, 1))
+        self.emp.sudo().create_version({'date_version': sd(2026, 12, 9), 'department_id': self.dept_b.id})
         adjust = self.Transfer.with_user(self.manager).create(self._vals(
             department_to=self.dept_a.id, reverts_id=legacy.id, effective_date=D10, decision_no='QĐ-ĐC'))
         adjust.with_user(self.manager).action_confirm()
@@ -257,7 +257,7 @@ class TestTransferDotE(EduHrCase):
         self.assertFalse(old.decision_no)
         self._transfer(transfer_type='position', position_to_id=self.pos_head.id)
         self.Transfer._cron_apply_due_transfers()
-        self.assertEqual(old.date_to, date(2026, 12, 9))
+        self.assertEqual(old.date_to, sd(2026, 12, 9))
         self.assertFalse(old.decision_no)
 
     def test_client_context_cannot_bypass_decision_number(self):
@@ -290,11 +290,11 @@ class TestTransferDotE(EduHrCase):
 
     # ---------------- ngày hiệu lực theo Bangkok, cron 5 phút ----------------
     def test_transfer_effective_on_bangkok_day_applies_at_bangkok_midnight(self):
-        rec = self._transfer(department_to=self.dept_b.id, effective_date=date(2026, 12, 2))
-        with freeze_time('2026-12-01 16:59:59'):                         # 23:59:59 ngày 1 giờ Bangkok
+        rec = self._transfer(department_to=self.dept_b.id, effective_date=sd(2026, 12, 2))
+        with freeze_time(st('2026-12-01 16:59:59')):                         # 23:59:59 ngày 1 giờ Bangkok
             self.assertEqual(self.Transfer._cron_apply_due_transfers(), 0)
             self.assertEqual(rec.state, 'confirmed')
-        with freeze_time('2026-12-01 17:00:00'):                         # 00:00 ngày 2 giờ Bangkok
+        with freeze_time(st('2026-12-01 17:00:00')):                         # 00:00 ngày 2 giờ Bangkok
             self.assertEqual(self.Transfer._cron_apply_due_transfers(), 1)
             self.assertEqual(rec.state, 'applied')
 

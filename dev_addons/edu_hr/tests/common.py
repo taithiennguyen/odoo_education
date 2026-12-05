@@ -1,11 +1,39 @@
 import base64
 import io
+from datetime import date, datetime, timedelta
 
 import openpyxl
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase
 from odoo.tools import file_open
+
+
+# ---------------------------------------------------------------------------------------------------
+# Ngày của kịch bản test (đóng băng bằng freezegun) được DỊCH theo ngày chạy thật, để kết quả không phụ thuộc
+# việc ngày thật có trùng/đi qua ngày trong kịch bản hay không. Dữ liệu dựng ở setUpClass mang ngày thật
+# (hôm nay); kịch bản cứng ngày 12/2026 từng hỏng đúng ngày 05/12/2026 vì trùng ngày thật (lỗi `create_version`
+# trả version cùng ngày). Mốc 05/12/2026 là ngày bộ test được viết/đã xanh: ngày kịch bản = ngày viết + (hôm nay − mốc),
+# nên quan hệ tương đối giữa các ngày (hôm nay + 5 = "ngày 10/12") luôn giữ nguyên.
+# ---------------------------------------------------------------------------------------------------
+SCENARIO_ANCHOR = date(2026, 12, 5)
+SCENARIO_SHIFT = timedelta(days=(fields.Date.today() - SCENARIO_ANCHOR).days)
+
+
+def sd(year, month, day):
+    """Ngày kịch bản (dịch theo ngày chạy thật)."""
+    return date(year, month, day) + SCENARIO_SHIFT
+
+
+def sdt(year, month, day, *time):
+    """Ngày giờ kịch bản."""
+    return datetime(year, month, day, *time) + SCENARIO_SHIFT
+
+
+def st(text):
+    """Chuỗi 'YYYY-MM-DD HH:MM:SS' kịch bản (dùng cho freeze_time)."""
+    return (datetime.strptime(text, '%Y-%m-%d %H:%M:%S') + SCENARIO_SHIFT).strftime('%Y-%m-%d %H:%M:%S')
 
 STAFF_HEADERS = [
     'Mã nhân sự', 'Họ và tên', 'Email', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Giảng viên', 'Chuyên viên',

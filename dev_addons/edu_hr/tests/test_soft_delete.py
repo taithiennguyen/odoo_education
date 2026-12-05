@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from .common import EduHrCase
+from .common import EduHrCase, sd, st
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -46,9 +46,9 @@ class TestSoftDelete(EduHrCase):
         self.assertEqual(lock.user_id, self.admin)
 
     def test_departure_is_not_a_soft_delete(self):
-        with freeze_time('2026-12-01 09:00:00'):
+        with freeze_time(st('2026-12-01 09:00:00')):
             self.employee.with_user(self.admin).write({
-                'work_status': 'resigned', 'work_status_date': date(2026, 12, 1),
+                'work_status': 'resigned', 'work_status_date': sd(2026, 12, 1),
                 'work_status_reason': 'Kết thúc công tác',
             })
         self.assertFalse(self.employee.active)
@@ -88,9 +88,9 @@ class TestSoftDelete(EduHrCase):
         self.assertFalse(self.employee.deleted_at)
 
     def test_cannot_delete_already_departed_or_archived_profile(self):
-        with freeze_time('2026-12-01 09:00:00'):
+        with freeze_time(st('2026-12-01 09:00:00')):
             self.employee.with_user(self.admin).write({
-                'work_status': 'retired', 'work_status_date': date(2026, 12, 1),
+                'work_status': 'retired', 'work_status_date': sd(2026, 12, 1),
                 'work_status_reason': 'Đủ tuổi',
             })
         with self.assertRaises(UserError):
@@ -136,9 +136,9 @@ class TestSoftDelete(EduHrCase):
     def test_restore_requires_a_soft_deleted_profile(self):
         with self.assertRaises(UserError):
             self.employee.with_user(self.admin).action_restore()
-        with freeze_time('2026-12-01 09:00:00'):
+        with freeze_time(st('2026-12-01 09:00:00')):
             self.employee.with_user(self.admin).write({
-                'work_status': 'resigned', 'work_status_date': date(2026, 12, 1),
+                'work_status': 'resigned', 'work_status_date': sd(2026, 12, 1),
                 'work_status_reason': 'Kết thúc công tác',
             })
         with self.assertRaises(UserError):

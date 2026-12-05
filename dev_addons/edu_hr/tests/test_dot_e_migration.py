@@ -6,7 +6,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 from odoo.tools import file_path
 
-from .common import EduHrCase
+from .common import EduHrCase, sd, st
 
 OLD_CONSTRAINT = 'edu_hr_transfer_transfer_unique_effective'
 
@@ -87,13 +87,13 @@ class TestDotEMigration(EduHrCase):
         self.env.invalidate_all()
         return result
 
-    @freeze_time('2026-12-10 03:00:00')
+    @freeze_time(st('2026-12-10 03:00:00'))
     def test_state_is_derived_from_dates_without_side_effects(self):
         past = self._legacy_post(self.lect, self.x, date(2024, 1, 1), date(2024, 12, 31))
         scope = self._legacy_post(self.lect, self.main.copy({'name': 'ĐV khác', 'unit_code': 'ME_Y'}),
-                                  date(2026, 1, 1), date(2026, 12, 10), scope=True)
+                                  sd(2026, 1, 1), sd(2026, 12, 10), scope=True)
         future = self._legacy_post(self.lect, self.main.copy({'name': 'ĐV khác 2', 'unit_code': 'ME_Z'}),
-                                   date(2027, 1, 1))
+                                   sd(2027, 1, 1))
         running = self._legacy_post(self.staff_only, self.x, date(2025, 1, 1))
         before = self.snapshot()
         result = self.run_migration()
@@ -108,14 +108,14 @@ class TestDotEMigration(EduHrCase):
             self.assertIs(post.staff_role_granted, False)                  # kiêm nhiệm cũ không bao giờ tự thu hồi
             self.assertIs(post.staff_group_granted, False)
 
-    @freeze_time('2026-12-10 03:00:00')
+    @freeze_time(st('2026-12-10 03:00:00'))
     def test_bad_data_is_preserved_and_reported_not_fixed(self):
         # chuyên viên thuần có kiêm nhiệm; kiêm nhiệm trùng đơn vị chính; điều chuyển trùng ngày; thiếu số QĐ
         self.env.cr.execute('DROP INDEX IF EXISTS edu_hr_transfer_transfer_unique_active_date')   # dữ liệu xấu cũ
         p1 = self._legacy_post(self.staff_only, self.x, date(2025, 1, 1))
         p2 = self._legacy_post(self.lect, self.main, date(2025, 1, 1))
-        t1 = self._legacy_transfer(self.lect, self.x, date(2026, 11, 30))
-        t2 = self._legacy_transfer(self.lect, self.main, date(2026, 11, 30), state='confirmed')
+        t1 = self._legacy_transfer(self.lect, self.x, sd(2026, 11, 30))
+        t2 = self._legacy_transfer(self.lect, self.main, sd(2026, 11, 30), state='confirmed')
         before = self.snapshot()
         result = self.run_migration()
         self.assertEqual(self.snapshot(), before)
@@ -128,7 +128,7 @@ class TestDotEMigration(EduHrCase):
 
     def test_idempotent(self):
         self._legacy_post(self.lect, self.x, date(2025, 1, 1))
-        self._legacy_transfer(self.lect, self.x, date(2026, 11, 30))
+        self._legacy_transfer(self.lect, self.x, sd(2026, 11, 30))
         first = self.run_migration()
         snap = self.snapshot()
         second = self.run_migration()
@@ -139,7 +139,7 @@ class TestDotEMigration(EduHrCase):
         self.assertGreaterEqual(first['state_set'], 1)
 
     def test_existing_transfers_become_unit_type(self):
-        legacy = self._legacy_transfer(self.lect, self.x, date(2026, 11, 30))
+        legacy = self._legacy_transfer(self.lect, self.x, sd(2026, 11, 30))
         self.env.cr.execute('UPDATE edu_hr_transfer SET transfer_type = NULL WHERE id = %s', [legacy.id]) \
             if self._column_nullable('edu_hr_transfer', 'transfer_type') else None
         self.run_migration()
@@ -159,7 +159,7 @@ class TestDotEMigration(EduHrCase):
                    % OLD_CONSTRAINT)
         cr.execute("SELECT count(*) FROM pg_constraint WHERE conname = %s", [OLD_CONSTRAINT])
         self.assertEqual(cr.fetchone()[0], 1)
-        legacy = self._legacy_transfer(self.lect, self.x, date(2026, 11, 30), decision_no=None)
+        legacy = self._legacy_transfer(self.lect, self.x, sd(2026, 11, 30), decision_no=None)
         before = self.snapshot()
         migration_module('pre').migrate(cr, '19.0.2.11.0')
         migration_module('pre').migrate(cr, '19.0.2.11.0')                 # chạy lặp không lỗi

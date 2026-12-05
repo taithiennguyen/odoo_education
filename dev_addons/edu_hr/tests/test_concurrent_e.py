@@ -7,10 +7,10 @@ from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from .common import EduHrCase, system_operation
+from .common import EduHrCase, system_operation, sd, st
 
-NOW = '2026-12-10 03:00:00'        # 10:00 ngày 10/12/2026 giờ Bangkok
-D10 = date(2026, 12, 10)
+NOW = st('2026-12-10 03:00:00')        # 10:00 ngày 10/12/2026 giờ Bangkok
+D10 = sd(2026, 12, 10)
 STAFF = 'edu_hr.group_edu_hr_staff'
 
 
@@ -62,25 +62,25 @@ class TestConcurrentDotE(EduHrCase):
     def test_state_is_stored_and_follows_dates(self):
         self.assertTrue(self.Post._fields['state'].store)
         self.assertEqual([s for s, _l in self.Post._fields['state'].selection], ['pending', 'running', 'ended'])
-        pending = self._post(date_from=date(2026, 12, 11))
+        pending = self._post(date_from=sd(2026, 12, 11))
         running = self._post(dept=self.y)
         ended = self._post(dept=self.main.copy({'name': 'ĐV khác', 'unit_code': 'CE_Z'}),
-                           date_from=date(2026, 1, 1), date_to=date(2026, 12, 9))
+                           date_from=sd(2026, 1, 1), date_to=sd(2026, 12, 9))
         self.assertEqual((pending.state, running.state, ended.state), ('pending', 'running', 'ended'))
 
     def test_cron_moves_pending_to_running_and_running_to_ended_by_bangkok_date(self):
-        with freeze_time('2026-12-10 03:00:00'):
-            post = self._post(date_from=date(2026, 12, 11), date_to=date(2026, 12, 12))
+        with freeze_time(st('2026-12-10 03:00:00')):
+            post = self._post(date_from=sd(2026, 12, 11), date_to=sd(2026, 12, 12))
             self.assertEqual(post.state, 'pending')
             self.assertEqual(self.Post._cron_sync_states(), 0)
-        with freeze_time('2026-12-10 17:00:00'):                         # 00:00 ngày 11 giờ Bangkok
+        with freeze_time(st('2026-12-10 17:00:00')):                         # 00:00 ngày 11 giờ Bangkok
             self.assertEqual(self.Post._cron_sync_states(), 1)
             self.assertEqual(post.state, 'running')
             self.assertEqual(self.Post._cron_sync_states(), 0)           # chạy lặp không đổi
-        with freeze_time('2026-12-12 16:59:59'):
+        with freeze_time(st('2026-12-12 16:59:59')):
             self.assertEqual(self.Post._cron_sync_states(), 0)
             self.assertEqual(post.state, 'running')                       # ngày kết thúc còn hiệu lực
-        with freeze_time('2026-12-12 17:00:00'):
+        with freeze_time(st('2026-12-12 17:00:00')):
             self.assertEqual(self.Post._cron_sync_states(), 1)
             self.assertEqual(post.state, 'ended')
 
@@ -102,11 +102,11 @@ class TestConcurrentDotE(EduHrCase):
 
     @freeze_time(NOW)
     def test_pending_post_changes_nothing_until_start(self):
-        post = self._post(date_from=date(2026, 12, 11))
+        post = self._post(date_from=sd(2026, 12, 11))
         self.assertFalse(self.emp.sudo().is_staff)
         self.assertFalse(post.staff_role_granted or post.staff_group_granted)
         self.assertFalse(self.acct.sudo().has_group(STAFF))
-        with freeze_time('2026-12-10 17:00:00'):
+        with freeze_time(st('2026-12-10 17:00:00')):
             self.Post._cron_sync_states()
             self.assertTrue(self.emp.sudo().is_staff)
             self.assertTrue(self.acct.sudo().has_group(STAFF))
@@ -128,7 +128,7 @@ class TestConcurrentDotE(EduHrCase):
         self.assertFalse(post.staff_role_granted or post.staff_group_granted)
         self.assertFalse(self._audit(emp))
         post.action_close()
-        with freeze_time('2026-12-11 03:00:00'):
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual(post.state, 'ended')
             self.assertTrue(emp.sudo().is_staff)
@@ -142,7 +142,7 @@ class TestConcurrentDotE(EduHrCase):
         self.assertTrue(post.staff_role_granted)
         self.assertFalse(post.staff_group_granted)
         post.action_close()
-        with freeze_time('2026-12-11 03:00:00'):
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Post._cron_sync_states()
             self.assertFalse(emp.sudo().is_staff)
             self.assertTrue(acct.sudo().has_group(STAFF))                  # nhóm có sẵn không bị thu hồi
@@ -151,8 +151,8 @@ class TestConcurrentDotE(EduHrCase):
     @freeze_time(NOW)
     def test_end_revokes_only_what_the_post_granted(self):
         requires_google = self.acct.sudo()._edu_hr_requires_google()
-        post = self._post(date_to=date(2026, 12, 12))
-        with freeze_time('2026-12-12 17:00:00'):                           # sang ngày 13 giờ Bangkok
+        post = self._post(date_to=sd(2026, 12, 12))
+        with freeze_time(st('2026-12-12 17:00:00')):                           # sang ngày 13 giờ Bangkok
             self.Post._cron_sync_states()
             self.assertEqual(post.state, 'ended')
             self.assertFalse(self.emp.sudo().is_staff)
@@ -168,11 +168,11 @@ class TestConcurrentDotE(EduHrCase):
 
     @freeze_time(NOW)
     def test_overlapping_posts_revoke_only_when_last_one_ends(self):
-        first = self._post(dept=self.x, date_to=date(2026, 12, 11))
+        first = self._post(dept=self.x, date_to=sd(2026, 12, 11))
         second = self._post(dept=self.y)
         self.assertTrue(first.staff_role_granted)
         self.assertFalse(second.staff_role_granted)                         # đã là chuyên viên nhờ first
-        with freeze_time('2026-12-12 03:00:00'):
+        with freeze_time(st('2026-12-12 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual((first.state, second.state), ('ended', 'running'))
             self.assertTrue(self.emp.sudo().is_staff)                        # còn kiêm nhiệm khác đang chạy
@@ -180,7 +180,7 @@ class TestConcurrentDotE(EduHrCase):
             self.assertTrue(second.staff_role_granted and second.staff_group_granted)   # dấu cấp chuyển sang
             second.action_close()
             self.Post._cron_sync_states()
-        with freeze_time('2026-12-13 03:00:00'):
+        with freeze_time(st('2026-12-13 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual(second.state, 'ended')
             self.assertFalse(self.emp.sudo().is_staff)
@@ -188,14 +188,14 @@ class TestConcurrentDotE(EduHrCase):
 
     @freeze_time(NOW)
     def test_pending_post_does_not_keep_role_alive(self):
-        first = self._post(dept=self.x, date_to=date(2026, 12, 10))
-        later = self._post(dept=self.y, date_from=date(2026, 12, 20))
-        with freeze_time('2026-12-11 03:00:00'):
+        first = self._post(dept=self.x, date_to=sd(2026, 12, 10))
+        later = self._post(dept=self.y, date_from=sd(2026, 12, 20))
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual(first.state, 'ended')
             self.assertFalse(self.emp.sudo().is_staff)
             self.assertEqual(later.state, 'pending')
-        with freeze_time('2026-12-20 03:00:00'):
+        with freeze_time(st('2026-12-20 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual(later.state, 'running')
             self.assertTrue(self.emp.sudo().is_staff)                        # cấp lại khi bắt đầu
@@ -224,10 +224,10 @@ class TestConcurrentDotE(EduHrCase):
             " VALUES (%s, %s, %s, 'running', TRUE) RETURNING id", [emp.id, self.y.id, date(2024, 1, 1)])
         legacy = self.Post.browse(self.env.cr.fetchone()[0])
         self.env.invalidate_all()
-        post = self._post(emp, date_to=date(2026, 12, 10))
+        post = self._post(emp, date_to=sd(2026, 12, 10))
         self.assertTrue(post.staff_role_granted)
         self.assertFalse(post.legacy_post)
-        with freeze_time('2026-12-11 03:00:00'):
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual(post.state, 'ended')
             self.assertFalse(emp.sudo().is_staff)                      # thu hồi đúng phần kiêm nhiệm mới đã cấp
@@ -245,7 +245,7 @@ class TestConcurrentDotE(EduHrCase):
         post = self._post()
         self.emp.sudo().write({'is_lecturer': False})                        # còn mỗi cờ chuyên viên
         post.action_close()
-        with freeze_time('2026-12-11 03:00:00'):
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Post._cron_sync_states()
             self.assertEqual(post.state, 'ended')
             self.assertTrue(self.emp.sudo().is_staff)                         # không tắt: sẽ hết mọi loại
@@ -279,7 +279,7 @@ class TestConcurrentDotE(EduHrCase):
         self.assertEqual(self._direct_groups(admin), before)
         self.assertTrue(self._audit(emp).filtered(lambda r: 'bảo vệ' in (r.new_value or '')))
         post.action_close()
-        with freeze_time('2026-12-11 03:00:00'):
+        with freeze_time(st('2026-12-11 03:00:00')):
             self.Post._cron_sync_states()
             self.assertFalse(emp.is_staff)
             self.assertEqual(self._direct_groups(admin), before)
@@ -342,7 +342,7 @@ class TestConcurrentDotE(EduHrCase):
 
     def test_post_end_before_start_rejected(self):
         with self.assertRaises(ValidationError):
-            self._post(date_from=D10, date_to=date(2026, 12, 9))
+            self._post(date_from=D10, date_to=sd(2026, 12, 9))
 
     # ---------------- dấu cấp do máy khách không đặt được ----------------
     def test_client_cannot_set_grant_markers(self):

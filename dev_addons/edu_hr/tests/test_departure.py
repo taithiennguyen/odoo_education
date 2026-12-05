@@ -6,7 +6,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from .common import EduHrCase
+from .common import EduHrCase, sd, sdt, st
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -39,20 +39,20 @@ class TestDeparture(EduHrCase):
         sid = 'edu_hr_departure_test_session'
         token = self.plain._compute_session_token(sid)
 
-        effective = date(2026, 12, 2)
-        with freeze_time('2026-12-01 16:59:59'):
+        effective = sd(2026, 12, 2)
+        with freeze_time(st('2026-12-01 16:59:59')):
             decision = self._decision(effective)
             decision.action_confirm()
             self.assertEqual(decision.state, 'confirmed')
             self.assertTrue(self.env['ir.cron.trigger'].search_count([
-                ('cron_id', '=', cron.id), ('call_at', '=', datetime(2026, 12, 1, 17)),
+                ('cron_id', '=', cron.id), ('call_at', '=', sdt(2026, 12, 1, 17)),
             ]))
             self.assertEqual(self.decisions._cron_apply_due_departures(), 0)
             self.assertEqual(employee.work_status, 'on_leave')
             self.assertTrue(employee.active)
             self.assertEqual(self.plain._compute_session_token(sid), token)
 
-        with freeze_time('2026-12-01 17:00:00'):
+        with freeze_time(st('2026-12-01 17:00:00')):
             self.assertEqual(self.decisions._cron_apply_due_departures(), 1)
             self.assertEqual(self.decisions._cron_apply_due_departures(), 0)
             self.assertEqual(decision.state, 'applied')
@@ -73,18 +73,18 @@ class TestDeparture(EduHrCase):
                 decision.action_cancel()
 
     def test_pending_retirement_can_be_cancelled_and_replaced(self):
-        with freeze_time('2026-12-01 09:00:00'):
-            due = date(2026, 12, 3)
+        with freeze_time(st('2026-12-01 09:00:00')):
+            due = sd(2026, 12, 3)
             first = self._decision(due, 'retired')
             first.action_confirm()
             replacement = self._decision(due, 'retired')
             with self.assertRaises(UserError):
                 replacement.action_confirm()
             with self.assertRaises(UserError):
-                first.write({'effective_date': date(2026, 12, 4)})
+                first.write({'effective_date': sd(2026, 12, 4)})
             first.action_cancel()
             replacement.action_confirm()
-        with freeze_time('2026-12-03 08:00:00'):
+        with freeze_time(st('2026-12-03 08:00:00')):
             replacement.action_apply()
             self.assertEqual(first.state, 'cancelled')
             self.assertEqual(replacement.state, 'applied')
@@ -93,11 +93,11 @@ class TestDeparture(EduHrCase):
             self.assertFalse(self.plain.active)
 
     def test_historical_departure_can_be_confirmed_today(self):
-        with freeze_time('2026-12-01 09:00:00'):
-            decision = self._decision(date(2026, 11, 29))
+        with freeze_time(st('2026-12-01 09:00:00')):
+            decision = self._decision(sd(2026, 11, 29))
             decision.action_confirm()
             self.assertEqual(decision.state, 'applied')
-            self.assertEqual(self.employee.departure_date, date(2026, 11, 29))
+            self.assertEqual(self.employee.departure_date, sd(2026, 11, 29))
             self.assertFalse(self.plain.active)
 
     def test_direct_write_and_forged_decision_state_cannot_bypass_confirmation(self):
@@ -122,9 +122,9 @@ class TestDeparture(EduHrCase):
 
     def test_admin_status_save_creates_one_applied_departure(self):
         employee = self.employee.with_user(self.admin)
-        with freeze_time('2026-12-01 09:00:00'):
+        with freeze_time(st('2026-12-01 09:00:00')):
             values = {
-                'work_status': 'resigned', 'work_status_date': date(2026, 12, 1),
+                'work_status': 'resigned', 'work_status_date': sd(2026, 12, 1),
                 'work_status_reason': 'Kết thúc công tác',
             }
             employee.write(values)
@@ -140,9 +140,9 @@ class TestDeparture(EduHrCase):
 
     def test_future_profile_status_save_creates_pending_departure(self):
         employee = self.employee.with_user(self.admin)
-        with freeze_time('2026-12-01 09:00:00'):
+        with freeze_time(st('2026-12-01 09:00:00')):
             employee.write({
-                'work_status': 'retired', 'work_status_date': date(2026, 12, 2),
+                'work_status': 'retired', 'work_status_date': sd(2026, 12, 2),
                 'work_status_reason': 'Đủ tuổi nghỉ hưu',
             })
             decision = self.decisions.search([('employee_id', '=', employee.id)])
@@ -150,15 +150,15 @@ class TestDeparture(EduHrCase):
             self.assertEqual(employee.work_status, 'active')
             self.assertTrue(employee.active)
             self.assertTrue(self.plain.active)
-        with freeze_time('2026-12-02 09:00:00'):
+        with freeze_time(st('2026-12-02 09:00:00')):
             self.assertEqual(self.decisions._cron_apply_due_departures(), 1)
         self.assertEqual(decision.state, 'applied')
         self.assertEqual(decision.status_log_id.status_to, 'retired')
         self.assertFalse(self.plain.active)
 
     def test_backfill_reuses_decisions_and_keeps_historical_account_state(self):
-        with freeze_time('2026-12-01 09:00:00'):
-            decision = self._decision(date(2026, 12, 1))
+        with freeze_time(st('2026-12-01 09:00:00')):
+            decision = self._decision(sd(2026, 12, 1))
             decision.action_confirm()
             log_model = self.env['edu.hr.status.log'].sudo()
             applied_log = decision.status_log_id
@@ -172,7 +172,7 @@ class TestDeparture(EduHrCase):
             historical_log = log_model.create({
                 'employee_id': another.id,
                 'status_from': 'active', 'status_to': 'retired',
-                'effective_date': date(2026, 11, 28), 'reason': 'Lịch sử nghỉ hưu đã ghi nhận',
+                'effective_date': sd(2026, 11, 28), 'reason': 'Lịch sử nghỉ hưu đã ghi nhận',
                 'user_id': self.manager.id,
             })
             self.decisions._backfill_departure_status_logs()
@@ -211,8 +211,8 @@ class TestDeparture(EduHrCase):
     def test_departure_turns_already_inactive_account_into_disable(self):
         self.plain.write({'active': False})
         self.assertEqual(self.plain.edu_hr_account_state, 'inactive')
-        with freeze_time('2026-12-01 09:00:00'):
-            decision = self._decision(date(2026, 12, 1))
+        with freeze_time(st('2026-12-01 09:00:00')):
+            decision = self._decision(sd(2026, 12, 1))
             decision.action_confirm()
         self.assertEqual(decision.state, 'applied')
         self.assertEqual(self.plain.edu_hr_account_state, 'disable')
@@ -225,15 +225,15 @@ class TestDeparture(EduHrCase):
             'name': 'Phụ trách cuối nghỉ việc', 'staff_code': 'DEP-LASTHR', 'is_staff': True,
             'user_id': self.manager.id,
         })
-        with freeze_time('2026-12-01 09:00:00'):
-            decision = self._decision(date(2026, 12, 2), employee=employee)
+        with freeze_time(st('2026-12-01 09:00:00')):
+            decision = self._decision(sd(2026, 12, 2), employee=employee)
             decision.action_confirm()
         # Trước ngày hiệu lực, chỉ còn đúng một người Phụ trách nhân sự đang hoạt động.
         group = self.env.ref('edu_hr.group_edu_hr_manager')
         self.env['res.users'].with_context(active_test=False).search([
             ('group_ids', 'in', group.id), ('id', '!=', self.manager.id),
         ]).write({'group_ids': [Command.unlink(group.id)]})
-        with freeze_time('2026-12-02 09:00:00'):
+        with freeze_time(st('2026-12-02 09:00:00')):
             self.assertEqual(self.decisions._cron_apply_due_departures(), 1)
             self.assertEqual(self.decisions._cron_apply_due_departures(), 0)   # chạy lặp không báo thêm
         self.assertEqual(decision.state, 'applied')
