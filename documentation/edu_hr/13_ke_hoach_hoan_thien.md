@@ -258,6 +258,12 @@ Whitelist trường quá trình (chặn mọi khóa khác): Lịch sử bản th
 
 **Migration 2.13.0:** chỉ rút ngắn `nextcall` của cron "áp dụng điều chuyển" nếu đang xa hơn một chu kỳ (5 phút) so với hiện tại; không kéo dài; chạy lặp không đổi kết quả; không đổi dữ liệu, không xóa cột, không đổi ACL. Thêm giá trị `secretary_faculty` vào lựa chọn Vai trò (cột chuỗi, không đổi lược đồ).
 
+### Kết quả thực hiện Đợt F1 (05/12/2026, `edu_hr` 19.0.2.13.0) — mã và test xong, đã diễn tập migration; CHƯA nâng cấp `odoo_education`
+
+Kết quả, số liệu diễn tập và hạn chế: xem `STATUS.md` (mục F1). Tóm tắt: 416 test, 0 lỗi (test viết trước, pha đỏ 147 lỗi đúng lý do); diễn tập 2.12.0 → 2.13.0 hai lần trên bản sao từ sao lưu `2026-12-04_182053`, snapshot chỉ khác phiên bản module; kiểm chức năng trên dữ liệu có hình dạng thật đạt; giao diện OWL chưa mở bằng trình duyệt.
+
+**Điều chỉnh khi làm so với bản duyệt (nêu để bạn xét):** (1) Khả năng tính theo từng nhân sự: vai nào bao phủ nhân sự đó (toàn trường / đơn vị chính / chỉ kiêm nhiệm) mới tính khả năng; quyền Trưởng/phó và Thư ký đều tính cho Phó (không phân biệt trưởng với phó, như đã chốt). (2) Bổ nhiệm của Trưởng/phó/Thư ký **bắt buộc chọn đơn vị thuộc phạm vi** của họ; Hiệu trưởng chọn đơn vị bất kỳ. (3) `get_process_options` là RPC thêm để giao diện lấy danh sách đơn vị/chức vụ (chỉ id và tên). (4) Cảnh báo ở Quyền truy cập đặt cho cả tài khoản chưa liên kết hồ sơ (K1), quyền bị tạm treo (K3) và đơn vị chính ngoài đơn vị được cấp (L6); trạng thái "Tạm treo" là giá trị hiệu lực mới (trường không lưu).
+
 ## Đợt G – Dashboard và Báo cáo thống kê (P2)
 
 **Mục tiêu:** 4 báo cáo trên màn hình cho BGH và Admin: nhân sự theo đơn vị, biến động nhân sự, theo trạng thái làm việc, danh sách khen thưởng/kỷ luật.
