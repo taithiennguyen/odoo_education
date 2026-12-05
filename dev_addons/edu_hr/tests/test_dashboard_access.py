@@ -256,7 +256,8 @@ class TestDashboardUnitScope(DashboardCase):
             with self.subTest(user=user.login):
                 payload = self.everything(user, grant)
                 keys, values = walk(payload)
-                text = ' '.join(values) + ' ' + ' '.join(keys)
+                # `show_discipline` chỉ là cờ boolean cho giao diện (luôn False ở bản đơn vị), không phải dữ liệu
+                text = ' '.join(values) + ' ' + ' '.join(key for key in keys if key != 'show_discipline')
                 for word in ('discipline', 'Kỷ luật', 'kỷ luật', 'KL-1', 'KL-2', 'Khiển trách', 'Cảnh cáo'):
                     self.assertNotIn(word, text)
                 self.assertNotIn('discipline', payload[0]['decisions'])
@@ -357,7 +358,8 @@ class TestDashboardPerformance(DashboardCase):
         units = (self.subject_a, self.subject_a2, self.subject_b, self.center)
         employees = self.env['hr.employee'].create([{
             'name': '%s %s' % (prefix, index), 'staff_code': '%s-%04d' % (prefix, index),
-            'is_lecturer': index % 2 == 0, 'is_staff': index % 3 == 0, 'department_id': units[index % 4].id,
+            'is_lecturer': index % 2 == 0, 'is_staff': index % 2 == 1 or index % 3 == 0,
+            'department_id': units[index % 4].id,
         } for index in range(count)])
         self.env['edu.hr.reward'].create([{
             'employee_id': employee.id, 'date': self.today - timedelta(days=1), 'reward_type': 'Tải',

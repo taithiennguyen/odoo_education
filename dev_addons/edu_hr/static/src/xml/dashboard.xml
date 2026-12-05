@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="edu_hr.Dashboard">
+        <div class="o_edu_hr_dashboard">
+            <p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+            <p t-if="state.loading" class="text-muted" role="status">Đang tải dashboard…</p>
+            <t t-if="state.data">
+                <header class="mb-3">
+                    <h2 class="h4 mb-1 o_edu_hr_dash_title">
+                        Dashboard nhân sự – <t t-esc="state.data.scope.label"/>
+                    </h2>
+                    <p class="text-muted small mb-0">
+                        Chỉ xem trên màn hình. Kỳ: <strong t-esc="state.data.period.label"/>
+                        (<t t-esc="state.data.period.from"/> → <t t-esc="state.data.period.to"/>).
+                    </p>
+                </header>
+
+                <form class="row g-2 align-items-end mb-4 o_edu_hr_dash_period" t-on-submit.prevent="applyPeriod">
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="edu_hr_dash_period">Kỳ</label>
+                        <select id="edu_hr_dash_period" class="form-select" t-model="state.periodKind"
+                                t-att-disabled="state.busy">
+                            <option t-foreach="periods" t-as="item" t-key="item.key" t-att-value="item.key"
+                                    t-esc="item.label"/>
+                        </select>
+                    </div>
+                    <div t-if="state.periodKind === 'month'" class="col-6 col-md-2">
+                        <label class="form-label" for="edu_hr_dash_month">Tháng</label>
+                        <input id="edu_hr_dash_month" type="month" class="form-control" t-model="state.month"
+                               required="required" t-att-disabled="state.busy"/>
+                    </div>
+                    <t t-if="state.periodKind === 'quarter'">
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="edu_hr_dash_qyear">Năm</label>
+                            <input id="edu_hr_dash_qyear" type="number" min="1900" max="2100" class="form-control"
+                                   t-model="state.quarterYear" required="required" t-att-disabled="state.busy"/>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="edu_hr_dash_quarter">Quý</label>
+                            <select id="edu_hr_dash_quarter" class="form-select" t-model="state.quarter"
+                                    t-att-disabled="state.busy">
+                                <option value="1">Quý 1</option><option value="2">Quý 2</option>
+                                <option value="3">Quý 3</option><option value="4">Quý 4</option>
+                            </select>
+                        </div>
+                    </t>
+                    <div t-if="state.periodKind === 'year'" class="col-6 col-md-2">
+                        <label class="form-label" for="edu_hr_dash_year">Năm</label>
+                        <input id="edu_hr_dash_year" type="number" min="1900" max="2100" class="form-control"
+                               t-model="state.year" required="required" t-att-disabled="state.busy"/>
+                    </div>
+                    <t t-if="state.periodKind === 'custom'">
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="edu_hr_dash_from">Từ ngày</label>
+                            <input id="edu_hr_dash_from" type="date" class="form-control" t-model="state.from"
+                                   required="required" t-att-disabled="state.busy"/>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="edu_hr_dash_to">Đến ngày</label>
+                            <input id="edu_hr_dash_to" type="date" class="form-control" t-model="state.to"
+                                   required="required" t-att-disabled="state.busy"/>
+                        </div>
+                    </t>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary" t-att-disabled="state.busy">Xem</button>
+                    </div>
+                </form>
+
+                <!-- Tổng quan -->
+                <section class="row g-3 mb-4 o_edu_hr_dash_totals">
+                    <div class="col-6 col-lg-3">
+                        <div class="card p-3 h-100">
+                            <div class="text-muted small">Hồ sơ đang sử dụng</div>
+                            <div class="h2 mb-0 o_edu_hr_dash_total_active" t-esc="state.data.totals.active"/>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card p-3 h-100">
+                            <div class="text-muted small">Đang giữ kiêm nhiệm</div>
+                            <div class="h2 mb-0" t-esc="state.data.totals.concurrent"/>
+                        </div>
+                    </div>
+                    <div t-if="state.data.totals.unassigned !== undefined" class="col-6 col-lg-3 o_edu_hr_dash_unassigned">
+                        <div class="card p-3 h-100">
+                            <div class="text-muted small">Chưa phân đơn vị</div>
+                            <div class="h2 mb-0" t-esc="state.data.totals.unassigned"/>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-3">
+                        <div class="card p-3 h-100">
+                            <div class="text-muted small mb-1">Loại nhân sự</div>
+                            <div t-foreach="typeRows" t-as="item" t-key="item.key" class="d-flex justify-content-between small">
+                                <span t-esc="item.label"/><strong t-esc="item.count"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Trạng thái làm việc -->
+                <section class="card p-3 mb-4 o_edu_hr_dash_status">
+                    <h3 class="h6 mb-3">Nhân sự theo trạng thái làm việc</h3>
+                    <div t-foreach="statusRows" t-as="item" t-key="item.key" class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span t-esc="item.label"/>
+                            <span><strong t-esc="item.count"/></span>
+                        </div>
+                        <div class="progress" role="progressbar" t-att-aria-valuenow="item.count">
+                            <div class="progress-bar" t-att-style="'width:' + pct(item.count, state.data.by_status.active + state.data.by_status.on_leave + state.data.by_status.resigned + state.data.by_status.retired) + '%'"/>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-0 mt-2">Hồ sơ xóa mềm không được tính.</p>
+                </section>
+
+                <!-- Nhân sự theo đơn vị -->
+                <section class="card p-3 mb-4 o_edu_hr_dash_units">
+                    <h3 class="h6 mb-3">Nhân sự theo đơn vị</h3>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Đơn vị</th><th>Loại</th><th class="text-end">Trực tiếp</th>
+                                    <th class="text-end">Tổng (gồm đơn vị con)</th><th class="text-end">Kiêm nhiệm</th>
+                                    <th style="width: 25%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.units" t-as="row" t-key="row.id">
+                                    <td t-att-style="'padding-left:' + (row.depth * 1.5 + 0.5) + 'rem'" t-esc="row.name"/>
+                                    <td class="text-muted small" t-esc="row.type"/>
+                                    <td class="text-end" t-esc="row.own"/>
+                                    <td class="text-end"><strong t-esc="row.total"/></td>
+                                    <td class="text-end" t-esc="row.concurrent"/>
+                                    <td>
+                                        <div t-if="row.depth === 0" class="progress">
+                                            <div class="progress-bar" t-att-style="'width:' + pct(row.total, maxUnit) + '%'"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr t-if="!state.data.units.length">
+                                    <td colspan="6" class="text-muted text-center">Chưa có dữ liệu.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Biến động nhân sự -->
+                <section class="card p-3 mb-4 o_edu_hr_dash_movements">
+                    <h3 class="h6 mb-3">Biến động nhân sự trong kỳ (<t t-esc="state.data.movements.total"/>)</h3>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span t-foreach="kinds" t-as="item" t-key="item[0]" class="badge text-bg-light border">
+                            <t t-esc="item[1]"/>: <strong t-esc="state.data.movements.counts[item[0]]"/>
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small" for="edu_hr_dash_mkind">Lọc theo loại</label>
+                        <select id="edu_hr_dash_mkind" class="form-select form-select-sm w-auto"
+                                t-model="state.movementKind" t-on-change="changeMovementKind" t-att-disabled="state.busy">
+                            <option value="">Tất cả</option>
+                            <option t-foreach="kinds" t-as="item" t-key="item[0]" t-att-value="item[0]" t-esc="item[1]"/>
+                        </select>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-2">
+                            <thead>
+                                <tr><th>Ngày</th><th>Biến động</th><th>Nhân sự</th><th>Mã</th><th>Đơn vị</th><th>Chi tiết</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.movements.rows" t-as="row" t-key="row_index">
+                                    <td t-esc="row.date"/><td t-esc="row.label"/><td t-esc="row.name"/>
+                                    <td t-esc="row.staff_code"/><td t-esc="row.unit"/><td t-esc="row.detail"/>
+                                </tr>
+                                <tr t-if="!state.movements.rows.length">
+                                    <td colspan="6" class="text-muted text-center">Không có biến động trong kỳ.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div t-if="state.movementOffset or state.movements.has_next" class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-secondary" t-att-disabled="state.busy or !state.movementOffset"
+                                t-on-click="() => this.loadMovements(Math.max(0, state.movementOffset - 50))">Trang trước</button>
+                        <button type="button" class="btn btn-sm btn-secondary" t-att-disabled="state.busy or !state.movements.has_next"
+                                t-on-click="() => this.loadMovements(state.movementOffset + 50)">Trang sau</button>
+                    </div>
+                </section>
+
+                <!-- Khen thưởng -->
+                <section class="card p-3 mb-4 o_edu_hr_dash_rewards" data-section="rewards">
+                    <h3 class="h6 mb-3">Khen thưởng trong kỳ (<t t-esc="state.rewards ? state.rewards.total : 0"/>)</h3>
+                    <form class="d-flex flex-wrap gap-2 mb-3" t-on-submit.prevent="() => this.loadRewards(0)">
+                        <select class="form-select form-select-sm w-auto" aria-label="Lọc theo đơn vị"
+                                t-model="state.unit" t-att-disabled="state.busy">
+                            <option value="">Mọi đơn vị</option>
+                            <option t-foreach="state.data.filters.units" t-as="unit" t-key="unit.id"
+                                    t-att-value="unit.id" t-esc="unit.name"/>
+                        </select>
+                        <input class="form-control form-control-sm w-auto" maxlength="100" placeholder="Tên hoặc mã nhân sự"
+                               aria-label="Tìm theo tên hoặc mã nhân sự" t-model="state.search"/>
+                        <button type="submit" class="btn btn-sm btn-primary" t-att-disabled="state.busy">Lọc</button>
+                    </form>
+                    <t t-call="edu_hr.DashboardDecisionTable">
+                        <t t-set="list" t-value="state.rewards"/>
+                        <t t-set="onPage" t-value="(offset) => this.loadRewards(offset)"/>
+                    </t>
+                </section>
+
+                <!-- Kỷ luật: CHỈ bản toàn trường. Không có lý do; tệp tải qua route F2 (có ghi log). -->
+                <section t-if="state.data.scope.show_discipline" class="card p-3 mb-4 o_edu_hr_dash_discipline"
+                         data-section="discipline">
+                    <h3 class="h6 mb-3">Kỷ luật trong kỳ (<t t-esc="state.discipline ? state.discipline.total : 0"/>)</h3>
+                    <form class="d-flex flex-wrap gap-2 mb-3" t-on-submit.prevent="() => this.loadDiscipline(0)">
+                        <input class="form-control form-control-sm w-auto" maxlength="100" placeholder="Tên hoặc mã nhân sự"
+                               aria-label="Tìm theo tên hoặc mã nhân sự" t-model="state.disciplineSearch"/>
+                        <button type="submit" class="btn btn-sm btn-primary" t-att-disabled="state.busy">Lọc</button>
+                    </form>
+                    <t t-call="edu_hr.DashboardDecisionTable">
+                        <t t-set="list" t-value="state.discipline"/>
+                        <t t-set="onPage" t-value="(offset) => this.loadDiscipline(offset)"/>
+                    </t>
+                </section>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="edu_hr.DashboardDecisionTable">
+        <div class="table-responsive" t-if="list">
+            <table class="table table-sm align-middle mb-2">
+                <thead>
+                    <tr><th>Ngày</th><th>Nhân sự</th><th>Mã</th><th>Đơn vị</th><th>Hình thức</th><th>Số quyết định</th><th>Tệp</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="list.rows" t-as="row" t-key="row.id">
+                        <td t-esc="row.date"/><td t-esc="row.name"/><td t-esc="row.staff_code"/>
+                        <td t-esc="row.unit"/><td t-esc="row.type"/><td t-esc="row.decision_no"/>
+                        <td>
+                            <a t-foreach="row.files" t-as="file" t-key="file.id" class="me-2"
+                               t-att-href="'/edu_hr/attachment/' + file.id" target="_blank"
+                               rel="noopener noreferrer" download="download">
+                                <i class="fa fa-paperclip me-1"/><t t-esc="file.name"/>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr t-if="!list.rows.length">
+                        <td colspan="7" class="text-muted text-center">Không có quyết định trong kỳ.</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div t-if="(list.offset or 0) or list.has_next" class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-secondary" t-att-disabled="state.busy or !(list.offset or 0)"
+                        t-on-click="() => onPage(Math.max(0, (list.offset or 0) - 20))">Trang trước</button>
+                <button type="button" class="btn btn-sm btn-secondary" t-att-disabled="state.busy or !list.has_next"
+                        t-on-click="() => onPage((list.offset or 0) + 20)">Trang sau</button>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -6,7 +6,7 @@
                 <header t-if="state.workspace" class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                     <div>
                         <p class="text-muted mb-1" t-esc="state.workspace.role"/>
-                        <h1 t-if="state.workspace.scope === 'school'" class="h2 mb-0">Dashboard nhân sự toàn trường</h1>
+                        <h1 t-if="['school', 'manager'].includes(state.workspace.scope)" class="h2 mb-0">Dashboard nhân sự toàn trường</h1>
                         <h1 t-else="" class="h2 mb-0">Quản lý <t t-esc="state.workspace.department"/></h1>
                     </div>
                     <div t-if="state.workspaces.length > 1">
@@ -190,29 +190,8 @@
                     </div>
                 </section>
                 <t t-elif="state.workspace">
-                    <dl t-if="state.dashboard" class="row g-3 mb-4">
-                        <div class="col-6 col-lg-3">
-                            <div class="card p-3 h-100">
-                                <dt>Hồ sơ đang sử dụng</dt><dd class="h3 mb-0" t-esc="state.dashboard.total"/>
-                            </div>
-                        </div>
-                        <div class="col-6 col-lg-3">
-                            <div class="card p-3 h-100">
-                                <dt>Giảng viên</dt><dd class="h3 mb-0" t-esc="state.dashboard.lecturers"/>
-                            </div>
-                        </div>
-                        <div class="col-6 col-lg-3">
-                            <div class="card p-3 h-100">
-                                <dt>Chuyên viên</dt><dd class="h3 mb-0" t-esc="state.dashboard.staff"/>
-                            </div>
-                        </div>
-                        <div class="col-6 col-lg-3">
-                            <div class="card p-3 h-100">
-                                <dt>Thuộc cả hai nhóm</dt><dd class="h3 mb-0" t-esc="state.dashboard.both"/>
-                            </div>
-                        </div>
-                    </dl>
-                    <section class="card p-3 p-md-4">
+                    <EduHrDashboard grantId="state.workspace.id" t-key="state.workspace.id"/>
+                    <section t-if="state.workspace.scope !== 'manager'" class="card p-3 p-md-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <h2 class="h4 mb-0">Danh sách nhân sự</h2>
                         <button t-if="state.workspace.scope === 'unit'" type="button" class="btn btn-primary"

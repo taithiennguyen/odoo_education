@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 
 from .attachment import MAX_FILES_PER_RECORD, SCOPED_FILE_MODELS, visible_attachments
-from .hr_employee import HR_GROUP, soft_delete_approved
+from .hr_employee import EDU_HR_MANAGER, HR_GROUP, soft_delete_approved
 from .scope_grant import ROLE_UNIT_TYPES, SCOPED_GROUP, grant_kind
 
 # Trường hồ sơ Trưởng/phó/Thư ký được sửa. KHÔNG có `position_title`: chức vụ chỉ đổi qua Bổ nhiệm hoặc
@@ -231,6 +231,12 @@ class EduHrScopedProfile(models.AbstractModel):
 
     @api.model
     def get_workspace(self):
+        user = self.env.user
+        if user.active and user._is_internal() and user.has_group(EDU_HR_MANAGER):
+            # Nhóm Phụ trách (kể cả không phải quản trị) chỉ có dashboard toàn trường; danh sách hồ sơ vẫn do
+            # các màn hình quản trị của Odoo đảm nhiệm (các RPC theo phạm vi vẫn từ chối họ).
+            return [{'id': 0, 'role': _('Phụ trách nhân sự'), 'scope': 'manager', 'department': '',
+                     'units': [], 'department_id': False}]
         grants, company_id, _today = self._scope_context()
         roles = dict(grants._fields['role']._description_selection(grants.env))
         return [

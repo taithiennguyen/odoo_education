@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="edu_hr.DashboardSystray">
+        <!-- 1px để kiểm thử nhận ra mục đã nạp xong (phần tử rỗng có kích thước 0 sẽ bị coi là không hiển thị) -->
+        <div class="o_edu_hr_dashboard_systray_root d-inline-block" style="min-width: 1px; min-height: 1px;"
+             t-att-data-ready="state.ready ? '1' : '0'">
+            <div t-if="state.entries.length" class="o_edu_hr_dashboard_systray">
+                <button type="button" class="btn btn-link text-reset px-2" title="Dashboard nhân sự"
+                        aria-label="Dashboard nhân sự" t-on-click="open">
+                    <i class="fa fa-bar-chart"/>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

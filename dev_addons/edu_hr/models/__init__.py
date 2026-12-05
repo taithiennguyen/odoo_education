@@ -16,5 +16,6 @@ from . import res_users
 from . import scope_grant
 from . import scoped_profile
 from . import attachment_access
+from . import dashboard
 from . import organization_chart
 from . import ir_http

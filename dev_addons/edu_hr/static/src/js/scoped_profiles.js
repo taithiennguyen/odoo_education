@@ -3,6 +3,7 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { EduHrDashboard } from "./dashboard";
 
 const PROFILE_FIELDS = [
     { name: "name", label: "Họ và tên", max: 200, required: true },
@@ -67,6 +68,7 @@ const PROCESS_FIELDS = {
 class EduHrScopedProfiles extends Component {
     static template = "edu_hr.ScopedProfiles";
     static props = { ...standardActionServiceProps };
+    static components = { EduHrDashboard };
 
     setup() {
         this.orm = useService("orm");
@@ -105,9 +107,10 @@ class EduHrScopedProfiles extends Component {
         this.state.offset = 0;
         this.state.hasNext = false;
         this.state.dashboard = null;
-        this.state.dashboard = workspace.scope === "school"
-            ? await this.call("school_dashboard", [workspace.id])
-            : null;
+        if (workspace.scope === "manager") {
+            // Nhóm Phụ trách chỉ có dashboard toàn trường; danh sách hồ sơ do màn hình quản trị của Odoo đảm nhiệm.
+            return;
+        }
         await this.fetchPage(0, "");
     }
 
