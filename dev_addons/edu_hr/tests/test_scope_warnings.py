@@ -10,6 +10,12 @@ from .scope_common import ScopeCase
 @tagged('post_install', '-at_install', 'edu_hr')
 class TestScopeWarnings(ScopeCase):
 
+    @property
+    def safe_day(self):
+        """Hôm qua (giờ Bangkok): hợp lệ với cả đồng hồ Bangkok của edu_hr lẫn đồng hồ UTC của module `hr`.
+        Từ 00:00 đến 07:00 giờ Bangkok, "hôm nay" Bangkok còn là ngày mai theo UTC nên bị Odoo coi là tương lai."""
+        return self.today - timedelta(days=1)
+
     def link(self, user, unit, **extra):
         return self.env['hr.employee'].create({
             'name': 'NS ' + user.login, 'staff_code': 'W-%d' % user.id, 'is_lecturer': True,
@@ -31,7 +37,7 @@ class TestScopeWarnings(ScopeCase):
         employee.work_email = self.head_a.login
         self.grant_head_a.invalidate_recordset()
         self.assertFalse(self.grant_head_a.account_warning)
-        employee.write({'work_status': 'on_leave', 'work_status_date': self.today,
+        employee.write({'work_status': 'on_leave', 'work_status_date': self.safe_day,
                         'work_status_reason': 'Thử'})
         self.grant_head_a.invalidate_recordset()
         self.assertFalse(self.grant_head_a.account_warning)       # Tạm nghỉ vẫn đăng nhập được
@@ -61,7 +67,7 @@ class TestScopeWarnings(ScopeCase):
     def test_unit_warning_when_main_unit_is_outside_granted_unit(self):
         employee = self.link(self.head_a, self.subject_a)
         self.assertFalse(self.grant_head_a.unit_warning)           # bộ môn thuộc khoa được cấp
-        employee.create_version({'date_version': self.today, 'department_id': self.center.id}).write({
+        employee.create_version({'date_version': self.safe_day, 'department_id': self.center.id}).write({
             'department_id': self.center.id})
         self.grant_head_a.invalidate_recordset()
         warning = self.grant_head_a.unit_warning
@@ -115,7 +121,7 @@ class TestScopeWarnings(ScopeCase):
 
     def test_transfer_does_not_end_the_scope_grant(self):
         employee = self.link(self.head_a, self.subject_a)
-        record = self.transfer(employee, self.center, effective_date=self.today)
+        record = self.transfer(employee, self.center, effective_date=self.safe_day)
         record.action_confirm()
         record.action_apply()
         self.assertEqual(record.state, 'applied')
