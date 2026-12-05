@@ -32,3 +32,17 @@ Máy chủ kiểm tra vai trò, công ty và phạm vi cho **từng** thao tác 
 ## Kiểm tra trước phát hành
 
 Các ca hồi quy trong `dev_addons/edu_hr/tests/test_scoped_profile.py`, `test_scope_matrix.py`, `test_scope_isolation.py`, `test_scope_warnings.py` bao gồm trang mặc định theo vai trò, dashboard chỉ đọc, ma trận vai × thao tác, không lộ dữ liệu giữa các đơn vị, chặn tự sửa mình/người giữ vai, whitelist trường, từ chối ngoài phạm vi, sửa có nhật ký. Các ca ghi trên `odoo_education` cần được duyệt riêng.
+
+## Tệp đính kèm (Đợt F2)
+
+Tệp quyết định (Bổ nhiệm, Khen thưởng, Kỷ luật, Điều chuyển, Kiêm nhiệm, Nghỉ việc) tải qua route riêng `/edu_hr/attachment/<id>`, **không** dùng `/web/content`. Máy chủ kiểm lại ở từng lần tải: tệp nằm trong tệp đính kèm của bản ghi, đúng loại, nhân sự đang trong phạm vi và vai được phép.
+
+| Vai | Tải xuống | Tải lên |
+|---|---|---|
+| Chính chủ | Khen thưởng, Bổ nhiệm, Kỷ luật, Điều chuyển (đã xác nhận trở đi), Kiêm nhiệm của mình; không có Nghỉ việc | Không |
+| Trưởng/phó, Thư ký | Bổ nhiệm, Khen thưởng của nhân sự trong phạm vi | Bổ nhiệm, Khen thưởng mà vai được sửa |
+| Người chỉ có kiêm nhiệm tại đơn vị | Bổ nhiệm có đơn vị thuộc phạm vi | Không |
+| BGH | Bổ nhiệm, Khen thưởng, Kỷ luật của mọi người | Ba loại trên, chỉ bản ghi do chính mình nhập |
+| Phụ trách nhân sự | Theo ACL của từng loại bản ghi | Qua form quản trị |
+
+Mỗi lượt tải file **Kỷ luật** được ghi vào nhật ký (nguồn `download`) trước khi trả tệp; ghi log lỗi thì không trả tệp. Tệp tối đa 10 MB, mỗi bản ghi tối đa 10 tệp; người theo phạm vi không gỡ được tệp.

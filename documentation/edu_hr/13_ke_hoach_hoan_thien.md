@@ -264,6 +264,10 @@ Kết quả, số liệu diễn tập và hạn chế: xem `STATUS.md` (mục F1
 
 **Điều chỉnh khi làm so với bản duyệt (nêu để bạn xét):** (1) Khả năng tính theo từng nhân sự: vai nào bao phủ nhân sự đó (toàn trường / đơn vị chính / chỉ kiêm nhiệm) mới tính khả năng; quyền Trưởng/phó và Thư ký đều tính cho Phó (không phân biệt trưởng với phó, như đã chốt). (2) Bổ nhiệm của Trưởng/phó/Thư ký **bắt buộc chọn đơn vị thuộc phạm vi** của họ; Hiệu trưởng chọn đơn vị bất kỳ. (3) `get_process_options` là RPC thêm để giao diện lấy danh sách đơn vị/chức vụ (chỉ id và tên). (4) Cảnh báo ở Quyền truy cập đặt cho cả tài khoản chưa liên kết hồ sơ (K1), quyền bị tạm treo (K3) và đơn vị chính ngoài đơn vị được cấp (L6); trạng thái "Tạm treo" là giá trị hiệu lực mới (trường không lưu).
 
+### Kết quả thực hiện Đợt F2 (05/12/2026, mã `19.0.2.13.0`) — mã và test xong; chỉ cần khởi động lại dịch vụ (không `-u`)
+
+Kết quả, bằng chứng không cần `-u` và hạn chế: xem `STATUS.md` (mục F2). Tóm tắt: 502 test, 0 lỗi (test viết trước, pha đỏ 76 test đúng lý do); `git diff --stat` 12 file (9 `.py`, 1 `.js`, 2 mẫu OWL), không đổi manifest, ACL/CSV, data, view, menu, migration; một `AbstractModel` mới không bảng; diễn tập thực tế không `-u` trên bản sao từ sao lưu `2026-12-05_134501` (25 kiểm tra HTTP đạt). Quyết định bổ sung đã duyệt: log tải file Kỷ luật fail-closed; trần 11 MB kiểm theo Content-Length trước khi đọc nội dung; tên tệp trong Content-Disposition làm sạch ký tự điều khiển và dấu nháy kép.
+
 ## Đợt G – Dashboard và Báo cáo thống kê (P2)
 
 **Mục tiêu:** 4 báo cáo trên màn hình cho BGH và Admin: nhân sự theo đơn vị, biến động nhân sự, theo trạng thái làm việc, danh sách khen thưởng/kỷ luật.
