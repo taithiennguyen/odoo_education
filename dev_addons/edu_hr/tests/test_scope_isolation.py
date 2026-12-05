@@ -246,7 +246,8 @@ class TestScopeIsolation(ScopeCase):
         for secret in ('identification_id', 'tax_code', 'bank', 'private_', 'health', 'barcode'):
             self.assertNotIn(secret, flat)
         rows = self.profiles(self.head_a).list_processes(self.emp_a.id, 'edu.hr.reward')['rows']
-        self.assertEqual(set(rows[0]), {'id', 'values', 'display', 'can_edit', 'can_delete', 'own'})
+        self.assertEqual(set(rows[0]), {
+            'id', 'values', 'display', 'can_edit', 'can_delete', 'own', 'attachments', 'can_upload'})
         self.assertFalse({'employee_id', 'attachment_ids', 'create_uid'} & set(rows[0]['values']))
 
     def test_every_process_model_has_a_whitelist_entry(self):

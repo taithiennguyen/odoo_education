@@ -21,6 +21,9 @@ from . import test_scope_matrix
 from . import test_scope_isolation
 from . import test_scope_warnings
 from . import test_scope_migration
+from . import test_attachment_access
+from . import test_attachment_upload
+from . import test_attachment_routes
 from . import test_departure
 from . import test_google_login
 from . import test_google_leeway
