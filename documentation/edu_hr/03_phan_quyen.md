@@ -22,6 +22,9 @@ Mỗi nhóm một `res.groups.privilege` riêng để cấp đồng thời cho n
 
 Trang cá nhân (Đợt 2) sẽ xác định nhân sự từ `env.user` ở máy chủ, không tin `employee_id` do client gửi, chỉ trả danh sách trường được phép.
 
+## Quyền theo phạm vi (Đợt F)
+Nhóm `edu_hr.group_edu_hr_scoped_user` chỉ làm hiện menu; quyền thật nằm ở `edu.hr.scope.grant` và được máy chủ kiểm trong từng lần gọi của `edu.hr.scoped.profile`. Không có ACL nào trên `hr.employee`, `hr.version` hay các model quá trình cho nhóm này. Vai trò (BGH, Trưởng/phó, **Thư ký khoa**), ma trận quyền, whitelist trường và các quy tắc bảo vệ: xem `11_quyen_ho_so_theo_pham_vi.md` và `13_ke_hoach_hoan_thien.md` (Đợt F – Quyết định đã duyệt).
+
 ## Hành vi Odoo 19 đã kiểm chứng (cập nhật so với bản ghi chú cũ)
 1. `base.group_user` không có ACL trên `hr.employee`/`hr.version`. Nhưng `hr.employee` override `search_fetch`/`fetch`: người dùng đó **vẫn tìm được và đọc trường công khai** qua `hr.employee.public`; **mọi trường riêng đều `AccessError`**. Form hồ sơ chuyển hướng (`RedirectWarning`) về danh bạ công khai.
 2. Vì vậy trường mới trên `hr.employee` **phải** có `groups="hr.group_hr_user"` (xem docstring `odoo19\odoo\addons\hr\models\hr_employee.py`); thiếu thì người dùng thường đọc tên cũng lỗi (đã gặp và sửa).

@@ -5,7 +5,7 @@ Lập ngày 03/12/2026 từ việc đối chiếu `thiet_ke_module_nhan_su.docx`
 Nhãn: **[Code]** đã đọc trong mã · **[TK]** tài liệu thiết kế · **[ND]** quyết định của người dùng · **[Call]** lựa chọn của người lập kế hoạch, có thể chỉnh.
 Ảnh DFD/ERD (17 ảnh trong docx) chưa được xem; kế hoạch dựa trên phần chữ, bảng RD và bảng đối chiếu mục 9.
 
-**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã hoàn tất** (04/12/2026): mã và test đạt trên DB tạm, diễn tập migration trên bản sao ba lần (hai lần từ sao lưu 03/12, một lần từ sao lưu yên tĩnh `2026-12-04_135314`), **đã nâng cấp `odoo_education` 2.9.0 → 2.10.0** sau khi người dùng đồng ý; đã kiểm sau khởi động lại (HTTP 200, log không lỗi `edu_hr`, số liệu DB) và người dùng tự xác nhận trên giao diện; kết quả ở `STATUS.md`. Đợt D **đã hoàn tất** (04/12/2026): 274 test đạt, diễn tập migration 2 lần, **đã nâng cấp `odoo_education` 2.10.0 → 2.11.0** sau khi người dùng đồng ý (sao lưu yên tĩnh `2026-12-04_154058`; kết quả ở `STATUS.md`). Đợt E **đang thực hiện** (duyệt 04/12/2026, xem mục Đợt E: quyết định đã duyệt); Đợt F–H chưa bắt đầu; chỉ làm đúng đợt được duyệt.
+**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã hoàn tất** (04/12/2026): mã và test đạt trên DB tạm, diễn tập migration trên bản sao ba lần (hai lần từ sao lưu 03/12, một lần từ sao lưu yên tĩnh `2026-12-04_135314`), **đã nâng cấp `odoo_education` 2.9.0 → 2.10.0** sau khi người dùng đồng ý; đã kiểm sau khởi động lại (HTTP 200, log không lỗi `edu_hr`, số liệu DB) và người dùng tự xác nhận trên giao diện; kết quả ở `STATUS.md`. Đợt D **đã hoàn tất** (04/12/2026): 274 test đạt, diễn tập migration 2 lần, **đã nâng cấp `odoo_education` 2.10.0 → 2.11.0** sau khi người dùng đồng ý (sao lưu yên tĩnh `2026-12-04_154058`; kết quả ở `STATUS.md`). Đợt E **đã hoàn tất** (đã nâng cấp `odoo_education` 2.12.0, 04/12/2026). Đợt F **đang thực hiện** (duyệt 05/12/2026, chia F1/F2, xem "Đợt F – Quyết định đã duyệt"); Đợt G–H chưa bắt đầu; chỉ làm đúng đợt được duyệt.
 
 ## Bối cảnh
 
@@ -203,6 +203,60 @@ Dữ liệu thật trước khi làm: điều chuyển 1 dòng (`applied`, nhân
 - **Migration:** không đổi dữ liệu; Thư ký khoa là cấp quyền mới. Dòng "Thư ký khoa" trong Excel (STATUS dòng 29) vẫn cần người dùng sửa loại nhân sự.
 - **Test:** mở rộng `test_scoped_profile.py` (ma trận 4 vai × thao tác: Thư ký không xóa; BGH không sửa hồ sơ cá nhân; ngoài đơn vị bị từ chối; trường ngoài whitelist bị từ chối; `grant_id` không phải của mình bị từ chối; nhật ký ghi đúng người). Test gọi trực tiếp ORM/RPC `hr.employee`, `export_data` và `/web/content` để chắc không có đường vòng.
 - **Rủi ro:** đây là bề mặt bảo mật lớn nhất (nhiều `sudo()` trong RPC). Hiệu năng danh sách theo phạm vi. Quy tắc "kiêm nhiệm tại đơn vị B có cho Trưởng đơn vị B sửa hồ sơ không" hiện đã có (B3-6), giữ nguyên, xem câu hỏi mở.
+
+### Đợt F – Quyết định đã duyệt (05/12/2026, sau khảo sát mã và `SELECT` chỉ đọc)
+
+**Dữ liệu thật trước khi làm** (`SELECT` chỉ đọc 04/12/2026 19:33): quyền theo phạm vi 2 dòng (uid 8 `deputy_subject` tại đơn vị 109; uid 15 `rector` toàn trường); 55 hồ sơ (53 đang dùng); 5 hồ sơ đang dùng có mã nhưng **chưa có đơn vị chính** (id 2, 3, 4, 5 là tài khoản thử `TEST-HR-*`, id 56 mã `0003`); khen thưởng 1, đào tạo 1, điều chuyển 1, nghỉ việc 2, kiêm nhiệm 1 (id 2, nhân sự 57, đang chạy); đính kèm gắn `edu.hr.*` 0; `edu_hr.google_required = 0`; cron 30 (điều chuyển) có `nextcall` 05/12 00:26 giờ +07.
+
+**Chia hai phần, mỗi phần có báo cáo và xin đồng ý nâng cấp riêng:**
+- **F1 (19.0.2.13.0):** ma trận quyền 5 vai, vai Thư ký khoa, RPC quá trình theo phạm vi, whitelist trường, chặn tự sửa mình/người giữ vai, đổi Tạm nghỉ ↔ Đang công tác, cảnh báo nổi bật ở màn Điều chuyển và Quyền truy cập, test không lộ dữ liệu, migration chỉ rút ngắn `nextcall` cron 30.
+- **F2:** tải lên/xuống file theo phạm vi, file của chính chủ, ghi log lượt tải file kỷ luật.
+- **L7 (hiệu năng `_main_versions`)**: chỉ ghi vào `STATUS.md` "cần đo khi vượt 1.000 hồ sơ", chưa làm.
+
+**Nguyên tắc cho mọi RPC/route của Đợt F:** kiểm vai, công ty, phạm vi và quyền thao tác **ở máy chủ trong từng lần gọi**; mặc định từ chối; không tin dữ liệu client gửi (không nhận `employee_id` cho bản ghi đã có, không nhận `res_model`/`res_id`/`state`/`company_id`/tệp đính kèm); không cấp ACL rộng, mọi thao tác đi qua `edu.hr.scoped.profile` bằng `sudo()` sau khi đã kiểm.
+
+**15 quyết định đã duyệt:**
+
+| # | Quyết định |
+|---|---|
+| 1 | Người chỉ thuộc đơn vị B qua **kiêm nhiệm** (đơn vị chính ở nơi khác): Trưởng/phó/Thư ký B chỉ thấy tóm tắt + Bổ nhiệm có đơn vị thuộc phạm vi của mình (chỉ đọc) + kiêm nhiệm tại B. Không đọc/sửa các quá trình khác, **không sửa hồ sơ**. Trưởng/phó vẫn kết thúc được kiêm nhiệm tại đơn vị mình. |
+| 2 | Trưởng/phó/Thư ký **không** đọc, không nhập **Kỷ luật** và **Diễn biến lương**. Sáu quá trình còn lại (Lịch sử bản thân, Công tác trước khi vào trường, Đào tạo, Bồi dưỡng, Bổ nhiệm, Khen thưởng) thì có. |
+| 3 | BGH đọc **Bổ nhiệm, Khen thưởng, Kỷ luật** của mọi người; không đọc các quá trình khác, CCCD, sức khỏe. |
+| 4 | BGH tạo và **sửa bản ghi do chính tài khoản đó nhập**; không xóa (xóa chỉ Phụ trách). |
+| 5 | Trưởng/phó/Thư ký sửa mọi bản ghi quá trình trong phạm vi; **xóa chỉ bản ghi do chính mình nhập**, có nhật ký. |
+| 6 | Thư ký khoa: chỉ gắn với đơn vị loại **Khoa** (không Viện, không Bộ môn); nhiều Thư ký mỗi khoa được; không xóa hồ sơ, **không kết thúc kiêm nhiệm** (coi như xóa phân công); các quyền còn lại như Trưởng/phó. |
+| 7 | Cấm **sửa/xóa/đổi trạng thái/nhập quá trình cho hồ sơ của chính mình** và của **người đang giữ vai phạm vi còn hiệu lực** (Trưởng/phó/Thư ký/BGH); việc đó do Phụ trách làm. Ngoại lệ có chủ đích: BGH **nhập quyết định** cho người giữ vai (vì BGH ra quyết định bổ nhiệm Trưởng/phó), trừ chính mình. Đọc thì không bị cấm. |
+| 8 | Bỏ `position_title` khỏi whitelist của Trưởng/phó/Thư ký. Chức vụ chỉ đổi qua Bổ nhiệm hoặc Điều chuyển có số quyết định. |
+| 9 | Tạm nghỉ ↔ Đang công tác do Trưởng/phó/Thư ký đặt: bắt buộc **ngày hiệu lực (≤ hôm nay, giờ Bangkok)** và **lý do**; ghi lịch sử trạng thái và nhật ký; không áp dụng cho chính mình hoặc người giữ vai; Đã nghỉ việc/hưu vẫn chỉ Admin qua quyết định. |
+| 10 | Chính chủ tải file **Khen thưởng, Bổ nhiệm, Điều chuyển, Kiêm nhiệm và Kỷ luật** của mình (F2); file Nghỉ việc thì không (tài khoản đã Vô hiệu hóa). |
+| 11 | Ghi **log mỗi lượt tải file Kỷ luật** (F2); các loại khác không ghi. |
+| 12 | Người đã chuyển đơn vị vẫn giữ quyền cũ: **chỉ cảnh báo**, nhưng cảnh báo phải **nổi bật** ở màn Điều chuyển và màn Quyền truy cập. Không tự kết thúc quyền. |
+| 13 | Thư viện, Trạm Y tế, BGH (loại đơn vị) chưa có vai Trưởng/phó: ngoài Đợt F, Admin quản. |
+| 14 | Hồ sơ đã nghỉ/xóa mềm hoặc chưa có đơn vị chính: giữ ẩn khỏi Trưởng/phó/Thư ký; Admin xử lý. |
+| 15 | Diễn tập migration từ sao lưu yên tĩnh mới nhất; sao lưu mới chỉ khi nâng cấp thật. |
+
+**Ma trận quyền (F1)** — "chính chủ" và người thường không có quyền nào trong `edu.hr.scoped.profile` (Trang cá nhân có luồng riêng, chỉ đọc):
+
+| Thao tác | BGH (Hiệu trưởng/Phó) | Trưởng/phó đơn vị | Thư ký khoa |
+|---|---|---|---|
+| Xem tóm tắt hồ sơ | toàn trường | trong phạm vi | trong phạm vi |
+| Sửa hồ sơ (whitelist) / thêm hồ sơ | không | có (nếu đơn vị chính trong phạm vi) | có (như Trưởng/phó) |
+| Quá trình đọc | Bổ nhiệm, Khen thưởng, Kỷ luật | 6 quá trình (không Kỷ luật, không Lương) | như Trưởng/phó |
+| Quá trình nhập | 3 loại trên | 6 quá trình | 6 quá trình |
+| Quá trình sửa | chỉ bản ghi mình nhập | mọi bản ghi trong phạm vi | như Trưởng/phó |
+| Quá trình xóa | không | chỉ bản ghi mình nhập | chỉ bản ghi mình nhập |
+| Đổi Tạm nghỉ ↔ Đang công tác | không | có | có |
+| Xóa mềm hồ sơ | không | có (đơn vị mình) | không |
+| Kết thúc kiêm nhiệm tại đơn vị | không | có | không |
+| Người chỉ có kiêm nhiệm tại đơn vị | — | tóm tắt + Bổ nhiệm tại đơn vị mình (đọc); kết thúc kiêm nhiệm | tóm tắt + Bổ nhiệm tại đơn vị mình (đọc) |
+
+Whitelist trường quá trình (chặn mọi khóa khác): Lịch sử bản thân (từ/đến ngày, ngày ước lượng, nội dung); Công tác trước khi vào trường (từ/đến ngày, nội dung); Đào tạo (ngày nhập học/tốt nghiệp, ngày ước lượng, trình độ); Bồi dưỡng (từ/đến ngày, nội dung, nơi, chứng chỉ); Bổ nhiệm (ngày quyết định, từ/đến ngày, đơn vị, chức vụ, hệ số phụ cấp, ngày hưởng, số quyết định); Khen thưởng và Kỷ luật (ngày, hình thức, lý do, số quyết định); mọi loại thêm ghi chú. **Không** nhận: `employee_id` (bản ghi đã có), `company_id`, `state`, `attachment_ids` (F2), cột năm cũ, các trường hệ thống.
+
+**Cảnh báo (K1, K3, L6)** — chỉ cảnh báo, không chặn:
+- Màn Quyền truy cập: (a) tài khoản chưa liên kết hồ sơ đang công tác có email công việc trùng tên đăng nhập (sẽ không đăng nhập được khi bật Google bắt buộc); (b) đơn vị chính của người được cấp nằm ngoài đơn vị được cấp; (c) tài khoản đang có quyền HR rộng hoặc quản trị nên quyền phạm vi bị **tạm treo** (trạng thái hiệu lực mới `suspended`).
+- Màn Điều chuyển: người được điều chuyển đang giữ vai phạm vi tại một đơn vị mà đơn vị đến nằm ngoài; điều chuyển **không** tự kết thúc quyền đó.
+
+**Migration 2.13.0:** chỉ rút ngắn `nextcall` của cron "áp dụng điều chuyển" nếu đang xa hơn một chu kỳ (5 phút) so với hiện tại; không kéo dài; chạy lặp không đổi kết quả; không đổi dữ liệu, không xóa cột, không đổi ACL. Thêm giá trị `secretary_faculty` vào lựa chọn Vai trò (cột chuỗi, không đổi lược đồ).
 
 ## Đợt G – Dashboard và Báo cáo thống kê (P2)
 

@@ -1,5 +1,12 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt F – Phân quyền theo phạm vi đầy đủ (05/12/2026) — ĐANG THỰC HIỆN, chia F1 và F2
+
+- Người dùng duyệt 15 quyết định (05/12/2026); chi tiết, ma trận quyền và whitelist: `documentation/edu_hr/13_ke_hoach_hoan_thien.md`, mục "Đợt F – Quyết định đã duyệt". **F1** (19.0.2.13.0): ma trận quyền 5 vai, Thư ký khoa, RPC quá trình, whitelist, chặn tự sửa mình/người giữ vai, Tạm nghỉ ↔ Đang công tác, cảnh báo Điều chuyển/Quyền truy cập, test không lộ dữ liệu, migration chỉ rút ngắn `nextcall` cron 30. **F2**: tải lên/xuống file theo phạm vi, file của chính chủ, log tải file kỷ luật. Mỗi phần có báo cáo và xin đồng ý nâng cấp riêng.
+- **Chưa làm / cần đo sau (L7, hiệu năng):** `edu.hr.scoped.profile._main_versions` nạp mọi `hr.version` của công ty ở mỗi lần gọi (danh sách, đọc hồ sơ, sơ đồ tổ chức). Với 55 hồ sơ không đáng kể; **cần đo khi vượt 1.000 hồ sơ**. Chưa làm.
+- **5 hồ sơ đang dùng có mã nhưng chưa có đơn vị chính** (`SELECT` chỉ đọc 04/12/2026): id 2 `TEST-HR-PT`, id 3 `TEST-HR-GV` (tài khoản uid 8 đang giữ quyền `deputy_subject`), id 4 `TEST-HR-CV`, id 5 `TEST-HR-KN` (cả bốn là hồ sơ thử), id 56 mã `0003`. Không Trưởng/phó nào thấy các hồ sơ này; Admin xử lý (quyết định 14).
+- Chưa áp dụng gì trên `odoo_education` (chỉ `SELECT` chỉ đọc).
+
 ## Chỉnh sửa nhỏ sau Đợt E (04/12/2026) — commit `4d39fef2`: MÃ XONG, **chưa nạp vào dịch vụ đang chạy**
 
 - **Trang cá nhân, khối "Nghiệp vụ chuyên viên"** (`models/personal_view.py`): nếu nhân sự có kiêm nhiệm **đang hiệu lực** thì "Vị trí công việc / Chức vụ / Đơn vị công tác" lấy từ kiêm nhiệm (nhiều kiêm nhiệm thì liệt kê từng cái, nhãn "Kiêm nhiệm N – …"); không có thì như cũ (đơn vị chính). Khối "Thông tin công tác" bên trái không đổi. Kiêm nhiệm chờ hiệu lực/đã kết thúc không hiện. "Đang hiệu lực" tính theo **ngày Bangkok**, không dựa vào `state` lưu sẵn (cron chỉ đồng bộ mỗi 5 phút). Kiêm nhiệm không có chức danh hiện "—" (không mượn chức danh của đơn vị chính). Chỉ trả 3 trường hiển thị của chính nhân sự đăng nhập.
