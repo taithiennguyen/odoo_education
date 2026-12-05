@@ -18,6 +18,9 @@ GOOGLE_IDENTITY = ContextVar('edu_hr_google_identity', default=None)
 _GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
 _GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token'
 _GOOGLE_KEYS = jwt.PyJWKClient('https://www.googleapis.com/oauth2/v3/certs', timeout=6)
+# Chịu lệch đồng hồ giữa máy chủ và Google cho `iat`/`exp` của ID token (05/12/2026: đồng hồ máy chậm 1–2 giây
+# làm mọi lần đăng nhập bị ImmatureSignatureError). Chỉ 30 giây: token lệch hơn hoặc hết hạn quá mức này vẫn bị từ chối.
+ID_TOKEN_LEEWAY_SECONDS = 30
 _logger = logging.getLogger(__name__)
 
 
@@ -96,6 +99,7 @@ def exchange_identity(config, pending, code):
         token, _GOOGLE_KEYS.get_signing_key_from_jwt(token).key,
         algorithms=['RS256'], audience=config['client_id'],
         issuer=('https://accounts.google.com', 'accounts.google.com'),
+        leeway=ID_TOKEN_LEEWAY_SECONDS,
         options={'strict_aud': True, 'require': ['exp', 'iat', 'sub', 'nonce', 'email', 'email_verified']},
     )
     nonce = claims['nonce']

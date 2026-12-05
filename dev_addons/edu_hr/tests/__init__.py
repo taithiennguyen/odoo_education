@@ -23,6 +23,7 @@ from . import test_scope_warnings
 from . import test_scope_migration
 from . import test_departure
 from . import test_google_login
+from . import test_google_leeway
 from . import test_account_state
 from . import test_soft_delete
 from . import test_version_log
