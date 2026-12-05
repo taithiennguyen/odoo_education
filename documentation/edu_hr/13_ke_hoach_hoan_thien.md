@@ -5,7 +5,7 @@ Lập ngày 03/12/2026 từ việc đối chiếu `thiet_ke_module_nhan_su.docx`
 Nhãn: **[Code]** đã đọc trong mã · **[TK]** tài liệu thiết kế · **[ND]** quyết định của người dùng · **[Call]** lựa chọn của người lập kế hoạch, có thể chỉnh.
 Ảnh DFD/ERD (17 ảnh trong docx) chưa được xem; kế hoạch dựa trên phần chữ, bảng RD và bảng đối chiếu mục 9.
 
-**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã hoàn tất** (04/12/2026): mã và test đạt trên DB tạm, diễn tập migration trên bản sao ba lần (hai lần từ sao lưu 03/12, một lần từ sao lưu yên tĩnh `2026-12-04_135314`), **đã nâng cấp `odoo_education` 2.9.0 → 2.10.0** sau khi người dùng đồng ý; đã kiểm sau khởi động lại (HTTP 200, log không lỗi `edu_hr`, số liệu DB) và người dùng tự xác nhận trên giao diện; kết quả ở `STATUS.md`. Đợt D **đã hoàn tất** (04/12/2026): 274 test đạt, diễn tập migration 2 lần, **đã nâng cấp `odoo_education` 2.10.0 → 2.11.0** sau khi người dùng đồng ý (sao lưu yên tĩnh `2026-12-04_154058`; kết quả ở `STATUS.md`). Đợt E **đã hoàn tất** (đã nâng cấp `odoo_education` 2.12.0, 04/12/2026). Đợt F **đang thực hiện** (duyệt 05/12/2026, chia F1/F2, xem "Đợt F – Quyết định đã duyệt"); Đợt G–H chưa bắt đầu; chỉ làm đúng đợt được duyệt.
+**Trạng thái:** Đợt A **đã xong** (03/12/2026, kết quả ở `STATUS.md`). Đợt B **đã viết mã, test đạt trên DB tạm và đã diễn tập migration** (03/12/2026; **đã nâng cấp `odoo_education` 2.8.2 → 2.9.0 lúc 17:17 ngày 03/12/2026** sau khi người dùng đồng ý và có sao lưu yên tĩnh `2026-12-03_171536`; kết quả ở `STATUS.md`). Đợt C **đã hoàn tất** (04/12/2026): mã và test đạt trên DB tạm, diễn tập migration trên bản sao ba lần (hai lần từ sao lưu 03/12, một lần từ sao lưu yên tĩnh `2026-12-04_135314`), **đã nâng cấp `odoo_education` 2.9.0 → 2.10.0** sau khi người dùng đồng ý; đã kiểm sau khởi động lại (HTTP 200, log không lỗi `edu_hr`, số liệu DB) và người dùng tự xác nhận trên giao diện; kết quả ở `STATUS.md`. Đợt D **đã hoàn tất** (04/12/2026): 274 test đạt, diễn tập migration 2 lần, **đã nâng cấp `odoo_education` 2.10.0 → 2.11.0** sau khi người dùng đồng ý (sao lưu yên tĩnh `2026-12-04_154058`; kết quả ở `STATUS.md`). Đợt E **đã hoàn tất** (đã nâng cấp `odoo_education` 2.12.0, 04/12/2026). Đợt F **đang thực hiện** (duyệt 05/12/2026, chia F1/F2, xem "Đợt F – Quyết định đã duyệt"); Đợt G **đang thực hiện** (duyệt 05/12/2026, xem "Đợt G – Quyết định đã duyệt"); Đợt H chưa bắt đầu; chỉ làm đúng đợt được duyệt.
 
 ## Bối cảnh
 
@@ -276,6 +276,47 @@ Kết quả, bằng chứng không cần `-u` và hạn chế: xem `STATUS.md` (
 - **Migration:** không.
 - **Test:** quyền (chỉ BGH và Admin), số liệu khớp dữ liệu mẫu cố định, không lộ dữ liệu nhạy cảm, hiệu năng với ≥1.000 hồ sơ.
 - **Rủi ro:** định nghĩa "biến động nhân sự" chưa rõ (xem câu hỏi mở). Quy tắc "báo cáo không xuất file" xung đột với hai báo cáo PDF đã có.
+
+### Đợt G – Quyết định đã duyệt (05/12/2026, sau khảo sát mã và `SELECT` chỉ đọc)
+
+**Dữ liệu thật trước khi làm** (`SELECT` chỉ đọc, `edu_hr` 19.0.2.13.0, 1 công ty): 55 hồ sơ, 53 đang dùng (gồm 1 hồ sơ quản trị không mã và 4 hồ sơ `TEST-…`), 2 lưu trữ (1 nghỉ việc, 1 nghỉ hưu), 0 xóa mềm. Trạng thái: Đang công tác 51, Tạm nghỉ 1, Đã nghỉ việc 1, Đã nghỉ hưu 1. 5 hồ sơ đang dùng chưa có đơn vị chính. Chỉ 24/62 đơn vị có nhân sự (lớn nhất 5 người). Biến động: 2 quyết định nghỉ việc/hưu, 1 điều chuyển, 1 dòng Tạm nghỉ không có ngày hiệu lực. 54 hồ sơ có ngày công tác đầu tiên trong 11/2026 (ngày nhập dữ liệu, không phải ngày vào trường).
+
+**Quyết định (1–9):**
+
+1. **Ai xem:** Ban Giám hiệu và nhóm Phụ trách nhân sự (kể cả tài khoản Phụ trách không phải quản trị) xem dashboard **toàn trường**. Trưởng/phó đơn vị xem dashboard **của đơn vị mình** (phạm vi theo `edu.hr.scope.grant`, gồm đơn vị con). Thư ký và người thường bị từ chối. Máy chủ kiểm phạm vi ở từng lần gọi, mặc định từ chối; quyền hết hạn, bị Tạm treo hoặc chọn nhầm vai thì bị từ chối hoặc chỉ thấy đúng phạm vi của vai đó; vai đơn vị không bao giờ thấy số toàn trường.
+   - **Bản đơn vị không có kỷ luật** dưới mọi dạng (danh sách, số đếm tổng hoặc theo đơn vị). Có khen thưởng trong phạm vi.
+   - Chỉ tính người có **đơn vị chính** nằm trong phạm vi. Kiêm nhiệm chỉ là một con số, không mở hồ sơ. Người nghỉ việc/hưu trong phạm vi thấy tên ở danh sách biến động, không mở hồ sơ.
+   - Hồ sơ chưa có đơn vị và hồ sơ ngoài phạm vi không xuất hiện ở bất kỳ đâu (tổng, phân trang, tìm kiếm, tên đơn vị trong bộ lọc). Nhóm "Chưa phân đơn vị" chỉ BGH và Phụ trách thấy.
+2. **Đường vào giao diện:** chỉ là mã, không cần `-u` (không thêm menu/action XML). Uid 7 (Phụ trách không phải quản trị) và tài khoản trưởng/phó phải **mở được giao diện**, không chỉ gọi RPC (kiểm bằng tour trình duyệt thật). Nếu không làm được mà không `-u` thì dừng để chọn menu riêng.
+3. **Biến động:** Hồ sơ mới tạo (nhãn "ngày nhập hồ sơ", không phải ngày vào trường), Chuyển đơn vị, Lên chức vụ, Nghỉ việc, Nghỉ hưu, Tạm nghỉ, Trở lại công tác. Kỳ: tháng/quý/năm/tùy chọn, mặc định 30 ngày; tính theo **ngày hiệu lực**, dòng thiếu ngày dùng **ngày ghi nhận** (giờ Bangkok); không so sánh với kỳ trước.
+4. Chưa thêm trường "ngày vào trường".
+5. Không loại hồ sơ `TEST-…` theo tiền tố. Hồ sơ không mã không được đếm (53 cũ → 52).
+6. **Nhân sự theo đơn vị:** theo đơn vị chính, gộp bộ môn vào khoa, nhóm "Chưa phân đơn vị", kiêm nhiệm một cột riêng. Xóa mềm không tính là nghỉ việc.
+7. **Khen thưởng/kỷ luật (bản toàn trường):** ẩn lý do kỷ luật. Link tải file đi qua route F2 `/edu_hr/attachment/<id>` (vẫn ghi log tải file kỷ luật), không tạo đường tải mới.
+8. Giữ hai báo cáo PDF hiện có, không thêm nút xuất file vào dashboard. Biểu đồ là thanh CSS thuần, không thêm thư viện.
+9. `school_dashboard` giữ nguyên để không phá test F1.
+
+**Định nghĩa chỉ số** (ngày "hôm nay" và mọi biên kỳ tính theo giờ Bangkok):
+
+| Chỉ số | Định nghĩa |
+|---|---|
+| Tập hồ sơ tính | `hr.employee` của công ty hiện tại, **có mã nhân sự**, chưa xóa mềm (`deleted_at` rỗng). Hồ sơ không mã (tài khoản quản trị) không được đếm |
+| Đơn vị chính | `department_id` của phiên bản công tác mới nhất có `date_version ≤ hôm nay` và `active` (cùng cách tính với F1). Hồ sơ lưu trữ vì nghỉ việc/hưu dùng đơn vị cuối cùng |
+| Phạm vi | Toàn trường: mọi hồ sơ (kể cả chưa có đơn vị). Đơn vị: hồ sơ có đơn vị chính ∈ đơn vị của vai Trưởng/phó (đơn vị được cấp + bộ môn trực thuộc nếu là khoa/viện, như F1) |
+| Đang dùng | Hồ sơ `active` trong phạm vi (Đang công tác + Tạm nghỉ) |
+| Theo đơn vị | Số hồ sơ đang dùng theo đơn vị chính; dòng khoa/viện có "trực tiếp" và "tổng (gồm bộ môn con)"; chỉ hiện đơn vị có người hoặc có đơn vị con có người; trong bản đơn vị không hiện đơn vị cha ngoài phạm vi |
+| Kiêm nhiệm | Số **người** (đếm một lần) có đơn vị chính tại đơn vị đó và đang giữ ít nhất một kiêm nhiệm hiệu lực (`date_from ≤ hôm nay`, `date_to` rỗng hoặc ≥ hôm nay, chưa kết thúc bởi phạm vi); không mở hồ sơ |
+| Loại nhân sự | Giảng viên / Chuyên viên / Cả hai / Chưa có loại, trên hồ sơ đang dùng |
+| Trạng thái làm việc | Đang công tác và Tạm nghỉ (hồ sơ đang dùng); Đã nghỉ việc và Đã nghỉ hưu (hồ sơ lưu trữ có `work_status` tương ứng). Hồ sơ xóa mềm không tính |
+| Hồ sơ mới tạo | Hồ sơ trong tập tính có `create_date` (đổi sang ngày Bangkok) trong kỳ. Nhãn "ngày nhập hồ sơ" |
+| Chuyển đơn vị / Lên chức vụ | `edu.hr.transfer` ở trạng thái **Đã áp dụng**, loại đơn vị / loại chức vụ, theo `effective_date`. Nháp, Đã xác nhận, Đã hủy, Đã bị thay thế không tính. Xét theo đơn vị chính **hiện tại** của người đó. Bản đơn vị chỉ thấy đơn vị đến/chức vụ mới, không thấy tên đơn vị ngoài phạm vi |
+| Nghỉ việc / Nghỉ hưu | `edu.hr.departure` **Đã áp dụng**, theo `effective_date` (dự phòng: `applied_at`, `create_date`) |
+| Tạm nghỉ / Trở lại công tác | `edu.hr.status.log`: sang Tạm nghỉ; từ Tạm nghỉ về Đang công tác; theo `effective_date`, dự phòng ngày ghi nhận. Nghỉ việc/hưu lấy từ quyết định nên không đếm trùng từ lịch sử trạng thái |
+| Khen thưởng | `edu.hr.reward` theo `date` (dự phòng ngày ghi nhận) trong kỳ, của hồ sơ **đang dùng** trong phạm vi: nhân sự, đơn vị, hình thức, ngày, số quyết định, tệp |
+| Kỷ luật (chỉ toàn trường) | `edu.hr.discipline` tương tự; **không có lý do**; tải tệp qua route F2 (có log) |
+| Kỳ | `last30` (mặc định, 30 ngày tính cả hôm nay), `month` (`YYYY-MM`), `quarter` (`YYYY-Qn`), `year` (`YYYY`), `custom` (`from` ≤ `to`, tối đa 10 năm); sai định dạng thì từ chối |
+
+**Cách vào giao diện (không `-u`):** thành phần OWL `EduHrDashboard` (tệp tĩnh mới, khai báo trong `assets` của manifest — manifest chỉ được đọc lại khi khởi động, không đổi cơ sở dữ liệu). (a) Trưởng/phó và BGH: nhúng vào client action `action_scoped_profiles` sẵn có ("Không gian nhân sự", đã là trang mặc định của họ), theo vai đang chọn. (b) Nhóm Phụ trách (kể cả Admin): `get_workspace` trả thêm vai giả "Phụ trách nhân sự" (`scope = manager`) chỉ hiện dashboard. (c) Mục **systray** "Dashboard" (JS) hiện khi máy chủ báo người dùng có ít nhất một dashboard, mở `action_scoped_profiles`. Không thêm model có bảng, ACL, view, menu, dữ liệu hay migration.
 
 ## Đợt H – Hoàn thiện vận hành (P1–P2, chạy song song được)
 
