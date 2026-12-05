@@ -32,3 +32,6 @@ from . import test_soft_delete
 from . import test_version_log
 from . import test_account_migration
 from . import test_personal_concurrent
+from . import test_dashboard_data
+from . import test_dashboard_access
+from . import test_dashboard_ui

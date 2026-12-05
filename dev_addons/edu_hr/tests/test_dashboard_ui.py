@@ -1,0 +1,72 @@
+"""Đợt G: giao diện dashboard mở được bằng trình duyệt thật (tour) với tài khoản KHÔNG phải quản trị:
+Phụ trách nhân sự (kiểu uid 7) và Trưởng/phó. Thư ký và người thường không có mục dashboard.
+
+Tài khoản thử đặt mật khẩu bằng tên đăng nhập (quy ước của `HttpCase.start_tour(login=...)`).
+"""
+from datetime import timedelta
+
+from odoo.tests import tagged
+from odoo.tests.common import HttpCase
+
+
+@tagged('post_install', '-at_install', 'edu_hr')
+class TestDashboardUi(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import websocket  # noqa: F401
+        except ImportError:
+            # Odoo chỉ "bỏ qua" tour khi thiếu gói này, làm bài kiểm thử giao diện xanh giả: ở đây bắt buộc phải lỗi.
+            raise AssertionError(
+                'Thiếu websocket-client nên tour trình duyệt sẽ bị bỏ qua âm thầm. Cài vào .pydeps: '
+                'python -m pip install --target .pydeps websocket-client (scripts/run_edu_hr_tests.ps1 tự dùng .pydeps).'
+            ) from None
+        super().setUpClass()
+        env = cls.env
+        company = env.company.id
+        units = env['hr.department']
+        cls.faculty = units.create({
+            'name': 'Khoa Giao diện G', 'company_id': company, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        cls.subject = units.create({
+            'name': 'Bộ môn Giao diện G', 'company_id': company,
+            'unit_type_id': env.ref('edu_hr.unit_type_bo_mon').id, 'parent_id': cls.faculty.id})
+        Users = env['res.users'].with_context(no_reset_password=True, tracking_disable=True)
+        group_user = env.ref('base.group_user').id
+
+        def user(login, groups):
+            return Users.create({'name': login, 'login': login, 'email': '%s@test.local' % login,
+                                 'password': login, 'group_ids': [(6, 0, groups)]})
+
+        cls.u_manager = user('g_ui_manager', [env.ref('edu_hr.group_edu_hr_manager').id])
+        cls.u_head = user('g_ui_head', [group_user])
+        cls.u_secretary = user('g_ui_secretary', [group_user])
+        cls.u_plain = user('g_ui_plain', [env.ref('edu_hr.group_edu_hr_lecturer').id])
+        grants = env['edu.hr.scope.grant']
+        grants.create({'user_id': cls.u_head.id, 'role': 'head_faculty', 'department_id': cls.faculty.id})
+        grants.create({'user_id': cls.u_secretary.id, 'role': 'secretary_faculty', 'department_id': cls.faculty.id})
+        employees = env['hr.employee'].create([
+            {'name': 'NS UI 1', 'staff_code': 'UI-1', 'is_lecturer': True, 'department_id': cls.subject.id},
+            {'name': 'NS UI 2', 'staff_code': 'UI-2', 'is_staff': True, 'department_id': cls.subject.id},
+            {'name': 'NS UI 3', 'staff_code': 'UI-3', 'is_lecturer': True},
+        ])
+        today = grants._scope_today()
+        env['edu.hr.reward'].create({'employee_id': employees[0].id, 'date': today - timedelta(days=2),
+                                     'reward_type': 'Giấy khen', 'decision_no': 'UI-KT'})
+        env['edu.hr.discipline'].create({'employee_id': employees[0].id, 'date': today - timedelta(days=2),
+                                         'discipline_type': 'Khiển trách', 'decision_no': 'UI-KL', 'reason': 'x'})
+        env.flush_all()
+
+    def test_manager_who_is_not_admin_opens_the_dashboard_from_the_top_bar(self):
+        self.assertFalse(self.u_manager.has_group('base.group_system'))
+        self.start_tour('/odoo', 'edu_hr_dashboard_manager', login=self.u_manager.login)
+
+    def test_unit_head_sees_the_unit_dashboard_without_discipline(self):
+        self.assertFalse(self.u_head.has_group('base.group_system'))
+        self.start_tour('/odoo', 'edu_hr_dashboard_head', login=self.u_head.login)
+
+    def test_secretary_has_no_dashboard_entry(self):
+        self.start_tour('/odoo', 'edu_hr_dashboard_none', login=self.u_secretary.login)
+
+    def test_plain_user_has_no_dashboard_entry(self):
+        self.start_tour('/odoo', 'edu_hr_dashboard_none', login=self.u_plain.login)

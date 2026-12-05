@@ -15,6 +15,9 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $env:PYTHONUTF8 = '1'
+# Tour trình duyệt cần websocket-client; cài riêng vào .pydeps (pip --target) để không đụng bản cài Odoo.
+$pydeps = Join-Path $PSScriptRoot '..\.pydeps'
+if (Test-Path $pydeps) { $env:PYTHONPATH = (Resolve-Path $pydeps).Path }
 $srv = 'C:\Program Files\Odoo 19.0.20261102\server'
 $py  = 'C:\Program Files\Odoo 19.0.20261102\python\python.exe'
 $run = Join-Path $env:TEMP 'edu_hr_test'

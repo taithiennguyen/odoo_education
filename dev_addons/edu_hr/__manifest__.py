@@ -41,6 +41,9 @@ Module Nhân sự cho ERP Education (Đợt 1 + Đợt 2)
         "views/res_users_views.xml",
     ],
     "assets": {
+        "web.assets_tests": [
+            "edu_hr/static/tests/tours/**/*",
+        ],
         "edu_hr.assets_google_login": [
             "edu_hr/static/src/scss/google_login.scss",
         ],

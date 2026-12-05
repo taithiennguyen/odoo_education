@@ -31,3 +31,5 @@ system_access_check.txt
 
 # Cau hinh VS Code
 .vscode/
+# thư viện Python chỉ dùng cho test giao diện (websocket-client), cài bằng pip --target
+.pydeps/
