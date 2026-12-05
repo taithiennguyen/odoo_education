@@ -17,6 +17,10 @@ from . import test_transfer_e
 from . import test_concurrent_e
 from . import test_dot_e_migration
 from . import test_scoped_profile
+from . import test_scope_matrix
+from . import test_scope_isolation
+from . import test_scope_warnings
+from . import test_scope_migration
 from . import test_departure
 from . import test_google_login
 from . import test_account_state
