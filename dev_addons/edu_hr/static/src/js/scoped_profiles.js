@@ -236,6 +236,39 @@ class EduHrScopedProfiles extends Component {
         });
     }
 
+    async uploadFile(row, event) {
+        const input = event.target;
+        const file = input.files[0];
+        input.value = "";
+        if (!file) {
+            return;
+        }
+        await this.run(async () => {
+            if (file.size > 10 * 1024 * 1024) {
+                throw { data: { message: "Tệp lớn hơn 10 MB." } };
+            }
+            // Máy chủ tự gắn tệp vào bản ghi: chỉ gửi loại bản ghi và mã bản ghi, kèm CSRF.
+            const body = new FormData();
+            body.append("csrf_token", odoo.csrf_token);
+            body.append("model", this.state.processModel);
+            body.append("record_id", String(row.id));
+            body.append("grant_id", String(this.workspaceId));
+            body.append("ufile", file, file.name);
+            const response = await fetch("/edu_hr/attachment/upload", { method: "POST", body });
+            if (!response.ok) {
+                let message = "Không tải lên được tệp.";
+                try {
+                    message = (await response.json()).error || message;
+                } catch {
+                    // giữ thông báo chung
+                }
+                throw { data: { message } };
+            }
+            await this.loadProcess(this.state.processModel);
+            this.state.message = "Đã tải lên tệp.";
+        });
+    }
+
     rowSummary(row) {
         const parts = [];
         for (const field of this.processFields) {

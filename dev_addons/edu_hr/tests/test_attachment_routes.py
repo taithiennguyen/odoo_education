@@ -7,6 +7,7 @@ from unittest.mock import patch
 from odoo import http
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
+from odoo.tools import mute_logger
 
 from .attachment_common import ACCESS, PNG_1X1, make_file, pdf
 
@@ -184,6 +185,7 @@ class TestAttachmentRoutes(HttpCase):
         self.assertRefused(self.download(self.u_head_a, self.a['discipline'][1].id))
         self.assertEqual(Log.search_count([('source', '=', 'download')]), before + 2)
 
+    @mute_logger('odoo.addons.edu_hr.controllers.attachments')
     def test_log_failure_means_no_discipline_file_is_sent(self):
         Log = self.env['edu.hr.audit.log'].sudo()
         before = Log.search_count([('source', '=', 'download')])

@@ -183,6 +183,33 @@
                                 </table>
                             </div>
                         </t>
+
+                        <!-- Tệp quyết định của chính chủ: tải qua route kiểm quyền ở máy chủ (không dùng /web/content) -->
+                        <div class="o_eduhr_card mb-3" t-if="data.decision_files">
+                            <div class="o_eduhr_card-title">
+                                Tệp quyết định
+                                <span class="badge text-bg-light ms-2"><t t-out="data.decision_files.length"/></span>
+                            </div>
+                            <table class="table table-sm mb-0 align-middle">
+                                <tbody>
+                                    <tr t-foreach="data.decision_files" t-as="file" t-key="file.id">
+                                        <td class="o_eduhr_label" style="width: 30%;"><t t-out="file.label"/></td>
+                                        <td>
+                                            <a t-att-href="'/edu_hr/attachment/' + file.id" target="_blank"
+                                               rel="noopener noreferrer" download="download">
+                                                <i class="fa fa-download me-1"/><t t-out="file.name"/>
+                                            </a>
+                                            <span t-if="file.decision_no" class="text-muted ms-2">
+                                                (Số QĐ: <t t-out="file.decision_no"/>)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="!data.decision_files.length">
+                                        <td class="text-muted text-center" colspan="2">Chưa có tệp quyết định.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </t>
 
                     <!-- Tab Bảng lương -->

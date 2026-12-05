@@ -109,7 +109,24 @@
                             <ul class="list-group mb-3">
                                 <li t-foreach="state.processList.rows" t-as="row" t-key="row.id"
                                     class="list-group-item d-flex justify-content-between align-items-start gap-2">
-                                    <span class="text-break" t-esc="rowSummary(row)"/>
+                                    <span class="text-break">
+                                        <span t-esc="rowSummary(row)"/>
+                                        <span t-if="row.attachments and row.attachments.length" class="d-block small mt-1">
+                                            <a t-foreach="row.attachments or []" t-as="file" t-key="file.id"
+                                               t-att-href="'/edu_hr/attachment/' + file.id" target="_blank"
+                                               rel="noopener noreferrer" download="download" class="me-3">
+                                                <i class="fa fa-paperclip me-1"/><t t-esc="file.name"/>
+                                            </a>
+                                        </span>
+                                        <span t-if="row.can_upload" class="d-block small mt-1">
+                                            <label class="btn btn-sm btn-outline-secondary mb-0">
+                                                <i class="fa fa-upload me-1"/>Tải lên tệp (tối đa 10 MB)
+                                                <input type="file" class="d-none" t-att-disabled="state.busy"
+                                                       accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx"
+                                                       t-on-change="(ev) => this.uploadFile(row, ev)"/>
+                                            </label>
+                                        </span>
+                                    </span>
                                     <span class="d-flex gap-1 flex-shrink-0">
                                         <button t-if="row.can_edit" type="button" class="btn btn-sm btn-outline-secondary"
                                                 t-att-disabled="state.busy" t-on-click="() => this.editProcess(row)">Sửa</button>

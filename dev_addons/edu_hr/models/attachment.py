@@ -21,6 +21,13 @@ from odoo.tools.mimetypes import guess_mimetype
 _logger = logging.getLogger(__name__)
 
 MODEL_PREFIX = 'edu.hr.'
+# Đợt F2: 6 model có tệp đính kèm; vai theo phạm vi chỉ tải lên 3 loại; mỗi bản ghi tối đa 10 tệp.
+FILE_MODELS = (
+    'edu.hr.appointment', 'edu.hr.reward', 'edu.hr.discipline',
+    'edu.hr.transfer', 'edu.hr.concurrent.post', 'edu.hr.departure',
+)
+SCOPED_FILE_MODELS = ('edu.hr.appointment', 'edu.hr.reward', 'edu.hr.discipline')
+MAX_FILES_PER_RECORD = 10
 MAX_BYTES = 10 * 1024 * 1024
 # đuôi cho phép -> loại nội dung phải khớp (kiểm theo NỘI DUNG, không theo tên hay MIME khách khai)
 ALLOWED_EXTENSIONS = ('pdf', 'jpg', 'jpeg', 'png', 'gif', 'doc', 'docx', 'xls', 'xlsx')
@@ -48,6 +55,14 @@ def _ooxml_kind(raw):
     if any(name.startswith('xl/') for name in names):
         return 'xl'
     return ''
+
+
+def visible_attachments(record):
+    """Tệp đính kèm hợp lệ của bản ghi: nằm trong `attachment_ids`, res_model/res_id khớp, tệp tải lên (binary),
+    không phải trường nhị phân (`res_field`). Mọi đường tải đều dựa vào đây."""
+    return record.sudo().attachment_ids.filtered(
+        lambda att: att.type == 'binary' and not att.res_field
+        and att.res_model == record._name and att.res_id == record.id)
 
 
 def check_attachment_file(name, raw, att_type='binary'):

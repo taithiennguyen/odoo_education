@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 
+from .attachment import MAX_FILES_PER_RECORD, SCOPED_FILE_MODELS, visible_attachments
 from .hr_employee import HR_GROUP, soft_delete_approved
 from .scope_grant import ROLE_UNIT_TYPES, SCOPED_GROUP, grant_kind
 
@@ -623,9 +624,15 @@ class EduHrScopedProfile(models.AbstractModel):
         full_read = model in access.read.read
         can_edit = full_read and (model in access.write.update_any or (model in access.write.update_own and own))
         can_delete = full_read and model in access.write.delete_own and own
+        files = []
+        if model in SCOPED_FILE_MODELS:
+            files = [{'id': att.id, 'name': att.name} for att in visible_attachments(record)]
+        # Tải lên theo đúng quyền sửa của F1 (và chưa đủ trần số tệp); tải xuống đi qua route riêng kiểm lại quyền.
+        can_upload = bool(can_edit) and model in SCOPED_FILE_MODELS and len(files) < MAX_FILES_PER_RECORD
         return {
             'id': record.id, 'values': values, 'display': display,
             'can_edit': bool(can_edit), 'can_delete': bool(can_delete), 'own': own,
+            'attachments': files, 'can_upload': can_upload,
         }
 
     @api.model

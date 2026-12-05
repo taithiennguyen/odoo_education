@@ -230,6 +230,8 @@ class PersonalView(models.TransientModel):
                 fields_data, mode, self._edu_running_posts(emp) if mode == 'staff' else None),
             'payslip': self._edu_payslip(mode),
             'processes': self._edu_processes(emp),
+            # Tệp quyết định của CHÍNH nhân sự đăng nhập (máy chủ xác định từ env.user); tải qua route kiểm quyền.
+            'decision_files': self.env['edu.hr.attachment.access']._own_decision_files(emp),
             'work_timeline': self.env['edu.hr.work.timeline'].get_work_timeline(),
         }
 
