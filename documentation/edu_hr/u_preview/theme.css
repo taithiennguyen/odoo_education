@@ -1,0 +1,237 @@
+/* =====================================================================================================
+   edu_hr – hệ màu + thành phần + chuyển động (NGUYÊN MẪU XEM TRƯỚC, Đợt U giai đoạn 1)
+   - MỌI biến màu khai báo ở MỘT nơi này, bọc trong lớp riêng `.eh`; không có selector nào ngoài `.eh`.
+   - Không đụng thanh menu hay giao diện chung của Odoo. Không dùng :root, body, html.
+   - Hai phương án màu: `.eh--a` (cam = nút chính) và `.eh--b` (tím đậm = nút chính, cam = điểm nhấn).
+   - Chỉ CSS (không thư viện). Tôn trọng prefers-reduced-motion.
+   ===================================================================================================== */
+
+/* ---------- 1. Biến (token) ---------- */
+@property --eh-n { syntax: '<integer>'; inherits: false; initial-value: 0; }
+
+.eh {
+    /* nền trắng, chữ tối */
+    --eh-bg: #ffffff;
+    --eh-surface: #ffffff;
+    --eh-surface-alt: #f7f5f8;
+    --eh-line: #e3dfe6;
+    --eh-ink: #1a1a1a;
+    --eh-ink-muted: #5a5560;
+
+    /* 5 màu nhấn: cam, tím đậm, xanh, hổ phách, đỏ */
+    --eh-orange: #ff4f00;
+    --eh-orange-hover: #ff6a2b;      /* sáng hơn: chữ tối vẫn đạt AA (6,09:1); cam đậm hơn sẽ làm chữ tối rớt dưới 4,5:1 */
+    --eh-orange-press: #ff7a3d;      /* 6,72:1 */
+    --eh-purple: #451d3f;
+    --eh-purple-hover: #5a2a53;
+    --eh-purple-press: #2f1229;
+
+    /* màu trạng thái có nghĩa (không trùng cam thương hiệu): chữ / nền nhạt */
+    --eh-ok: #17642b;      --eh-ok-bg: #e2f4e6;       /* xanh  = hiệu lực */
+    --eh-wait: #7a4a00;    --eh-wait-bg: #fff0cf;     /* hổ phách = chờ */
+    --eh-stop: #a4231b;    --eh-stop-bg: #fde7e5;     /* đỏ    = hủy / cảnh báo mạnh */
+    --eh-gone: #4a4a52;    --eh-gone-bg: #ebebee;     /* xám   = đã thay thế / kết thúc (trung tính) */
+
+    /* chuyển động */
+    --eh-dur-fast: 150ms;
+    --eh-dur: 200ms;
+    --eh-dur-slow: 250ms;
+    --eh-dur-count: 750ms;
+    --eh-ease: cubic-bezier(.2, .7, .2, 1);
+
+    --eh-radius: 10px;
+    --eh-focus: #451d3f;
+
+    background: var(--eh-bg);
+    color: var(--eh-ink);
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+/* Phương án A: cam = nút chính; tím đậm = nút phụ / điều hướng / tab */
+.eh--a {
+    --eh-primary: var(--eh-orange);
+    --eh-primary-hover: var(--eh-orange-hover);
+    --eh-primary-press: var(--eh-orange-press);
+    --eh-on-primary: #1a1a1a;                 /* chữ tối trên cam: 5,28:1 (đạt AA) */
+    --eh-secondary: var(--eh-purple);
+    --eh-secondary-hover: var(--eh-purple-hover);
+    --eh-secondary-press: var(--eh-purple-press);
+    --eh-on-secondary: #ffffff;
+    --eh-tab-active: var(--eh-purple);
+    --eh-bar: var(--eh-purple);
+    --eh-kpi-edge: var(--eh-purple);
+}
+/* Phương án B: tím đậm = nút chính; cam = điểm nhấn (nút nổi bật, tab đang chọn, tiến độ) */
+.eh--b {
+    --eh-primary: var(--eh-purple);
+    --eh-primary-hover: var(--eh-purple-hover);
+    --eh-primary-press: var(--eh-purple-press);
+    --eh-on-primary: #ffffff;
+    --eh-secondary: #ffffff;
+    --eh-secondary-hover: #f1edf2;
+    --eh-secondary-press: #e6e0e8;
+    --eh-on-secondary: var(--eh-purple);
+    --eh-tab-active: var(--eh-orange);
+    --eh-bar: var(--eh-orange);
+    --eh-kpi-edge: var(--eh-orange);
+}
+/* Chữ trắng đậm trên nút cam (chỉ đạt chuẩn "chữ lớn" 3:1 nếu >= 18,66px đậm) – chỉ để so sánh khi xem trước */
+.eh--a.eh-ontext-white { --eh-on-primary: #ffffff; --eh-primary-hover: #e04500; --eh-primary-press: #c23c00; }
+.eh--a.eh-ontext-white .eh-btn-primary { font-weight: 700; font-size: 1.1667rem; }
+
+/* ---------- 2. Nút ---------- */
+.eh .eh-btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    min-height: 40px; padding: .5rem 1.1rem;
+    border: 1px solid transparent; border-radius: 8px;
+    font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; cursor: pointer;
+    transition: background-color var(--eh-dur-fast) var(--eh-ease), border-color var(--eh-dur-fast) var(--eh-ease),
+                box-shadow var(--eh-dur-fast) var(--eh-ease), transform var(--eh-dur-fast) var(--eh-ease);
+}
+.eh .eh-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(26, 26, 26, .18); }
+.eh .eh-btn:active { transform: translateY(0) scale(.98); box-shadow: none; }
+.eh .eh-btn:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; }
+.eh .eh-btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.eh .eh-btn-primary { background: var(--eh-primary); color: var(--eh-on-primary); }
+.eh .eh-btn-primary:hover { background: var(--eh-primary-hover); }
+.eh .eh-btn-primary:active { background: var(--eh-primary-press); }
+.eh .eh-btn-secondary { background: var(--eh-secondary); color: var(--eh-on-secondary); border-color: var(--eh-purple); }
+.eh .eh-btn-secondary:hover { background: var(--eh-secondary-hover); }
+.eh .eh-btn-secondary:active { background: var(--eh-secondary-press); }
+.eh--b .eh-btn-secondary:hover { color: var(--eh-purple); }
+.eh .eh-btn-ghost { background: transparent; color: var(--eh-purple); border-color: var(--eh-line); }
+.eh .eh-btn-ghost:hover { background: var(--eh-surface-alt); }
+/* nút nổi bật (phương án B: cam là điểm nhấn) */
+.eh .eh-btn-accent { background: var(--eh-orange); color: #1a1a1a; }
+.eh .eh-btn-accent:hover { background: var(--eh-orange-hover); }
+.eh .eh-btn-accent:active { background: var(--eh-orange-press); }
+.eh .eh-btn-sm { min-height: 32px; padding: .25rem .75rem; font-size: .9375rem; }
+
+/* ---------- 3. Nhãn trạng thái (chữ + nền nhạt + chấm; không dựa vào màu đơn thuần) ---------- */
+.eh .eh-badge {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .6rem; border-radius: 999px;
+    font-size: .875rem; font-weight: 600; white-space: nowrap;
+}
+.eh .eh-badge::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.eh .eh-badge--ok { color: var(--eh-ok); background: var(--eh-ok-bg); }
+.eh .eh-badge--wait { color: var(--eh-wait); background: var(--eh-wait-bg); }
+.eh .eh-badge--stop { color: var(--eh-stop); background: var(--eh-stop-bg); }
+.eh .eh-badge--gone { color: var(--eh-gone); background: var(--eh-gone-bg); }
+
+/* ---------- 4. Khung, thẻ số liệu ---------- */
+.eh .eh-card { background: var(--eh-surface); border: 1px solid var(--eh-line); border-radius: var(--eh-radius); padding: 1.1rem 1.25rem; }
+.eh .eh-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.eh .eh-muted { color: var(--eh-ink-muted); }
+.eh .eh-kpis { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.eh .eh-kpi { border-top: 4px solid var(--eh-kpi-edge); }
+.eh .eh-kpi-label { color: var(--eh-ink-muted); font-size: .9375rem; }
+.eh .eh-kpi-value { font-size: 2.25rem; font-weight: 700; line-height: 1.15; }
+.eh .eh-kpi-split { display: flex; justify-content: space-between; font-size: .9375rem; }
+
+/* số đếm: số thật nằm trong DOM (.eh-sr, cho trình đọc màn hình và kiểm thử); số hiển thị là bộ đếm CSS */
+.eh .eh-num { counter-reset: eh-n var(--eh-n); }
+.eh .eh-num::after { content: counter(eh-n); }
+.eh .eh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 5. Biểu đồ thanh ngang (thanh CSS thuần) ---------- */
+.eh .eh-bars { display: grid; gap: .55rem; }
+.eh .eh-bar-row { display: grid; grid-template-columns: minmax(200px, 48%) 1fr 2.6rem; align-items: center; gap: .75rem; }
+.eh .eh-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* tên đầy đủ nằm trong title khi bị cắt */
+.eh .eh-bar-row--child .eh-bar-name { padding-left: 1.25rem; color: var(--eh-ink-muted); }
+.eh .eh-bar-track { height: 14px; border-radius: 7px; background: var(--eh-surface-alt); border: 1px solid var(--eh-line); overflow: hidden; }
+.eh .eh-bar-fill { display: block; height: 100%; width: var(--w); border-radius: 7px; background: var(--eh-bar); transform-origin: left center; }
+.eh .eh-bar-value { text-align: right; font-weight: 700; }
+
+/* ---------- 6. Tab (CSS thuần: radio + nhãn; bản thật dùng trạng thái OWL, cùng lớp CSS) ---------- */
+.eh .eh-tabs-input { position: absolute; opacity: 0; pointer-events: none; }
+.eh .eh-tablist { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--eh-line); margin: 1.25rem 0 1rem; }
+.eh .eh-tab {
+    padding: .65rem 1.1rem; font-weight: 600; color: var(--eh-ink-muted); cursor: pointer; border-bottom: 4px solid transparent;
+    margin-bottom: -2px; transition: color var(--eh-dur) var(--eh-ease), border-color var(--eh-dur) var(--eh-ease), background-color var(--eh-dur) var(--eh-ease);
+}
+.eh .eh-tab:hover { color: var(--eh-ink); background: var(--eh-surface-alt); }
+.eh .eh-tab-active, .eh .eh-tabs-input:checked + .eh-tab { color: var(--eh-ink); border-bottom-color: var(--eh-tab-active); }
+.eh .eh-tabs-input:focus-visible + .eh-tab { outline: 3px solid var(--eh-focus); outline-offset: -3px; }
+.eh .eh-panel { display: none; }
+.eh .eh-panel--on { display: block; animation: eh-fade var(--eh-dur) var(--eh-ease) both; }
+
+/* ---------- 7. Bảng, chip lọc, dòng thời gian ---------- */
+.eh .eh-table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.eh .eh-table th { text-align: left; font-weight: 700; color: var(--eh-ink-muted); padding: .55rem .75rem; border-bottom: 2px solid var(--eh-line); white-space: nowrap; }
+.eh .eh-table td:nth-child(2) { white-space: nowrap; }
+.eh .eh-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--eh-line); vertical-align: middle; }
+.eh .eh-table tbody tr:hover { background: var(--eh-surface-alt); }
+.eh .eh-num-col { text-align: right; font-variant-numeric: tabular-nums; }
+.eh .eh-empty { text-align: center; color: var(--eh-ink-muted); padding: 2rem 1rem; }
+.eh .eh-empty svg { display: block; margin: 0 auto .5rem; opacity: .5; }
+.eh .eh-file { display: inline-flex; align-items: center; gap: .3rem; color: var(--eh-purple); font-weight: 600; text-decoration: none; }
+.eh .eh-file:hover { text-decoration: underline; }
+.eh .eh-file:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; border-radius: 4px; }
+.eh .eh-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.eh .eh-chip {
+    padding: .3rem .8rem; border: 1px solid var(--eh-line); border-radius: 999px; background: #fff; color: var(--eh-ink);
+    font: inherit; font-size: .9375rem; cursor: pointer; transition: background-color var(--eh-dur-fast), border-color var(--eh-dur-fast);
+}
+.eh .eh-chip:hover { background: var(--eh-surface-alt); }
+.eh .eh-chip[aria-pressed="true"] { border-color: var(--eh-purple); background: var(--eh-purple); color: #fff; }
+.eh .eh-chip:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; }
+.eh .eh-timeline { list-style: none; margin: 0; padding: 0 0 0 1.25rem; border-left: 3px solid var(--eh-line); }
+.eh .eh-timeline li { position: relative; padding: 0 0 1.25rem 1.25rem; }
+.eh .eh-timeline li::before { content: ""; position: absolute; left: -1.82rem; top: .3rem; width: 14px; height: 14px; border-radius: 50%; background: var(--eh-dot, var(--eh-gone)); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--eh-line); }
+.eh .eh-timeline li[data-s="ok"] { --eh-dot: var(--eh-ok); }
+.eh .eh-timeline li[data-s="wait"] { --eh-dot: var(--eh-wait); }
+.eh .eh-timeline li[data-s="stop"] { --eh-dot: var(--eh-stop); }
+.eh .eh-timeline-date { font-weight: 700; }
+
+/* ---------- 8. Ô nhập ---------- */
+.eh .eh-field { display: grid; gap: .25rem; }
+.eh .eh-field label { font-size: .9375rem; color: var(--eh-ink-muted); }
+.eh .eh-input {
+    min-height: 40px; padding: .4rem .7rem; border: 1px solid #8d8794; border-radius: 8px; background: #fff; color: var(--eh-ink); font: inherit; font-size: 1rem;
+    transition: border-color var(--eh-dur-fast), box-shadow var(--eh-dur-fast);
+}
+.eh .eh-input:focus { outline: none; border-color: var(--eh-purple); box-shadow: 0 0 0 3px rgba(69, 29, 63, .25); }
+.eh .eh-period { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.eh .eh-period [hidden] { display: none; }
+.eh .eh-segmented { display: inline-flex; border: 1px solid var(--eh-line); border-radius: 8px; overflow: hidden; }
+.eh .eh-segmented button { border: 0; background: #fff; padding: .45rem 1rem; font: inherit; font-weight: 600; color: var(--eh-ink-muted); cursor: pointer; transition: background-color var(--eh-dur-fast); }
+.eh .eh-segmented button[aria-pressed="true"] { background: var(--eh-purple); color: #fff; }
+.eh .eh-segmented button:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: -3px; }
+
+/* ---------- 9. Khung xương khi đang tải (chỉ tồn tại lúc tải, không chạy mãi) ---------- */
+.eh .eh-skel { border-radius: 6px; background: linear-gradient(90deg, #ece9ee 25%, #f7f5f8 40%, #ece9ee 60%); background-size: 400% 100%; animation: eh-shimmer 1.3s linear infinite; }
+.eh .eh-skel--kpi { height: 4.6rem; }
+.eh .eh-skel--line { height: 1rem; margin: .6rem 0; }
+
+/* ---------- 10. Hoạt ảnh vào trang: chỉ khi gốc có `.eh-enter` (bản thật chỉ gắn ở lần tải đầu, không gắn khi làm mới số) ---------- */
+.eh.eh-enter .eh-kpi { animation: eh-rise var(--eh-dur-slow) var(--eh-ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.eh.eh-enter .eh-num { animation: eh-count var(--eh-dur-count) var(--eh-ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.eh.eh-enter .eh-bar-fill { animation: eh-grow 650ms var(--eh-ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.eh.eh-refresh .eh-num, .eh.eh-refresh .eh-bar-fill { transition: width var(--eh-dur) var(--eh-ease); }
+.eh .eh-flash { animation: eh-flash var(--eh-dur) var(--eh-ease); }
+
+@keyframes eh-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes eh-fade { from { opacity: 0; transform: translateY(4px); } }
+@keyframes eh-grow { from { transform: scaleX(0); } }
+@keyframes eh-count { from { --eh-n: 0; } }
+@keyframes eh-shimmer { to { background-position: -400% 0; } }
+@keyframes eh-flash { from { opacity: .35; } }
+
+/* ---------- 11. Giảm chuyển động (hệ điều hành) và công tắc xem trước tương đương ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .eh *, .eh *::before, .eh *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+    .eh .eh-skel { animation: none; background: #ece9ee; }
+}
+.eh.eh-reduce *, .eh.eh-reduce *::before, .eh.eh-reduce *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+.eh.eh-reduce .eh-skel { animation: none; background: #ece9ee; }
+
+/* ---------- 12. Màn hình hẹp: bảng thành thẻ ---------- */
+@media (max-width: 720px) {
+    .eh .eh-bar-row { grid-template-columns: 1fr 3rem; }
+    .eh .eh-bar-name { grid-column: 1 / -1; }
+    .eh .eh-table--stack thead { display: none; }
+    .eh .eh-table--stack tr { display: block; border-bottom: 1px solid var(--eh-line); padding: .5rem 0; }
+    .eh .eh-table--stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .2rem .5rem; }
+    .eh .eh-table--stack td::before { content: attr(data-l); color: var(--eh-ink-muted); font-weight: 600; }
+}
