@@ -14,6 +14,7 @@ Hồ sơ tính (có mã, chưa xóa mềm) — 11 hồ sơ đang dùng + 2 đã 
 from datetime import datetime, time, timedelta
 
 from .attachment_common import make_file
+from .common import FROZEN_DATETIME
 from .scope_common import ScopeCase
 
 MONEY_WORDS = ('identification', 'tax', 'bank', 'health', 'private', 'salary', 'wage', 'coefficient',
@@ -111,8 +112,8 @@ class DashboardCase(ScopeCase):
             cls.cr.execute(
                 "UPDATE hr_employee SET active = false, work_status = %s, work_status_date = %s, "
                 "work_status_reason = 'Thử' WHERE id = %s", [status, today + timedelta(days=days), employee.id])
-        cls.cr.execute("UPDATE hr_employee SET active = false, deleted_at = now() WHERE id = %s",
-                       [cls.g_a1_deleted.id])
+        cls.cr.execute("UPDATE hr_employee SET active = false, deleted_at = %s WHERE id = %s",
+                       [FROZEN_DATETIME, cls.g_a1_deleted.id])
         # ORM không cho hồ sơ không có loại nhân sự: dựng bằng SQL như dữ liệu cũ để kiểm nhóm "Chưa có loại"
         cls.cr.execute("UPDATE hr_employee SET is_lecturer = false, is_staff = false, staff_role = NULL WHERE id = %s",
                        [cls.g_noclass.id])

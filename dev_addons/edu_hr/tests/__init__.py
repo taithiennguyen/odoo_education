@@ -40,3 +40,4 @@ from . import test_theme_css
 from . import test_personal_ui
 from . import test_buttons_ui
 from . import test_clock_h1
+from . import test_clock_scan

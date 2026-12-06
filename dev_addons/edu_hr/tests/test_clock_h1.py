@@ -6,8 +6,6 @@ tính ngày hiệu lực theo giờ Bangkok. Từ 00:00 đến 07:00 giờ Bangk
 ngày, nên điều chuyển "có hiệu lực hôm nay" được ghi là Đã áp dụng nhưng đơn vị hiện hành của hồ sơ chưa đổi.
 
 Đồng hồ giả lập (freezegun) dùng hai thời điểm: 00:30 và 08:00 giờ Bangkok của cùng ngày 11/12/2026."""
-import ast
-import os
 from datetime import date
 
 from freezegun import freeze_time
@@ -23,44 +21,6 @@ AT_0800 = '2026-12-11 01:00:00'     # 08:00 ngày 11/12 giờ Bangkok; UTC cũng
 DAY = date(2026, 12, 11)            # ngày Bangkok của cả hai thời điểm trên
 SETUP_AT = '2026-11-01 03:00:00'    # lúc dựng hồ sơ: phiên bản đầu mang ngày 01/11/2026
 FIRST_DAY = date(2026, 11, 1)
-
-TESTS_DIR = os.path.dirname(__file__)
-MODULE_DIR = os.path.dirname(TESTS_DIR)
-# Cách đọc đồng hồ thật. Gọi hay chỉ tham chiếu (ví dụ `default=fields.Date.today`) đều bị coi là vi phạm.
-REAL_CLOCK = {
-    'fields.Date.today', 'fields.Date.context_today', 'fields.Datetime.now', 'fields.Datetime.today',
-    'date.today', 'datetime.now', 'datetime.today', 'datetime.utcnow', 'time.time',
-}
-# Mã sản phẩm: ngày làm việc chỉ được lấy qua `dates.py` (dấu thời gian `fields.Datetime.now` vẫn dùng được).
-PRODUCTION_FORBIDDEN = {
-    'fields.Date.today', 'fields.Date.context_today', 'date.today', 'datetime.today',
-}
-
-
-def _dotted(node):
-    parts = []
-    while isinstance(node, ast.Attribute):
-        parts.append(node.attr)
-        node = node.value
-    if isinstance(node, ast.Name):
-        parts.append(node.id)
-        return '.'.join(reversed(parts))
-    return ''
-
-
-def _clock_uses(path, forbidden):
-    with open(path, encoding='utf-8') as handle:
-        tree = ast.parse(handle.read(), filename=path)
-    return sorted({(_dotted(node), node.lineno) for node in ast.walk(tree)
-                   if isinstance(node, ast.Attribute) and _dotted(node) in forbidden})
-
-
-def _python_files(root, skip_dirs=()):
-    for folder, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in skip_dirs and d != '__pycache__']
-        for name in files:
-            if name.endswith('.py'):
-                yield os.path.join(folder, name)
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -90,26 +50,6 @@ class TestClockH1(EduHrCase):
     def test_the_scenario_shift_hack_is_gone(self):
         for name in ('SCENARIO_ANCHOR', 'SCENARIO_SHIFT'):
             self.assertFalse(hasattr(common, name), '%s dịch ngày kịch bản theo đồng hồ thật' % name)
-
-    def test_tests_never_read_the_real_clock(self):
-        # Ngoại lệ DUY NHẤT là các test HttpCase mở trình duyệt thật (đồng hồ của trình duyệt không đóng băng được);
-        # chúng chỉ dùng các độ lệch tương đối nhiều ngày nên kết quả không đổi theo giờ chạy.
-        offenders = {}
-        for path in _python_files(TESTS_DIR):
-            uses = _clock_uses(path, REAL_CLOCK)
-            if uses:
-                offenders[os.path.relpath(path, TESTS_DIR)] = uses
-        self.assertFalse(offenders, 'Test còn đọc đồng hồ thật: %s' % offenders)
-
-    def test_production_code_gets_today_only_from_the_dates_module(self):
-        offenders = {}
-        for path in _python_files(MODULE_DIR, skip_dirs=('tests', 'migrations')):
-            if os.path.basename(path) == 'dates.py' and os.path.dirname(path) == MODULE_DIR:
-                continue
-            uses = _clock_uses(path, PRODUCTION_FORBIDDEN)
-            if uses:
-                offenders[os.path.relpath(path, MODULE_DIR)] = uses
-        self.assertFalse(offenders, 'Còn tính "hôm nay" ngoài dates.py: %s' % offenders)
 
     # ---------------------------------------------------------------- hàm ngày
     def test_bangkok_day_is_the_same_at_00_30_and_08_00(self):
