@@ -1,8 +1,7 @@
-from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
-from .common import EduHrCase
+from .common import EduHrCase, FROZEN_TODAY
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -39,7 +38,7 @@ class TestTransfer(EduHrCase):
             'confirmed')
 
     def test_due_transfer_creates_version_and_applies(self):
-        self._transfer(fields.Date.today())
+        self._transfer(FROZEN_TODAY)
         count = self.env['edu.hr.transfer']._cron_apply_due_transfers()
         self.assertEqual(count, 1)
         rec = self.env['edu.hr.transfer'].search([('employee_id', '=', self.emp.id)])
@@ -49,7 +48,7 @@ class TestTransfer(EduHrCase):
         self.assertEqual(rec.department_from, self.dept_a)
 
     def test_cron_is_idempotent(self):
-        self._transfer(fields.Date.today())
+        self._transfer(FROZEN_TODAY)
         self.env['edu.hr.transfer']._cron_apply_due_transfers()
         versions = self.emp.sudo().version_ids
         count_before = len(versions)
@@ -69,14 +68,14 @@ class TestTransfer(EduHrCase):
             rec.with_user(self.manager).action_apply()
 
     def test_cannot_cancel_applied_transfer(self):
-        self._transfer(fields.Date.today())
+        self._transfer(FROZEN_TODAY)
         self.env['edu.hr.transfer']._cron_apply_due_transfers()
         rec = self.env['edu.hr.transfer'].search([('employee_id', '=', self.emp.id)])
         with self.assertRaises(UserError):
             rec.with_user(self.manager).action_cancel()
 
     def test_revert_creates_new_decision_not_delete(self):
-        self._transfer(fields.Date.today())
+        self._transfer(FROZEN_TODAY)
         self.env['edu.hr.transfer']._cron_apply_due_transfers()
         rec = self.env['edu.hr.transfer'].search([('employee_id', '=', self.emp.id)])
         action = rec.with_user(self.manager).action_revert()
@@ -90,9 +89,9 @@ class TestTransfer(EduHrCase):
 
     def test_same_department_rejected(self):
         with self.assertRaises(ValidationError):
-            self._transfer(fields.Date.today(), self.dept_a)
+            self._transfer(FROZEN_TODAY, self.dept_a)
 
     def test_plain_user_cannot_create_transfer(self):
         self.assertDenied(lambda: self.env['edu.hr.transfer'].with_user(self.plain).create({
             'employee_id': self.emp.id, 'department_to': self.dept_b.id,
-            'effective_date': fields.Date.today()}))
+            'effective_date': FROZEN_TODAY}))

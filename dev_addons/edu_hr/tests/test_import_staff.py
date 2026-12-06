@@ -1,9 +1,8 @@
 from datetime import date
 
-from odoo import fields
 from odoo.tests import tagged
 
-from .common import STAFF_HEADERS, EduHrCase
+from .common import EduHrCase, FROZEN_TODAY, STAFF_HEADERS
 
 PICK = ['0760', '0761', '0780', '0785', '0788', '0790', '0797', '0799', '0808', '0809']
 
@@ -247,7 +246,7 @@ class TestImportStaff(EduHrCase):
     # Trạng thái
     # ------------------------------------------------------------------
     def test_future_status_date_is_error(self):
-        future = fields.Date.today().replace(year=fields.Date.today().year + 1).strftime('%d/%m/%Y')
+        future = FROZEN_TODAY.replace(year=FROZEN_TODAY.year + 1).strftime('%d/%m/%Y')
         headers = STAFF_HEADERS + ['Trạng thái nhân sự', 'Ngày hiệu lực trạng thái', 'Lý do trạng thái']
         data = self.xlsx(headers, [self._row('8001') + ['Đã nghỉ việc', future, 'Thôi việc']])
         wiz = self.run_import('staff', data, confirm=False)

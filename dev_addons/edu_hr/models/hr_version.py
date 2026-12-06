@@ -1,6 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from ..dates import bangkok_today
 from .hr_employee import EMPLOYEE_AUDITING
 
 # Trường của hr.version được ghi nhật ký khi sửa trực tiếp hoặc tạo bản ghi công tác mới.
@@ -10,6 +11,9 @@ VERSION_AUDIT_FIELDS = ('department_id', 'job_id', 'date_version')
 class HrVersion(models.Model):
     """Ràng buộc dữ liệu nền và nhật ký thay đổi trên hr.version (CCCD, đơn vị, chức danh nằm ở đây)."""
     _inherit = 'hr.version'
+
+    # Đợt H1: bản gốc mặc định theo ngày UTC; phiên bản công tác mới phải mang ngày Bangkok như mọi ngày hiệu lực khác.
+    date_version = fields.Date(default=lambda self: bangkok_today(self.env))
 
     # ------------------------------------------------------------------
     # Nhật ký thay đổi bản ghi công tác (B3-5)

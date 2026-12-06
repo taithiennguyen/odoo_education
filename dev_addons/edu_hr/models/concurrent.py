@@ -37,7 +37,7 @@ class EduHrConcurrentPost(models.Model):
     position_id = fields.Many2one('edu.hr.position', 'Chức vụ kiêm nhiệm', index=True)
     position_title = fields.Char(
         'Chức vụ kiêm nhiệm (chữ, cũ)', help='Trường chữ cũ; đồng bộ theo danh mục Chức vụ.')
-    date_from = fields.Date('Từ ngày', required=True, default=fields.Date.today)
+    date_from = fields.Date('Từ ngày', required=True, default=lambda self: bangkok_today(self.env))
     date_to = fields.Date('Đến ngày')
     ended_by_scope = fields.Boolean('Đã kết thúc tại đơn vị', readonly=True, copy=False)
     decision_date = fields.Date('Ngày quyết định')

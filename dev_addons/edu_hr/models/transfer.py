@@ -44,7 +44,7 @@ class EduHrTransfer(models.Model):
     position_to_id = fields.Many2one('edu.hr.position', 'Chức vụ mới')
     permission_notice = fields.Char('Lưu ý quyền', compute='_compute_permission_notice')
     scope_warning = fields.Char('Cảnh báo quyền theo phạm vi', compute='_compute_scope_warning')
-    effective_date = fields.Date('Ngày hiệu lực', required=True, default=fields.Date.today)
+    effective_date = fields.Date('Ngày hiệu lực', required=True, default=lambda self: bangkok_today(self.env))
     decision_date = fields.Date('Ngày quyết định')
     note = fields.Text('Ghi chú')
     state = fields.Selection([
@@ -365,6 +365,9 @@ class EduHrTransfer(models.Model):
     @api.model
     def _cron_apply_due_transfers(self):
         """Áp dụng mọi quyết định đã tới hạn, kể cả quá hạn nhiều ngày (idempotent, ngày theo Bangkok)."""
+        # Qua nửa đêm Bangkok, phiên bản công tác tới ngày phải thành hiện hành dù không có thao tác nào
+        # kích hoạt tính lại (xem HrEmployee._edu_refresh_current_versions).
+        self.env['hr.employee']._edu_refresh_current_versions()
         due = self.sudo().search([('state', '=', 'confirmed'),
                                   ('effective_date', '<=', bangkok_today(self.env))])
         applied = due._apply_transfers(strict=False)

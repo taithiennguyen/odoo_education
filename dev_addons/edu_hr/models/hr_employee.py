@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from odoo import SUPERUSER_ID, _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from ..dates import bangkok_today
 from .status_log import DEPARTURE_STATUS, WORK_STATUS
 
 HR_GROUP = 'hr.group_hr_user'
@@ -159,9 +160,57 @@ class HrEmployee(models.Model):
             if any((o.work_email or '').strip().lower() == email for o in others):
                 raise ValidationError(_('Email "%s" đã thuộc hồ sơ nhân sự khác.', email))
 
+    # ------------------------------------------------------------------
+    # Đợt H1: một cách tính "hôm nay" (giờ Bangkok) cho phiên bản công tác hiện hành
+    # ------------------------------------------------------------------
+    # Module `hr` của Odoo dùng ngày UTC (`fields.Date.today()`), còn edu_hr dùng ngày Bangkok. Từ 00:00 đến
+    # 07:00 giờ Bangkok hai ngày lệch nhau, nên điều chuyển "hiệu lực hôm nay" ghi Đã áp dụng mà đơn vị hiện
+    # hành chưa đổi. Ba hàm dưới đây đưa phần của `hr` về cùng ngày Bangkok (chỉ mở rộng bằng _inherit).
+    @api.depends('version_ids.date_version', 'version_ids.active', 'active')
+    def _compute_current_version_id(self):
+        today = bangkok_today(self.env)
+        for employee in self:
+            version = self.env['hr.version'].search(
+                [('employee_id', 'in', employee.ids), ('date_version', '<=', today)],
+                order='date_version desc', limit=1)
+            new_current_version = False
+            if version:
+                new_current_version = version
+            elif employee.version_ids:
+                new_current_version = employee.version_ids[0]
+            # Như bản gốc: không gán lại nếu không đổi, để khỏi kích hoạt tính lại các trường phụ thuộc.
+            if employee.current_version_id != new_current_version:
+                employee.current_version_id = new_current_version
+
+    def _get_version(self, date=None):
+        """Bản gốc đặt mặc định `date=fields.Date.today()` ngay lúc nạp mã: ngày đó đứng yên đến khi khởi động lại."""
+        return super()._get_version(date or bangkok_today(self.env))
+
+    @api.model
+    def _edu_refresh_current_versions(self):
+        """Tính lại phiên bản hiện hành chỉ cho hồ sơ đang lệch: có phiên bản đã tới ngày (giờ Bangkok) mới hơn
+        phiên bản đang là hiện hành. Rẻ (một câu SQL), chạy lặp an toàn; gọi từ cron 5 phút của điều chuyển để
+        đúng 00:00 giờ Bangkok phiên bản mới thành hiện hành, không chờ cron hằng ngày của `hr`."""
+        today = bangkok_today(self.env)
+        self.env.flush_all()
+        self.env.cr.execute("""
+            SELECT e.id
+              FROM hr_employee e
+              LEFT JOIN hr_version cur ON cur.id = e.current_version_id
+             WHERE e.active
+               AND EXISTS (SELECT 1 FROM hr_version v
+                            WHERE v.employee_id = e.id AND v.active AND v.date_version <= %(today)s
+                              AND (cur.id IS NULL OR cur.date_version > %(today)s
+                                   OR v.date_version > cur.date_version))
+        """, {'today': today})
+        ids = [row[0] for row in self.env.cr.fetchall()]
+        if ids:
+            self.sudo().browse(ids)._compute_current_version_id()
+        return len(ids)
+
     @api.constrains('work_status', 'work_status_date', 'work_status_reason', 'staff_code')
     def _check_work_status(self):
-        today = fields.Date.context_today(self)
+        today = bangkok_today(self.env)
         for rec in self.sudo().filtered('staff_code'):
             if rec.work_status in DEPARTURE_STATES:
                 if not rec.work_status_date:

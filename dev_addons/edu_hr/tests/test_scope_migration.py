@@ -2,11 +2,10 @@
 import importlib.util
 from datetime import timedelta
 
-from odoo import fields
 from odoo.tests import tagged
 from odoo.tools import file_path
 
-from .common import EduHrCase
+from .common import FROZEN_DATETIME, EduHrCase
 
 
 def migration_module():
@@ -37,32 +36,32 @@ class TestScopeMigration(EduHrCase):
         self.assertEqual(get_manifest('edu_hr')['version'], '19.0.2.13.0')
 
     def test_far_nextcall_is_pulled_back_to_now(self):
-        far = fields.Datetime.now() + timedelta(hours=7)
+        far = FROZEN_DATETIME + timedelta(hours=7)
         self.transfer_cron.nextcall = far
-        before = fields.Datetime.now()
+        before = FROZEN_DATETIME
         self.run_migration()
-        self.assertLessEqual(self.transfer_cron.nextcall, fields.Datetime.now() + timedelta(seconds=5))
+        self.assertLessEqual(self.transfer_cron.nextcall, FROZEN_DATETIME + timedelta(seconds=5))
         self.assertGreaterEqual(self.transfer_cron.nextcall, before - timedelta(seconds=5))
 
     def test_migration_is_idempotent(self):
-        self.transfer_cron.nextcall = fields.Datetime.now() + timedelta(hours=7)
+        self.transfer_cron.nextcall = FROZEN_DATETIME + timedelta(hours=7)
         self.run_migration()
         first = self.transfer_cron.nextcall
         self.run_migration()
         self.assertEqual(self.transfer_cron.nextcall, first)
 
     def test_sooner_nextcall_is_never_postponed(self):
-        sooner = fields.Datetime.now() + timedelta(minutes=2)
+        sooner = FROZEN_DATETIME + timedelta(minutes=2)
         self.transfer_cron.nextcall = sooner
         self.run_migration()
         self.assertEqual(self.transfer_cron.nextcall, sooner)
-        past = fields.Datetime.now() - timedelta(hours=1)
+        past = FROZEN_DATETIME - timedelta(hours=1)
         self.transfer_cron.nextcall = past
         self.run_migration()
         self.assertEqual(self.transfer_cron.nextcall, past)
 
     def test_only_the_transfer_cron_is_touched(self):
-        far = fields.Datetime.now() + timedelta(hours=9)
+        far = FROZEN_DATETIME + timedelta(hours=9)
         for cron in self.other_crons:
             cron.nextcall = far
         self.transfer_cron.nextcall = far
@@ -73,7 +72,7 @@ class TestScopeMigration(EduHrCase):
             self.assertEqual(cron.interval_number, 5)
 
     def test_inactive_cron_is_left_alone(self):
-        far = fields.Datetime.now() + timedelta(hours=7)
+        far = FROZEN_DATETIME + timedelta(hours=7)
         self.transfer_cron.write({'nextcall': far, 'active': False})
         self.run_migration()
         self.assertEqual(self.transfer_cron.nextcall, far)

@@ -5,7 +5,6 @@ Google và `jwt.decode` không có `leeway`. Các test ký token bằng khóa RS
 nên không gọi mạng; mọi kiểm tra khác (người nhận, nhà phát hành, nonce, email đã xác minh, claim bắt buộc)
 phải giữ nguyên như trước.
 """
-import time
 from unittest.mock import MagicMock, patch
 
 import jwt
@@ -15,6 +14,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from odoo.tests import TransactionCase, tagged
 
 from .. import google_login
+from .common import FROZEN_EPOCH, freeze_class_clock
 
 LEEWAY = 30
 CLIENT_ID = 'test-client.apps.googleusercontent.com'
@@ -31,13 +31,14 @@ class TestGoogleIdTokenLeeway(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
+        freeze_class_clock(cls)
         super().setUpClass()
         cls.key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         cls.private_pem = cls.key.private_bytes(
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
 
     def claims(self, **override):
-        now = int(time.time())
+        now = FROZEN_EPOCH
         claims = {
             'iss': 'https://accounts.google.com', 'aud': CLIENT_ID, 'sub': 'subject-123',
             'nonce': PENDING['nonce'], 'email': EMAIL, 'email_verified': True, 'hd': 'student.hcmute.edu.vn',
@@ -65,27 +66,27 @@ class TestGoogleIdTokenLeeway(TransactionCase):
         self.assertEqual((email, subject, authoritative), (EMAIL.lower(), 'subject-123', True))
 
     def test_iat_a_few_seconds_ahead_is_accepted(self):
-        now = int(time.time())
+        now = FROZEN_EPOCH
         for ahead in (1, 2, 5, LEEWAY - 10):
             with self.subTest(ahead=ahead):
                 self.assertEqual(self.exchange(self.claims(iat=now + ahead))[1], 'subject-123')
 
     def test_iat_beyond_leeway_is_rejected(self):
-        now = int(time.time())
+        now = FROZEN_EPOCH
         for ahead in (LEEWAY + 10, 120, 3600):
             with self.subTest(ahead=ahead):
                 with self.assertRaises(jwt.ImmatureSignatureError):
                     self.exchange(self.claims(iat=now + ahead))
 
     def test_token_expired_within_leeway_is_accepted(self):
-        now = int(time.time())
+        now = FROZEN_EPOCH
         for ago in (1, 5, LEEWAY - 10):
             with self.subTest(ago=ago):
                 claims = self.claims(iat=now - 3600, exp=now - ago)
                 self.assertEqual(self.exchange(claims)[1], 'subject-123')
 
     def test_token_expired_beyond_leeway_is_rejected(self):
-        now = int(time.time())
+        now = FROZEN_EPOCH
         for ago in (LEEWAY + 10, 120, 3600):
             with self.subTest(ago=ago):
                 with self.assertRaises(jwt.ExpiredSignatureError):
@@ -98,7 +99,7 @@ class TestGoogleIdTokenLeeway(TransactionCase):
 
     # ---------------------------------------------------------------- mọi kiểm tra khác giữ nguyên
     def test_other_checks_are_unchanged(self):
-        now = int(time.time())
+        now = FROZEN_EPOCH
         with self.assertRaises(jwt.InvalidAudienceError):
             self.exchange(self.claims(aud='other-client.apps.googleusercontent.com'))
         with self.assertRaises(jwt.InvalidIssuerError):

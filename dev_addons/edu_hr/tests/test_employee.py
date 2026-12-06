@@ -2,12 +2,11 @@ from datetime import timedelta
 
 from psycopg2 import IntegrityError
 
-from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from .common import EduHrCase
+from .common import EduHrCase, FROZEN_TODAY
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -63,12 +62,12 @@ class TestEmployee(EduHrCase):
         with self.assertRaises(ValidationError):
             self._create('9001', work_status='resigned')
         with self.assertRaises(ValidationError):
-            self._create('9002', work_status='resigned', work_status_date=fields.Date.today())
+            self._create('9002', work_status='resigned', work_status_date=FROZEN_TODAY)
         with self.assertRaises(ValidationError):
             self._create('9003', work_status='retired', work_status_reason='Đủ tuổi')
 
     def test_future_status_date_rejected(self):
-        future = fields.Date.today() + timedelta(days=5)
+        future = FROZEN_TODAY + timedelta(days=5)
         with self.assertRaises(ValidationError):
             self._create('9001', work_status='resigned', work_status_date=future,
                          work_status_reason='Thôi việc')
@@ -77,11 +76,11 @@ class TestEmployee(EduHrCase):
         emp = self._create('9001')
         emp.write({
             'work_status': 'resigned',
-            'work_status_date': fields.Date.today() - timedelta(days=1),
+            'work_status_date': FROZEN_TODAY - timedelta(days=1),
             'work_status_reason': 'Thôi việc',
         })
         self.assertFalse(emp.active)
-        self.assertEqual(emp.departure_date, fields.Date.today() - timedelta(days=1))
+        self.assertEqual(emp.departure_date, FROZEN_TODAY - timedelta(days=1))
         self.assertEqual(emp.departure_reason_id, self.env.ref('hr.departure_resigned'))
         # Hồ sơ vẫn tra cứu được khi bỏ lọc lưu trữ
         found = self.env['hr.employee'].with_user(self.manager).with_context(active_test=False).search(
@@ -90,7 +89,7 @@ class TestEmployee(EduHrCase):
         log = self.env['edu.hr.status.log'].search([('employee_id', '=', emp.id)])
         self.assertEqual(len(log), 1)
         self.assertEqual((log.status_from, log.status_to), ('active', 'resigned'))
-        self.assertEqual(log.effective_date, fields.Date.today() - timedelta(days=1))
+        self.assertEqual(log.effective_date, FROZEN_TODAY - timedelta(days=1))
         self.assertTrue(log.create_date)
         self.assertEqual(log.user_id, self.manager)
 
@@ -98,7 +97,7 @@ class TestEmployee(EduHrCase):
         emp = self._create('9001')
         emp.write({
             'work_status': 'retired',
-            'work_status_date': fields.Date.today(),
+            'work_status_date': FROZEN_TODAY,
             'work_status_reason': 'Đủ tuổi nghỉ hưu',
         })
         self.assertFalse(emp.active)
@@ -108,7 +107,7 @@ class TestEmployee(EduHrCase):
         emp = self._create('9001')
         emp.write({
             'work_status': 'resigned',
-            'work_status_date': fields.Date.today(),
+            'work_status_date': FROZEN_TODAY,
             'work_status_reason': 'Thôi việc',
         })
         self.assertFalse(emp.active)
@@ -184,7 +183,7 @@ class TestEmployee(EduHrCase):
 
     def test_identification_same_employee_new_version_is_allowed(self):
         emp = self._create('9231', identification_id='079777777777')
-        emp.create_version({'date_version': fields.Date.today() + timedelta(days=3)})
+        emp.create_version({'date_version': FROZEN_TODAY + timedelta(days=3)})
         emp.write({'alias_name': 'Vẫn ghi được'})
 
     def test_identification_not_enforced_for_unmanaged_employee(self):

@@ -5,6 +5,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.models import BaseModel
 
+from ..dates import bangkok_today
 from ..models.hr_employee import EMAIL_RE
 from . import import_utils as U
 
@@ -309,7 +310,7 @@ class EduHrImportWizard(models.TransientModel):
             raise UserError(_('File thiếu cột bắt buộc: Mã nhân sự, Họ và tên, Email.'))
         Emp = self.env['hr.employee'].with_context(active_test=False)
         Dept = self.env['hr.department'].with_context(active_test=False)
-        today = fields.Date.context_today(self)
+        today = bangkok_today(self.env)
         by_code, by_email = {}, defaultdict(list)
         for emp in Emp.search([]):
             if emp.staff_code:

@@ -3,7 +3,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import tagged
 
-from .common import EduHrCase
+from .common import EduHrCase, FROZEN_TODAY
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -41,7 +41,7 @@ class TestVersionLog(EduHrCase):
 
     def test_new_version_is_logged_with_effective_date(self):
         """create_version sao chép bản cũ rồi mới ghi giá trị mới: có 1 dòng tạo + các dòng đổi giá trị."""
-        effective = fields.Date.today() + timedelta(days=5)
+        effective = FROZEN_TODAY + timedelta(days=5)
         self.employee.create_version({
             'date_version': effective, 'department_id': self.dept_b.id, 'job_id': self.job_b.id,
         })
@@ -56,7 +56,7 @@ class TestVersionLog(EduHrCase):
         self.assertEqual((job.old_value, job.new_value), (self.job_a.name, self.job_b.name))
 
     def test_direct_version_creation_records_its_values(self):
-        effective = fields.Date.today() + timedelta(days=9)
+        effective = FROZEN_TODAY + timedelta(days=9)
         self.env['hr.version'].create({
             'employee_id': self.employee.id, 'date_version': effective,
             'department_id': self.dept_c.id, 'job_id': self.job_b.id,
@@ -94,5 +94,5 @@ class TestVersionLog(EduHrCase):
     def test_unmanaged_employee_is_not_logged(self):
         plain = self.env['hr.employee'].create({'name': 'Luồng chuẩn', 'department_id': self.dept_a.id})
         plain.version_ids.sorted('date_version')[-1].write({'department_id': self.dept_b.id})
-        plain.create_version({'date_version': fields.Date.today() + timedelta(days=3)})
+        plain.create_version({'date_version': FROZEN_TODAY + timedelta(days=3)})
         self.assertFalse(self.env['edu.hr.audit.log'].search_count([('employee_id', '=', plain.id)]))

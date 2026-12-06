@@ -1,9 +1,8 @@
-from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tools.safe_eval import safe_eval
 
-from .common import EduHrCase
+from .common import EduHrCase, FROZEN_TODAY
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -144,7 +143,7 @@ class TestGrantUser(EduHrCase):
         wiz.action_prepare()
         self.lecturer.write({
             'work_status': 'resigned',
-            'work_status_date': fields.Date.today(),
+            'work_status_date': FROZEN_TODAY,
             'work_status_reason': 'Nghỉ việc sau khi chuẩn bị danh sách',
         })
         wiz.action_grant()
