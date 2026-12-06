@@ -134,7 +134,25 @@ class EduHrScopedProfile(models.AbstractModel):
         return grants, company.id, today
 
     @api.model
-    def _main_versions(self, company_id, today, employee_ids=None):
+    def _main_versions(self, company_id, today, employee_ids=None, department_ids=None):
+        """{employee_id: phiên bản công tác hiện hành}. `department_ids`: chỉ giữ người có phiên bản HIỆN HÀNH thuộc các
+        đơn vị đó (Đợt H7: sơ đồ mở một đơn vị không phải đọc phiên bản của cả công ty; phiên bản mới nhất vẫn được
+        chọn trên TOÀN BỘ lịch sử của người đó rồi mới lọc, nên người đã chuyển đi không bị tính nhầm)."""
+        if department_ids is not None:
+            self.env.flush_all()
+            self.env.cr.execute("""
+                SELECT cur.id FROM (
+                    SELECT DISTINCT ON (v.employee_id) v.id, v.department_id
+                      FROM hr_version v JOIN hr_employee e ON e.id = v.employee_id
+                     WHERE e.company_id = %(company)s AND e.active AND v.active AND v.date_version <= %(today)s
+                       AND (%(employees)s::int[] IS NULL OR v.employee_id = ANY(%(employees)s::int[]))
+                     ORDER BY v.employee_id, v.date_version DESC, v.id DESC) cur
+                 WHERE cur.department_id = ANY(%(departments)s::int[])
+            """, {'company': company_id, 'today': today, 'departments': sorted(department_ids),
+                  'employees': None if employee_ids is None else sorted(employee_ids)})
+            versions = self.env['hr.version'].sudo().with_context({}).browse([row[0] for row in self.env.cr.fetchall()])
+            versions.fetch(['employee_id', 'department_id'])
+            return {version.employee_id.id: version for version in versions}
         domain = [
             ('employee_id.company_id', '=', company_id), ('employee_id.active', '=', True),
             ('date_version', '<=', today), ('active', '=', True),

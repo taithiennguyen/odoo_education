@@ -52,7 +52,10 @@ class EduHrOrganizationChart(models.AbstractModel):
     def _member_data(self, unit, company_id, today, employee_id=None):
         profiles = self.env['edu.hr.scoped.profile']
         employee_ids = [employee_id] if employee_id is not None else None
-        versions = profiles._main_versions(company_id, today, employee_ids)
+        # Mở cả đơn vị: chỉ cần phiên bản của người đang thuộc đơn vị này (không đọc cả công ty). Mở một hồ sơ: đã giới
+        # hạn theo employee_id, cần phiên bản đó để biết đơn vị chính của người ấy (có thể ở đơn vị khác).
+        versions = profiles._main_versions(
+            company_id, today, employee_ids, department_ids=unit.ids if employee_id is None else None)
         posts = profiles._active_posts(company_id, today, unit.ids, employee_ids)
         # Ưu tiên công tác chính nếu dữ liệu cũ có cả hai phân công cùng đơn vị.
         matches = {post.employee_id.id: post for post in posts}
