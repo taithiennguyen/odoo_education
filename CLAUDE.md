@@ -7,7 +7,7 @@ Xây dựng module **Nhân sự hoàn chỉnh** cho trường đại học, ch�
 - **Quản lý nhân sự**: người phụ trách xem/thêm/nhập Excel/cập nhật hồ sơ toàn trường; quản lý quá trình, điều chuyển, kiêm nhiệm.
 - **Trang cá nhân**: giảng viên/chuyên viên xem hồ sơ, quá trình, bảng lương mẫu của mình; đổi mật khẩu.
 
-Giao diện: backend OWL client action, tiếng Việt, tông xanh navy `#0B2A5B` / xanh dương `#1E6FD9`, menu trái, thanh tài khoản, tab (Hồ sơ – Quá trình – Bảng lương).
+Giao diện: backend OWL client action, tiếng Việt, menu trái, thanh tài khoản, tab (Hồ sơ – Quá trình – Bảng lương). **Hệ màu (Đợt U, phương án A, duyệt 06/12/2026; thay tông navy `#0B2A5B`/`#1E6FD9` cũ):** nền trắng, chữ tối `#1a1a1a`; nút chính (Lưu, Xem, Lọc, Tạo) cam `#ff4f00` với chữ tối 16px, rê chuột/nhấn dùng cam sáng `#ff6a2b`/`#ff7a3d`; nút phụ, điều hướng, tab đang chọn, thanh biểu đồ tím đậm `#451d3f` (rê chuột `#5a2a53`); trạng thái: xanh = hiệu lực, hổ phách = chờ, đỏ = hủy/kỷ luật, xám = đã thay thế/kết thúc. Mọi biến màu khai báo ở **một file** `dev_addons/edu_hr/static/src/css/edu_hr_theme.css`, bọc trong lớp `.eh` (gắn ở gốc các màn hình edu_hr); không dùng cam làm màu chữ nhỏ trên nền trắng. Thanh menu Odoo đổi màu (nền `#451d3f`, mục đang mở gạch chân cam 3px) nằm trong **một khối** `/* NAVBAR:BEGIN */ … /* NAVBAR:END */` cuối file đó. **Cách gỡ:** xóa (hoặc đặt trong chú thích) khối này rồi khởi động lại dịch vụ – thanh menu trở về màu chuẩn Odoo, các màn hình edu_hr không đổi; bật lại bằng cách khôi phục khối. Trang đăng nhập Google nằm ngoài hệ màu này.
 
 ## 2. Quy tắc làm việc (BẮT BUỘC)
 1. **Không tự ý triển khai.** Chỉ viết code/sửa file khi người dùng đã duyệt kế hoạch cho đúng đợt. Mặc định phân tích và lập kế hoạch trước.

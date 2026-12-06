@@ -35,3 +35,6 @@ from . import test_personal_concurrent
 from . import test_dashboard_data
 from . import test_dashboard_access
 from . import test_dashboard_ui
+from . import test_personal_decisions
+from . import test_theme_css
+from . import test_personal_ui

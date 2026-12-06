@@ -4,6 +4,8 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
 from ..dates import bangkok_today
+from .attachment import visible_attachments
+from .attachment_access import TRANSFER_FINAL_STATES
 from .status_log import WORK_STATUS
 
 # Hai ngữ cảnh giao diện của trang cá nhân. Đây CHỈ là ngữ cảnh hiển thị: không đổi
@@ -230,6 +232,8 @@ class PersonalView(models.TransientModel):
                 fields_data, mode, self._edu_running_posts(emp) if mode == 'staff' else None),
             'payslip': self._edu_payslip(mode),
             'processes': self._edu_processes(emp),
+            # Đợt U: bảng quá trình thống nhất (chỉ thêm khóa; cùng dữ liệu và cùng quyền với các khóa bên cạnh).
+            'decisions': self._edu_decisions(emp),
             # Tệp quyết định của CHÍNH nhân sự đăng nhập (máy chủ xác định từ env.user); tải qua route kiểm quyền.
             'decision_files': self.env['edu.hr.attachment.access']._own_decision_files(emp),
             'work_timeline': self.env['edu.hr.work.timeline'].get_work_timeline(),
@@ -302,6 +306,72 @@ class PersonalView(models.TransientModel):
             {'title': 'Kỷ luật', 'rows': rows('edu.hr.discipline', discipline)},
         ]
 
+
+    DECISION_LIMIT = 200
+
+    @api.model
+    def _edu_decisions(self, emp):
+        """Bảng quyết định thống nhất của CHÍNH chủ hồ sơ, mới nhất trước (Đợt U, U2).
+
+        Chỉ 5 loại như danh sách tệp F2 của chính chủ: Bổ nhiệm, Khen thưởng, Kỷ luật, Điều chuyển, Kiêm nhiệm.
+        KHÔNG có Nghỉ việc. Điều chuyển chỉ khi quyết định đã chính thức (Đã xác nhận / Đã áp dụng / Đã bị thay thế),
+        không bao giờ Nháp hay Đã hủy. Whitelist khóa; nhân sự do máy chủ xác định, không nhận từ máy khách.
+        `state` là khóa màu: ok (xanh) / wait (hổ phách) / stop (đỏ) / gone (xám).
+        """
+        today = bangkok_today(self.env)
+        out = []
+
+        def fetch(model, domain=()):
+            return self.env[model].sudo().with_context({}).search(
+                [('employee_id', '=', emp.id), *domain], limit=self.DECISION_LIMIT)
+
+        def add(order, kind, label, day, rec, content, state, state_label):
+            out.append({
+                'kind': kind, 'kind_label': label,
+                'date': fields.Date.to_string(day) if day else '',
+                'content': content or '', 'decision_no': rec.decision_no or '',
+                'state': state, 'state_label': state_label,
+                'files': [{'id': att.id, 'name': att.name} for att in visible_attachments(rec)],
+                '_key': (-(day.toordinal() if day else 0), order, -rec.id),
+            })
+
+        for rec in fetch('edu.hr.appointment'):
+            start = rec.date_from or rec.date
+            if rec.date_to and rec.date_to < today:
+                state, state_label = 'gone', 'Đã kết thúc'
+            elif start and start > today:
+                state, state_label = 'wait', 'Chờ hiệu lực'
+            else:
+                state, state_label = 'ok', 'Hiệu lực'
+            add(0, 'appointment', 'Bổ nhiệm', start, rec,
+                ' – '.join(x for x in (rec.position_title, rec.department_id.name) if x), state, state_label)
+        for rec in fetch('edu.hr.reward'):
+            add(1, 'reward', 'Khen thưởng', rec.date, rec, ' – '.join(x for x in (rec.reward_type, rec.reason) if x),
+                'ok', 'Đã ghi nhận')
+        for rec in fetch('edu.hr.discipline'):
+            add(2, 'discipline', 'Kỷ luật', rec.date, rec,
+                ' – '.join(x for x in (rec.discipline_type, rec.reason) if x), 'stop', 'Kỷ luật')
+        transfer_states = {'confirmed': ('wait', 'Chờ hiệu lực'), 'applied': ('ok', 'Đã áp dụng'),
+                           'superseded': ('gone', 'Đã thay thế')}
+        for rec in fetch('edu.hr.transfer', [('state', 'in', TRANSFER_FINAL_STATES)]):
+            if rec.transfer_type == 'position':
+                content = ' – '.join(x for x in (
+                    'Chức vụ mới: %s' % rec.position_to_id.name if rec.position_to_id else '',
+                    rec.department_to.name) if x)
+            else:
+                content = ('%s → %s' % (rec.department_from.name, rec.department_to.name or '—')
+                           if rec.department_from else 'Chuyển đến %s' % (rec.department_to.name or '—'))
+            add(3, 'transfer', 'Điều chuyển', rec.effective_date, rec, content, *transfer_states[rec.state])
+        concurrent_states = {'running': ('ok', 'Đang kiêm nhiệm'), 'pending': ('wait', 'Chờ hiệu lực'),
+                             'ended': ('gone', 'Đã kết thúc')}
+        for rec in fetch('edu.hr.concurrent.post'):
+            add(4, 'concurrent', 'Kiêm nhiệm', rec.date_from, rec,
+                ' – '.join(x for x in (rec.position_title, rec.department_id.name) if x),
+                *concurrent_states[rec._edu_target_state(today)])
+        out.sort(key=lambda row: row['_key'])
+        for row in out:
+            del row['_key']
+        return out[:self.DECISION_LIMIT]
 
     @api.model
     def _edu_staff_type_label(self, emp):

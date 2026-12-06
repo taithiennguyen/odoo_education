@@ -20,7 +20,7 @@ class TestDashboardTotals(DashboardCase):
         self.assertEqual(data['totals'], {'active': 11, 'concurrent': 1, 'unassigned': 2})
         self.assertEqual(data['by_type'], {'lecturer': 5, 'staff': 4, 'both': 1, 'none': 1})
         self.assertEqual(data['by_status'], {'active': 10, 'on_leave': 1, 'resigned': 1, 'retired': 1})
-        self.assertEqual(data['scope'], {'kind': 'school', 'label': 'Toàn trường', 'show_discipline': True})
+        self.assertEqual(data['scope'], {'kind': 'school', 'label': 'Toàn trường'})
 
     def test_unit_tree_rolls_subjects_up_into_the_faculty(self):
         rows = self.unit_rows(self.dash().get_dashboard())

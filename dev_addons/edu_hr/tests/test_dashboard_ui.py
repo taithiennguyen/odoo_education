@@ -66,7 +66,9 @@ class TestDashboardUi(HttpCase):
         self.start_tour('/odoo', 'edu_hr_dashboard_head', login=self.u_head.login)
 
     def test_secretary_has_no_dashboard_entry(self):
-        self.start_tour('/odoo', 'edu_hr_dashboard_none', login=self.u_secretary.login)
+        # Đợt U: danh sách hồ sơ nằm trong tab của dashboard với vai có dashboard; Thư ký không có dashboard nên
+        # PHẢI vẫn thấy danh sách trực tiếp (không mất chức năng) và không thấy khung/lỗi dashboard.
+        self.start_tour('/odoo', 'edu_hr_secretary_list', login=self.u_secretary.login)
 
     def test_plain_user_has_no_dashboard_entry(self):
         self.start_tour('/odoo', 'edu_hr_dashboard_none', login=self.u_plain.login)

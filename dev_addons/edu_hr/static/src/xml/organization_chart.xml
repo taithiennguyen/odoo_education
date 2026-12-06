@@ -75,7 +75,7 @@
     </t>
 
     <t t-name="edu_hr.OrganizationChart">
-        <section class="o_action edu_hr_chart overflow-auto" t-ref="viewport">
+        <section class="o_action edu_hr_chart eh overflow-auto" t-ref="viewport">
             <div class="edu_hr_chart_wrap">
                 <t t-set="branch" t-value="state.branch"/>
                 <t t-set="profile" t-value="state.profile"/>

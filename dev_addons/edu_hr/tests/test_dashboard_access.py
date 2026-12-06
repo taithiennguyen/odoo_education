@@ -94,7 +94,7 @@ class TestDashboardWhoMaySee(DashboardCase):
         self.assertEqual((unit['scope']['kind'], unit['totals']['active'], 'unassigned' in unit['totals']),
                          ('unit', 3, False))
         self.assertNotEqual(school['totals'], unit['totals'])
-        self.assertFalse(unit['scope']['show_discipline'])
+        self.assertEqual(set(unit['scope']), {'kind', 'label'})       # Đợt U: không còn khóa cờ kỷ luật
         self.deny(self.dash(self.deputy_sa).list_decisions, 'discipline', None, False, '', 0, self.grant_deputy_sa.id)
         self.assertEqual(self.dash(self.deputy_sa).list_decisions('discipline', None, False, '', 0, vice.id)['total'], 2)
         self.assertAllDenied(self.deputy_sa, False, 'không chọn vai thì không gộp quyền')
@@ -196,7 +196,7 @@ class TestDashboardUnitScope(DashboardCase):
     # ---------------------------------------------------------------- số liệu đơn vị
     def test_faculty_head_sees_the_faculty_and_its_subjects(self):
         data = self.unit(self.head_a, self.grant_head_a)
-        self.assertEqual(data['scope'], {'kind': 'unit', 'label': 'Khoa A', 'show_discipline': False})
+        self.assertEqual(data['scope'], {'kind': 'unit', 'label': 'Khoa A'})
         self.assertEqual(data['totals'], {'active': 6, 'concurrent': 1})
         self.assertEqual(data['by_type'], {'lecturer': 3, 'staff': 1, 'both': 1, 'none': 1})
         self.assertEqual(data['by_status'], {'active': 5, 'on_leave': 1, 'resigned': 1, 'retired': 0})
@@ -256,12 +256,13 @@ class TestDashboardUnitScope(DashboardCase):
             with self.subTest(user=user.login):
                 payload = self.everything(user, grant)
                 keys, values = walk(payload)
-                # `show_discipline` chỉ là cờ boolean cho giao diện (luôn False ở bản đơn vị), không phải dữ liệu
-                text = ' '.join(values) + ' ' + ' '.join(key for key in keys if key != 'show_discipline')
+                # Đợt U: không còn khóa `show_discipline`; bản đơn vị không có khóa hay chữ liên quan ở bất kỳ đâu
+                text = ' '.join(values) + ' ' + ' '.join(keys)
                 for word in ('discipline', 'Kỷ luật', 'kỷ luật', 'KL-1', 'KL-2', 'Khiển trách', 'Cảnh cáo'):
                     self.assertNotIn(word, text)
                 self.assertNotIn('discipline', payload[0]['decisions'])
-                self.assertFalse(payload[0]['scope']['show_discipline'])
+                self.assertNotIn('show_discipline', payload[0]['scope'])
+                self.assertNotIn('show_discipline', json.dumps(payload, ensure_ascii=False))
                 self.deny(self.dash(user).list_decisions, 'discipline', None, False, '', 0, grant.id)
 
     # ---------------------------------------------------------------- không lộ ngoài phạm vi

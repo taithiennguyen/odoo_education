@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="edu_hr.PersonalPage">
-        <div class="o_eduhr_personal d-flex flex-column h-100">
+        <div class="o_eduhr_personal eh d-flex flex-column h-100">
             <!-- Thanh đầu trang -->
             <div class="o_eduhr_header d-flex align-items-center justify-content-between px-3 py-2">
                 <div class="d-flex align-items-center gap-3">
@@ -133,15 +133,13 @@
                                     <t t-foreach="data.work_timeline" t-as="row" t-key="row_index">
                                         <tr>
                                             <td>
-                                                <span t-att-class="'badge ' + (row.type === 'main'
-                                                        ? 'text-bg-primary'
-                                                        : (row.type === 'concurrent'
-                                                            ? 'text-bg-info' : 'text-bg-secondary'))">
+                                                <span t-att-class="'eh-badge ' + (row.type === 'main'
+                                                        ? 'eh-badge--ok' : 'eh-badge--gone')">
                                                     <t t-out="row.label"/>
                                                 </span>
                                             </td>
-                                            <td><t t-out="row.date_from or '—'"/></td>
-                                            <td><t t-out="row.date_to or 'nay'"/></td>
+                                            <td><t t-out="formatDate(row.date_from) or '—'"/></td>
+                                            <td><t t-out="formatDate(row.date_to) or 'nay'"/></td>
                                             <td><t t-out="row.department or '—'"/></td>
                                             <td><t t-out="row.job or '—'"/></td>
                                         </tr>
@@ -155,8 +153,81 @@
                             </table>
                         </div>
 
-                        <!-- 7 nhóm quá trình còn lại -->
-                        <t t-foreach="data.processes" t-as="proc" t-key="proc.title">
+                        <!-- Quyết định: bổ nhiệm, khen thưởng, kỷ luật, điều chuyển, kiêm nhiệm (mới nhất lên trên) -->
+                        <div class="o_eduhr_card mb-3 o_eduhr_decisions">
+                            <div t-if="!data.decisions.length" class="eh-empty">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
+                                <strong>Chưa có quá trình nào</strong><br/>
+                                Khi có quyết định bổ nhiệm, khen thưởng, điều chuyển… chúng sẽ hiện ở đây.
+                            </div>
+                            <t t-else="">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <h3 class="h5 mb-0">Quyết định</h3>
+                                    <div class="eh-segmented" role="group" aria-label="Cách hiển thị">
+                                        <button type="button" data-view="table"
+                                                t-att-aria-pressed="state.view === 'table' ? 'true' : 'false'"
+                                                t-on-click="() => this.pickView('table')">Bảng</button>
+                                        <button type="button" data-view="timeline"
+                                                t-att-aria-pressed="state.view === 'timeline' ? 'true' : 'false'"
+                                                t-on-click="() => this.pickView('timeline')">Dòng thời gian</button>
+                                    </div>
+                                </div>
+                                <div class="eh-chips" role="group" aria-label="Lọc theo loại">
+                                    <button t-foreach="decisionChips" t-as="chip" t-key="chip.key" type="button" class="eh-chip"
+                                            t-att-data-kind="chip.key"
+                                            t-att-aria-pressed="state.kind === chip.key ? 'true' : 'false'"
+                                            t-on-click="() => this.pickKind(chip.key)">
+                                        <t t-out="chip.label"/> <strong t-out="chip.count"/>
+                                    </button>
+                                </div>
+                                <div t-if="state.view === 'table'" class="table-responsive">
+                                    <table class="eh-table eh-table--stack">
+                                        <thead>
+                                            <tr><th>Ngày hiệu lực</th><th>Loại</th><th>Nội dung</th><th>Số quyết định</th><th>Trạng thái</th><th>Tệp</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="visibleDecisions" t-as="row" t-key="row_index"
+                                                class="o_eduhr_decision_row" t-att-data-kind="row.kind">
+                                                <td data-l="Ngày hiệu lực" class="eh-nowrap" t-out="formatDate(row.date)"/>
+                                                <td data-l="Loại" class="eh-nowrap"><strong t-out="row.kind_label"/></td>
+                                                <td data-l="Nội dung" class="eh-wide" t-out="row.content or '—'"/>
+                                                <td data-l="Số quyết định" class="eh-nowrap" t-out="row.decision_no or '—'"/>
+                                                <td data-l="Trạng thái" class="eh-nowrap">
+                                                    <span t-att-class="'eh-badge eh-badge--' + row.state" t-out="row.state_label"/>
+                                                </td>
+                                                <td data-l="Tệp">
+                                                    <a t-foreach="row.files" t-as="file" t-key="file.id" class="eh-file"
+                                                       t-att-href="'/edu_hr/attachment/' + file.id" target="_blank"
+                                                       rel="noopener noreferrer" download="download">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+                                                        <t t-out="file.name"/>
+                                                    </a>
+                                                    <span t-if="!row.files.length" class="eh-muted" aria-label="Không có tệp">—</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <ol t-else="" class="eh-timeline">
+                                    <li t-foreach="visibleDecisions" t-as="row" t-key="row_index" t-att-data-s="row.state"
+                                        t-att-data-kind="row.kind">
+                                        <div class="eh-timeline-date"><t t-out="formatDate(row.date)"/> · <t t-out="row.kind_label"/></div>
+                                        <div t-out="row.content or '—'"/>
+                                        <div class="mt-1">
+                                            <span t-att-class="'eh-badge eh-badge--' + row.state" t-out="row.state_label"/>
+                                            <span t-if="row.decision_no" class="eh-muted ms-2">Số QĐ: <t t-out="row.decision_no"/></span>
+                                            <a t-foreach="row.files" t-as="file" t-key="file.id" class="eh-file ms-2"
+                                               t-att-href="'/edu_hr/attachment/' + file.id" target="_blank"
+                                               rel="noopener noreferrer" download="download"><t t-out="file.name"/></a>
+                                        </div>
+                                    </li>
+                                </ol>
+                                <p class="eh-muted mt-2 mb-0">Mới nhất lên trên (theo ngày hiệu lực). Bấm tên tệp để tải; quyền tải do máy chủ kiểm.</p>
+                            </t>
+                        </div>
+
+                        <!-- Các quá trình còn lại: lương, lịch sử bản thân, đào tạo, bồi dưỡng -->
+                        <t t-foreach="otherProcesses" t-as="proc" t-key="proc.title">
                             <div class="o_eduhr_card mb-3">
                                 <div class="o_eduhr_card-title">
                                     <t t-out="proc.title"/>
@@ -169,7 +240,7 @@
                                         <t t-foreach="proc.rows" t-as="prow" t-key="prow_index">
                                             <tr>
                                                 <td class="o_eduhr_label" style="width: 30%;">
-                                                    <t t-out="prow.period or '—'"/>
+                                                    <t t-out="formatDatesIn(prow.period) or '—'"/>
                                                 </td>
                                                 <td><t t-out="prow.content or '—'"/></td>
                                             </tr>
@@ -183,33 +254,6 @@
                                 </table>
                             </div>
                         </t>
-
-                        <!-- Tệp quyết định của chính chủ: tải qua route kiểm quyền ở máy chủ (không dùng /web/content) -->
-                        <div class="o_eduhr_card mb-3" t-if="data.decision_files">
-                            <div class="o_eduhr_card-title">
-                                Tệp quyết định
-                                <span class="badge text-bg-light ms-2"><t t-out="data.decision_files.length"/></span>
-                            </div>
-                            <table class="table table-sm mb-0 align-middle">
-                                <tbody>
-                                    <tr t-foreach="data.decision_files" t-as="file" t-key="file.id">
-                                        <td class="o_eduhr_label" style="width: 30%;"><t t-out="file.label"/></td>
-                                        <td>
-                                            <a t-att-href="'/edu_hr/attachment/' + file.id" target="_blank"
-                                               rel="noopener noreferrer" download="download">
-                                                <i class="fa fa-download me-1"/><t t-out="file.name"/>
-                                            </a>
-                                            <span t-if="file.decision_no" class="text-muted ms-2">
-                                                (Số QĐ: <t t-out="file.decision_no"/>)
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <tr t-if="!data.decision_files.length">
-                                        <td class="text-muted text-center" colspan="2">Chưa có tệp quyết định.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
                     </t>
 
                     <!-- Tab Bảng lương -->

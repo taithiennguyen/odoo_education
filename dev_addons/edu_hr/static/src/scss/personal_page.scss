@@ -1,19 +1,16 @@
-// Trang cá nhân edu_hr – tông xanh navy #0B2A5B / xanh dương #1E6FD9.
-$eduhr-navy: #0b2a5b;
-$eduhr-blue: #1e6fd9;
-$eduhr-bg: #f4f6fa;
-
+// Trang cá nhân edu_hr. Màu lấy từ biến của edu_hr_theme.css (gốc có thêm lớp `eh`); không khai báo màu ở đây.
 .o_eduhr_personal {
-    background-color: $eduhr-bg;
+    background-color: var(--eh-surface-alt);
 
     .o_eduhr_header {
-        background: linear-gradient(90deg, $eduhr-navy 0%, $eduhr-blue 100%);
+        background: var(--eh-purple);
         color: #fff;
         flex: 0 0 auto;
         min-height: 64px;
+        border-bottom: 3px solid var(--eh-orange);
 
         .o_eduhr_subtitle {
-            color: rgba(255, 255, 255, 0.75) !important;
+            color: rgba(255, 255, 255, 0.8) !important;
         }
     }
 
@@ -36,62 +33,68 @@ $eduhr-bg: #f4f6fa;
         &.active,
         &:hover {
             background-color: #fff;
-            color: $eduhr-navy;
+            color: var(--eh-purple);
             border-color: #fff;
         }
     }
 
     .o_eduhr_side {
         flex: 0 0 240px;
-        background-color: #fff;
-        border-right: 1px solid #e3e7ef;
+        background-color: var(--eh-surface);
+        border-right: 1px solid var(--eh-line);
         overflow-y: auto;
     }
 
     .o_eduhr_role-card {
-        background-color: $eduhr-bg;
-        border-left: 3px solid $eduhr-blue;
+        background-color: var(--eh-surface-alt);
+        border-left: 3px solid var(--eh-orange);
         border-radius: 4px;
         padding: 8px 10px;
     }
 
     .o_eduhr_tab {
-        color: $eduhr-navy;
+        color: var(--eh-purple);
         border-radius: 4px;
-        font-weight: 500;
+        font-weight: 600;
+        transition: background-color var(--eh-dur-fast) var(--eh-ease), color var(--eh-dur-fast) var(--eh-ease);
 
         &:hover {
-            background-color: rgba($eduhr-blue, 0.08);
+            background-color: var(--eh-purple-tint);
         }
 
         &.active {
-            background-color: $eduhr-blue;
+            background-color: var(--eh-purple);
             color: #fff;
         }
     }
 
     .o_eduhr_card {
-        background-color: #fff;
-        border: 1px solid #e3e7ef;
+        background-color: var(--eh-surface);
+        border: 1px solid var(--eh-line);
         border-radius: 6px;
         overflow: hidden;
     }
 
     .o_eduhr_card-title {
-        background-color: $eduhr-navy;
+        background-color: var(--eh-purple);
         color: #fff;
         font-weight: 600;
         padding: 6px 12px;
     }
 
     .o_eduhr_label {
-        color: #5b6577;
+        color: var(--eh-ink-muted);
         width: 45%;
     }
 
     .o_eduhr_value {
-        color: #1b2434;
+        color: var(--eh-ink);
         font-weight: 500;
         word-break: break-word;
+    }
+
+    // Bảng quyết định thống nhất (tab Quá trình)
+    .o_eduhr_decisions {
+        padding: 1rem 1.25rem;
     }
 }

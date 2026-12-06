@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="edu_hr.ScopedProfiles">
-        <section class="o_action overflow-auto bg-light">
+        <section class="o_action overflow-auto bg-light eh">
             <div class="container-xl py-4">
                 <header t-if="state.workspace" class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                     <div>
@@ -190,11 +190,27 @@
                     </div>
                 </section>
                 <t t-elif="state.workspace">
-                    <EduHrDashboard grantId="state.workspace.id" t-key="state.workspace.id"/>
-                    <section t-if="state.workspace.scope !== 'manager'" class="card p-3 p-md-4">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h2 class="h4 mb-0">Danh sách nhân sự</h2>
-                        <button t-if="state.workspace.scope === 'unit'" type="button" class="btn btn-primary"
+                    <EduHrDashboard t-if="hasDashboard" grantId="state.workspace.id" t-key="state.workspace.id">
+                        <t t-set-slot="people"><t t-call="edu_hr.ScopedPeopleList"/></t>
+                    </EduHrDashboard>
+                    <section t-else="" class="bg-white border rounded p-3 p-md-4 o_edu_hr_people_only">
+                        <t t-call="edu_hr.ScopedPeopleList"/>
+                    </section>
+                </t>
+                <p t-if="state.busy" role="status" class="text-muted">Đang tải…</p>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="edu_hr.ScopedPeopleList">
+                    <div t-if="state.workspace.scope === 'manager'">
+                        <p class="eh-muted">Danh sách và hồ sơ toàn trường do màn hình quản trị đảm nhiệm.</p>
+                        <button type="button" class="btn btn-primary o_edu_hr_dash_open_profiles"
+                                t-on-click="openProfiles">Mở danh sách hồ sơ (quản trị)</button>
+                    </div>
+                    <section t-else="">
+                    <div t-if="state.workspace.scope === 'unit'" class="d-flex justify-content-end mb-3">
+                        <button type="button" class="btn btn-primary"
                                 t-on-click="create" t-att-disabled="state.busy">Thêm nhân sự</button>
                     </div>
                     <form class="d-flex gap-2 mb-3" t-on-submit.prevent="searchProfiles">
@@ -230,9 +246,5 @@
                                 t-att-disabled="state.busy || !state.hasNext">Trang sau</button>
                     </div>
                     </section>
-                </t>
-                <p t-if="state.busy" role="status" class="text-muted">Đang tải…</p>
-            </div>
-        </section>
     </t>
 </templates>

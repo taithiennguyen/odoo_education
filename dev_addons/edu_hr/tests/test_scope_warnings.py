@@ -16,6 +16,13 @@ class TestScopeWarnings(ScopeCase):
         Từ 00:00 đến 07:00 giờ Bangkok, "hôm nay" Bangkok còn là ngày mai theo UTC nên bị Odoo coi là tương lai."""
         return self.today - timedelta(days=1)
 
+    @staticmethod
+    def version_day(employee):
+        """Ngày của phiên bản công tác đầu tiên của hồ sơ: dùng cùng ngày để `create_version` trả đúng phiên bản đó,
+        không phụ thuộc giờ chạy test (hr tính "hôm nay" theo UTC, edu_hr theo Bangkok, lệch 7 giờ mỗi ngày;
+        một ngày cố định như "hôm qua" chỉ đúng trong khung 00:00–07:00 giờ Bangkok)."""
+        return employee.current_version_id.date_version
+
     def link(self, user, unit, **extra):
         return self.env['hr.employee'].create({
             'name': 'NS ' + user.login, 'staff_code': 'W-%d' % user.id, 'is_lecturer': True,
@@ -67,7 +74,7 @@ class TestScopeWarnings(ScopeCase):
     def test_unit_warning_when_main_unit_is_outside_granted_unit(self):
         employee = self.link(self.head_a, self.subject_a)
         self.assertFalse(self.grant_head_a.unit_warning)           # bộ môn thuộc khoa được cấp
-        employee.create_version({'date_version': self.safe_day, 'department_id': self.center.id}).write({
+        employee.create_version({'date_version': self.version_day(employee), 'department_id': self.center.id}).write({
             'department_id': self.center.id})
         self.grant_head_a.invalidate_recordset()
         warning = self.grant_head_a.unit_warning
@@ -121,7 +128,7 @@ class TestScopeWarnings(ScopeCase):
 
     def test_transfer_does_not_end_the_scope_grant(self):
         employee = self.link(self.head_a, self.subject_a)
-        record = self.transfer(employee, self.center, effective_date=self.safe_day)
+        record = self.transfer(employee, self.center, effective_date=self.version_day(employee))
         record.action_confirm()
         record.action_apply()
         self.assertEqual(record.state, 'applied')

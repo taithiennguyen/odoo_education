@@ -73,8 +73,9 @@ class EduHrScopedProfiles extends Component {
     setup() {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
+        this.action = useService("action");
         this.state = useState({
-            workspaces: [], workspace: null, dashboard: null,
+            workspaces: [], workspace: null, dashboard: null, dashboardIds: [],
             search: "", draftSearch: "", offset: 0, hasNext: false, rows: [],
             profile: null, draft: null, creating: false, departmentId: "", busy: false,
             error: "", message: "",
@@ -83,13 +84,26 @@ class EduHrScopedProfiles extends Component {
         });
         onWillStart(() => this.run(async () => {
             this.state.workspaces = await this.call("get_workspace");
+            // Chỉ vai có quyền xem dashboard (Phụ trách, Ban Giám hiệu, Trưởng/phó) mới có khung dashboard;
+            // Thư ký chỉ có danh sách hồ sơ nên không mở dashboard (máy chủ vẫn từ chối nếu gọi).
+            const entries = await this.orm.call("edu.hr.dashboard", "get_entries", []);
+            this.state.dashboardIds = entries.map((entry) => entry.grant_id);
             await this.selectWorkspace(this.state.workspaces[0]);
         }));
+    }
+
+    get hasDashboard() {
+        return this.state.dashboardIds.includes(this.state.workspace.id);
     }
 
     get formFields() {
         return PROFILE_FIELDS.filter(field => this.state.creating ||
             this.state.profile?.editable_fields.includes(field.name));
+    }
+
+    /** Phụ trách nhân sự: danh sách hồ sơ toàn trường mở ở màn quản trị sẵn có (cùng mục menu "Tất cả nhân sự"). */
+    openProfiles() {
+        return this.action.doAction("edu_hr.action_employee_profiles");
     }
 
     call(method, args = []) {

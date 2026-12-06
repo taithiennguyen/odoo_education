@@ -3,6 +3,10 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { formatDate, formatDatesIn } from "./edu_hr_format";
+
+// Ba nhóm quá trình đã nằm trong bảng quyết định thống nhất (không hiện lặp ở các thẻ riêng).
+const IN_DECISION_TABLE = ["Bổ nhiệm", "Khen thưởng", "Kỷ luật"];
 
 export class EduHrPersonalPage extends Component {
     static template = "edu_hr.PersonalPage";
@@ -16,7 +20,11 @@ export class EduHrPersonalPage extends Component {
             error: "",
             tab: "profile",
             data: null,
+            kind: "all",
+            view: "table",
         });
+        this.formatDate = formatDate;
+        this.formatDatesIn = formatDatesIn;
         this.pageModel = "edu.hr.personal.view";
         onWillStart(() => this.load(this.props.action?.context?.edu_hr_view_mode || null));
     }
@@ -31,6 +39,7 @@ export class EduHrPersonalPage extends Component {
                 [viewMode || false]
             );
             this.state.tab = "profile";
+            this.state.kind = "all";
         } catch (error) {
             this.state.error = error?.data?.message || error?.message || "Lỗi không xác định";
         } finally {
@@ -48,6 +57,37 @@ export class EduHrPersonalPage extends Component {
             { key: "history", label: "Quá trình", icon: "fa fa-history" },
             { key: "payslip", label: "Bảng lương", icon: "fa fa-money" },
         ];
+    }
+
+    /** Chip lọc: "Tất cả" + các loại thực sự có dòng. */
+    get decisionChips() {
+        const counts = {};
+        const labels = {};
+        for (const row of this.data.decisions) {
+            counts[row.kind] = (counts[row.kind] || 0) + 1;
+            labels[row.kind] = row.kind_label;
+        }
+        return [
+            { key: "all", label: "Tất cả", count: this.data.decisions.length },
+            ...Object.keys(counts).map((key) => ({ key, label: labels[key], count: counts[key] })),
+        ];
+    }
+
+    get visibleDecisions() {
+        const rows = this.data.decisions;
+        return this.state.kind === "all" ? rows : rows.filter((row) => row.kind === this.state.kind);
+    }
+
+    get otherProcesses() {
+        return this.data.processes.filter((proc) => !IN_DECISION_TABLE.includes(proc.title));
+    }
+
+    pickKind(kind) {
+        this.state.kind = kind;
+    }
+
+    pickView(view) {
+        this.state.view = view;
     }
 
     async switchMode(mode) {

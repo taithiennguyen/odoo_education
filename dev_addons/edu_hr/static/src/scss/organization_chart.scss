@@ -1,20 +1,20 @@
 .edu_hr_chart {
-    --chart-navy: #0b2a5b;
-    --chart-blue: #155a9b;
-    --chart-text: #182d48;
-    --chart-muted: #4b6078;
-    --chart-line: #d7e2ee;
-    --chart-connector: #87a6ca;
-    --chart-tint: #edf4fd;
-    --chart-surface: #fff;
+    --chart-navy: var(--eh-purple);
+    --chart-blue: var(--eh-purple-hover);
+    --chart-text: var(--eh-ink);
+    --chart-muted: var(--eh-ink-muted);
+    --chart-line: var(--eh-line);
+    --chart-connector: color-mix(in srgb, var(--eh-purple) 45%, white);
+    --chart-tint: var(--eh-purple-tint);
+    --chart-surface: var(--eh-surface);
     --chart-gap: 1rem;
     --chart-panel-padding: clamp(1rem, 2.4vw, 2rem);
     --chart-panel-radius: .875rem;
-    --chart-panel-shadow: 0 3px 10px rgba(11, 42, 91, .045);
+    --chart-panel-shadow: 0 3px 10px rgba(69, 29, 63, .06);
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    background: #f3f6fa;
+    background: var(--eh-surface-alt);
     color: var(--chart-text);
     line-height: 1.5;
 
@@ -193,7 +193,7 @@
             padding-inline-start: 2.125rem;
             border: 1px solid var(--chart-line);
             border-radius: .5rem;
-            background: #f8fafd;
+            background: var(--eh-surface-alt);
             color: var(--chart-text);
         }
 
@@ -272,7 +272,7 @@
         padding: .625rem;
         border: 1px solid var(--chart-line);
         border-radius: .75rem;
-        background: #f3f7fc;
+        background: var(--eh-surface-alt);
     }
 
     .edu_hr_chart_group_header {
@@ -294,7 +294,7 @@
             min-width: 1.5rem;
             padding: .0625rem .25rem;
             border-radius: 1rem;
-            background: #e2ecf8;
+            background: var(--eh-purple-tint);
             color: var(--chart-navy);
             font-size: .75rem;
             font-weight: 700;
@@ -342,7 +342,7 @@
 
         &:hover:not(:disabled) {
             border-color: var(--chart-connector);
-            background: #f5f9ff;
+            background: var(--eh-surface-alt);
         }
 
         strong {
@@ -380,7 +380,7 @@
         border: 1px solid var(--chart-line);
         border-top: 3px solid var(--chart-navy);
         border-radius: .75rem;
-        background: #f6f9fd;
+        background: var(--eh-surface-alt);
         text-align: center;
 
         h2 {
@@ -453,7 +453,7 @@
     }
 
     .edu_hr_chart_person[data-rank="head"] {
-        border-color: #a2b9d5;
+        border-color: color-mix(in srgb, var(--eh-purple) 40%, white);
         border-inline-start: 3px solid var(--chart-navy);
 
         .edu_hr_chart_avatar {
@@ -496,7 +496,7 @@
         padding: .625rem;
         border: 1px solid var(--chart-line);
         border-radius: .625rem;
-        background: #f4f7fb;
+        background: var(--eh-surface-alt);
 
         h4 {
             margin: .25rem .25rem .625rem;
@@ -511,7 +511,7 @@
         margin-top: 1rem;
         padding: 1rem;
         border-radius: .625rem;
-        background: #f3f7fd;
+        background: var(--eh-surface-alt);
 
         .edu_hr_chart_avatar {
             width: 3rem;
@@ -554,7 +554,7 @@
         padding: 1rem;
         border: 1px dashed var(--chart-connector);
         border-radius: .625rem;
-        background: #f8fafd;
+        background: var(--eh-surface-alt);
         color: var(--chart-muted);
     }
 

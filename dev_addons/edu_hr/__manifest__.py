@@ -48,6 +48,8 @@ Module Nhân sự cho ERP Education (Đợt 1 + Đợt 2)
             "edu_hr/static/src/scss/google_login.scss",
         ],
         "web.assets_backend": [
+            "edu_hr/static/src/css/edu_hr_theme.css",
+            "edu_hr/static/src/js/edu_hr_format.js",
             "edu_hr/static/src/js/personal_page.js",
             "edu_hr/static/src/xml/personal_page.xml",
             "edu_hr/static/src/scss/personal_page.scss",

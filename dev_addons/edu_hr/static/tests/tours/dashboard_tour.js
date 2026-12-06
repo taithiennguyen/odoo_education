@@ -1,7 +1,10 @@
-/** Tour kiểm giao diện dashboard bằng trình duyệt thật (chỉ nạp khi chạy test, bundle web.assets_tests). */
+/** Tour kiểm giao diện dashboard bằng trình duyệt thật (chỉ nạp khi chạy test, bundle web.assets_tests).
+ * Đợt U: bố cục thẻ số liệu + kỳ tự cập nhật + 4 tab; bản Trưởng/phó không có khóa hay chữ liên quan kỷ luật. */
 import { registry } from "@web/core/registry";
 
 const ROOT = ".o_edu_hr_dashboard";
+const FORBIDDEN = /kỷ luật|ky luat|discipline|khiển trách/i;
+const DMY = /^\d{2}\/\d{2}\/\d{4}$/;
 
 function fail(message) {
     throw new Error(message);
@@ -24,35 +27,176 @@ function mustBeNumber(selector) {
     };
 }
 
+function check(condition, message) {
+    return () => {
+        if (!condition()) {
+            fail(message);
+        }
+    };
+}
+
+function choose(selector, value) {
+    return () => {
+        const select = document.querySelector(selector);
+        if (!select) {
+            fail(`Không thấy ${selector}`);
+        }
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+}
+
+function tab(name) {
+    return { trigger: `${ROOT} .eh-tab[data-tab="${name}"]`, content: `Tab ${name}`, run: "click" };
+}
+
+const noForbiddenText = (why) => ({
+    trigger: ROOT,
+    content: why,
+    run: () => {
+        const root = document.querySelector(ROOT);
+        const html = root.outerHTML;
+        if (FORBIDDEN.test(root.innerText) || FORBIDDEN.test(html) || /show_discipline/.test(html)) {
+            fail(`${why}: giao diện còn chữ liên quan kỷ luật`);
+        }
+    },
+});
+
 // Phụ trách nhân sự không phải quản trị: không có menu dashboard, vào bằng mục systray.
 registry.category("web_tour.tours").add("edu_hr_dashboard_manager", {
     steps: () => [
         { trigger: ".o_edu_hr_dashboard_systray button", content: "Mục Dashboard nhân sự trên thanh trên", run: "click" },
-        { trigger: `${ROOT} .o_edu_hr_dash_units`, content: "Bảng nhân sự theo đơn vị" },
-        { trigger: `${ROOT} .o_edu_hr_dash_status` },
-        { trigger: `${ROOT} .o_edu_hr_dash_movements` },
-        { trigger: `${ROOT} .o_edu_hr_dash_rewards` },
-        { trigger: `${ROOT} .o_edu_hr_dash_discipline`, content: "Bản toàn trường có kỷ luật" },
-        { trigger: `${ROOT} .o_edu_hr_dash_unassigned`, content: "Nhóm Chưa phân đơn vị chỉ BGH/Phụ trách thấy" },
+        { trigger: `${ROOT}.eh`, content: "Gốc dashboard mang lớp riêng của edu_hr" },
+        { trigger: `${ROOT} .o_edu_hr_dash_totals .eh-kpi`, content: "Thẻ số liệu" },
+        {
+            trigger: `${ROOT} .o_edu_hr_dash_title`,
+            content: "Chỉ một tiêu đề, không lặp",
+            run: check(
+                () =>
+                    document.querySelectorAll(`${ROOT} .o_edu_hr_dash_title`).length === 1 &&
+                    !document.querySelector(`${ROOT} h1, ${ROOT} h2`),
+                "Dashboard phải có đúng một tiêu đề và không tự thêm h1/h2"
+            ),
+        },
         { trigger: `${ROOT} .o_edu_hr_dash_total_active`, run: mustBeNumber(`${ROOT} .o_edu_hr_dash_total_active`) },
+        { trigger: `${ROOT} .o_edu_hr_dash_unassigned`, content: "Nhóm Chưa phân đơn vị chỉ BGH/Phụ trách thấy" },
+        {
+            trigger: `#edu_hr_dash_period`,
+            content: "Mặc định 30 ngày gần nhất, chưa có ô Năm/Quý",
+            run: check(
+                () =>
+                    document.querySelector("#edu_hr_dash_period").value === "last30" &&
+                    !document.querySelector("#edu_hr_dash_qyear, #edu_hr_dash_year, #edu_hr_dash_quarter") &&
+                    !document.querySelector(`${ROOT} .o_edu_hr_dash_period button[type="submit"]`),
+                "Kỳ mặc định phải là 30 ngày gần nhất, không có nút Xem, không có ô Năm/Quý"
+            ),
+        },
+        // --- Tab Tổng quan
+        { trigger: `${ROOT} .eh-tab-active[data-tab="overview"]`, content: "Tab đầu là Tổng quan" },
+        { trigger: `${ROOT} .o_edu_hr_dash_units .eh-bar-fill`, content: "Đơn vị vẽ bằng thanh ngang" },
+        { trigger: `${ROOT} .o_edu_hr_dash_status .eh-bar-fill` },
+        // --- Kỳ tự cập nhật
+        { trigger: "#edu_hr_dash_period", run: choose("#edu_hr_dash_period", "quarter") },
+        { trigger: "#edu_hr_dash_qyear", content: "Chọn theo quý: hiện ô Năm và Quý" },
+        { trigger: "#edu_hr_dash_quarter" },
+        { trigger: `${ROOT} .o_edu_hr_dash_period_label:contains("Quý")`, content: "Tự cập nhật, không cần bấm nút" },
+        { trigger: "#edu_hr_dash_period", run: choose("#edu_hr_dash_period", "year") },
+        { trigger: "#edu_hr_dash_year", content: "Chọn theo năm: chỉ ô Năm" },
+        {
+            trigger: `${ROOT} .o_edu_hr_dash_period_label:contains("Năm")`,
+            run: check(() => !document.querySelector("#edu_hr_dash_quarter, #edu_hr_dash_qyear"), "Theo năm không có ô Quý"),
+        },
+        { trigger: "#edu_hr_dash_period", run: choose("#edu_hr_dash_period", "last30") },
+        { trigger: `${ROOT} .o_edu_hr_dash_period_label:contains("30 ngày gần nhất")` },
+        {
+            trigger: `${ROOT}:not(.eh-enter)`,
+            content: "Đổi kỳ không phát lại hoạt ảnh vào trang",
+            run: check(
+                () => !document.querySelector(`${ROOT}.eh-enter`) && !document.querySelector(`${ROOT} .eh-skel`),
+                "Sau khi tải xong không còn lớp hoạt ảnh vào trang và khung xương"
+            ),
+        },
+        // --- Tab Biến động
+        tab("movements"),
+        { trigger: `${ROOT} .o_edu_hr_dash_movements`, content: "Biến động" },
+        {
+            trigger: `${ROOT} .o_edu_hr_dash_movements`,
+            run: check(() => {
+                const cells = [...document.querySelectorAll(`${ROOT} .o_edu_hr_dash_movements tbody tr td:first-child`)]
+                    .filter((cell) => !cell.hasAttribute("colspan"));
+                return cells.every((cell) => DMY.test(cell.innerText.trim()));
+            }, "Ngày biến động phải dạng dd/mm/yyyy"),
+        },
+        // --- Tab Khen thưởng & Kỷ luật (bản toàn trường)
+        {
+            trigger: `${ROOT} .eh-tab[data-tab="decisions"]:contains("Khen thưởng & Kỷ luật")`,
+            content: "Tên tab bản toàn trường",
+            run: "click",
+        },
+        { trigger: `${ROOT} .o_edu_hr_dash_rewards`, content: "Khen thưởng" },
+        { trigger: `${ROOT} [data-decision="discipline"]`, content: "Chuyển sang Kỷ luật", run: "click" },
+        { trigger: `${ROOT} .o_edu_hr_dash_discipline`, content: "Bản toàn trường có kỷ luật" },
+        { trigger: `${ROOT} .o_edu_hr_dash_discipline select[aria-label="Lọc theo đơn vị"]`, content: "Kỷ luật có lọc theo đơn vị" },
+        {
+            trigger: `${ROOT} .o_edu_hr_dash_discipline tbody tr td:first-child`,
+            run: check(() => {
+                const cell = document.querySelector(`${ROOT} .o_edu_hr_dash_discipline tbody tr td:first-child`);
+                return DMY.test(cell.innerText.trim());
+            }, "Ngày kỷ luật phải dạng dd/mm/yyyy"),
+        },
+        // --- Tab Danh sách nhân sự
+        tab("people"),
+        { trigger: `${ROOT} .o_edu_hr_dash_people`, content: "Danh sách nhân sự nằm trong tab, không dính dưới dashboard" },
+        { trigger: `${ROOT} .o_edu_hr_dash_open_profiles`, content: "Phụ trách mở danh sách hồ sơ ở màn quản trị" },
     ],
 });
 
 // Trưởng/phó (không phải quản trị): trang mặc định là Không gian nhân sự, dashboard của đơn vị mình.
 registry.category("web_tour.tours").add("edu_hr_dashboard_head", {
     steps: () => [
-        { trigger: `${ROOT} .o_edu_hr_dash_units`, content: "Dashboard đơn vị hiện ngay trang mặc định" },
+        { trigger: `${ROOT}.eh .o_edu_hr_dash_units`, content: "Dashboard đơn vị hiện ngay trang mặc định" },
         { trigger: `${ROOT} .o_edu_hr_dash_title:contains("Khoa Giao diện G")` },
-        { trigger: `${ROOT} .o_edu_hr_dash_rewards` },
         { trigger: `${ROOT} .o_edu_hr_dash_total_active`, run: mustBeNumber(`${ROOT} .o_edu_hr_dash_total_active`) },
         { trigger: ".o_edu_hr_dashboard_systray_root[data-ready='1']", run: mustNotExist(
             `${ROOT} .o_edu_hr_dash_discipline`, "bản đơn vị không có kỷ luật") },
         { trigger: ROOT, run: mustNotExist(`${ROOT} .o_edu_hr_dash_unassigned`, "bản đơn vị không có nhóm chưa phân đơn vị") },
         { trigger: ROOT, run: mustNotExist(`${ROOT} [data-section="discipline"]`, "không có kỷ luật dưới mọi dạng") },
+        { trigger: ROOT, run: mustNotExist(`${ROOT} [data-decision]`, "bản đơn vị không có nút chuyển Khen thưởng/Kỷ luật") },
+        noForbiddenText("Tab Tổng quan"),
+        tab("movements"),
+        { trigger: `${ROOT} .o_edu_hr_dash_movements` },
+        noForbiddenText("Tab Biến động"),
+        {
+            trigger: `${ROOT} .eh-tab[data-tab="decisions"]`,
+            content: "Tab chỉ có Khen thưởng",
+            run: check(
+                () => document.querySelector(`${ROOT} .eh-tab[data-tab="decisions"]`).innerText.trim() === "Khen thưởng",
+                "Tên tab bản Trưởng/phó phải đúng là Khen thưởng"
+            ),
+        },
+        tab("decisions"),
+        { trigger: `${ROOT} .o_edu_hr_dash_rewards` },
+        noForbiddenText("Tab Khen thưởng"),
+        tab("people"),
+        { trigger: `${ROOT} .o_edu_hr_dash_people table`, content: "Danh sách nhân sự theo đơn vị" },
+        { trigger: `${ROOT} .o_edu_hr_dash_people td:contains("NS UI 1")` },
+        noForbiddenText("Tab Danh sách nhân sự"),
     ],
 });
 
-// Thư ký và người thường: không có dashboard, mục systray không hiện.
+// Thư ký: không có dashboard (mục systray không hiện, khung dashboard không dựng) nhưng vẫn có danh sách hồ sơ của khoa.
+registry.category("web_tour.tours").add("edu_hr_secretary_list", {
+    steps: () => [
+        { trigger: ".o_edu_hr_people_only table", content: "Thư ký thấy danh sách hồ sơ, không qua khung dashboard" },
+        { trigger: ".o_edu_hr_people_only td:contains(\"NS UI 1\")" },
+        { trigger: ".o_edu_hr_dashboard_systray_root[data-ready='1']", run: mustNotExist(
+            ROOT, "thư ký không có khung dashboard (cũng không hiện lỗi từ chối)") },
+        { trigger: ".o_main_navbar", run: mustNotExist(
+            ".o_edu_hr_dashboard_systray button", "thư ký không có mục dashboard") },
+    ],
+});
+
+// Người thường: không có dashboard, mục systray không hiện.
 registry.category("web_tour.tours").add("edu_hr_dashboard_none", {
     steps: () => [
         { trigger: ".o_edu_hr_dashboard_systray_root[data-ready='1']", content: "Máy chủ đã trả lời: không có dashboard" },
