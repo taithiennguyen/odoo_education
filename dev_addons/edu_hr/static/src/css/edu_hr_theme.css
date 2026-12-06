@@ -3,9 +3,9 @@
 
    - MỌI biến màu của edu_hr khai báo ở MỘT nơi này. Biến chỉ có hiệu lực trong lớp riêng `.eh`
      (gắn ở gốc các màn hình edu_hr: Trang cá nhân, Sơ đồ tổ chức, Dashboard, Không gian nhân sự).
-   - Ngoại lệ DUY NHẤT: khối "NAVBAR" ở cuối file đổi màu thanh menu Odoo theo yêu cầu.
-     GỠ khối này (xóa hoặc đặt trong chú thích từ NAVBAR:BEGIN đến NAVBAR:END) thì thanh menu trở về màu chuẩn Odoo;
-     phần còn lại của file không bị ảnh hưởng. Muốn bật lại thì khôi phục khối.
+   - Hai ngoại lệ ngoài lớp `.eh`, mỗi khối gỡ độc lập: "BUTTONS" (nút chính chuẩn của Odoo → cam) và "NAVBAR" (thanh menu Odoo),
+     đều ở cuối file. GỠ khối (xóa hoặc đặt trong chú thích từ X:BEGIN đến X:END) rồi khởi động lại dịch vụ thì phần Odoo
+     tương ứng trở về màu chuẩn; phần còn lại của file không bị ảnh hưởng. Muốn bật lại thì khôi phục khối.
    - Không dùng :root / body / html; không @import; chỉ CSS thuần (không thư viện).
    - Tôn trọng prefers-reduced-motion. Hoạt ảnh nặng chỉ chạy khi gốc có `.eh-enter` (chỉ gắn ở lần vào trang đầu).
    ===================================================================================================== */
@@ -39,6 +39,11 @@
     --eh-nav-hover: #ffdccf;
 
     /* màu trạng thái có nghĩa (không trùng cam thương hiệu): chữ / nền nhạt */
+    /* nút vô hiệu hóa: xám (không dùng độ mờ nên tương phản chữ/nền vẫn đạt) */
+    --eh-disabled-bg: #ebebee;
+    --eh-disabled-ink: #5f5a66;
+    --eh-disabled-line: #d4d0d9;
+
     --eh-ok: #17642b;      --eh-ok-bg: #e2f4e6;       /* xanh  = hiệu lực */
     --eh-wait: #7a4a00;    --eh-wait-bg: #fff0cf;     /* hổ phách = chờ */
     --eh-stop: #a4231b;    --eh-stop-bg: #fde7e5;     /* đỏ    = hủy / cảnh báo mạnh */
@@ -71,7 +76,10 @@
     line-height: 1.5;
 }
 
-/* ---------- 2. Nút (lớp riêng) ---------- */
+/* ---------- 2. Nút (lớp riêng) ----------
+   Quy tắc: nút hành động chính/xác nhận (Xem, Lọc, Tìm kiếm, Lưu, Tạo, Mở hồ sơ, Tải lên…) = cam đặc, chữ tối;
+   nút phụ (Hủy, Quay lại, Đóng, chuyển vai) = nền trắng, viền và chữ tím đậm; mục đang chọn = viên tím chữ trắng;
+   nút xóa/nguy hiểm = đỏ; nút vô hiệu hóa = xám; vòng focus = tím đậm 3px (đủ tương phản trên trắng, hồng đào và cam). */
 .eh .eh-btn {
     display: inline-flex; align-items: center; gap: .5rem;
     min-height: 40px; padding: .5rem 1.1rem;
@@ -83,19 +91,21 @@
 .eh .eh-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(26, 26, 26, .18); }
 .eh .eh-btn:active { transform: translateY(0) scale(.98); box-shadow: none; }
 .eh .eh-btn:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; }
-.eh .eh-btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
-.eh .eh-btn-primary { background: var(--eh-primary); color: var(--eh-on-primary); }
-.eh .eh-btn-primary:hover { background: var(--eh-primary-hover); }
-.eh .eh-btn-primary:active { background: var(--eh-primary-press); }
-.eh .eh-btn-secondary { background: var(--eh-secondary); color: var(--eh-on-secondary); border-color: var(--eh-purple); }
-.eh .eh-btn-secondary:hover { background: var(--eh-secondary-hover); }
-.eh .eh-btn-secondary:active { background: var(--eh-secondary-press); }
+.eh .eh-btn-primary { background: var(--eh-primary); color: var(--eh-on-primary); border-color: var(--eh-primary); }
+.eh .eh-btn-primary:hover { background: var(--eh-primary-hover); border-color: var(--eh-primary-hover); }
+.eh .eh-btn-primary:active { background: var(--eh-primary-press); border-color: var(--eh-primary-press); }
+.eh .eh-btn-secondary { background: var(--eh-bg); color: var(--eh-purple); border-color: var(--eh-purple); }
+.eh .eh-btn-secondary:hover { background: var(--eh-purple-tint); }
+.eh .eh-btn-secondary:active { background: var(--eh-purple); color: var(--eh-on-secondary); }
+.eh .eh-btn-danger { background: var(--eh-stop); color: var(--eh-on-secondary); border-color: var(--eh-stop); }
 .eh .eh-btn-ghost { background: transparent; color: var(--eh-purple); border-color: var(--eh-line); }
 .eh .eh-btn-ghost:hover { background: var(--eh-surface-alt); }
 .eh .eh-btn-sm { min-height: 32px; padding: .25rem .75rem; font-size: .9375rem; }
+.eh .eh-btn[disabled] { background: var(--eh-disabled-bg); border-color: var(--eh-disabled-line); color: var(--eh-disabled-ink); cursor: not-allowed; transform: none; box-shadow: none; }
+.eh .eh-btn[disabled]:hover, .eh .eh-btn[disabled]:active { background: var(--eh-disabled-bg); border-color: var(--eh-disabled-line); color: var(--eh-disabled-ink); transform: none; box-shadow: none; }
 
-/* Cầu nối Bootstrap: màn hình cũ (Không gian nhân sự, Trang cá nhân) dùng sẵn `.btn-*` của Odoo; trong `.eh` chúng
-   nhận màu của edu_hr. Không đổi gì ngoài `.eh`. */
+/* Cầu nối Odoo: màn hình edu_hr dùng sẵn `.btn-*` của Odoo. Odoo 19 đặt tiền tố biến là rỗng nên biến nút là --btn-*
+   (không phải --bs-btn-*). Trong `.eh` chúng nhận màu của edu_hr; nút nguy hiểm (.btn-danger, .btn-outline-danger) KHÔNG đổi, giữ đỏ. */
 .eh .btn {
     font-weight: 600; border-radius: 8px;
     transition: background-color var(--eh-dur-fast) var(--eh-ease), border-color var(--eh-dur-fast) var(--eh-ease),
@@ -103,27 +113,26 @@
 }
 .eh .btn:not(.btn-link):not(:disabled):not(.disabled):hover { transform: translateY(-1px); }
 .eh .btn:not(.btn-link):not(:disabled):not(.disabled):active { transform: translateY(0) scale(.98); }
+.eh .btn:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; box-shadow: none; }
 .eh .btn-primary {
-    --bs-btn-color: var(--eh-on-primary); --bs-btn-bg: var(--eh-primary); --bs-btn-border-color: var(--eh-primary);
-    --bs-btn-hover-color: var(--eh-on-primary); --bs-btn-hover-bg: var(--eh-primary-hover); --bs-btn-hover-border-color: var(--eh-primary-hover);
-    --bs-btn-active-color: var(--eh-on-primary); --bs-btn-active-bg: var(--eh-primary-press); --bs-btn-active-border-color: var(--eh-primary-press);
-    --bs-btn-disabled-color: var(--eh-on-primary); --bs-btn-disabled-bg: var(--eh-primary); --bs-btn-disabled-border-color: var(--eh-primary);
-    --bs-btn-focus-shadow-rgb: 69, 29, 63;
+    --btn-color: var(--eh-on-primary); --btn-bg: var(--eh-primary); --btn-border-color: var(--eh-primary);
+    --btn-hover-color: var(--eh-on-primary); --btn-hover-bg: var(--eh-primary-hover); --btn-hover-border-color: var(--eh-primary-hover);
+    --btn-active-color: var(--eh-on-primary); --btn-active-bg: var(--eh-primary-press); --btn-active-border-color: var(--eh-primary-press);
+    --btn-disabled-color: var(--eh-disabled-ink); --btn-disabled-bg: var(--eh-disabled-bg); --btn-disabled-border-color: var(--eh-disabled-line);
+    --btn-disabled-opacity: 1;
+    --btn-focus-shadow-rgb: 69, 29, 63;
+    font-size: 1rem;
 }
-.eh .btn-secondary {
-    --bs-btn-color: var(--eh-on-secondary); --bs-btn-bg: var(--eh-secondary); --bs-btn-border-color: var(--eh-secondary);
-    --bs-btn-hover-color: var(--eh-on-secondary); --bs-btn-hover-bg: var(--eh-secondary-hover); --bs-btn-hover-border-color: var(--eh-secondary-hover);
-    --bs-btn-active-color: var(--eh-on-secondary); --bs-btn-active-bg: var(--eh-secondary-press); --bs-btn-active-border-color: var(--eh-secondary-press);
-    --bs-btn-disabled-color: var(--eh-on-secondary); --bs-btn-disabled-bg: var(--eh-secondary); --bs-btn-disabled-border-color: var(--eh-secondary);
-    --bs-btn-focus-shadow-rgb: 69, 29, 63;
+.eh .btn-secondary, .eh .btn-outline-secondary, .eh .btn-outline-primary {
+    --btn-color: var(--eh-purple); --btn-bg: var(--eh-bg); --btn-border-color: var(--eh-purple);
+    --btn-hover-color: var(--eh-purple); --btn-hover-bg: var(--eh-purple-tint); --btn-hover-border-color: var(--eh-purple);
+    --btn-active-color: var(--eh-on-secondary); --btn-active-bg: var(--eh-purple); --btn-active-border-color: var(--eh-purple);
+    --btn-disabled-color: var(--eh-disabled-ink); --btn-disabled-bg: var(--eh-disabled-bg); --btn-disabled-border-color: var(--eh-disabled-line);
+    --btn-disabled-opacity: 1;
+    --btn-focus-shadow-rgb: 69, 29, 63;
 }
-.eh .btn-outline-primary, .eh .btn-outline-secondary {
-    --bs-btn-color: var(--eh-purple); --bs-btn-border-color: var(--eh-purple);
-    --bs-btn-hover-color: var(--eh-on-secondary); --bs-btn-hover-bg: var(--eh-secondary-hover); --bs-btn-hover-border-color: var(--eh-secondary-hover);
-    --bs-btn-active-color: var(--eh-on-secondary); --bs-btn-active-bg: var(--eh-secondary-press); --bs-btn-active-border-color: var(--eh-secondary-press);
-    --bs-btn-focus-shadow-rgb: 69, 29, 63;
-}
-.eh .btn-link { --bs-btn-color: var(--eh-purple); --bs-btn-hover-color: var(--eh-purple-hover); --bs-btn-active-color: var(--eh-purple-press); }
+.eh .btn.active { background: var(--eh-purple); border-color: var(--eh-purple); color: var(--eh-on-secondary); }
+.eh .btn-link { --btn-color: var(--eh-purple); --btn-hover-color: var(--eh-purple-hover); --btn-active-color: var(--eh-purple-press); }
 .eh .form-control:focus, .eh .form-select:focus { border-color: var(--eh-purple); box-shadow: 0 0 0 3px rgba(69, 29, 63, .25); }
 
 /* ---------- 3. Nhãn trạng thái (chữ + nền nhạt + chấm; không dựa vào màu đơn thuần) ---------- */
@@ -255,6 +264,32 @@
     .eh .eh-table--stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .2rem .5rem; }
     .eh .eh-table--stack td::before { content: attr(data-l); color: var(--eh-ink-muted); font-weight: 600; }
 }
+
+/* BUTTONS:BEGIN */
+/* Nút chính chuẩn của Odoo (`.btn-primary` trong list/form/wizard/dialog của MỌI module, MỌI người dùng giao diện quản trị)
+   đổi sang cam #ff4f00, chữ tối #1a1a1a; rê chuột #ff6a2b, nhấn #ff7a3d; vô hiệu hóa xám; vòng focus tím đậm 3px.
+   Chỉ ghi đè biến --btn-* của Odoo (CSS thuần, không sửa view XML, không cần -u). Nút phụ, nút nguy hiểm, nút liên kết
+   của Odoo KHÔNG đổi. Cỡ chữ giữ nguyên của Odoo (16px chỉ áp dụng trong màn hình edu_hr, lớp `.eh`).
+   GỠ: xóa (hoặc đặt trong chú thích) từ BUTTONS:BEGIN đến BUTTONS:END rồi khởi động lại dịch vụ; nút chính của Odoo trở về
+   màu chuẩn, màn hình edu_hr không đổi (đã có cầu nối riêng trong lớp `.eh`). Khôi phục khối để bật lại. */
+.btn.btn-primary {
+    --btn-color: #1a1a1a;
+    --btn-bg: #ff4f00;
+    --btn-border-color: #ff4f00;
+    --btn-hover-color: #1a1a1a;
+    --btn-hover-bg: #ff6a2b;
+    --btn-hover-border-color: #ff6a2b;
+    --btn-active-color: #1a1a1a;
+    --btn-active-bg: #ff7a3d;
+    --btn-active-border-color: #ff7a3d;
+    --btn-disabled-color: #5f5a66;
+    --btn-disabled-bg: #ebebee;
+    --btn-disabled-border-color: #d4d0d9;
+    --btn-disabled-opacity: 1;
+    --btn-focus-shadow-rgb: 69, 29, 63;
+}
+.btn.btn-primary:focus-visible { outline: 3px solid #451d3f; outline-offset: 2px; box-shadow: none; }
+/* BUTTONS:END */
 
 /* NAVBAR:BEGIN */
 /* Thanh menu Odoo: nền hồng đào #FFEDE6, chữ tím đậm, viền dưới #F3CFC3 + bóng nhẹ để tách khỏi nền trắng; hover #FFDCCF;

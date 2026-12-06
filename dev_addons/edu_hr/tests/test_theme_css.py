@@ -9,6 +9,7 @@ from odoo.tests import TransactionCase, tagged
 ROOT = Path(__file__).resolve().parent.parent
 THEME = ROOT / 'static' / 'src' / 'css' / 'edu_hr_theme.css'
 NAV_BEGIN, NAV_END = '/* NAVBAR:BEGIN */', '/* NAVBAR:END */'
+BTN_BEGIN, BTN_END = '/* BUTTONS:BEGIN */', '/* BUTTONS:END */'
 
 
 def strip_comments(text):
@@ -150,6 +151,11 @@ class TestThemeCss(TransactionCase):
             'chữ tím / thanh menu': ('eh-purple', 'eh-nav-bg'),
             'chữ tím / thanh menu rê chuột': ('eh-purple', 'eh-nav-hover'),
             'chữ tối / mục thả xuống rê chuột': ('eh-ink', 'eh-title-bg'),
+            'nút phụ: chữ tím / trắng': ('eh-purple', 'eh-bg'),
+            'nút phụ rê chuột: chữ tím / tím nhạt': ('eh-purple', 'eh-purple-tint'),
+            'nút phụ trên thanh hồng đào': ('eh-purple', 'eh-title-bg'),
+            'nút vô hiệu: chữ / nền xám': ('eh-disabled-ink', 'eh-disabled-bg'),
+            'nút nguy hiểm: chữ trắng / đỏ': ('eh-on-secondary', 'eh-stop'),
         }
         values = {}
         for label, (fg, bg) in pairs.items():
@@ -188,7 +194,7 @@ class TestThemeCss(TransactionCase):
             self.assertIn(needle, block)
 
     def test_every_rule_outside_the_navbar_block_is_scoped_to_eh(self):
-        before = self.css[:self.css.index(NAV_BEGIN)]
+        before = self.css[:self.css.index(BTN_BEGIN)]
         after = self.css[self.css.index(NAV_END) + len(NAV_END):]
         for label, part in (('trước khối menu', before), ('sau khối menu', after)):
             for prelude, _body, parent in rules(part):
@@ -210,7 +216,7 @@ class TestThemeCss(TransactionCase):
     def test_no_global_selectors_or_imports(self):
         self.assertNotRegex(self.plain, r'(^|[},\s])(:root|html|body)\s*[,{]')
         self.assertNotIn('@import', self.plain)
-        eh_part = strip_comments(self.css[:self.css.index(NAV_BEGIN)]).replace(self.reduced_motion_block(), '')
+        eh_part = strip_comments(self.css[:self.css.index(BTN_BEGIN)]).replace(self.reduced_motion_block(), '')
         self.assertNotIn('!important', eh_part)
 
     def test_navbar_keeps_the_standard_odoo_notification_badge(self):
@@ -265,9 +271,13 @@ class TestThemeCss(TransactionCase):
 
     def declarations(self, text, selector):
         """Khai báo TRỰC TIẾP trong khối `selector { ... }` đầu tiên của `text` (bỏ phần lồng bên trong)."""
-        start = strip_comments(text).find(selector + ' {')
-        self.assertGreaterEqual(start, 0, 'không thấy khối %s' % selector)
         plain = strip_comments(text)
+        start = plain.find(selector + ' {')
+        if start < 0:                                         # selector đứng trong một danh sách chọn chung
+            for grouped, declared in flat_rules(plain):
+                if selector in [piece.strip() for piece in grouped.split(',')]:
+                    return declared
+        self.assertGreaterEqual(start, 0, 'không thấy khối %s' % selector)
         i = plain.index('{', start) + 1
         depth, out = 1, []
         while depth and i < len(plain):
@@ -312,7 +322,7 @@ class TestThemeCss(TransactionCase):
         """Mảng tím đậm chỉ còn ở nút phụ, mục/tab/chip đang chọn, viên mục menu và ảnh đại diện tròn nhỏ."""
         allowed = ('.eh-btn-secondary', '.btn-secondary', '.btn-outline', '[aria-pressed="true"]', '.eh-bar-fill',
                    '.o_eduhr_tab.active', '.o_eduhr_mode.active', '.o_eduhr_mode:hover', '.o_main_navbar',
-                   '.eh-tab-active', '.edu_hr_chart_avatar', '.edu_hr_chart_action:hover', '.edu_hr_chart_board:hover')
+                   '.eh-tab-active', '.btn.active', '.edu_hr_chart_avatar', '.edu_hr_chart_action:hover', '.edu_hr_chart_board:hover')
         sources = [('theme', self.css)]
         for path in (ROOT / 'static' / 'src' / 'scss').glob('*.scss'):
             sources.append((path.name, path.read_text(encoding='utf-8')))
@@ -376,3 +386,110 @@ class TestThemeCss(TransactionCase):
             text = (ROOT / 'static' / 'src' / name).read_text(encoding='utf-8').lower()
             for literal in (self.NAVBAR_BG, self.NAVBAR_LINE, '#fff4ef', self.NAVBAR_HOVER):
                 self.assertNotIn(literal, text, '%s: màu phải lấy từ biến trong edu_hr_theme.css' % name)
+
+    # ================================================================ Đợt U – quy tắc nút mới (cam nhiều hơn)
+    def buttons_block(self):
+        return strip_comments(self.css[self.css.index(BTN_BEGIN):self.css.index(BTN_END)]).lower()
+
+    def test_buttons_block_is_one_marked_block_before_the_navbar_block(self):
+        self.assertEqual(self.css.count(BTN_BEGIN), 1)
+        self.assertEqual(self.css.count(BTN_END), 1)
+        self.assertLess(self.css.index(BTN_BEGIN), self.css.index(BTN_END))
+        self.assertLess(self.css.index(BTN_END), self.css.index(NAV_BEGIN), 'hai khối gỡ độc lập, không lồng nhau')
+        block = self.buttons_block()
+        for needle in ('.btn.btn-primary', '#ff4f00', '#ff6a2b', '#ff7a3d', '#1a1a1a', '#451d3f'):
+            self.assertIn(needle, block)
+
+    def test_buttons_block_overrides_only_the_odoo_primary_button(self):
+        """Phạm vi toàn hệ thống nằm gọn ở nút chính `.btn-primary`: không đụng nút nguy hiểm, nút phụ, nút liên kết."""
+        for prelude, _body, parent in rules(self.buttons_block()):
+            if prelude.startswith('@') or parent == 'at':
+                continue
+            for selector in [piece.strip() for piece in prelude.split(',')]:
+                with self.subTest(selector=selector):
+                    self.assertRegex(selector, r'^\.btn\.btn-primary\b', 'khối BUTTONS chỉ nhắm .btn.btn-primary')
+        for word in ('danger', 'secondary', 'warning', 'success', 'btn-link', 'btn-outline'):
+            self.assertNotIn(word, self.buttons_block())
+
+    def test_odoo_primary_button_uses_orange_with_dark_text_in_every_state(self):
+        """Odoo đặt $variable-prefix = '' nên biến nút là --btn-*, không phải --bs-btn-*."""
+        block = self.buttons_block()
+        body = self.declarations(block, '.btn.btn-primary')
+        for expected in ('--btn-color: #1a1a1a', '--btn-bg: #ff4f00', '--btn-border-color: #ff4f00',
+                         '--btn-hover-color: #1a1a1a', '--btn-hover-bg: #ff6a2b', '--btn-hover-border-color: #ff6a2b',
+                         '--btn-active-color: #1a1a1a', '--btn-active-bg: #ff7a3d', '--btn-active-border-color: #ff7a3d'):
+            self.assertIn(expected, body)
+        for state in ('disabled-bg', 'disabled-color', 'disabled-border-color'):
+            self.assertIn('--btn-%s:' % state, body)
+        self.assertNotIn('--btn-disabled-bg: #ff4f00', body, 'nút vô hiệu hóa phải xám, không còn cam')
+        self.assertIn('--btn-disabled-opacity: 1', body)
+
+    def test_no_bootstrap_prefixed_button_variables_anywhere(self):
+        self.assertNotIn('--bs-btn', self.plain, 'sai tiền tố: Odoo 19 dùng --btn-*')
+
+    def test_eh_bridge_for_odoo_buttons_uses_the_real_variable_names(self):
+        primary = self.declarations(self.plain, '.eh .btn-primary')
+        for expected in ('--btn-bg: var(--eh-primary)', '--btn-color: var(--eh-on-primary)',
+                         '--btn-hover-bg: var(--eh-primary-hover)', '--btn-active-bg: var(--eh-primary-press)',
+                         '--btn-disabled-bg: var(--eh-disabled-bg)'):
+            self.assertIn(expected, primary)
+
+    def test_secondary_buttons_are_white_with_purple_border_and_text(self):
+        for selector in ('.eh .eh-btn-secondary', '.eh .btn-secondary', '.eh .btn-outline-secondary', '.eh .btn-outline-primary'):
+            with self.subTest(selector=selector):
+                body = self.declarations(self.plain, selector)
+                self.assertTrue('background: var(--eh-bg)' in body or '--btn-bg: var(--eh-bg)' in body)
+                self.assertTrue('border-color: var(--eh-purple)' in body or '--btn-border-color: var(--eh-purple)' in body)
+                self.assertTrue(re.search(r'(?<![-\w])color: var\(--eh-purple\)|--btn-color: var\(--eh-purple\)', body))
+
+    def test_selected_button_is_a_purple_pill(self):
+        body = self.declarations(self.plain, '.eh .btn.active')
+        self.assertIn('var(--eh-purple)', body)
+        self.assertIn('var(--eh-on-secondary)', body)
+
+    def test_danger_buttons_stay_red(self):
+        body = self.declarations(self.plain, '.eh .eh-btn-danger')
+        self.assertIn('var(--eh-stop)', body)
+        for prelude, body_, _parent in rules(self.css):
+            if 'danger' in prelude and '.eh-btn-danger' not in prelude:
+                with self.subTest(selector=prelude):
+                    self.assertNotRegex(body_, r'eh-(orange|primary|purple|secondary)',
+                                        'nút nguy hiểm phải giữ đỏ, không đổi sang cam/tím')
+
+    def test_disabled_buttons_are_grey(self):
+        self.assertEqual(self.token('eh-disabled-bg'), '#ebebee')
+        body = self.declarations(self.plain, '.eh .eh-btn[disabled]')
+        self.assertIn('var(--eh-disabled-bg)', body)
+        self.assertIn('var(--eh-disabled-ink)', body)
+        self.assertNotRegex(body, r'opacity\s*:\s*0?\.\d')
+
+    def test_focus_ring_is_dark_purple_and_keeps_3_to_1_against_every_background(self):
+        self.assertEqual(self.token('eh-focus'), '#451d3f')
+        eh_btn = self.declarations(self.plain, '.eh .eh-btn:focus-visible')
+        self.assertIn('outline: 3px solid var(--eh-focus)', eh_btn)
+        odoo_btn = self.declarations(self.plain, '.eh .btn:focus-visible')
+        self.assertIn('outline: 3px solid var(--eh-focus)', odoo_btn)
+        global_btn = self.declarations(self.buttons_block(), '.btn.btn-primary:focus-visible')
+        self.assertIn('outline: 3px solid #451d3f', global_btn)
+        ring = '#451d3f'
+        for label, background in {'trắng': '#ffffff', 'thanh hồng đào': '#fff4ef', 'thanh menu': '#ffede6',
+                                  'menu hover': '#ffdccf', 'cam nút chính': '#ff4f00', 'cam rê chuột': '#ff6a2b',
+                                  'tím nhạt': '#f1ebf0', 'xám vô hiệu': '#ebebee'}.items():
+            with self.subTest(background=label):
+                self.assertGreaterEqual(contrast(ring, background), 3.0, 'vòng focus mất trên nền %s' % label)
+
+    def test_orange_primary_button_class_still_uses_the_tokens(self):
+        body = self.declarations(self.plain, '.eh .eh-btn-primary')
+        self.assertIn('background: var(--eh-primary)', body)
+        self.assertIn('color: var(--eh-on-primary)', body)
+        self.assertEqual(self.token('eh-on-primary'), '#1a1a1a')
+
+    def test_templates_keep_danger_red_and_do_not_use_outline_primary_for_actions(self):
+        """Nút xác nhận = cam (`btn-primary`); chọn mục = viên tím (`btn-outline-secondary active`); xóa = đỏ."""
+        texts = {path.name: path.read_text(encoding='utf-8') for path in (ROOT / 'static' / 'src' / 'xml').glob('*.xml')}
+        for name, text in texts.items():
+            with self.subTest(template=name):
+                self.assertNotIn('btn-outline-primary', text, 'hành động xác nhận phải là nút cam; chọn mục là viên tím')
+        scoped = texts['scoped_profiles.xml']
+        self.assertIn('btn-outline-danger', scoped)
+        self.assertRegex(scoped, r'class="btn btn-primary"[^>]*t-esc="statusTargetLabel"')

@@ -124,14 +124,23 @@
         gap: .5rem;
         min-height: 2.625rem;
         padding: .5rem .875rem;
-        border: 1px solid var(--chart-line);
+        border: 1px solid var(--eh-purple);
         border-radius: .5rem;
-        background: var(--chart-surface);
-        color: var(--chart-navy);
+        background: var(--eh-bg);
+        color: var(--eh-purple);
     }
 
+    // Nút phụ: nền trắng, viền và chữ tím đậm.
     .edu_hr_chart_action:hover:not(:disabled) {
-        background: var(--chart-tint);
+        background: var(--eh-purple-tint);
+    }
+
+    // Nút vô hiệu hóa: xám.
+    .edu_hr_chart_action:disabled {
+        border-color: var(--eh-disabled-line);
+        background: var(--eh-disabled-bg);
+        color: var(--eh-disabled-ink);
+        cursor: not-allowed;
     }
 
     // Nút chính của màn: cam, chữ tối (hệ màu edu_hr).
@@ -144,6 +153,11 @@
         &:hover:not(:disabled) {
             border-color: var(--eh-primary-hover);
             background: var(--eh-primary-hover);
+        }
+
+        &:active:not(:disabled) {
+            border-color: var(--eh-primary-press);
+            background: var(--eh-primary-press);
         }
     }
 
@@ -569,7 +583,7 @@
 
     button:focus-visible,
     .edu_hr_chart_filter input:focus-visible {
-        outline: 2px solid var(--chart-blue);
+        outline: 3px solid var(--eh-focus);
         outline-offset: 2px;
     }
 

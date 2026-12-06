@@ -50,6 +50,17 @@ function tab(name) {
     return { trigger: `${ROOT} .eh-tab[data-tab="${name}"]`, content: `Tab ${name}`, run: "click" };
 }
 
+const ORANGE = "rgb(255, 79, 0)";
+const DARK = "rgb(26, 26, 26)";
+
+/** Nút hành động chính: cam đặc #ff4f00, chữ tối #1a1a1a, cỡ chữ 16px. */
+const isOrangeButton = (selector) =>
+    check(() => {
+        const element = document.querySelector(selector);
+        const css = element && getComputedStyle(element);
+        return css && css.backgroundColor === ORANGE && css.color === DARK && css.fontSize === "16px";
+    }, `${selector} phải là nút cam #ff4f00, chữ #1a1a1a, 16px`);
+
 const noForbiddenText = (why) => ({
     trigger: ROOT,
     content: why,
@@ -137,6 +148,8 @@ registry.category("web_tour.tours").add("edu_hr_dashboard_manager", {
         { trigger: `${ROOT} [data-decision="discipline"]`, content: "Chuyển sang Kỷ luật", run: "click" },
         { trigger: `${ROOT} .o_edu_hr_dash_discipline`, content: "Bản toàn trường có kỷ luật" },
         { trigger: `${ROOT} .o_edu_hr_dash_discipline select[aria-label="Lọc theo đơn vị"]`, content: "Kỷ luật có lọc theo đơn vị" },
+        { trigger: `${ROOT} .o_edu_hr_dash_discipline button[type="submit"]`, content: "Nút Lọc là nút cam",
+          run: isOrangeButton(`${ROOT} .o_edu_hr_dash_discipline button[type="submit"]`) },
         {
             trigger: `${ROOT} .o_edu_hr_dash_discipline tbody tr td:first-child`,
             run: check(() => {
@@ -147,7 +160,8 @@ registry.category("web_tour.tours").add("edu_hr_dashboard_manager", {
         // --- Tab Danh sách nhân sự
         tab("people"),
         { trigger: `${ROOT} .o_edu_hr_dash_people`, content: "Danh sách nhân sự nằm trong tab, không dính dưới dashboard" },
-        { trigger: `${ROOT} .o_edu_hr_dash_open_profiles`, content: "Phụ trách mở danh sách hồ sơ ở màn quản trị" },
+        { trigger: `${ROOT} .o_edu_hr_dash_open_profiles`, content: "Phụ trách mở danh sách hồ sơ ở màn quản trị",
+          run: isOrangeButton(`${ROOT} .o_edu_hr_dash_open_profiles`) },
     ],
 });
 
@@ -180,6 +194,8 @@ registry.category("web_tour.tours").add("edu_hr_dashboard_head", {
         tab("people"),
         { trigger: `${ROOT} .o_edu_hr_dash_people table`, content: "Danh sách nhân sự theo đơn vị" },
         { trigger: `${ROOT} .o_edu_hr_dash_people td:contains("NS UI 1")` },
+        { trigger: `${ROOT} .o_edu_hr_dash_people button[type="submit"]`, content: "Nút Tìm kiếm là nút cam",
+          run: isOrangeButton(`${ROOT} .o_edu_hr_dash_people button[type="submit"]`) },
         noForbiddenText("Tab Danh sách nhân sự"),
     ],
 });

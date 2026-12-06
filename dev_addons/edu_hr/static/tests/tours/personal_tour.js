@@ -233,9 +233,25 @@ registry.category("web_tour.tours").add("edu_hr_personal_processes", {
                 if (big.length) {
                     return false;
                 }
-                const mode = document.querySelector(`${PAGE} .o_eduhr_mode`);
-                return !mode || (style(mode).borderTopColor === PURPLE && style(mode).borderTopWidth === "1px");
-            }, "Không phần tử lớn nào được nền #451d3f; nút vai trò viền tím"),
+                return true;
+            }, "Không phần tử lớn nào được nền #451d3f"),
+        },
+        {
+            trigger: `${PAGE} .o_eduhr_mode:not(.active)`,
+            content: "Nút chuyển vai chưa chọn: nền trắng, viền và chữ tím đậm (nút phụ)",
+            run: check(() => {
+                const css = style(document.querySelector(`${PAGE} .o_eduhr_mode:not(.active)`));
+                return css.backgroundColor === "rgb(255, 255, 255)" && css.borderTopColor === PURPLE &&
+                    css.borderTopWidth === "1px" && css.color === PURPLE;
+            }, "Nút vai trò phụ phải nền trắng, viền và chữ #451d3f"),
+        },
+        {
+            trigger: `${PAGE} .o_eduhr_mode.active`,
+            content: "Nút chuyển vai đang chọn: viên tím chữ trắng",
+            run: check(() => {
+                const css = style(document.querySelector(`${PAGE} .o_eduhr_mode.active`));
+                return css.backgroundColor === PURPLE && css.color === "rgb(255, 255, 255)";
+            }, "Vai đang chọn phải nền #451d3f chữ trắng"),
         },
         {
             trigger: ".o_main_navbar",

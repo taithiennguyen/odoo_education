@@ -84,7 +84,7 @@
                                        t-model="state.statusForm.reason" t-att-disabled="state.busy"/>
                             </div>
                             <div class="col-12 col-md-4">
-                                <button type="submit" class="btn btn-outline-primary" t-att-disabled="state.busy"
+                                <button type="submit" class="btn btn-primary" t-att-disabled="state.busy"
                                         t-esc="statusTargetLabel"/>
                             </div>
                         </form>
@@ -95,7 +95,8 @@
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             <button t-foreach="state.profile.capabilities.processes" t-as="item" t-key="item.model"
                                     type="button" t-att-disabled="state.busy"
-                                    t-att-class="'btn ' + (state.processModel === item.model ? 'btn-primary' : 'btn-outline-primary')"
+                                    t-att-class="'btn btn-outline-secondary' + (state.processModel === item.model ? ' active' : '')"
+                                    t-att-aria-pressed="state.processModel === item.model ? 'true' : 'false'"
                                     t-on-click="() => this.openProcess(item.model)" t-esc="item.label"/>
                         </div>
                         <section t-if="state.processList">
