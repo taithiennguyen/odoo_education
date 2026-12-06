@@ -13,7 +13,7 @@ from odoo.tests import tagged
 
 from .attachment_common import ACCESS, AttachmentCase, make_file
 
-ROW_KEYS = {'kind', 'kind_label', 'date', 'content', 'decision_no', 'state', 'state_label', 'files'}
+ROW_KEYS = {'kind', 'kind_label', 'date', 'date_to', 'content', 'decision_no', 'state', 'state_label', 'files'}
 STATE_KEYS = {'ok', 'wait', 'stop', 'gone'}
 
 
@@ -74,6 +74,22 @@ class TestPersonalDecisions(AttachmentCase):
                 self.assertEqual(set(row), ROW_KEYS)
                 self.assertIn(row['state'], STATE_KEYS)
                 self.assertRegex(row['date'], r'^\d{4}-\d{2}-\d{2}$')
+                self.assertRegex(row['date_to'], r'^(\d{4}-\d{2}-\d{2})?$')
+
+    def test_date_to_is_only_filled_for_kinds_that_have_an_end(self):
+        env, today = self.env, self.today
+        env['edu.hr.appointment'].create({
+            'employee_id': self.me.id, 'date_from': today - timedelta(days=400), 'date_to': today - timedelta(days=100),
+            'decision_no': 'BN-HET', 'department_id': self.subject_a.id, 'position_id': self.position.id})
+        env['edu.hr.concurrent.post'].create({
+            'employee_id': self.me.id, 'department_id': self.center.id, 'position_id': self.position.id,
+            'date_from': today - timedelta(days=50), 'date_to': today + timedelta(days=50), 'decision_no': 'KN-HET'})
+        env['edu.hr.reward'].create({
+            'employee_id': self.me.id, 'date': today - timedelta(days=2), 'reward_type': 'K', 'decision_no': 'KT-1'})
+        by_no = {row['decision_no']: row for row in self.decisions()}
+        self.assertEqual(by_no['BN-HET']['date_to'], str(today - timedelta(days=100)))
+        self.assertEqual(by_no['KN-HET']['date_to'], str(today + timedelta(days=50)))
+        self.assertEqual(by_no['KT-1']['date_to'], '')
 
     def test_empty_profile_gets_an_empty_list_not_an_error(self):
         self.assertEqual(self.decisions(), [])

@@ -14,7 +14,7 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    background: var(--eh-surface-alt);
+    background: var(--eh-bg);
     color: var(--chart-text);
     line-height: 1.5;
 
@@ -134,13 +134,16 @@
         background: var(--chart-tint);
     }
 
+    // Nút chính của màn: cam, chữ tối (hệ màu edu_hr).
     .edu_hr_chart_action_primary {
-        border-color: var(--chart-navy);
-        background: var(--chart-navy);
-        color: #fff;
+        border-color: var(--eh-primary);
+        background: var(--eh-primary);
+        color: var(--eh-on-primary);
+        font-weight: 600;
 
         &:hover:not(:disabled) {
-            background: var(--chart-blue);
+            border-color: var(--eh-primary-hover);
+            background: var(--eh-primary-hover);
         }
     }
 
@@ -215,22 +218,23 @@
         max-width: 100%;
         min-height: 3.75rem;
         padding: .625rem .875rem;
-        border: 1px solid var(--chart-navy);
+        border: 1px solid var(--eh-title-line);
+        border-left: 3px solid var(--eh-orange);
         border-radius: .625rem;
-        background: var(--chart-navy);
-        color: #fff;
+        background: var(--eh-title-bg);
+        color: var(--eh-title-ink);
         font-size: 1rem;
         text-align: start;
         overflow-wrap: anywhere;
 
         &:hover:not(:disabled) {
-            background: var(--chart-blue);
+            background: var(--eh-purple-tint);
         }
 
         .edu_hr_chart_node_icon {
             width: 2.375rem;
             height: 2.375rem;
-            background: rgba(255, 255, 255, .12);
+            background: var(--eh-bg);
             color: inherit;
         }
 

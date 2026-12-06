@@ -50,6 +50,37 @@ def rules(css, parent=''):
     return out
 
 
+def flat_rules(text, parent=''):
+    """[(selector đầy đủ, khai báo TRỰC TIẾP)] cho CSS/SCSS lồng nhau (`&` thay bằng selector cha; @media đi vào trong)."""
+    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
+    text = re.sub(r'(?m)^\s*//.*$', '', text)
+    out, i, n, direct = [], 0, len(text), []
+    while i < n:
+        brace, semi = text.find('{', i), text.find(';', i)
+        if brace == -1 or (semi != -1 and semi < brace):
+            end = semi if semi != -1 else n
+            direct.append(text[i:end + 1])
+            i = end + 1
+            continue
+        prelude = text[i:brace].strip()
+        depth, j = 1, brace + 1
+        while depth and j < n:
+            depth += {'{': 1, '}': -1}.get(text[j], 0)
+            j += 1
+        body = text[brace + 1:j - 1]
+        if prelude.startswith('@media') or prelude.startswith('@supports'):
+            out.extend(flat_rules(body, parent))
+        elif prelude.startswith('@'):
+            pass
+        else:
+            full = prelude.replace('&', parent) if '&' in prelude else (parent + ' ' + prelude).strip()
+            out.extend(flat_rules(body, full))
+        i = j
+    if direct:
+        out.append((parent, ''.join(direct).lower()))
+    return out
+
+
 @tagged('post_install', '-at_install', 'edu_hr')
 class TestThemeCss(TransactionCase):
 
@@ -115,6 +146,10 @@ class TestThemeCss(TransactionCase):
             'tím rê chuột': ('eh-on-secondary', 'eh-purple-hover'), 'tím nhấn': ('eh-on-secondary', 'eh-purple-press'),
             'nhãn xanh': ('eh-ok', 'eh-ok-bg'), 'nhãn hổ phách': ('eh-wait', 'eh-wait-bg'),
             'nhãn đỏ': ('eh-stop', 'eh-stop-bg'), 'nhãn xám': ('eh-gone', 'eh-gone-bg'),
+            'chữ tím / thanh tiêu đề khối': ('eh-title-ink', 'eh-title-bg'),
+            'chữ tím / thanh menu': ('eh-purple', 'eh-nav-bg'),
+            'chữ tím / thanh menu rê chuột': ('eh-purple', 'eh-nav-hover'),
+            'chữ tối / mục thả xuống rê chuột': ('eh-ink', 'eh-title-bg'),
         }
         values = {}
         for label, (fg, bg) in pairs.items():
@@ -149,7 +184,7 @@ class TestThemeCss(TransactionCase):
         self.assertEqual(self.css.count(NAV_END), 1)
         self.assertLess(self.css.index(NAV_BEGIN), self.css.index(NAV_END))
         block = self.css[self.css.index(NAV_BEGIN):self.css.index(NAV_END)].lower()
-        for needle in ('#451d3f', '#ff4f00', '#5a2a53', '3px', '.o_main_navbar'):
+        for needle in ('#ffede6', '#f3cfc3', '#ffdccf', '#451d3f', '.o_main_navbar'):
             self.assertIn(needle, block)
 
     def test_every_rule_outside_the_navbar_block_is_scoped_to_eh(self):
@@ -221,3 +256,123 @@ class TestThemeCss(TransactionCase):
             if 'animation' in body and any(word in prelude for word in ('.eh-kpi', '.eh-num', '.eh-bar-fill')):
                 with self.subTest(selector=prelude):
                     self.assertIn('.eh-enter', prelude, 'hoạt ảnh nặng chỉ chạy ở lần vào trang, không chạy khi đổi kỳ')
+
+    # ================================================================ Đợt U – sửa sau nghiệm thu: hệ màu mới
+    NAVBAR_BG, NAVBAR_LINE, NAVBAR_HOVER = '#ffede6', '#f3cfc3', '#ffdccf'
+
+    def navbar_block(self):
+        return strip_comments(self.css[self.css.index(NAV_BEGIN):self.css.index(NAV_END)]).lower()
+
+    def declarations(self, text, selector):
+        """Khai báo TRỰC TIẾP trong khối `selector { ... }` đầu tiên của `text` (bỏ phần lồng bên trong)."""
+        start = strip_comments(text).find(selector + ' {')
+        self.assertGreaterEqual(start, 0, 'không thấy khối %s' % selector)
+        plain = strip_comments(text)
+        i = plain.index('{', start) + 1
+        depth, out = 1, []
+        while depth and i < len(plain):
+            ch = plain[i]
+            if ch == '{':
+                depth += 1
+            elif ch == '}':
+                depth -= 1
+            elif depth == 1:
+                out.append(ch)
+            i += 1
+        return ''.join(out).lower()
+
+    def test_title_bar_and_menu_tokens(self):
+        self.assertEqual(self.token('eh-title-bg'), '#fff4ef')
+        self.assertEqual(self.token('eh-title-line'), '#f3cfc3')
+        self.assertEqual(self.token('eh-title-ink'), 'var(--eh-purple)')
+        self.assertEqual(self.token('eh-nav-bg'), self.NAVBAR_BG)
+        self.assertEqual(self.token('eh-nav-hover'), self.NAVBAR_HOVER)
+
+    def test_block_title_bar_is_peach_with_dark_purple_text_and_a_3px_orange_edge(self):
+        body = self.declarations(self.plain, '.eh .eh-block-title')
+        self.assertIn('background: var(--eh-title-bg)', body)
+        self.assertIn('border: 1px solid var(--eh-title-line)', body)
+        self.assertIn('border-left: 3px solid var(--eh-orange)', body)
+        self.assertIn('color: var(--eh-title-ink)', body)
+
+    def test_personal_page_title_bars_and_header_are_no_longer_purple_blocks(self):
+        scss = (ROOT / 'static' / 'src' / 'scss' / 'personal_page.scss').read_text(encoding='utf-8')
+        header = self.declarations(scss, '.o_eduhr_header')
+        self.assertRegex(header, r'background(-color)?:\s*var\(--eh-bg\)')
+        self.assertNotRegex(header, r'background[^;]*(purple|#451d3f)')
+        self.assertIn('border-bottom: 1px solid', header)
+        self.assertNotIn('color: #fff', header)
+        title = self.declarations(scss, '.o_eduhr_card-title')
+        self.assertRegex(title, r'background(-color)?:\s*var\(--eh-title-bg\)')
+        self.assertIn('border-left: 3px solid var(--eh-orange)', title)
+        self.assertIn('color: var(--eh-title-ink)', title)
+        self.assertNotIn('color: #fff', title)
+
+    def test_no_large_purple_surfaces_anywhere(self):
+        """Mảng tím đậm chỉ còn ở nút phụ, mục/tab/chip đang chọn, viên mục menu và ảnh đại diện tròn nhỏ."""
+        allowed = ('.eh-btn-secondary', '.btn-secondary', '.btn-outline', '[aria-pressed="true"]', '.eh-bar-fill',
+                   '.o_eduhr_tab.active', '.o_eduhr_mode.active', '.o_eduhr_mode:hover', '.o_main_navbar',
+                   '.eh-tab-active', '.edu_hr_chart_avatar', '.edu_hr_chart_action:hover', '.edu_hr_chart_board:hover')
+        sources = [('theme', self.css)]
+        for path in (ROOT / 'static' / 'src' / 'scss').glob('*.scss'):
+            sources.append((path.name, path.read_text(encoding='utf-8')))
+        purple = r'background(-color)?\s*:\s*(var\(--(eh-(purple(?!-tint)|secondary)[a-z-]*|chart-navy|chart-blue)\)|#451d3f|#5a2a53)'
+        for label, text in sources:
+            for selector, declarations in flat_rules(text):
+                if re.search(purple, declarations):
+                    with self.subTest(file=label, selector=selector):
+                        self.assertTrue(any(a in selector for a in allowed),
+                                        'mảng tím đậm không được dùng cho khối lớn: %s' % selector)
+
+    def test_header_strip_mode_buttons_are_outlined_purple(self):
+        scss = (ROOT / 'static' / 'src' / 'scss' / 'personal_page.scss').read_text(encoding='utf-8')
+        mode = self.declarations(scss, '.o_eduhr_mode')
+        self.assertIn('border: 1px solid var(--eh-purple)', mode)
+        self.assertIn('color: var(--eh-purple)', mode)
+
+    def test_left_navigation_tabs_are_white_with_a_purple_pill_when_active(self):
+        scss = (ROOT / 'static' / 'src' / 'scss' / 'personal_page.scss').read_text(encoding='utf-8')
+        tab = self.declarations(scss, '.o_eduhr_tab')
+        self.assertRegex(tab, r'background(-color)?:\s*var\(--eh-bg\)')
+        self.assertIn('color: var(--eh-purple)', tab)
+        self.assertRegex(scss, r'&\.active\s*\{[^}]*background-color:\s*var\(--eh-purple\);[^}]*color:\s*#fff')
+
+    def test_navbar_is_peach_with_a_hairline_and_a_soft_shadow(self):
+        block = self.navbar_block()
+        main = self.declarations(block, '.o_main_navbar')
+        self.assertIn('background: %s' % self.NAVBAR_BG, main)
+        self.assertIn('border-bottom: 1px solid %s' % self.NAVBAR_LINE, main)
+        self.assertIn('box-shadow:', main)
+        self.assertNotRegex(main, r'(?<![-\w])background\s*:\s*#451d3f')
+        self.assertIn('--navbar-entry-backgroundcolor--hover: %s' % self.NAVBAR_HOVER, main)
+        self.assertRegex(main, r'--navbar-entry-color: #451d3f')
+
+    def test_navbar_selected_entry_is_a_dark_purple_pill_with_white_text(self):
+        """Odoo 19 đánh dấu mục menu đang mở bằng `.show` / aria-expanded (mục lá không có lớp `.active`)."""
+        block = self.navbar_block()
+        match = re.search(r'([^{}]*\.show[^{}]*)\{([^}]*)\}', block)
+        self.assertTrue(match, 'thiếu quy tắc cho mục đang mở (.show)')
+        self.assertIn('aria-expanded="true"', match.group(1))
+        self.assertRegex(match.group(2), r'background:\s*#451d3f')
+        self.assertRegex(match.group(2), r'color:\s*#ffffff')
+        self.assertIn('border-radius', match.group(2))
+        self.assertNotIn('#ff4f00', block, 'gạch chân cam của bản cũ đã bỏ; mục chọn là viên tím')
+
+    def test_navbar_dropdown_is_white_with_dark_text_and_a_very_light_peach_hover(self):
+        block = self.navbar_block()
+        self.assertRegex(block, r'\.o-dropdown--menu[^{]*\{[^}]*background:\s*#ffffff')
+        self.assertRegex(block, r'\.dropdown-item:hover[^{]*\{[^}]*background:\s*#fff4ef')
+
+    def test_navbar_colours_do_not_leak_to_the_page_below(self):
+        """Phần ngoài `.eh` chỉ có thanh menu; mọi quy tắc của khối menu nhắm vào thanh hoặc menu thả xuống của nó."""
+        for prelude, _body, parent in rules(self.navbar_block()):
+            if prelude.startswith('@') or parent == 'at':
+                continue
+            for selector in [piece.strip() for piece in prelude.split(',')]:
+                self.assertRegex(selector, r'^\.o_main_navbar\b|^\.o-dropdown--menu\b|^\.o_navbar_apps_menu\b')
+
+    def test_menu_and_title_bar_use_the_new_tokens_not_literals_in_the_page_styles(self):
+        for name in ('scss/personal_page.scss', 'scss/organization_chart.scss'):
+            text = (ROOT / 'static' / 'src' / name).read_text(encoding='utf-8').lower()
+            for literal in (self.NAVBAR_BG, self.NAVBAR_LINE, '#fff4ef', self.NAVBAR_HOVER):
+                self.assertNotIn(literal, text, '%s: màu phải lấy từ biến trong edu_hr_theme.css' % name)

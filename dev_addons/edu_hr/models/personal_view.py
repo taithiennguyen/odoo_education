@@ -325,10 +325,11 @@ class PersonalView(models.TransientModel):
             return self.env[model].sudo().with_context({}).search(
                 [('employee_id', '=', emp.id), *domain], limit=self.DECISION_LIMIT)
 
-        def add(order, kind, label, day, rec, content, state, state_label):
+        def add(order, kind, label, day, rec, content, state, state_label, end=None):
             out.append({
                 'kind': kind, 'kind_label': label,
                 'date': fields.Date.to_string(day) if day else '',
+                'date_to': fields.Date.to_string(end) if end else '',
                 'content': content or '', 'decision_no': rec.decision_no or '',
                 'state': state, 'state_label': state_label,
                 'files': [{'id': att.id, 'name': att.name} for att in visible_attachments(rec)],
@@ -344,7 +345,8 @@ class PersonalView(models.TransientModel):
             else:
                 state, state_label = 'ok', 'Hiệu lực'
             add(0, 'appointment', 'Bổ nhiệm', start, rec,
-                ' – '.join(x for x in (rec.position_title, rec.department_id.name) if x), state, state_label)
+                ' – '.join(x for x in (rec.position_title, rec.department_id.name) if x), state, state_label,
+                end=rec.date_to)
         for rec in fetch('edu.hr.reward'):
             add(1, 'reward', 'Khen thưởng', rec.date, rec, ' – '.join(x for x in (rec.reward_type, rec.reason) if x),
                 'ok', 'Đã ghi nhận')
@@ -367,7 +369,7 @@ class PersonalView(models.TransientModel):
         for rec in fetch('edu.hr.concurrent.post'):
             add(4, 'concurrent', 'Kiêm nhiệm', rec.date_from, rec,
                 ' – '.join(x for x in (rec.position_title, rec.department_id.name) if x),
-                *concurrent_states[rec._edu_target_state(today)])
+                *concurrent_states[rec._edu_target_state(today)], end=rec.date_to)
         out.sort(key=lambda row: row['_key'])
         for row in out:
             del row['_key']

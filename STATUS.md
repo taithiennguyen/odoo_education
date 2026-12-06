@@ -1,5 +1,30 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt U – sửa sau nghiệm thu giao diện thật (06/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm, CHƯA nạp vào dịch vụ thật
+
+- **Việc 1 – khôi phục 8 khối riêng của tab Quá trình (lỗi U2 của tôi: gộp thành một bảng "Quyết định" có chip lọc, chip "Kiêm nhiệm" chọn sẵn nên chỉ hiện 1/3 bản ghi).** Bảng so sánh (bản trước `30152873^` ↔ sau Đợt U ↔ nay):
+
+  | # | Khối | Trước Đợt U | Sau Đợt U (lỗi) | Nay |
+  |---|---|---|---|---|
+  | 1 | Quá trình công tác | có (giai đoạn chính/kiêm nhiệm/trước vào trường) | còn | có; thêm số QĐ, trạng thái, tệp; có cả dòng Kiêm nhiệm và Điều chuyển đã xác nhận |
+  | 2 | Diễn biến lương | có | còn | có |
+  | 3 | Lịch sử bản thân | có | còn | có |
+  | 4 | Đào tạo | có | còn | có |
+  | 5 | Bồi dưỡng | có | còn | có |
+  | 6 | Bổ nhiệm | có (số QĐ nằm lẫn trong nội dung) | **bị gộp** | có; cột Số QĐ, Trạng thái, Tệp riêng |
+  | 7 | Khen thưởng | có | **bị gộp** | có; cột Số QĐ, Trạng thái, Tệp riêng |
+  | 8 | Kỷ luật | có | **bị gộp** | có; cột Số QĐ, Trạng thái, Tệp riêng |
+  | – | "Tệp quyết định" (thẻ thứ 9 trước Đợt U, chỉ liệt kê tệp) | có | bỏ | bỏ; tệp nay nằm trong dòng của từng khối (tải qua route F2, máy chủ kiểm quyền như cũ) |
+
+  Trước Đợt U thực tế là **8 khối + thẻ "Tệp quyết định"**; sau Đợt U chỉ còn 6 thẻ. Nay: 8 khối, mỗi khối một thanh tiêu đề, số trên tiêu đề = số dòng (tour kiểm cả 8 khối). Đã bỏ bảng gộp, chip lọc và nút Bảng/Dòng thời gian. Mới nhất lên trên, ngày dd/mm/yyyy, dòng trống "Chưa có dữ liệu", nhãn bốn màu, cột Nội dung ≥ 280px, màn hẹp chuyển thành thẻ (`eh-table--stack`) vẫn giữ. Máy chủ chỉ thêm khóa `date_to` vào các dòng của `decisions` (khoảng thời gian Bổ nhiệm/Kiêm nhiệm). **Quyền không đổi**: chủ hồ sơ không thấy Nghỉ việc; điều chuyển Nháp/Đã hủy không bao giờ hiện (tour và test quyền vẫn xanh).
+- **Việc 2 – hệ màu mới (tím đậm hết làm mảng lớn):** nền trang trắng; thanh menu Odoo `#FFEDE6` (viền `#F3CFC3` + bóng nhẹ, hover `#FFDCCF`, chữ tím đậm); thanh tiêu đề khối `#FFF4EF` (viền `#F3CFC3`, chữ `#451d3f`, vạch cam 3px trái) cho Trang cá nhân, dashboard và hộp "Hồ sơ"; dải đầu hồ sơ nền trắng viền dưới mảnh; nút Giảng viên/Chuyên viên viền tím; nút điều hướng trái: mục chọn = viên tím chữ trắng, còn lại trắng chữ tím; nút "Mở hồ sơ quản lý" ở Sơ đồ tổ chức đổi sang cam (nút chính), nút gốc BGH đổi sang hồng đào; nền Sơ đồ tổ chức trắng. Biến mới `--eh-title-bg/-line/-ink`, `--eh-nav-bg/-hover` ở `edu_hr_theme.css`; CLAUDE.md §1 đã cập nhật (bảng màu, cách gỡ khối NAVBAR).
+- **Tương phản thật (test tính từ file):** chữ tím `#451d3f` trên `#FFEDE6`, `#FFF4EF`, `#FFDCCF`; chữ tối trên `#FFF4EF`; chữ trắng trên tím; chữ tối trên cam (thường, rê chuột, nhấn): **tất cả ≥ 4,5:1, không cặp nào không đạt**.
+- **Lỗi/khác biệt phát hiện khi làm:** (1) giả định cũ về lớp `.o_nav_entry.active` là **sai** (đọc `navbar.xml`/`dropdown_item.xml` Odoo 19: mục lá không có lớp "đang chọn"; chỉ nút mở menu thả xuống có `.show`/`aria-expanded`) nên gạch chân cam trước đây chưa từng hiện; nay viên tím chỉ áp dụng cho mục đang mở (xác minh bằng ảnh chụp từ tour trong Chrome thật). (2) Một dòng dữ liệu mẫu của tôi giả định `make_file` nhận số quyết định ở đối số thứ ba (thực tế là mã tệp); sửa dữ liệu mẫu, không phải mã sản phẩm.
+- **Test:** pha đỏ 20 (19 thất bại + 1 lỗi, trên 46 test của 3 lớp) đúng lý do (thiếu biến màu, thiếu khối `.o_eduhr_block`, thiếu khóa `date_to`, thanh menu còn tím); sau khi viết mã còn 2 đỏ (một regex test quá chặt do tôi viết, một dữ liệu mẫu sai) → sửa → **`run_edu_hr_tests.ps1 -Bridge`: 602 test, 0 thất bại, 0 lỗi** (trước đó 590; thêm 12: `test_theme_css.py` +11, `test_personal_decisions.py` +1; viết lại tour `personal_tour.js`).
+- **Chứng minh không cần `-u`:** `git diff --stat` 12 file; **không** có `security/`, `data/`, `views/`, `migrations/`, `*.csv`, `report/`, `wizard/`; `__manifest__.py` không đổi (CSS đã đăng ký từ trước). Các `.xml` đổi nằm trong `static/src/xml/` (mẫu OWL, nạp lại khi khởi động), không phải view của Odoo.
+- **Chưa kiểm / hạn chế:** (a) chưa nạp vào dịch vụ thật; (b) hoạt ảnh và màn hẹp (dạng thẻ) chỉ kiểm cấu trúc/CSS, chưa xem bằng mắt ở cửa sổ hẹp; (c) khi khối trống, tiêu đề cột "Nội dung" lệch nhẹ vì dòng trống chiếm cả hàng; (d) tiêu đề khối trong Sơ đồ tổ chức (h2 "Danh mục đơn vị", đầu nhóm) **chưa** đổi sang thanh hồng đào; (e) màn list/form chuẩn của Odoo chưa đổi màu (theo quyết định trước); (f) Bangkok/UTC (`hr` vs `edu_hr`) và L7 vẫn mở.
+- **Việc cần người dùng:** khởi động lại `odoo-server-19.0` (không `-u`, không sao lưu mới) rồi nghiệm thu.
+
 ## Đợt U – Giao diện (06/12/2026) — giai đoạn 2: MÃ XONG, TEST ĐẠT trên DB tạm, CHƯA nạp vào dịch vụ thật
 
 - **Duyệt (06/12/2026):** bản xem trước `documentation/edu_hr/u_preview/` (commit `1088e35f`) và 8 quyết định: phương án màu A; thanh menu Odoo tím đậm (chỉ CSS, một khối); U1 dashboard; U2 bảng quá trình trong Trang cá nhân; U3 hệ màu một file trong lớp `.eh`; U4 hoạt ảnh thuần CSS; "Hình thức" kỷ luật trống giữ nguyên (bản ghi thật chưa nhập); cập nhật CLAUDE.md mục 1 (đã làm).

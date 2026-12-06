@@ -31,6 +31,13 @@
     --eh-purple-press: #2f1229;
     --eh-purple-tint: #f1ebf0;       /* nền rất nhạt của mục hover */
 
+    /* thanh tiêu đề (khối trong trang, thanh menu): hồng đào nhạt + chữ tím đậm; không còn mảng tím lớn */
+    --eh-title-bg: #fff4ef;          /* tím đậm trên nền này: 13,6:1 */
+    --eh-title-line: #f3cfc3;
+    --eh-title-ink: var(--eh-purple);
+    --eh-nav-bg: #ffede6;            /* nền thanh menu Odoo (khối NAVBAR dùng đúng giá trị này) */
+    --eh-nav-hover: #ffdccf;
+
     /* màu trạng thái có nghĩa (không trùng cam thương hiệu): chữ / nền nhạt */
     --eh-ok: #17642b;      --eh-ok-bg: #e2f4e6;       /* xanh  = hiệu lực */
     --eh-wait: #7a4a00;    --eh-wait-bg: #fff0cf;     /* hổ phách = chờ */
@@ -133,6 +140,22 @@
 /* ---------- 4. Khung, thẻ số liệu ---------- */
 .eh .eh-card { background: var(--eh-surface); border: 1px solid var(--eh-line); border-radius: var(--eh-radius); padding: 1.1rem 1.25rem; }
 .eh .eh-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
+/* Thanh tiêu đề khối: nền hồng đào, viền mảnh, chữ tím đậm, vạch cam 3px bên trái (vạch là viền, không phải chữ cam) */
+.eh .eh-block-title {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .5rem .9rem; margin: 0 0 .75rem;
+    font-size: 1rem; font-weight: 700; line-height: 1.3;
+    background: var(--eh-title-bg);
+    border: 1px solid var(--eh-title-line);
+    border-left: 3px solid var(--eh-orange);
+    border-radius: 6px;
+    color: var(--eh-title-ink);
+}
+.eh .eh-block-title .eh-count {
+    margin-left: .25rem; min-width: 1.6rem; padding: .05rem .5rem; border-radius: 999px;
+    background: #fff; border: 1px solid var(--eh-title-line); color: var(--eh-title-ink);
+    font-size: .875rem; font-weight: 700; text-align: center;
+}
 .eh .eh-muted { color: var(--eh-ink-muted); }
 .eh .eh-kpis { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .eh .eh-kpi { border-top: 4px solid var(--eh-kpi-edge); }
@@ -166,7 +189,7 @@
 .eh .eh-tab:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: -3px; }
 .eh .eh-panel { animation: eh-fade var(--eh-dur) var(--eh-ease) both; }
 
-/* ---------- 7. Bảng, chip lọc, dòng thời gian ---------- */
+/* ---------- 7. Bảng, chip lọc ---------- */
 .eh .eh-table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .eh .eh-table th { text-align: left; font-weight: 700; color: var(--eh-ink-muted); padding: .55rem .75rem; border-bottom: 2px solid var(--eh-line); white-space: nowrap; }
 .eh .eh-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--eh-line); vertical-align: middle; }
@@ -186,13 +209,6 @@
 .eh .eh-chip:hover { background: var(--eh-surface-alt); }
 .eh .eh-chip[aria-pressed="true"] { border-color: var(--eh-purple); background: var(--eh-purple); color: #fff; }
 .eh .eh-chip:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; }
-.eh .eh-timeline { list-style: none; margin: 0; padding: 0 0 0 1.25rem; border-left: 3px solid var(--eh-line); }
-.eh .eh-timeline li { position: relative; padding: 0 0 1.25rem 1.25rem; }
-.eh .eh-timeline li::before { content: ""; position: absolute; left: -1.82rem; top: .3rem; width: 14px; height: 14px; border-radius: 50%; background: var(--eh-dot, var(--eh-gone)); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--eh-line); }
-.eh .eh-timeline li[data-s="ok"] { --eh-dot: var(--eh-ok); }
-.eh .eh-timeline li[data-s="wait"] { --eh-dot: var(--eh-wait); }
-.eh .eh-timeline li[data-s="stop"] { --eh-dot: var(--eh-stop); }
-.eh .eh-timeline-date { font-weight: 700; }
 
 /* ---------- 8. Ô nhập, nhóm nút chuyển ---------- */
 .eh .eh-field { display: grid; gap: .25rem; }
@@ -241,27 +257,32 @@
 }
 
 /* NAVBAR:BEGIN */
-/* Thanh menu Odoo: nền tím đậm, chữ trắng; mục đang chọn/đang mở gạch chân cam 3px; hover #5a2a53;
-   menu thả xuống nền trắng, chữ tối, mục hover nền tím rất nhạt. Huy hiệu thông báo giữ màu chuẩn của Odoo.
-   Chỉ dùng các biến mà Odoo công bố sẵn cho thanh menu (--NavBar-*) cùng vài thuộc tính nền. */
+/* Thanh menu Odoo: nền hồng đào #FFEDE6, chữ tím đậm, viền dưới #F3CFC3 + bóng nhẹ để tách khỏi nền trắng; hover #FFDCCF;
+   mục đang chọn (menu đang mở) là viên nền #451d3f chữ trắng. Menu thả xuống: nền trắng, chữ tối, mục hover hồng đào rất nhạt.
+   Huy hiệu thông báo giữ màu chuẩn của Odoo. Chỉ dùng các biến mà Odoo công bố sẵn cho thanh menu (--NavBar-*).
+   Odoo 19 chỉ đánh dấu mục ĐANG MỞ (lớp .show / aria-expanded); mục lá (.o_nav_entry) không có lớp "đang chọn". */
 .o_main_navbar {
-    --NavBar-entry-backgroundColor: #451d3f;
-    --NavBar-entry-backgroundColor--hover: #5a2a53;
-    --NavBar-entry-backgroundColor--focus: #5a2a53;
-    --NavBar-entry-backgroundColor--active: #5a2a53;
-    --NavBar-entry-color: #ffffff;
-    --NavBar-entry-color--hover: #ffffff;
+    --NavBar-entry-backgroundColor: #ffede6;
+    --NavBar-entry-backgroundColor--hover: #ffdccf;
+    --NavBar-entry-backgroundColor--focus: #ffdccf;
+    --NavBar-entry-backgroundColor--active: #451d3f;
+    --NavBar-entry-color: #451d3f;
+    --NavBar-entry-color--hover: #451d3f;
     --NavBar-entry-color--active: #ffffff;
-    --NavBar-brand-color: #ffffff;
-    background: #451d3f;
-    border-bottom: 1px solid #2f1229;
+    --NavBar-brand-color: #451d3f;
+    background: #ffede6;
+    border-bottom: 1px solid #f3cfc3;
+    box-shadow: 0 2px 6px rgba(69, 29, 63, .10);
 }
-.o_main_navbar .o_menu_toggle:hover, .o_main_navbar .o_navbar_apps_menu .dropdown-toggle:hover { background: #5a2a53; }
-.o_main_navbar .o_menu_sections .o_nav_entry.active,
-.o_main_navbar .o_menu_sections .o_nav_entry:focus-visible,
+.o_main_navbar .o_menu_toggle:hover, .o_main_navbar .o_navbar_apps_menu .dropdown-toggle:hover { background: #ffdccf; }
 .o_main_navbar .o_menu_sections .dropdown-toggle.show,
-.o_main_navbar .o_menu_sections .dropdown-toggle[aria-expanded="true"] {
-    box-shadow: inset 0 -3px 0 #ff4f00;
+.o_main_navbar .o_menu_sections .dropdown-toggle[aria-expanded="true"],
+.o_main_navbar .o_navbar_apps_menu .dropdown-toggle.show,
+.o_main_navbar .o_navbar_apps_menu .dropdown-toggle[aria-expanded="true"],
+.o_main_navbar .o_menu_sections .o_nav_entry.active {
+    background: #451d3f;
+    color: #ffffff;
+    border-radius: 6px;
 }
 .o-dropdown--menu:has(.dropdown-item[data-section]), .o-dropdown--menu:has(.o_app) {
     background: #ffffff;
@@ -272,5 +293,5 @@
 .o-dropdown--menu:has(.dropdown-item[data-section]) .dropdown-item:hover,
 .o-dropdown--menu:has(.dropdown-item[data-section]) .dropdown-item:focus,
 .o-dropdown--menu:has(.o_app) .dropdown-item:hover,
-.o-dropdown--menu:has(.o_app) .dropdown-item:focus { background: #f1ebf0; color: #1a1a1a; }
+.o-dropdown--menu:has(.o_app) .dropdown-item:focus { background: #fff4ef; color: #1a1a1a; }
 /* NAVBAR:END */

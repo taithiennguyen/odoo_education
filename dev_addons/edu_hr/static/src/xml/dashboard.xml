@@ -126,7 +126,7 @@
                     <div class="row g-3">
                         <section class="col-12 col-xl-7 o_edu_hr_dash_units">
                             <div class="eh-card h-100">
-                                <h3 class="h5 mb-1">Nhân sự theo đơn vị</h3>
+                                <h3 class="eh-block-title">Nhân sự theo đơn vị</h3>
                                 <p class="eh-muted mb-3">Khoa gộp cả bộ môn trực thuộc (thanh dài = tổng).</p>
                                 <div t-if="state.refreshing" aria-hidden="true">
                                     <div class="eh-skel eh-skel--line"/><div class="eh-skel eh-skel--line"/>
@@ -148,7 +148,7 @@
                         </section>
                         <section class="col-12 col-xl-5 o_edu_hr_dash_status">
                             <div class="eh-card h-100">
-                                <h3 class="h5 mb-3">Trạng thái làm việc</h3>
+                                <h3 class="eh-block-title">Trạng thái làm việc</h3>
                                 <div t-if="state.refreshing" aria-hidden="true">
                                     <div class="eh-skel eh-skel--line"/><div class="eh-skel eh-skel--line"/>
                                 </div>
@@ -169,7 +169,7 @@
 
                 <div t-elif="state.tab === 'movements'" class="eh-panel o_edu_hr_dash_panel" data-panel="movements">
                     <section class="eh-card o_edu_hr_dash_movements">
-                        <h3 class="h5 mb-3">Biến động nhân sự trong kỳ</h3>
+                        <h3 class="eh-block-title">Biến động nhân sự trong kỳ</h3>
                         <div class="eh-chips" role="group" aria-label="Lọc theo loại biến động">
                             <button type="button" class="eh-chip" data-kind="all"
                                     t-att-aria-pressed="!state.movementKind ? 'true' : 'false'"
@@ -231,7 +231,7 @@
                     </div>
 
                     <section t-if="state.decisionKind === 'reward' or !isSchool" class="eh-card o_edu_hr_dash_rewards" data-section="rewards">
-                        <h3 t-if="!isSchool" class="h5 mb-3">Khen thưởng trong kỳ (<t t-esc="state.rewards ? state.rewards.total : 0"/>)</h3>
+                        <h3 t-if="!isSchool" class="eh-block-title">Khen thưởng trong kỳ (<t t-esc="state.rewards ? state.rewards.total : 0"/>)</h3>
                         <form class="eh-period mb-3" t-on-submit.prevent="() => this.loadRewards(0)">
                             <div class="eh-field">
                                 <label for="edu_hr_dash_runit">Đơn vị</label>

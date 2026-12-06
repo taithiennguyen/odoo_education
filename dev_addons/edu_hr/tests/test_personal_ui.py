@@ -1,4 +1,4 @@
-"""Đợt U (U2): bảng quá trình trong Trang cá nhân mở bằng trình duyệt thật (tour) với tài khoản chủ hồ sơ."""
+"""Đợt U (sửa sau nghiệm thu): 8 khối quá trình riêng trong Trang cá nhân + hệ màu mới, mở bằng trình duyệt thật."""
 from datetime import timedelta
 
 from odoo.tests import tagged
@@ -39,7 +39,16 @@ class TestPersonalUi(HttpCase):
         unit = env['hr.department'].create({'name': 'Bộ môn UI', 'company_id': env.company.id})
         other_unit = env['hr.department'].create({'name': 'Bộ môn UI 2', 'company_id': env.company.id})
         make_file(env, 'edu.hr.reward', cls.owner, 'UI-KT', name='qd-khen-thuong.pdf',
-                  date=today - timedelta(days=4), reward_type='Giấy khen UI')
+                  date=today - timedelta(days=4), reward_type='Giấy khen UI', decision_no='UI-KT')
+        env['edu.hr.reward'].create({
+            'employee_id': cls.owner.id, 'date': today - timedelta(days=40), 'reward_type': 'Bằng khen UI',
+            'decision_no': 'UI-KT2'})
+        env['edu.hr.salary.history'].create({
+            'employee_id': cls.owner.id, 'date_from': today - timedelta(days=300), 'salary_grade_code': 'V.07.01.03',
+            'coefficient': 3.0})
+        env['edu.hr.training'].create({
+            'employee_id': cls.owner.id, 'date_start': today - timedelta(days=3000),
+            'date_end': today - timedelta(days=2000), 'training_level': 'Thạc sĩ'})
         env['edu.hr.discipline'].create({
             'employee_id': cls.owner.id, 'date': today - timedelta(days=30), 'discipline_type': 'Khiển trách',
             'decision_no': 'UI-KL', 'reason': 'x'})
@@ -64,7 +73,7 @@ class TestPersonalUi(HttpCase):
         make_file(env, 'edu.hr.departure', cls.owner, 'UI-NV', owner=env.ref('base.user_admin'))
         env.flush_all()
 
-    def test_owner_sees_the_unified_process_table_without_departure(self):
+    def test_owner_sees_eight_separate_blocks_without_departure(self):
         self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_personal_processes',
                         login=self.u_owner.login)
 
