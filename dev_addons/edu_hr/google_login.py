@@ -5,7 +5,7 @@ import hashlib
 import logging
 import secrets
 import time
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 
 import jwt
 import requests
@@ -46,11 +46,35 @@ def google_required(env):
     return env['ir.config_parameter'].sudo().get_param('edu_hr.google_required') == '1'
 
 
-def authorization_request(config, db):
+GOOGLE_REDIRECT = 'edu_hr_google_redirect'
+_REDIRECT_MAX_LENGTH = 2048
+
+
+def safe_local_redirect(value):
+    """Trả về `value` nếu là đường dẫn nội bộ cùng máy chủ (bắt đầu bằng một dấu `/`), ngược lại None.
+
+    Chặn open redirect: không nhận URL tuyệt đối (kể cả cùng host), `//host`, `\\host`, `javascript:`, ký tự điều khiển/khoảng
+    trắng (tách header), và các dạng mã hóa phần trăm của `//` hoặc `\\` mà một số proxy/trình duyệt giải mã lại."""
+    if not isinstance(value, str) or not 0 < len(value) <= _REDIRECT_MAX_LENGTH:
+        return None
+    if any(ord(char) < 33 or ord(char) == 127 for char in value) or '\\' in value:
+        return None
+    decoded = unquote(value)
+    if (not value.startswith('/') or value.startswith('//') or decoded.startswith('//') or '\\' in decoded
+            or any(ord(char) < 33 or ord(char) == 127 for char in decoded)):
+        return None
+    parts = urlsplit(value)
+    if parts.scheme or parts.netloc:
+        return None
+    return value
+
+
+def authorization_request(config, db, redirect=None):
     pending = {
         'state': secrets.token_urlsafe(32), 'nonce': secrets.token_urlsafe(32),
         'verifier': secrets.token_urlsafe(48), 'issued': int(time.time()),
         'db': db, 'client_id': config['client_id'], 'redirect_uri': config['redirect_uri'],
+        'redirect': safe_local_redirect(redirect),
     }
     challenge = base64.urlsafe_b64encode(hashlib.sha256(pending['verifier'].encode()).digest())
     query = urlencode({

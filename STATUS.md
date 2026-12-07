@@ -1,5 +1,14 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt H2 – chuyển hướng sau đăng nhập Google (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (690 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
+
+- **Đọc chỉ đọc (07/12/2026):** hai lần đăng nhập Google thành công (16:39 và 16:42 UTC) đều là tài khoản **nội bộ** (`share=false`, uid 15 hồ sơ `0004`, uid 14 hồ sơ `0003`, hồ sơ `active`, đã liên kết Google), không phải portal; log không có `rejected`/`AccessDenied`. DB thật không có người dùng portal đang hoạt động. Kết luận: cổng chặn đúng thiết kế, không có lỗ hổng.
+- **Nguyên nhân vào `/my`:** callback gọi `_login_redirect`; `openeducat_core/controllers/app_main.py:45` trả `/my` cho mọi người dùng khi không có `redirect`.
+- **Sửa (chỉ `.py`, không sửa `openeducat_core`, không đổi đăng nhập bằng mật khẩu):** `controllers/google.py` tự chọn đích (`redirect` hợp lệ, không thì `/odoo/action-<xmlid>` từ `_edu_hr_home_action`); `google_login.safe_local_redirect` chỉ nhận đường dẫn nội bộ; `redirect` đi qua `/edu_hr/login`, `/edu_hr/google/start`, `/web/login` và giữ khi đăng nhập lỗi.
+- **Lỗi thật tìm thấy khi viết test:** route `google_callback` mặc định chỉ đọc (`auth='none'` + GET) nhưng ghi CSDL khi xác thực; khi con trỏ chỉ đọc từ chối ghi, Odoo chạy lại yêu cầu lúc `state` đã bị tiêu thụ → `stage=state`. Đã khai báo `readonly=False`. Trên dịch vụ thật chưa gặp (chưa xác minh cấu hình bản sao đọc; không đọc `odoo.conf`).
+- **Test mới** `tests/test_google_redirect.py` (13): vào màn hình chủ không vào `/my`; đích theo vai trò; `redirect` nội bộ được giữ (3 đường vào); `redirect` ngoài/méo bị bỏ (6 dạng + validator 19 dạng); không rò sang lượt sau; portal bị `AccessDenied` `stage=employee`; Tạm khóa/Vô hiệu hóa nhận thông báo chung; controller không ghi đè `_login_redirect`.
+- **Nạp vào dịch vụ thật:** chỉ cần khởi động lại (không `-u`, không đổi `.xml`/dữ liệu/manifest). Chưa khởi động lại.
+
 ## Đợt H4 – tệp thật và giới hạn 10 MB (07/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (677 test `-Bridge`), CHƯA nạp vào dịch vụ thật
 
 - **Không đụng `odoo_education`.** Chỉ DB tạm `edu_hr_test_ci_*` (tự xóa) và một DB thử `edu_hr_test_h4net` (đã xóa) để đo giới hạn thời gian bằng máy chủ thật không worker.
