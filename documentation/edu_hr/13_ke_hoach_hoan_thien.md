@@ -331,10 +331,19 @@ Kết quả, bằng chứng không cần `-u`, số liệu trên dữ liệu có
 ### Vận hành và danh sách theo dõi (Đợt H, cập nhật 07/12/2026)
 
 - **Nhập Excel tệp lớn nên làm ngoài giờ làm việc.** Hệ thống chạy **không worker** (`workers` không khai báo): mọi yêu cầu HTTP chạy trong luồng chung của dịch vụ, nên lúc đang lưu file lớn (tới 1.000 dòng ≈ 22 giây với Phụ trách thường, ≈ 61 giây với Administrator, xem `04_nhap_excel.md`) các thao tác khác của người dùng có thể chậm. Mỗi file tối đa 1.000 dòng; file lớn hơn chia nhỏ rồi nhập lần lượt.
+- **Tải tệp lớn qua đường truyền rất chậm có thể làm dịch vụ tắt (Đợt H4, đo 07/12/2026).** Hệ thống chạy không worker; thời gian một yêu cầu tính từ lúc nhận kết nối. Nếu một yêu cầu (kể cả tải lên 10 MB) còn sống quá `limit_time_real` (120 s) ở lần kiểm 60 s của dịch vụ, Odoo gọi `reload()`, trên Windows là `os.kill(pid, -1)` = `TerminateProcess`: cả tiến trình bị giết, mọi yêu cầu đang chạy của mọi người dùng bị mất. Điều kiện thực tế: đường truyền duy trì dưới khoảng 0,08 MiB/s (≈0,7 Mbps) liên tục hơn 120 s. Dịch vụ NSSM `odoo-server-19.0` có `AppExit Default = Restart`, `AppRestartDelay = 0` nên tự bật lại trong vài giây. Quyết định 07/12/2026: giữ `limit_time_real = 120`, không sửa `odoo.conf`. Khuyến nghị vận hành: người dùng ở nơi mạng rất yếu nên tải tệp lớn khi mạng tốt hoặc giảm cỡ tệp. Xem `STATUS.md` (Đợt H4).
 - **Danh sách theo dõi (chưa xử lý):**
   1. Khi nhập/lưu hàng loạt, thời gian mỗi lô 50 dòng tăng gấp 2–3 lần từ khoảng dòng 2.000–2.500 trong cùng một yêu cầu (đo ngày 07/12/2026 trên DB thử; 5.000 dòng lưu 187–196 s; Administrator 2.000 dòng 206 s). Nguyên nhân **chưa xác minh** (nghi: thống kê của PostgreSQL chưa cập nhật trong giao dịch dài và/hoặc bộ nhớ đệm ORM phình theo số hồ sơ). Giới hạn 1.000 dòng/file đang tránh vùng này. Chưa xử lý; chỉ xem lại nếu cần nâng giới hạn.
   2. Khi Administrator (hoặc người có quyền ghi `ir.ui.view`) tạo hồ sơ, lõi Odoo sinh 10 tệp ảnh đại diện mỗi hồ sơ (5 cỡ cho hồ sơ + 5 cỡ cho liên hệ), làm lưu chậm gấp ≈ 3 lần và thêm tệp vào filestore; Phụ trách nhân sự thường không bị. Hành vi lõi, chưa đổi; nên để Phụ trách nhân sự thường nhập file lớn.
   3. Chức năng xuất danh sách nhân sự riêng (cột không nhạy cảm, có nhật ký) — chưa làm; xem `03_phan_quyen.md`.
+
+### Khi triển khai thật (ghi 07/12/2026, Đợt H4)
+
+Hiện hệ thống chạy ở localhost, chưa có tên miền và chưa có proxy; các mục dưới đây chưa áp dụng, chỉ làm khi đưa vào dùng thật.
+
+- **Proxy/máy chủ phía trước (nếu dùng):** giới hạn kích thước thân yêu cầu phải **≥ 11 MB** (đường tải lên `/edu_hr/attachment/upload` nhận tối đa 11 MiB, tệp tối đa 10 MB), ví dụ `client_max_body_size 11m` ở nginx; kiểm thêm thời gian chờ đọc thân yêu cầu để không cắt người dùng mạng chậm. Thử lại tải 9,9 MB và 10,1 MB qua proxy.
+- **Đăng nhập Google cần HTTPS và địa chỉ chuyển hướng theo tên miền:** Google chỉ chấp nhận địa chỉ chuyển hướng HTTP cho `localhost` (ngoại lệ); với tên miền thật phải là HTTPS. Khi có tên miền: đăng ký địa chỉ chuyển hướng mới trong OAuth Client của Google, cập nhật cấu hình nhà cung cấp OAuth trong Odoo (không ghi/chép bí mật vào tài liệu) và `web.base.url`, rồi **kiểm lại đăng nhập đầu-cuối** (cả luồng khóa/mở bắt buộc và lối `edu_hr_technical`).
+- **Siết `http_interface=0.0.0.0`** khi đưa vào dùng thật (CLAUDE.md mục 10).
 
 ## Thứ tự và phụ thuộc
 

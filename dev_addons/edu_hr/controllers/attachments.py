@@ -14,19 +14,12 @@ from odoo import http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
-from ..http_files import MAX_UPLOAD_REQUEST_BYTES, check_upload_size, content_disposition
+from ..http_files import (
+    MAX_UPLOAD_REQUEST_BYTES, SECURITY_HEADERS, check_upload_size, content_disposition, upload_error_message)
 
 _logger = logging.getLogger(__name__)
 ACCESS = 'edu.hr.attachment.access'
 FORBIDDEN = 'Không có quyền truy cập.'
-SECURITY_HEADERS = (
-    ('X-Content-Type-Options', 'nosniff'),
-    ('Cache-Control', 'private, no-store, max-age=0'),
-    ('Pragma', 'no-cache'),
-    ('Content-Security-Policy', "sandbox; default-src 'none'"),
-    ('Referrer-Policy', 'no-referrer'),
-    ('X-Frame-Options', 'DENY'),
-)
 
 
 def _json(payload, status=200):
@@ -69,7 +62,7 @@ class EduHrAttachments(http.Controller):
         try:
             check_upload_size(httprequest)           # trước khi đọc bất kỳ byte nội dung nào
         except HTTPException as exc:
-            return _json({'error': exc.description or exc.name}, exc.code)
+            return _json({'error': upload_error_message(exc) or exc.description or exc.name}, exc.code)
         form = httprequest.form
         files = httprequest.files
         if set(files) != {'ufile'} or len(files.getlist('ufile')) != 1:

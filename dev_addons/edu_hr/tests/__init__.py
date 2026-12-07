@@ -44,3 +44,5 @@ from . import test_clock_scan
 from . import test_performance_h7
 from . import test_chart_query_h7
 from . import test_import_h3
+from . import test_files_h4
+from . import test_files_ui
