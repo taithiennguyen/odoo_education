@@ -11,6 +11,9 @@ Menu: Nhân sự trường → Nhập dữ liệu → *1. Nhập đơn vị* / *
 - Nhập lại cùng file: mọi dòng thành "Không thay đổi", không tạo trùng, không đụng tới tài khoản/mật khẩu.
 - Giá trị danh mục mới (loại đơn vị, dân tộc, học vị…) được tự tạo khi lưu, có cảnh báo ở bước xem trước.
 - Chỉ nhóm Phụ trách nhân sự dùng được (kiểm tra ở máy chủ).
+- **Chữ tiếng Việt chuẩn hóa NFC (Đợt H3, 07/12/2026):** mọi ô văn bản và tên danh mục được đưa về dạng dựng sẵn (NFC) trước khi so sánh/lưu, vì Excel từ macOS có thể ghi dấu dạng tổ hợp (NFD). Nhờ vậy tên/danh mục không bị trùng, nhập lại không bị coi là "Cập nhật", tìm theo tên gõ trong trình duyệt ra đúng. Dữ liệu đã lưu trước đó không bị chuyển đổi (kiểm chỉ đọc trên `odoo_education` ngày 07/12/2026: 0 bản ghi chưa NFC trên 218 cột).
+- **Lưu theo lô (Đợt H3):** hồ sơ mới được tạo theo lô 50 dòng bằng một lần `create` (cùng hàm tạo hồ sơ, cùng nhật ký tạo, phiên bản công tác, liên hệ, ngân hàng; không tắt thêm tính năng nào so với khi lưu từng dòng; theo dõi/thông báo vốn đã tắt khi nhập Excel). Lô nào có lỗi thì hoàn lại cả lô và lưu lại **từng dòng** để báo đúng dòng lỗi, các dòng còn lại vẫn lưu. Mã nhân sự tự sinh trong lô không trùng nhau và bỏ qua các mã được nêu rõ ở dòng khác trong cùng file.
+- **Số dòng tối đa mỗi file nhân sự: 2.000 dòng dữ liệu** (`MAX_STAFF_ROWS` trong `wizard/import_utils.py`). Lý do: lưu cả file là một yêu cầu HTTP; cấu hình thật có `limit_time_real = 120` giây và không khai báo `workers`, nên một yêu cầu quá 120 giây làm cả dịch vụ khởi động lại. Đo trên DB sạch: 2.000 dòng lưu ≈ 39 giây (1.000 dòng ≈ 17 giây). File vượt giới hạn bị từ chối ở bước xem trước với thông báo yêu cầu chia file; nhập lại các file nhỏ không tạo trùng. Nếu đổi cấu hình máy chủ (worker, thời gian), phải đo lại trước khi đổi giá trị này.
 
 ## Nhập đơn vị – cột
 `STT` (bỏ qua) · **Mã đơn vị** · Tên đơn vị · Loại đơn vị · Mã đơn vị cha · Nhóm hiển thị

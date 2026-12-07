@@ -5,10 +5,14 @@ có hai dạng mã hóa khác nhau: nhập lại bị coi là "Cập nhật", t�
 import base64
 import logging
 import unicodedata
+from unittest.mock import patch
 
 import freezegun.api as freezegun_api
 
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
+
+from ..wizard import import_utils as U
 
 from .common import STAFF_HEADERS, EduHrCase
 
@@ -124,42 +128,155 @@ class TestImportH3(EduHrCase):
         self.assertDenied(lambda: emp.with_user(self.plain).export_data(['identification_id', 'private_phone']), 'trường riêng')
 
 
+BATCH_HEADERS = STAFF_HEADERS + ['Số tài khoản', 'Tên ngân hàng']
+BAD_NAME = 'Lỗi Cố Ý'
+
+
+@tagged('post_install', '-at_install', 'edu_hr')
+class TestImportBatchH3(EduHrCase):
+    """Nhập theo lô: nhanh hơn nhưng không mất lịch sử, nhật ký hay hành vi từng dòng."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.run_import(cls, 'unit', cls.sample('du_lieu_don_vi_mau.xlsx'))
+
+    def rows(self, count, prefix='BT', blank_code_every=0, bank_every=0):
+        rows = []
+        for i in range(count):
+            code = '' if blank_code_every and i % blank_code_every == 0 else '%s-%03d' % (prefix, i)
+            bank = ['TK%06d' % i, 'Ngân hàng Á Châu'] if bank_every and i % bank_every == 0 else ['', '']
+            rows.append([code, 'Nhân sự Lô %03d' % i, '%s%03d@t.vn' % (prefix.lower(), i), 'K_KT', 'K_KT', '', 1, 0] + bank)
+        return rows
+
+    def staff(self, rows, confirm=True):
+        return self.run_import('staff', self.xlsx(BATCH_HEADERS, rows), confirm=confirm)
+
+    def spy_audit(self):
+        Emp = type(self.env['hr.employee'])
+        original, calls = Emp._edu_audit_log, []
+
+        def spy(rec, action, changes=None):
+            calls.append(action)
+            return original(rec, action, changes)
+        return patch.object(Emp, '_edu_audit_log', spy), calls
+
+    # ---------------------------------------------------------------- tạo theo lô
+    def test_new_rows_are_created_in_chunks_not_one_by_one(self):
+        patcher, calls = self.spy_audit()
+        with patcher:
+            wiz = self.staff(self.rows(120))
+        self.assertEqual(wiz.line_ids.mapped('result').count('done'), 120)
+        self.assertLessEqual(calls.count('create'), 5, 'mỗi lần gọi create xử lý cả một lô dòng')
+
+    def test_a_chunk_loses_nothing_that_a_single_row_would_keep(self):
+        rows = self.rows(120, blank_code_every=7, bank_every=10)
+        wiz = self.staff(rows)
+        self.assertEqual(wiz.line_ids.mapped('result').count('done'), 120)
+        emps = self.env['hr.employee'].sudo().search([('work_email', '=like', 'bt%@t.vn')])
+        self.assertEqual(len(emps), 120)
+        audit = self.env['edu.hr.audit.log'].sudo().search([('employee_id', 'in', emps.ids), ('action', '=', 'create')])
+        self.assertEqual(len(audit), 120, 'mỗi hồ sơ một dòng nhật ký tạo')
+        self.assertEqual(set(audit.mapped('source')), {'import'})
+        versions = self.env['hr.version'].sudo().search([('employee_id', 'in', emps.ids)])
+        self.assertEqual(len(versions), 120)
+        self.assertEqual(set(versions.mapped('department_id.unit_code')), {'K_KT'})
+        self.assertTrue(all(emp.work_contact_id for emp in emps))
+        self.assertEqual(set(emps.mapped('is_lecturer')), {True})
+        banked = emps.filtered('bank_account_ids')
+        self.assertEqual(len(banked), len(range(0, 120, 10)))
+        self.assertEqual(banked.bank_account_ids.bank_id.mapped('name'), ['Ngân hàng Á Châu'])
+        messages = self.env['mail.message'].sudo().search_count([
+            ('model', '=', 'hr.employee'), ('res_id', 'in', emps.ids), ('tracking_value_ids', '!=', False)])
+        self.assertEqual(messages, 0, 'nhập Excel vốn không ghi tin nhắn theo dõi; không được đổi')
+
+    def test_generated_codes_are_unique_and_skip_codes_given_elsewhere_in_the_file(self):
+        taken = int(self.env['hr.employee']._edu_next_staff_code()) + 1          # mã số kế tiếp sau mã sinh đầu tiên
+        rows = self.rows(6, blank_code_every=1)
+        rows[3][0] = '%04d' % taken                                              # dòng khác nêu rõ đúng mã đó
+        wiz = self.staff(rows)
+        self.assertEqual(wiz.line_ids.mapped('result').count('done'), 6, wiz.line_ids.mapped('message'))
+        codes = self.env['hr.employee'].sudo().search([('work_email', '=like', 'bt%@t.vn')]).mapped('staff_code')
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertEqual(len([c for c in codes if c == '%04d' % taken]), 1)
+
+    # ---------------------------------------------------------------- lỗi giữa lô
+    def test_one_failing_row_in_a_chunk_is_reported_and_the_rest_are_saved(self):
+        rows = self.rows(40, bank_every=4)
+        rows[17][1] = BAD_NAME
+        Emp = type(self.env['hr.employee'])
+        original = Emp._edu_clean_vals
+
+        def clean(rec, vals):
+            if vals.get('name') == BAD_NAME:
+                raise ValidationError('Lỗi cố ý của test')
+            return original(rec, vals)
+        with patch.object(Emp, '_edu_clean_vals', clean):
+            wiz = self.staff(rows)
+        by_row = {line.row_no: line for line in wiz.line_ids}
+        self.assertEqual(by_row[19].result, 'failed')                            # dòng dữ liệu thứ 18 = dòng Excel 19
+        self.assertIn('Lỗi cố ý của test', by_row[19].message)
+        self.assertEqual([r for r, line in by_row.items() if line.result == 'done'],
+                         [r for r in range(2, 42) if r != 19])
+        self.assertFalse(self.env['hr.employee'].sudo().search([('name', '=', BAD_NAME)]))
+        self.assertFalse(self.env['res.partner'].sudo().search([('name', '=', BAD_NAME)]), 'không để lại liên hệ mồ côi')
+        self.assertEqual(self.env['hr.employee'].sudo().search_count([('work_email', '=like', 'bt%@t.vn')]), 39)
+
+    # ---------------------------------------------------------------- số dòng tối đa mỗi tệp
+    def test_a_file_over_the_row_limit_is_refused_with_a_clear_message(self):
+        with patch.object(U, 'MAX_STAFF_ROWS', 20):
+            self.staff(self.rows(20), confirm=False)                              # đúng giới hạn: được
+            with self.assertRaises(UserError) as caught:
+                self.staff(self.rows(21, prefix='XX'), confirm=False)
+        message = str(caught.exception)
+        for part in ('21', '20', 'chia'):
+            self.assertIn(part, message)
+        self.assertFalse(self.env['hr.employee'].sudo().search_count([('work_email', '=like', 'xx%@t.vn')]))
+
+
 _logger = logging.getLogger(__name__)
-BIG_ROWS = 1000
-PREVIEW_LIMIT = 30.0        # giây, ngưỡng do tôi đặt (chưa được duyệt riêng)
-CONFIRM_LIMIT = 180.0       # giây cho 1.000 dòng; đo thực tế khoảng 35 giây (xem STATUS.md)
+PREVIEW_LIMIT = 30.0        # giây
+REAL_TIME_LIMIT = 120       # `limit_time_real` trong cấu hình thật; quá mức này dịch vụ (chế độ không worker) khởi động lại
+CONFIRM_LIMIT = 0.75 * REAL_TIME_LIMIT      # ở đúng cỡ giới hạn dòng, lưu phải xong trong 3/4 thời gian cho phép
 
 
 @tagged('post_install', '-at_install', '-standard', 'edu_hr_perf')
 class TestImportLargeFileH3(EduHrCase):
-    """Tệp 1.000 dòng tiếng Việt có dấu (chạy: `run_edu_hr_tests.ps1 -Tags edu_hr_perf`). 5.000 dòng: scripts\perf_edu_hr.ps1 -Step Import."""
+    """Tệp lớn tiếng Việt có dấu (chạy: `run_edu_hr_tests.ps1 -Tags edu_hr_perf`). 5.000 dòng: scripts/perf_edu_hr.ps1 -Step Import."""
 
-    def test_large_file_preview_save_and_rerun(self):
+    def run_big(self, count, confirm_limit):
         self.import_units()
         ho = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Đặng', 'Vũ']
         ten = ['Thị Hương', 'Văn Đức', 'Quốc Việt', 'Thùy Linh', 'Ngọc Ánh', 'Hữu Phước']
-        rows = [[ 'BG-%05d' % i, unicodedata.normalize('NFD', '%s %s %d' % (ho[i % 6], ten[(i // 6) % 6], i)),
-                 'bg%05d@t.vn' % i, 'K_KT', 'K_KT', '', 1, 0] for i in range(BIG_ROWS)]
-        data = self.xlsx(STAFF_HEADERS, rows)
+        rows = [['BG-%05d' % i, unicodedata.normalize('NFD', '%s %s %d' % (ho[i % 6], ten[(i // 6) % 6], i)),
+                 'bg%05d@t.vn' % i, 'K_KT', 'K_KT', '', 1, 0] for i in range(count)]
+        data = base64.b64encode(self.xlsx(STAFF_HEADERS, rows))
         clock = freezegun_api.real_perf_counter
+
+        def new_wizard():
+            return self.env['edu.hr.import.wizard'].with_user(self.manager).create({
+                'import_type': 'staff', 'file': data, 'filename': 'big.xlsx'})
 
         def timed(func):
             started = clock()
             func()
             return clock() - started
-
-        wiz = self.env['edu.hr.import.wizard'].with_user(self.manager).create({
-            'import_type': 'staff', 'file': base64.b64encode(data), 'filename': 'big.xlsx'})
+        wiz = new_wizard()
         preview = timed(wiz.action_preview)
-        self.assertEqual(wiz.count_create, BIG_ROWS)
+        self.assertEqual(wiz.count_create, count)
         confirm = timed(wiz.action_confirm)
-        self.assertEqual(wiz.count_done, BIG_ROWS)
-        again = self.env['edu.hr.import.wizard'].with_user(self.manager).create({
-            'import_type': 'staff', 'file': base64.b64encode(data), 'filename': 'big.xlsx'})
+        self.assertEqual(wiz.count_done, count)
+        again = new_wizard()
         rerun = timed(again.action_preview)
-        self.assertEqual(again.count_nochange, BIG_ROWS)
-        self.assertEqual(self.env['hr.employee'].search_count([('staff_code', '=like', 'BG-%')]), BIG_ROWS)
-        _logger.info('H3 – %d dòng: xem trước %.1fs, lưu %.1fs, nhập lại %.1fs', BIG_ROWS, preview, confirm, rerun)
+        self.assertEqual(again.count_nochange, count)
+        self.assertEqual(self.env['hr.employee'].search_count([('staff_code', '=like', 'BG-%')]), count)
+        _logger.info('H3 – %d dòng: xem trước %.1fs, lưu %.1fs, nhập lại %.1fs', count, preview, confirm, rerun)
         self.assertLess(preview, PREVIEW_LIMIT)
         self.assertLess(rerun, PREVIEW_LIMIT)
-        self.assertLess(confirm, CONFIRM_LIMIT)
+        self.assertLess(confirm, confirm_limit)
+
+    def test_1000_rows(self):
+        self.run_big(1000, CONFIRM_LIMIT)
+
+    def test_a_file_at_the_row_limit_saves_well_inside_the_server_time_limit(self):
+        self.run_big(U.MAX_STAFF_ROWS, CONFIRM_LIMIT)

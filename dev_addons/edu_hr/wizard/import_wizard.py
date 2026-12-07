@@ -16,6 +16,7 @@ QUIET = dict(
     mail_notrack=True,
 )
 GEN_CODE = '@gen'
+STAFF_CHUNK = 50          # số hồ sơ mới tạo trong một lần `create` (lỗi thì lui về từng dòng)
 BLOOD_GROUPS = {'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'}
 TEMPLATE_FILES = {
     'unit': '/edu_hr/static/xls/mau_don_vi.xlsx',
@@ -308,6 +309,11 @@ class EduHrImportWizard(models.TransientModel):
         missing = [c for c in ('staff_code', 'name', 'email') if c not in cols]
         if missing:
             raise UserError(_('File thiếu cột bắt buộc: Mã nhân sự, Họ và tên, Email.'))
+        if len(rows) > U.MAX_STAFF_ROWS:
+            raise UserError(_(
+                'File có %(n)s dòng dữ liệu, vượt giới hạn %(max)s dòng mỗi lần nhập. Hãy chia file thành nhiều file, '
+                'mỗi file tối đa %(max)s dòng, rồi nhập lần lượt (nhập lại không tạo trùng).',
+                n=len(rows), max=U.MAX_STAFF_ROWS))
         Emp = self.env['hr.employee'].with_context(active_test=False)
         Dept = self.env['hr.department'].with_context(active_test=False)
         today = bangkok_today(self.env)
@@ -619,6 +625,40 @@ class EduHrImportWizard(models.TransientModel):
         if plan['bank']:
             self._apply_bank(employee, *plan['bank'])
 
+    def _apply_staff_batch(self, plans, reserved):
+        """Tạo một lô hồ sơ MỚI bằng một lần `create` (cùng hàm `create` của từng dòng, chỉ gọi một lần cho cả lô).
+
+        Không tắt thêm gì so với từng dòng: vẫn `QUIET` như cũ, vẫn ghi nhật ký tạo hồ sơ, phiên bản công tác, liên hệ
+        và ngân hàng. `reserved` là các mã nêu rõ trong tệp, mã tự sinh bỏ qua chúng để không đụng nhau."""
+        Emp = self.env['hr.employee'].with_context(**QUIET, edu_hr_source='import')
+        next_code = None
+        vals_list = []
+        for plan in plans:
+            vals = {}
+            for key, value in plan['vals'].items():
+                if key == 'staff_code' and value == GEN_CODE:
+                    next_code = self._next_free_code(Emp, next_code, reserved)
+                    vals[key] = next_code
+                else:
+                    vals[key] = self._resolve(value)
+            vals.setdefault('is_lecturer', False)
+            vals.setdefault('is_staff', False)
+            vals_list.append(vals)
+        employees = Emp.create(vals_list)
+        for plan, employee in zip(plans, employees):
+            if plan['bank']:
+                self._apply_bank(employee, *plan['bank'])
+
+    @staticmethod
+    def _next_free_code(Emp, previous, reserved):
+        code = Emp._edu_next_staff_code() if previous is None else previous
+        while True:
+            if previous is not None:
+                code = str(int(code) + 1).zfill(len(code))
+            if code not in reserved:
+                return code
+            previous = code
+
     def _apply_bank(self, employee, account, bank_name):
         emp = employee.sudo()
         partner = emp.work_contact_id
@@ -692,9 +732,8 @@ class EduHrImportWizard(models.TransientModel):
         ordered = sorted(plans, key=lambda p: (p['depth'], p['row'])) \
             if self.import_type == 'unit' else plans
         results = {}
-        for plan in ordered:
-            if plan['action'] not in ('create', 'update'):
-                continue
+
+        def apply_one(plan):
             try:
                 with self.env.cr.savepoint():
                     if self.import_type == 'unit':
@@ -704,6 +743,36 @@ class EduHrImportWizard(models.TransientModel):
                 results[plan['row']] = ('done', '')
             except Exception as exc:  # noqa: BLE001 - mỗi dòng độc lập
                 results[plan['row']] = ('failed', _('Lưu thất bại: %s', exc))
+
+        reserved = {p['vals']['staff_code'] for p in plans
+                    if p['vals'].get('staff_code') and p['vals']['staff_code'] != GEN_CODE}
+        chunk = []
+
+        def flush():
+            """Cả lô trong một savepoint; lỗi ở bất kỳ dòng nào thì hoàn lại lô và làm lại từng dòng như trước."""
+            if not chunk:
+                return
+            try:
+                with self.env.cr.savepoint():
+                    self._apply_staff_batch(chunk, reserved)
+                for plan in chunk:
+                    results[plan['row']] = ('done', '')
+            except Exception:  # noqa: BLE001 - tìm đúng dòng lỗi bằng cách lưu lại từng dòng
+                for plan in chunk:
+                    apply_one(plan)
+            chunk.clear()
+
+        for plan in ordered:
+            if plan['action'] not in ('create', 'update'):
+                continue
+            if self.import_type == 'staff' and plan['action'] == 'create' and plan['record'] is None:
+                chunk.append(plan)
+                if len(chunk) >= STAFF_CHUNK:
+                    flush()
+                continue
+            flush()                       # dòng cập nhật/đơn vị chạy sau khi mọi hồ sơ mới trước nó đã được lưu
+            apply_one(plan)
+        flush()
         self._write_lines(plans, results or {0: ('pending', '')})
         self.state = 'done'
         return self._reopen()

@@ -9,6 +9,9 @@ from odoo.exceptions import UserError
 from ..text_utils import norm_text
 
 CLEAR_TOKEN = '[XOA]'
+# Số dòng dữ liệu tối đa của MỘT tệp nhân sự. Lưu cả tệp là một yêu cầu HTTP; ở chế độ không worker (cấu hình thật),
+# yêu cầu chạy quá `limit_time_real` (120 s) làm cả dịch vụ khởi động lại. Giá trị chọn theo số đo (STATUS.md, Đợt H3).
+MAX_STAFF_ROWS = 2000
 
 UNIT_COLUMNS = {
     'unit_code': ['ma don vi'],

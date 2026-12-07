@@ -30,6 +30,7 @@ Nhóm `edu_hr.group_edu_hr_scoped_user` chỉ làm hiện menu; quyền thật n
 2. Vì vậy trường mới trên `hr.employee` **phải** có `groups="hr.group_hr_user"` (xem docstring `odoo19\odoo\addons\hr\models\hr_employee.py`); thiếu thì người dùng thường đọc tên cũng lỗi (đã gặp và sửa).
 3. Chỉnh nhóm quyền người dùng cần `base.group_erp_manager`/`base.group_system`; Phụ trách nhân sự bị từ chối khi ghi `group_ids` hoặc tạo `res.users`.
 4. Xuất dữ liệu (`export_data`) của người dùng thường bị từ chối bằng `UserError`.
+   **Quyết định 07/12/2026 (Đợt H3):** `export_data` cần nhóm chuẩn `base.group_allow_export` ngoài quyền đọc; nhóm Phụ trách nhân sự **không** kèm nhóm này và **không được cấp** nó, vì nhóm đó xuất được cả CCCD, ngân hàng… ngoài phạm vi quyền theo phạm vi F1. Giữ nguyên việc chặn `export_data`. Nếu cần xuất danh sách nhân sự: làm chức năng xuất riêng, chỉ gồm cột không nhạy cảm và có ghi nhật ký (việc sau Đợt H, **chưa làm**).
 5. `ir.ui.menu.search_read` vẫn trả tên menu gốc cho mọi user (tên thôi, không mở được); menu thật hiển thị qua `load_web_menus` (đã lọc theo nhóm).
 
 ## Rủi ro đã biết
