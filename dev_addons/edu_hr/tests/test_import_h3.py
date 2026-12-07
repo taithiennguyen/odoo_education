@@ -244,7 +244,7 @@ CONFIRM_LIMIT = 0.75 * REAL_TIME_LIMIT      # ở đúng cỡ giới hạn dòng
 class TestImportLargeFileH3(EduHrCase):
     """Tệp lớn tiếng Việt có dấu (chạy: `run_edu_hr_tests.ps1 -Tags edu_hr_perf`). 5.000 dòng: scripts/perf_edu_hr.ps1 -Step Import."""
 
-    def run_big(self, count, confirm_limit):
+    def run_big(self, count, confirm_limit, user=None):
         self.import_units()
         ho = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Đặng', 'Vũ']
         ten = ['Thị Hương', 'Văn Đức', 'Quốc Việt', 'Thùy Linh', 'Ngọc Ánh', 'Hữu Phước']
@@ -254,7 +254,7 @@ class TestImportLargeFileH3(EduHrCase):
         clock = freezegun_api.real_perf_counter
 
         def new_wizard():
-            return self.env['edu.hr.import.wizard'].with_user(self.manager).create({
+            return self.env['edu.hr.import.wizard'].with_user(user or self.manager).create({
                 'import_type': 'staff', 'file': data, 'filename': 'big.xlsx'})
 
         def timed(func):
@@ -280,3 +280,10 @@ class TestImportLargeFileH3(EduHrCase):
 
     def test_a_file_at_the_row_limit_saves_well_inside_the_server_time_limit(self):
         self.run_big(U.MAX_STAFF_ROWS, CONFIRM_LIMIT)
+
+    def test_the_administrator_at_the_row_limit_saves_inside_the_server_time_limit(self):
+        """Odoo sinh sẵn ảnh đại diện (10 tệp/hồ sơ) khi người có quyền ghi `ir.ui.view` tạo hồ sơ (`hr_employee.py` 1424):
+        trên bản sao dữ liệu thật Administrator lưu chậm khoảng 3 lần Phụ trách thường. Giới hạn dòng phải tính theo ca chậm nhất."""
+        admin = self.env.ref('base.user_admin')
+        admin.group_ids = [(4, self.env.ref('edu_hr.group_edu_hr_manager').id)]
+        self.run_big(U.MAX_STAFF_ROWS, CONFIRM_LIMIT, user=admin)

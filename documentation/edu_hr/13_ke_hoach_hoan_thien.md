@@ -328,6 +328,14 @@ Kết quả, bằng chứng không cần `-u`, số liệu trên dữ liệu có
 - **Khởi tạo Excel 4 sheet** (backlog `09_ton_dog`), **i18n `vi.po`** (X-3), **SMTP** (X-5), các tab Trang cá nhân B2-2..B2-5, nghiệm thu Dashboard BGH.
 - **Rủi ro:** SMTP có thể không dùng được; cần người dùng cung cấp OAuth Client (không đọc secret). Siết `http_interface=0.0.0.0` khi đưa vào dùng thật (CLAUDE.md §10).
 
+### Vận hành và danh sách theo dõi (Đợt H, cập nhật 07/12/2026)
+
+- **Nhập Excel tệp lớn nên làm ngoài giờ làm việc.** Hệ thống chạy **không worker** (`workers` không khai báo): mọi yêu cầu HTTP chạy trong luồng chung của dịch vụ, nên lúc đang lưu file lớn (tới 1.000 dòng ≈ 22 giây với Phụ trách thường, ≈ 61 giây với Administrator, xem `04_nhap_excel.md`) các thao tác khác của người dùng có thể chậm. Mỗi file tối đa 1.000 dòng; file lớn hơn chia nhỏ rồi nhập lần lượt.
+- **Danh sách theo dõi (chưa xử lý):**
+  1. Khi nhập/lưu hàng loạt, thời gian mỗi lô 50 dòng tăng gấp 2–3 lần từ khoảng dòng 2.000–2.500 trong cùng một yêu cầu (đo ngày 07/12/2026 trên DB thử; 5.000 dòng lưu 187–196 s; Administrator 2.000 dòng 206 s). Nguyên nhân **chưa xác minh** (nghi: thống kê của PostgreSQL chưa cập nhật trong giao dịch dài và/hoặc bộ nhớ đệm ORM phình theo số hồ sơ). Giới hạn 1.000 dòng/file đang tránh vùng này. Chưa xử lý; chỉ xem lại nếu cần nâng giới hạn.
+  2. Khi Administrator (hoặc người có quyền ghi `ir.ui.view`) tạo hồ sơ, lõi Odoo sinh 10 tệp ảnh đại diện mỗi hồ sơ (5 cỡ cho hồ sơ + 5 cỡ cho liên hệ), làm lưu chậm gấp ≈ 3 lần và thêm tệp vào filestore; Phụ trách nhân sự thường không bị. Hành vi lõi, chưa đổi; nên để Phụ trách nhân sự thường nhập file lớn.
+  3. Chức năng xuất danh sách nhân sự riêng (cột không nhạy cảm, có nhật ký) — chưa làm; xem `03_phan_quyen.md`.
+
 ## Thứ tự và phụ thuộc
 
 A → B → C → D → E → F → G. H chạy song song từ sau B.

@@ -10,8 +10,10 @@ from ..text_utils import norm_text
 
 CLEAR_TOKEN = '[XOA]'
 # Số dòng dữ liệu tối đa của MỘT tệp nhân sự. Lưu cả tệp là một yêu cầu HTTP; ở chế độ không worker (cấu hình thật),
-# yêu cầu chạy quá `limit_time_real` (120 s) làm cả dịch vụ khởi động lại. Giá trị chọn theo số đo (STATUS.md, Đợt H3).
-MAX_STAFF_ROWS = 2000
+# yêu cầu chạy quá `limit_time_real` (120 s) làm cả dịch vụ khởi động lại. Chọn theo ca CHẬM NHẤT: Administrator (Odoo sinh sẵn
+# ảnh đại diện khi người có quyền ghi `ir.ui.view` tạo hồ sơ), đo trên bản sao dữ liệu thật: ≈ 61 s cho 1.000 dòng, còn 2.000 dòng
+# vượt giới hạn máy chủ (xem STATUS.md, Đợt H3).
+MAX_STAFF_ROWS = 1000
 
 UNIT_COLUMNS = {
     'unit_code': ['ma don vi'],
