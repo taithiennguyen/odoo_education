@@ -1,5 +1,14 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt H3 – nhập/xuất Excel với dữ liệu tiếng Việt và tệp lớn (07/12/2026): PHẦN TRÊN DB THỬ XONG, PHẦN DB BẢN SAO CHỜ SAO LƯU MỚI
+
+- **Không tìm thấy tệp Excel nhân sự gốc** trong repo/tài liệu (chỉ có tệp mẫu do script sinh) → dùng tệp giả có dấu tiếng Việt. Chưa chạm `odoo_education`; chưa dựng `edu_hr_test_copy` (chờ thư mục sao lưu mới do người dùng báo, rồi xin phép trước khi dựng).
+- **Lỗi thật tìm được và đã sửa (chỉ `.py`, không cần `-u`):** chữ Việt có dấu ở dạng NFD (Excel từ macOS, gõ kiểu tổ hợp) khác dạng NFC trong DB → (1) tên/danh mục trùng không bị phát hiện, (2) nhập lại bị báo "cập nhật" giả, (3) tìm theo tên dạng dựng sẵn không ra. Sửa: `wizard/import_utils.py` `cell_text` chuẩn hóa NFC; `models/catalog.py` `_clean_name`, `_check_name_unique`, `_edu_find` so sánh theo NFC + `casefold`. Dữ liệu NFD đã lưu từ trước KHÔNG được chuyển đổi (chưa xác minh có bản ghi như vậy trong `odoo_education`).
+- **Test mới:** `tests/test_import_h3.py` – 9 test (dấu tiếng Việt, NFD/NFC, lỗi theo dòng không chặn dòng hợp lệ, nhập lại không đổi gì, quyền xuất) + 1 test tệp 1.000 dòng (tag `edu_hr_perf`). Toàn bộ `run_edu_hr_tests.ps1 -Bridge`: **656 test, 0 lỗi** (647 cũ + 9).
+- **Số đo (DB thử, ghi lại rồi hủy):** 1.000 dòng: xem trước 0,3 s, lưu 34,5 s, nhập lại 0,5 s. 5.000 dòng: xem trước 2,0 s, **lưu 283,5 s**, nhập lại 3,4 s (toàn bộ "không đổi"). Chi phí chính ở bước lưu là `hr.employee.create` khoảng 70 ms/dòng.
+- **Quyền xuất:** `export_data` cần nhóm `base.group_allow_export` (không kế thừa từ nhóm Phụ trách nhân sự); người dùng thường và người có phạm vi bị chặn. Hiện chỉ 1 người dùng thật có nhóm này, trong khi có 3 người Phụ trách nhân sự (số liệu từ kiểm kê trước, chỉ đọc).
+- **Chờ quyết định người dùng:** (a) lưu 5.000 dòng mất ~4,7 phút – giới hạn số dòng có thông báo rõ / tối ưu tốc độ / giữ nguyên và ghi chú; (b) có cấp `base.group_allow_export` cho Phụ trách nhân sự hay không (làm qua giao diện, không cần mã).
+
 ## Đợt H7 – hiệu năng ở 1.000 và 5.000 hồ sơ (07/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm, CHƯA nạp vào dịch vụ thật
 
 - **Cách đo:** (1) test `test_performance_h7.py` (tag `edu_hr_perf`, KHÔNG nằm trong bộ mặc định vì tốn ~6 phút: `.\scriptsun_edu_hr_tests.ps1 -Tags edu_hr_perf`); (2) bộ đo ngoài giao dịch trên DB thử cố định `edu_hr_test_perf` (`scripts\perf_edu_hr.ps1 -Step Create|Seed|Measure|Drop`, dữ liệu giả, không đụng `odoo_education`). Mỗi lần đo xóa bộ đệm bản ghi (giống một yêu cầu mới), chạy nóng một lần trước để nạp bộ đệm đăng ký.

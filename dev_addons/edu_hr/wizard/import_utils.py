@@ -1,6 +1,7 @@
 """Hàm tiện ích đọc và chuẩn hóa file Excel nhập đơn vị / nhân sự."""
 import datetime
 import io
+import unicodedata
 
 from odoo import _
 from odoo.exceptions import UserError
@@ -82,7 +83,9 @@ def cell_text(value):
         return value.strftime('%Y-%m-%d')
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    text = str(value).strip()
+    # NFC: Excel của macOS và một số bộ gõ ghi dấu tiếng Việt dạng tổ hợp (NFD); lưu nguyên thì cùng một tên có hai
+    # dạng mã hóa, nhập lại bị coi là "Cập nhật" và tìm kiếm theo tên gõ trên trình duyệt (NFC) không thấy.
+    text = unicodedata.normalize('NFC', str(value)).strip()
     return text or None
 
 

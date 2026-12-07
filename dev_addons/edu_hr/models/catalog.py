@@ -1,4 +1,5 @@
 import logging
+import unicodedata
 from collections import Counter, defaultdict
 
 from odoo import _, api, fields, models
@@ -19,7 +20,8 @@ class EduHrCatalogMixin(models.AbstractModel):
 
     @staticmethod
     def _clean_name(value):
-        return ' '.join((value or '').split())
+        # NFC: một chữ tiếng Việt chỉ có MỘT dạng mã hóa (Excel của macOS ghi dạng tổ hợp NFD).
+        return ' '.join(unicodedata.normalize('NFC', value or '').split())
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -37,7 +39,7 @@ class EduHrCatalogMixin(models.AbstractModel):
     def _check_name_unique(self):
         for rec in self:
             others = self.with_context(active_test=False).search([('id', '!=', rec.id)])
-            if any(o.name.casefold() == rec.name.casefold() for o in others):
+            if any(self._clean_name(o.name).casefold() == self._clean_name(rec.name).casefold() for o in others):
                 raise ValidationError(_('"%s" đã tồn tại trong danh mục.', rec.name))
 
     @api.model
@@ -47,7 +49,7 @@ class EduHrCatalogMixin(models.AbstractModel):
         if not key:
             return self.browse()
         for rec in self.with_context(active_test=False).search([]):
-            if rec.name.casefold() == key:
+            if self._clean_name(rec.name).casefold() == key:
                 return rec
         return self.browse()
 

@@ -3,7 +3,7 @@
 #   .\scripts\perf_edu_hr.ps1 -Step Seed      # dựng dữ liệu giả (PERF_SIZE, mặc định 5000)
 #   .\scripts\perf_edu_hr.ps1 -Step Measure   # đo (đặt $env:PERF_PROFILE=1 để cProfile)
 #   .\scripts\perf_edu_hr.ps1 -Step Drop      # xóa DB thử
-param([ValidateSet('Create','Seed','Measure','Drop')][string]$Step, [string]$Database = 'edu_hr_test_perf')
+param([ValidateSet('Create','Seed','Measure','Import','Drop')][string]$Step, [string]$Database = 'edu_hr_test_perf')
 $ErrorActionPreference = 'Continue'
 $OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $env:PYTHONUTF8 = '1'
@@ -22,6 +22,7 @@ try {
         # Mã Python gửi qua đường ống: phải đặt $OutputEncoding = UTF-8 không BOM, nếu không dấu tiếng Việt thành "?".
         'Seed'    { (Get-Content (Join-Path $PSScriptRoot 'perf_edu_hr_seed.py') -Raw -Encoding UTF8).TrimStart([char]0xFEFF) | & $py "$srv\odoo-bin" shell @common }
         'Measure' { (Get-Content (Join-Path $PSScriptRoot 'perf_edu_hr_measure.py') -Raw -Encoding UTF8).TrimStart([char]0xFEFF) | & $py "$srv\odoo-bin" shell @common }
+        'Import'  { (Get-Content (Join-Path $PSScriptRoot 'perf_edu_hr_import.py') -Raw -Encoding UTF8).TrimStart([char]0xFEFF) | & $py "$srv\odoo-bin" shell @common }
         'Drop'    { & $py '-I' '-X' 'utf8' (Join-Path $PSScriptRoot 'drop_edu_hr_test_db.py') $Database }
     }
 } finally { Pop-Location }
