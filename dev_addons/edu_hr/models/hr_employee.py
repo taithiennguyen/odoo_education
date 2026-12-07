@@ -486,6 +486,26 @@ class HrEmployee(models.Model):
         self.write({'active': False})
         return True
 
+    @api.ondelete(at_uninstall=False)
+    def _edu_unlink_except_coded(self):
+        """Hồ sơ đã có mã nhân sự không xóa cứng (kể cả sudo/Administrator): xóa mềm hoặc quyết định nghỉ việc/hưu.
+        Chạy trước khi xóa bất cứ bản ghi nào nên cả lô bị từ chối nguyên vẹn. Không chặn khi gỡ cài đặt module."""
+        coded = self.sudo().filtered('staff_code')
+        if coded:
+            raise UserError(_(
+                'Không được xóa cứng hồ sơ nhân sự đã có mã nhân sự (%s). Hãy dùng chức năng Xóa mềm (Admin) hoặc '
+                'quyết định nghỉ việc/nghỉ hưu; hồ sơ vẫn tra cứu được và khôi phục được.',
+                ', '.join(coded[:5].mapped('staff_code')) + (', …' if len(coded) > 5 else '')))
+
+    def unlink(self):
+        """Lõi Odoo khai báo `hr_version.employee_id` ON DELETE SET NULL và không xóa version cùng hồ sơ: xóa hồ sơ
+        (chỉ còn hồ sơ chưa có mã) làm các version thành bản ghi mồ côi. Xóa kèm version của chính các hồ sơ này."""
+        versions = self.env['hr.version'].sudo().with_context(active_test=False).search([('employee_id', 'in', self.ids)])
+        result = super().unlink()
+        versions.invalidate_recordset()
+        versions.exists().unlink()
+        return result
+
     def action_restore(self):
         if not self._edu_restore_allowed():
             raise AccessError(_('Chỉ Admin được khôi phục hồ sơ đã xóa.'))

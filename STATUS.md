@@ -1,5 +1,14 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
 
+## Đợt H5a – chặn xóa cứng hồ sơ có mã nhân sự (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (698 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
+
+- **Nguyên nhân (đọc chỉ đọc DB thật):** hai `hr_version` mồ côi (id 54, 55, 29/11/2026) do hai hồ sơ mã `0001` bị xóa cứng bằng nút "Xóa" chuẩn. Lõi Odoo khai báo `hr_version.employee_id` ON DELETE SET NULL và `hr.employee.unlink` không xóa version; nhóm Officer của `hr` có quyền xóa; `edu_hr` chưa có chốt chặn.
+- **Quy tắc (chỉ `.py`, `models/hr_employee.py`):** `@api.ondelete(at_uninstall=False)` từ chối xóa cứng hồ sơ **có mã nhân sự** bằng `UserError` tiếng Việt chỉ sang Xóa mềm hoặc quyết định nghỉ việc/hưu; áp dụng cho Phụ trách, Officer, Quản lý của `hr`, Administrator, `sudo()` và superuser; chạy trước khi xóa nên cả lô bị từ chối nguyên vẹn; không chặn gỡ cài đặt module. Hồ sơ **chưa có mã** (tạo nhầm/nháp) vẫn xóa được và `unlink` xóa kèm version của chính nó, nên không còn bản ghi mồ côi.
+- **Đường gọi `unlink` hồ sơ nhân sự hợp lệ trong mã hiện tại: không có.** Xóa mềm chỉ đặt `active=False`; nhập Excel hoàn tác bằng savepoint; `delete_process` xóa bản ghi quá trình; test hiện có không xóa hồ sơ.
+- **Test mới** `tests/test_hard_delete_guard.py` (8): 4 vai bị từ chối, thông báo đúng, ảnh chụp trước/sau không đổi (hồ sơ, version, phiên bản hiện hành, khen thưởng, nhật ký, số version mồ côi); sudo/superuser; cả lô; hồ sơ đã xóa mềm; xóa mềm + khôi phục vẫn chạy; nhập Excel (kể cả nhập lại) không gọi `unlink`; hồ sơ không mã xóa được, không để version mồ côi; không đụng hồ sơ khác. Viết trước: đỏ đúng lý do (hồ sơ có mã bị xóa mất, xóa nháp tạo version mồ côi như bản thật).
+- **Chưa làm (cần `-u` vì sửa XML):** ẩn nút "Xóa" chuẩn trên giao diện. Ghi vào danh sách theo dõi của `13_ke_hoach_hoan_thien.md` cùng việc dọn hai `hr_version` mồ côi trên `odoo_education` (sửa dữ liệu, chỉ khi người dùng yêu cầu).
+- **Nạp vào dịch vụ thật:** chỉ cần khởi động lại, không `-u`.
+
 ## Đợt H2 – chuyển hướng sau đăng nhập Google (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (690 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
 
 - **Đọc chỉ đọc (07/12/2026):** hai lần đăng nhập Google thành công (16:39 và 16:42 UTC) đều là tài khoản **nội bộ** (`share=false`, uid 15 hồ sơ `0004`, uid 14 hồ sơ `0003`, hồ sơ `active`, đã liên kết Google), không phải portal; log không có `rejected`/`AccessDenied`. DB thật không có người dùng portal đang hoạt động. Kết luận: cổng chặn đúng thiết kế, không có lỗ hổng.

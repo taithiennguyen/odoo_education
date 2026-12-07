@@ -344,6 +344,8 @@ Kết quả, bằng chứng không cần `-u`, số liệu trên dữ liệu có
   1. Khi nhập/lưu hàng loạt, thời gian mỗi lô 50 dòng tăng gấp 2–3 lần từ khoảng dòng 2.000–2.500 trong cùng một yêu cầu (đo ngày 07/12/2026 trên DB thử; 5.000 dòng lưu 187–196 s; Administrator 2.000 dòng 206 s). Nguyên nhân **chưa xác minh** (nghi: thống kê của PostgreSQL chưa cập nhật trong giao dịch dài và/hoặc bộ nhớ đệm ORM phình theo số hồ sơ). Giới hạn 1.000 dòng/file đang tránh vùng này. Chưa xử lý; chỉ xem lại nếu cần nâng giới hạn.
   2. Khi Administrator (hoặc người có quyền ghi `ir.ui.view`) tạo hồ sơ, lõi Odoo sinh 10 tệp ảnh đại diện mỗi hồ sơ (5 cỡ cho hồ sơ + 5 cỡ cho liên hệ), làm lưu chậm gấp ≈ 3 lần và thêm tệp vào filestore; Phụ trách nhân sự thường không bị. Hành vi lõi, chưa đổi; nên để Phụ trách nhân sự thường nhập file lớn.
   3. Chức năng xuất danh sách nhân sự riêng (cột không nhạy cảm, có nhật ký) — chưa làm; xem `03_phan_quyen.md`.
+  4. **Ẩn nút "Xóa" chuẩn trên form/danh sách hồ sơ nhân sự (việc để sau, cần sửa XML nên phải `-u`):** từ 08/12/2026 máy chủ đã chặn xóa cứng hồ sơ có mã (xem STATUS, Đợt H5a) nhưng nút vẫn hiện và chỉ báo lỗi khi bấm; ẩn nút để người dùng khỏi gặp thông báo lỗi.
+  5. **Hai `hr_version` mồ côi trên `odoo_education` (id 54 và 55, tạo 29/11/2026, `employee_id` rỗng):** hậu quả của việc xóa cứng hai hồ sơ mã `0001` trước khi có chốt chặn; vô hại (không truy vấn nào của dashboard/tìm kiếm/cron điều chuyển thấy chúng). Dọn là sửa dữ liệu `odoo_education`: chỉ làm khi người dùng yêu cầu, sau sao lưu và có đồng ý (CLAUDE.md §2.3).
 
 ### Khi triển khai thật (ghi 07/12/2026, Đợt H4)
 
