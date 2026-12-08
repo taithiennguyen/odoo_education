@@ -157,18 +157,19 @@ class EduHrConcurrentPost(models.Model):
                 raise ValidationError(_(
                     'Nhân sự %(code)s: đơn vị kiêm nhiệm trùng đơn vị công tác chính (%(unit)s).',
                     code=rec.staff_code, unit=rec.department_id.display_name))
-            others = self.search([
+            # Hai khoảng [từ, đến] giao nhau khi bên này bắt đầu trước hoặc đúng lúc bên kia
+            # kết thúc VÀ bên này kết thúc sau hoặc đúng lúc bên kia bắt đầu (ngày cuối tính cả
+            # ngày). "Chưa có ngày đến" nghĩa là mở không giới hạn, nên chỉ thay vế so sánh ngày
+            # tương ứng, không loại cả bản ghi ra khỏi phép so.
+            domain = [
                 ('id', '!=', rec.id),
                 ('employee_id', '=', rec.employee_id.id),
                 ('department_id', '=', rec.department_id.id),
-                ('date_to', '=', False),
-            ]) | self.search([
-                ('id', '!=', rec.id),
-                ('employee_id', '=', rec.employee_id.id),
-                ('department_id', '=', rec.department_id.id),
-                ('date_from', '<=', rec.date_to or '9999-12-31'),
-                ('date_to', '>=', rec.date_from),
-            ])
+                '|', ('date_to', '=', False), ('date_to', '>=', rec.date_from),
+            ]
+            if rec.date_to:
+                domain.append(('date_from', '<=', rec.date_to))
+            others = self.search(domain, limit=1)
             if others:
                 raise ValidationError(_(
                     'Nhân sự %(code)s: đã có kiêm nhiệm ở đơn vị "%(unit)s" trong khoảng thời gian này.',
