@@ -232,11 +232,22 @@ class EduHrDeparture(models.Model):
                     'Phụ trách nhân sự cần xử lý tài khoản thủ công.', blocked[user.id])
                 self._report_skipped_account_lock(employee, note)
         revoked = user.filtered(lambda account: was_active and not account.active)
+        self._archive_scope_grants(employee)
         super().write({
             'state': 'applied', 'applied_at': fields.Datetime.now(), 'revoked_user_id': revoked.id,
             'account_note': note,
         })
         return True
+
+    def _archive_scope_grants(self, employee):
+        """Đợt I4: lưu trữ mọi dòng quyền theo phạm vi của tài khoản. Chạy SAU bước khóa tài khoản, trong savepoint riêng:
+        lỗi ở đây chỉ để lại log (không ghi nội dung ngoại lệ) và không làm hỏng việc khóa hay quyết định."""
+        self.ensure_one()
+        try:
+            with self.env.cr.savepoint():
+                self.env['edu.hr.scope.auto']._archive_for_departure(employee, self)
+        except Exception as exc:  # noqa: BLE001
+            _logger.error('Departure decision %s: không lưu trữ được quyền theo phạm vi (%s)', self.id, type(exc).__name__)
 
     def _report_skipped_account_lock(self, employee, note):
         """Báo cho Phụ trách: nhật ký hồ sơ, ghi chú trên hồ sơ (chatter, không gửi email) và log máy chủ."""

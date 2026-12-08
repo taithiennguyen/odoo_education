@@ -332,3 +332,25 @@ class EduHrScopeAuto(models.AbstractModel):
         self._end_transfer_grants(original, date_to, lines)
         self._post_note(original.employee_id.sudo(),
                         _('Quyền theo phạm vi tự động (quyết định %s bị thay thế):', original.decision_no or original.id), lines)
+
+    # ------------------------------------------------------------------
+    # Nghỉ việc / nghỉ hưu được áp dụng
+    # ------------------------------------------------------------------
+    @api.model
+    def _archive_for_departure(self, employee, decision):
+        """Lưu trữ mọi dòng quyền của tài khoản (kể cả cấp tay); có nhật ký và ghi chú. Gọi trong savepoint."""
+        employee = employee.sudo()
+        user = employee.user_id
+        if not user:
+            return
+        grants = self.env['edu.hr.scope.grant'].sudo().search([('user_id', '=', user.id), ('active', '=', True)])
+        lines = []
+        for grant in grants:
+            description = '%s, từ %s' % (self._describe(grant), _fmt(grant.date_from))
+            grant.write({'active': False})
+            self._audit(employee, 'departure', '%s:%d:%d' % (ARCHIVE, decision.id, grant.id),
+                        _('Quyền theo phạm vi (lưu trữ khi nghỉ việc/hưu)'), description, _('đã lưu trữ'),
+                        decision.effective_date)
+            lines.append(_('Đã lưu trữ quyền %s.', self._describe(grant)))
+        self._post_note(employee, _('Quyền theo phạm vi tự động (nghỉ việc/hưu, ngày hiệu lực %s):', _fmt(decision.effective_date)),
+                        lines)
