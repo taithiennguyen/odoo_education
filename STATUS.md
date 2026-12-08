@@ -1,6 +1,14 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1–4, A–H, I1)
 
-> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 760** (`run_edu_hr_tests.ps1 -Bridge`, 08/12/2026, 0 lỗi); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026).
+> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 773** (`run_edu_hr_tests.ps1 -Bridge`, 08/12/2026, 0 lỗi); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026).
+
+## Đợt I3 – định nghĩa duy nhất "Phụ trách nhân sự" (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (773 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
+
+- **Phạm vi:** mục 1.2 và 4.9 của `documentation/edu_hr/14_ra_soat_ma_nguon.md`. Chủ dự án chốt: Phụ trách nhân sự = quản trị hệ thống kiêm nhóm Phụ trách. Commit `78c01249` (mã + test). Chỉ `.py`, không `-u`; chưa khởi động lại dịch vụ, chưa chạm `odoo_education` (tài khoản `uid 7` không sửa, chỉ ghi việc cần làm trước ngày chạy thật vào `13_ke_hoach_hoan_thien.md`). Số test: 760 → 773 (+13).
+- **Cách làm:** `res.users._edu_is_hr_admin()` là định nghĩa duy nhất; dashboard (`_scope`, `get_entries`) và `get_workspace` nay đòi định nghĩa đầy đủ; các nơi vốn đòi quản trị + nhóm gọi lại hàm (không đổi hành vi); màn chỉ cần nhóm không đổi. Không ràng buộc trên `res.users` (cách (b)): test khóa ba đường của `edu_hr` không bao giờ thêm nhóm Phụ trách.
+- **Test:** viết trước, đỏ đúng lý do (hàm chưa có → `AttributeError`; dashboard vẫn cho tài khoản chỉ có nhóm xem). Khi chạy xanh phát hiện một lỗi do chính lần sửa (biến `is_admin` trong sơ đồ tổ chức bị xóa nhầm) và đã sửa; test Q2 ban đầu đòi sai (Q2 bỏ qua tài khoản có nhóm Phụ trách) nên đã chỉnh test cho khớp thiết kế. Danh sách test cũ đã đổi: xem `13_ke_hoach_hoan_thien.md`, mục Đợt I3.
+- **Chưa kiểm chứng:** hành vi trên dịch vụ thật và trình duyệt thật; `test_performance_h7` (thẻ `edu_hr_perf`) sau khi đổi tài khoản; ảnh hưởng lên `uid 7` (mất dashboard và vai `manager` sau khi nạp).
+- **Nạp vào dịch vụ thật:** chỉ cần khởi động lại (không `-u`). Chưa khởi động lại.
 
 ## Đợt I5 – nhật ký tải tệp Kỷ luật qua `/web/content` (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (760 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
 

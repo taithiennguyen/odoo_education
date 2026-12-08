@@ -4,6 +4,8 @@
 
 ## Quản lý quyền
 
+**Định nghĩa (Đợt I3, 08/12/2026):** "Phụ trách nhân sự" trong tài liệu này luôn là **quản trị hệ thống kiêm nhóm `group_edu_hr_manager`** (`res.users._edu_is_hr_admin()`); xem `03_phan_quyen.md`. Quy tắc thủ tục: chỉ gán nhóm Phụ trách cho Admin (không có chặn kỹ thuật trên form người dùng chuẩn của Odoo). Dashboard toàn trường và vai `manager` của `get_workspace` đòi đủ định nghĩa này; nhập Excel, cấp tài khoản, tải tệp và báo cáo vẫn chỉ cần nhóm.
+
 Administrator kiêm Phụ trách nhân sự mở **Nhân sự trường → Quyền truy cập hồ sơ** để chọn tài khoản nội bộ, vai trò, công ty, đơn vị và ngày hiệu lực. Cấp quyền theo công ty đang sử dụng trong Odoo. Tài khoản có quyền quản trị hoặc quyền HR rộng không dùng màn hình phân quyền theo phạm vi (nếu được thêm quyền HR rộng sau khi cấp, quyền phạm vi chuyển sang trạng thái **Tạm treo**).
 
 | Vai trò | Phạm vi | Quyền chính |

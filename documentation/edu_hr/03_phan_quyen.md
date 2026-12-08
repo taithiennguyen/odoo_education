@@ -7,6 +7,11 @@
 | `edu_hr.group_edu_hr_lecturer` – Giảng viên | Quyền dùng Trang cá nhân (Đợt 2); không cấp quyền gì trên `hr.employee` | `base.group_user` |
 | `edu_hr.group_edu_hr_staff` – Chuyên viên | Như trên | `base.group_user` |
 
+**Định nghĩa "Phụ trách nhân sự" (chủ dự án chốt 08/12/2026, Đợt I3):** Phụ trách nhân sự = **quản trị hệ thống (`base.group_system`) kiêm nhóm `group_edu_hr_manager`**, tài khoản còn hoạt động. Không có Phụ trách "thường" (không phải quản trị). Hàm chuẩn duy nhất: `res.users._edu_is_hr_admin()` (`models/res_users.py`). Quy tắc thủ tục: **chỉ gán nhóm Phụ trách cho Admin**; Odoo không có chặn kỹ thuật trên form người dùng chuẩn (cách chặn bằng ràng buộc trên `res.users` đã bị loại), nên đây là kỷ luật vận hành. Ba đường của `edu_hr` (wizard cấp tài khoản, đồng bộ quyền theo phạm vi, quy tắc Q2) không bao giờ thêm nhóm này, có test khóa (`tests/test_hr_admin_definition.py`).
+
+- **Đòi định nghĩa đầy đủ (quản trị + nhóm):** dashboard toàn trường và `get_workspace` (từ Đợt I3; trước đó chỉ cần nhóm), sơ đồ tổ chức, màn chủ (`_edu_hr_home_action`), xác nhận/quản lý quyết định nghỉ việc, xóa mềm/khôi phục hồ sơ. Tài khoản chỉ có nhóm Phụ trách (không phải quản trị) bị từ chối ở dashboard (`get_entries` trả rỗng) và không còn vai `manager` ở `get_workspace`.
+- **Vẫn chỉ cần nhóm Phụ trách (không đổi):** nhập Excel, cấp tài khoản (wizard), tải tệp đính kèm theo ACL (`edu.hr.attachment.access._manager_allows`), báo cáo PDF và timeline (`_edu_check_private_profile_access`), ACL/menu của `hr.employee` và các quá trình, kiểm tra "Phụ trách cuối cùng", tài khoản được bảo vệ (`_edu_protected_user`), yêu cầu Google.
+
 Mỗi nhóm một `res.groups.privilege` riêng để cấp đồng thời cho người "Cả hai". Quyền quản lý nhân sự **cấp riêng**, không mặc định cho chuyên viên. Quản trị viên mặc định (`base.user_admin`) và `base.user_root` được gán nhóm Phụ trách nhân sự để có thể vận hành.
 
 ## Ma trận quyền (Đợt 1)
