@@ -2,7 +2,7 @@
 """Dashboard nhân sự (Đợt G). Chỉ mã: không bảng, không ACL, không dữ liệu.
 
 Ai xem (kiểm ở máy chủ trong từng lần gọi, mặc định từ chối):
-- Nhóm Phụ trách nhân sự (kể cả không phải quản trị) và Ban Giám hiệu: toàn trường.
+- Phụ trách nhân sự (quản trị hệ thống kiêm nhóm Phụ trách, Đợt I3; nhóm đứng riêng không đủ) và Ban Giám hiệu: toàn trường.
 - Trưởng/phó đơn vị: chỉ đơn vị của vai được chọn (đơn vị được cấp + bộ môn trực thuộc nếu là khoa/viện, như F1),
   KHÔNG có kỷ luật và không có nhóm "Chưa phân đơn vị". Thư ký, người thường: từ chối.
 - Người có nhiều vai phải nêu rõ vai (`grant_id`): không bao giờ gộp quyền hai vai.
@@ -22,7 +22,6 @@ from odoo.exceptions import AccessError, ValidationError
 
 from ..dates import bangkok_today
 from .attachment import visible_attachments
-from .hr_employee import EDU_HR_MANAGER
 from .scope_grant import grant_kind
 
 PERIOD_KINDS = ('last30', 'month', 'quarter', 'year', 'custom')
@@ -65,7 +64,7 @@ class EduHrDashboard(models.AbstractModel):
         if not user.active or not user._is_internal():
             raise self._denied()
         company_id = self.env.company.id
-        if user.has_group(EDU_HR_MANAGER):
+        if user._edu_is_hr_admin():
             if not (grant_id is False or (type(grant_id) is int and grant_id == 0)):
                 raise self._denied()
             return SimpleNamespace(
@@ -92,7 +91,7 @@ class EduHrDashboard(models.AbstractModel):
         user = self.env.user
         if not user.active or not user._is_internal():
             return []
-        if user.has_group(EDU_HR_MANAGER):
+        if user._edu_is_hr_admin():
             return [{'grant_id': 0, 'scope': 'school', 'label': _('Toàn trường')}]
         entries = []
         try:

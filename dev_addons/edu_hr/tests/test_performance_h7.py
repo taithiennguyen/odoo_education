@@ -113,11 +113,11 @@ class TestPerformanceH7(ScopeCase):
                 '', 0, grants['rector'])),
             ('tìm kiếm: Ban Giám hiệu', LIST_LIMIT, lambda: self.profiles(self.rector).list_profiles(
                 'Thử 0012', 0, grants['rector'])),
-            ('dashboard: Quản lý nhân sự', DASHBOARD_LIMIT, dash(self.manager)),
+            ('dashboard: Quản lý nhân sự', DASHBOARD_LIMIT, dash(self.admin)),
             ('dashboard: Trưởng khoa', DASHBOARD_LIMIT, dash(self.head_a, grants['head'])),
             ('dashboard: Phó bộ môn', DASHBOARD_LIMIT, dash(self.deputy_sa, grants['deputy'])),
             ('dashboard: Ban Giám hiệu', DASHBOARD_LIMIT, dash(self.rector, grants['rector'])),
-            ('dashboard (biến động, quyết định): Quản lý', DASHBOARD_LIMIT, decisions(self.manager)),
+            ('dashboard (biến động, quyết định): Quản lý', DASHBOARD_LIMIT, decisions(self.admin)),
             ('dashboard (biến động, quyết định): Trưởng khoa', DASHBOARD_LIMIT, decisions(self.head_a, grants['head'])),
             ('sơ đồ gốc: quản trị', CHART_LIMIT, lambda: chart.with_user(self.admin).get_branch()),
             ('sơ đồ bộ môn: quản trị', CHART_LIMIT, lambda: chart.with_user(self.admin).get_branch(self.subject_a.id)),

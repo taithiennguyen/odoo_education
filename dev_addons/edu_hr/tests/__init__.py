@@ -52,3 +52,4 @@ from . import test_transfer_lock
 from . import test_concurrent_overlap
 from . import test_departure_cron_errors
 from . import test_discipline_content_log
+from . import test_hr_admin_definition

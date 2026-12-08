@@ -38,7 +38,9 @@ class TestDashboardUi(HttpCase):
             return Users.create({'name': login, 'login': login, 'email': '%s@test.local' % login,
                                  'password': login, 'group_ids': [(6, 0, groups)]})
 
-        cls.u_manager = user('g_ui_manager', [env.ref('edu_hr.group_edu_hr_manager').id])
+        cls.u_manager = user('g_ui_manager', [
+            env.ref('edu_hr.group_edu_hr_manager').id, env.ref('base.group_system').id])     # Đợt I3: quản trị kiêm Phụ trách
+        cls.u_group_only = user('g_ui_group_only', [env.ref('edu_hr.group_edu_hr_manager').id])
         cls.u_head = user('g_ui_head', [group_user])
         cls.u_secretary = user('g_ui_secretary', [group_user])
         cls.u_plain = user('g_ui_plain', [env.ref('edu_hr.group_edu_hr_lecturer').id])
@@ -57,9 +59,13 @@ class TestDashboardUi(HttpCase):
                                          'discipline_type': 'Khiển trách', 'decision_no': 'UI-KL', 'reason': 'x'})
         env.flush_all()
 
-    def test_manager_who_is_not_admin_opens_the_dashboard_from_the_top_bar(self):
-        self.assertFalse(self.u_manager.has_group('base.group_system'))
+    def test_admin_manager_opens_the_dashboard_from_the_top_bar(self):
+        self.assertTrue(self.u_manager.has_group('base.group_system'))
         self.start_tour('/odoo', 'edu_hr_dashboard_manager', login=self.u_manager.login)
+
+    def test_manager_group_without_admin_has_no_dashboard_entry(self):
+        self.assertFalse(self.u_group_only.has_group('base.group_system'))
+        self.start_tour('/odoo', 'edu_hr_dashboard_none', login=self.u_group_only.login)
 
     def test_unit_head_sees_the_unit_dashboard_without_discipline(self):
         self.assertFalse(self.u_head.has_group('base.group_system'))

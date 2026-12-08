@@ -48,6 +48,10 @@ class DashboardCase(ScopeCase):
         super().setUpClass()
         env = cls.env
         cls.cr = env.cr
+        # Đợt I3: "Phụ trách nhân sự" = quản trị hệ thống kiêm nhóm Phụ trách. `cls.manager` (chỉ có nhóm) KHÔNG còn mở được
+        # dashboard; mọi test cần người xem toàn trường dùng `cls.hr_admin`.
+        cls.hr_admin = cls._make_user('hr_admin_dash', [
+            env.ref('edu_hr.group_edu_hr_manager').id, env.ref('base.group_system').id])
         Emp = env['hr.employee']
         admin = env.ref('base.user_admin')
         today = cls.today
@@ -170,7 +174,7 @@ class DashboardCase(ScopeCase):
 
     # ------------------------------------------------------------------
     def dash(self, user=None):
-        return self.env['edu.hr.dashboard'].with_user(user or self.manager)
+        return self.env['edu.hr.dashboard'].with_user(user or self.hr_admin)
 
     def day(self, days):
         return (self.today + timedelta(days=days)).isoformat()

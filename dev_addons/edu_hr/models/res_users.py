@@ -216,11 +216,19 @@ class ResUserEduHr(models.Model):
         writeable = frozenset(f for f in writeable if f not in _EDU_BLOCKED)
         return readable, writeable
 
+    def _edu_is_hr_admin(self):
+        """Định nghĩa duy nhất của "Phụ trách nhân sự" (Đợt I3, chủ dự án chốt 08/12/2026): quản trị hệ thống kiêm
+        nhóm Phụ trách nhân sự, tài khoản còn hoạt động. Không có Phụ trách "thường": nhóm Phụ trách đứng riêng
+        (không phải quản trị) không đủ cho dashboard toàn trường, sơ đồ tổ chức, quyết định nghỉ việc, xóa mềm.
+        Các màn chỉ cần nhóm (nhập Excel, cấp tài khoản, tải tệp, báo cáo) vẫn kiểm `has_group(EDU_HR_MANAGER)`."""
+        self.ensure_one()
+        return bool(self.active and self._is_system() and self.has_group(EDU_HR_MANAGER))
+
     def _edu_hr_home_action(self):
         self.ensure_one()
         if not self.active or not self._is_internal():
             return False
-        if self.has_group('base.group_system') and self.has_group(EDU_HR_MANAGER):
+        if self._edu_is_hr_admin():
             return 'edu_hr.action_edu_hr_org_chart'
         try:
             self.env['edu.hr.scoped.profile'].with_user(self)._scope_context()

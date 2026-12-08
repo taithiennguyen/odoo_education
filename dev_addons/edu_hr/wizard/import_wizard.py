@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.models import BaseModel
 
 from ..dates import bangkok_today
-from ..models.hr_employee import EMAIL_RE
+from ..models.hr_employee import EDU_HR_MANAGER, EMAIL_RE
 from . import import_utils as U
 
 QUIET = dict(
@@ -97,7 +97,7 @@ class EduHrImportWizard(models.TransientModel):
     # Tiện ích chung
     # ------------------------------------------------------------------
     def _check_manager(self):
-        if not self.env.user.has_group('edu_hr.group_edu_hr_manager'):
+        if not self.env.user.has_group(EDU_HR_MANAGER):
             raise AccessError(_('Chỉ người phụ trách nhân sự được nhập dữ liệu.'))
 
     @api.depends('line_ids.action', 'line_ids.result')

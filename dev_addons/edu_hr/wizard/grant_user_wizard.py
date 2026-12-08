@@ -6,6 +6,7 @@ from psycopg2.errors import UniqueViolation
 from odoo import _, api, fields, models, Command
 from odoo.exceptions import AccessError, UserError
 
+from ..models.hr_employee import EDU_HR_MANAGER
 from ..models.status_log import WORK_STATUS
 
 INELIGIBLE_STATUSES = ('resigned', 'retired', 'on_leave')
@@ -81,7 +82,7 @@ class GrantUserWizard(models.TransientModel):
     result_summary = fields.Html('Kết quả', readonly=True)
 
     def _check_manager(self):
-        if not self.env.user.has_group('edu_hr.group_edu_hr_manager'):
+        if not self.env.user.has_group(EDU_HR_MANAGER):
             raise AccessError(_('Chỉ người phụ trách nhân sự được cấp tài khoản.'))
 
     def action_prepare(self):

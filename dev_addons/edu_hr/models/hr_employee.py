@@ -454,8 +454,7 @@ class HrEmployee(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _edu_is_administrator(self):
-        user = self.env.user
-        return user.active and user._is_system() and user.has_group(EDU_HR_MANAGER)
+        return self.env.user._edu_is_hr_admin()
 
     @api.model
     def _edu_soft_delete_allowed(self):

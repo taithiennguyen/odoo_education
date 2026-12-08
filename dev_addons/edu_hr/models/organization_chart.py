@@ -4,7 +4,6 @@ from odoo import _, api, models
 from odoo.exceptions import AccessError, ValidationError
 
 from ..text_utils import norm_text
-from .hr_employee import EDU_HR_MANAGER
 
 
 UNIT_GROUPS = (
@@ -31,8 +30,7 @@ class EduHrOrganizationChart(models.AbstractModel):
     def _chart_context(self):
         user = self.env.user
         profiles = self.env['edu.hr.scoped.profile']
-        is_admin = (user.active and user.has_group('base.group_system')
-                    and user.has_group(EDU_HR_MANAGER))
+        is_admin = user._edu_is_hr_admin()
         if is_admin:
             company_id = self.env.company.id
             today = self.env['edu.hr.scope.grant']._scope_today()

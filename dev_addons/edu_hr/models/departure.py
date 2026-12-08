@@ -8,7 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 
 from ..dates import bangkok_today
-from .hr_employee import DEPARTURE_STATES, EDU_HR_MANAGER
+from .hr_employee import DEPARTURE_STATES
 from .status_log import DEPARTURE_STATUS
 
 
@@ -62,7 +62,7 @@ class EduHrDeparture(models.Model):
     @api.model
     def _can_confirm_departure(self):
         user = self.env.user
-        return user.active and user._is_system() and user.has_group(EDU_HR_MANAGER)
+        return user._edu_is_hr_admin()
 
     @api.model
     def _check_administrator(self):

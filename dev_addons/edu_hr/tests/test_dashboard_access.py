@@ -29,28 +29,42 @@ class TestDashboardWhoMaySee(DashboardCase):
 
     # ---------------------------------------------------------------- toàn trường
     def test_school_viewers_see_the_same_numbers(self):
-        manager = self.dash(self.manager).get_dashboard()
+        manager = self.dash(self.hr_admin).get_dashboard()
         admin = self.dash(self.env.ref('base.user_admin')).get_dashboard()
         rector = self.dash(self.rector).get_dashboard(None, self.grant_rector.id)
         self.assertEqual(manager, admin)
         self.assertEqual(manager, rector)
         self.assertEqual(manager['totals']['active'], 11)
         for kind in ('reward', 'discipline'):
-            self.assertEqual(self.dash(self.manager).list_decisions(kind),
+            self.assertEqual(self.dash(self.hr_admin).list_decisions(kind),
                              self.dash(self.rector).list_decisions(kind, None, False, '', 0, self.grant_rector.id))
-        self.assertEqual(self.dash(self.manager).list_movements(),
+        self.assertEqual(self.dash(self.hr_admin).list_movements(),
                          self.dash(self.rector).list_movements(None, 0, False, self.grant_rector.id))
 
-    def test_manager_who_is_not_a_system_administrator_can_see_it(self):
+    def test_manager_who_is_not_a_system_administrator_is_denied(self):
+        """Đợt I3: Phụ trách nhân sự = quản trị kiêm nhóm Phụ trách; chỉ có nhóm thì không có dashboard."""
         self.assertFalse(self.manager._is_admin())
         self.assertFalse(self.manager.has_group('base.group_system'))
-        self.assertEqual(self.dash(self.manager).get_dashboard()['scope']['kind'], 'school')
-        self.assertEqual(self.dash(self.manager).get_dashboard(None, 0)['scope']['kind'], 'school')
+        self.assertTrue(self.manager.has_group('edu_hr.group_edu_hr_manager'))
+        self.assertAllDenied(self.manager, False, 'chỉ có nhóm Phụ trách')
+        self.assertAllDenied(self.manager, 0, 'chỉ có nhóm Phụ trách, grant_id = 0')
+        self.assertEqual(self.dash(self.manager).get_entries(), [])
+
+    def test_manager_who_is_a_system_administrator_sees_the_school_dashboard(self):
+        self.assertTrue(self.hr_admin.has_group('base.group_system'))
+        self.assertTrue(self.hr_admin.has_group('edu_hr.group_edu_hr_manager'))
+        self.assertEqual(self.dash(self.hr_admin).get_dashboard()['scope']['kind'], 'school')
+        self.assertEqual(self.dash(self.hr_admin).get_dashboard(None, 0)['scope']['kind'], 'school')
+
+    def test_system_administrator_without_the_manager_group_is_denied(self):
+        only_system = self._make_user('sys_only_dash', [self.env.ref('base.group_system').id])
+        self.assertAllDenied(only_system, False, 'quản trị nhưng không có nhóm Phụ trách')
+        self.assertEqual(self.dash(only_system).get_entries(), [])
 
     def test_manager_cannot_choose_a_unit_grant(self):
         for grant_id in (self.grant_head_a.id, self.grant_rector.id, 999999, True, '1'):
             with self.subTest(grant_id=grant_id):
-                self.deny(self.dash(self.manager).get_dashboard, None, grant_id)
+                self.deny(self.dash(self.hr_admin).get_dashboard, None, grant_id)
 
     # ---------------------------------------------------------------- bị từ chối
     def test_secretary_plain_and_nobody_are_denied(self):
@@ -103,7 +117,7 @@ class TestDashboardWhoMaySee(DashboardCase):
         def entries(user):
             return self.dash(user).get_entries()
 
-        self.assertEqual([(e['grant_id'], e['scope']) for e in entries(self.manager)], [(0, 'school')])
+        self.assertEqual([(e['grant_id'], e['scope']) for e in entries(self.hr_admin)], [(0, 'school')])
         self.assertEqual([(e['grant_id'], e['scope']) for e in entries(self.rector)],
                          [(self.grant_rector.id, 'school')])
         self.assertEqual([(e['grant_id'], e['scope']) for e in entries(self.head_a)],
@@ -116,16 +130,18 @@ class TestDashboardWhoMaySee(DashboardCase):
         self.assertEqual(entries(self.plain), [])
         self.grant_head_a.active = False
         self.assertEqual(entries(self.head_a), [])
-        for entry in entries(self.manager):
+        for entry in entries(self.hr_admin):
             self.assertEqual(set(entry), {'grant_id', 'scope', 'label'})
+        self.assertEqual(entries(self.manager), [])          # Đợt I3: chỉ có nhóm Phụ trách thì không có mục dashboard
 
     def test_workspace_gives_managers_a_dashboard_only_role(self):
         profiles = self.env['edu.hr.scoped.profile']
-        workspace = profiles.with_user(self.manager).get_workspace()
+        workspace = profiles.with_user(self.hr_admin).get_workspace()
         self.assertEqual([(item['id'], item['scope']) for item in workspace], [(0, 'manager')])
         self.assertEqual(workspace[0]['units'], [])
-        self.deny(profiles.with_user(self.manager).list_profiles)           # vẫn không đi vào danh sách hồ sơ theo phạm vi
-        self.deny(profiles.with_user(self.manager).school_dashboard, 0)
+        self.deny(profiles.with_user(self.hr_admin).list_profiles)           # vẫn không đi vào danh sách hồ sơ theo phạm vi
+        self.deny(profiles.with_user(self.hr_admin).school_dashboard, 0)
+        self.deny(profiles.with_user(self.manager).get_workspace)           # Đợt I3: chỉ có nhóm thì không có vai dashboard
         head = profiles.with_user(self.head_a).get_workspace()
         self.assertEqual([item['scope'] for item in head], ['unit'])
         self.deny(profiles.with_user(self.plain).get_workspace)
@@ -153,12 +169,12 @@ class TestDashboardWhoMaySee(DashboardCase):
         self.assertEqual(public, {'get_entries', 'get_dashboard', 'list_movements', 'list_decisions'})
 
     def test_payloads_have_no_sensitive_keys_and_no_employee_ids(self):
-        for user, grant in ((self.manager, False), (self.rector, self.grant_rector.id),
+        for user, grant in ((self.hr_admin, False), (self.rector, self.grant_rector.id),
                             (self.head_a, self.grant_head_a.id), (self.deputy_sa, self.grant_deputy_sa.id)):
             dash = self.dash(user)
             payloads = [dash.get_dashboard(None, grant), dash.list_movements(None, 0, False, grant),
                         dash.list_decisions('reward', None, False, '', 0, grant)]
-            if user in (self.manager, self.rector):
+            if user in (self.hr_admin, self.rector):
                 payloads.append(dash.list_decisions('discipline', None, False, '', 0, grant))
             keys, values = walk(payloads)
             with self.subTest(user=user.login):
@@ -221,7 +237,7 @@ class TestDashboardUnitScope(DashboardCase):
         self.assertEqual(data['decisions'], {'reward': {'count': 1}})
 
     def test_unit_totals_differ_from_the_school_and_from_each_other(self):
-        school = self.dash(self.manager).get_dashboard()
+        school = self.dash(self.hr_admin).get_dashboard()
         a, b = self.unit(self.head_a, self.grant_head_a), self.unit(self.head_b, self.grant_head_b)
         self.assertNotEqual(a['totals'], school['totals'])
         self.assertNotEqual(a['totals'], b['totals'])
@@ -291,7 +307,7 @@ class TestDashboardUnitScope(DashboardCase):
         transfer = next(row for row in rows if row['kind'] == 'transfer_unit')
         self.assertEqual((transfer['unit'], transfer['detail']), ('Bộ môn B1', 'Bộ môn B1'))
         self.assertNotIn('Trung tâm C', json.dumps(rows, ensure_ascii=False))
-        school = next(row for row in self.dash(self.manager).list_movements()['rows'] if row['kind'] == 'transfer_unit')
+        school = next(row for row in self.dash(self.hr_admin).list_movements()['rows'] if row['kind'] == 'transfer_unit')
         self.assertIn('Trung tâm C', school['detail'])                     # toàn trường thì được thấy
 
     def test_people_without_unit_or_with_outside_main_unit_are_never_listed_or_counted(self):
@@ -368,7 +384,7 @@ class TestDashboardPerformance(DashboardCase):
         self.env.flush_all()
 
     def test_query_count_does_not_grow_with_the_number_of_profiles(self):
-        viewers = ((self.manager, False), (self.head_a, self.grant_head_a.id), (self.deputy_sa, self.grant_deputy_sa.id),
+        viewers = ((self.hr_admin, False), (self.head_a, self.grant_head_a.id), (self.deputy_sa, self.grant_deputy_sa.id),
                    (self.rector, self.grant_rector.id))
         before = [self.measure(user, grant) for user, grant in viewers]
         self.grow(30, 'PA')                                # khoảng 4 lần số hồ sơ ban đầu
@@ -378,5 +394,5 @@ class TestDashboardPerformance(DashboardCase):
         self.assertEqual(before, middle)
         self.assertEqual(before, after)
         self.assertLess(max(after), 60)                    # và là một số nhỏ cố định
-        total = self.dash(self.manager).get_dashboard()['totals']['active']
+        total = self.dash(self.hr_admin).get_dashboard()['totals']['active']
         self.assertGreater(total, 330)                     # dữ liệu thật sự đã lớn lên
