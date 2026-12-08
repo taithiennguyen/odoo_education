@@ -19,3 +19,4 @@ from . import attachment_access
 from . import dashboard
 from . import organization_chart
 from . import ir_http
+from . import ir_binary
