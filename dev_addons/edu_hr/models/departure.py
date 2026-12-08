@@ -1,6 +1,8 @@
 from collections import defaultdict, deque
 from datetime import datetime, time, timedelta, timezone
 import logging
+import os
+import traceback
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
@@ -253,18 +255,67 @@ class EduHrDeparture(models.Model):
 
     @api.model
     def _cron_apply_due_departures(self):
+        """Áp dụng các quyết định nghỉ việc/hưu đã đến hạn; một quyết định lỗi không chặn các quyết định khác.
+
+        Mỗi quyết định chạy trong savepoint riêng và bắt MỌI ngoại lệ (không chỉ UserError): quyết định lỗi giữ
+        "Chờ hiệu lực", thay đổi dở dang của nó bị hoàn lại, các quyết định sau vẫn được xử lý.
+        Chống lặp vô hạn: lỗi được ghi vào nhật ký hồ sơ kèm dấu `departure.apply_error:<mã>:<ngày Bangkok>`;
+        cùng ngày cron bỏ qua quyết định đã có dấu (không thử lại, không ghi thêm), sang ngày sau thử lại một lần.
+        Nút "Áp dụng" thủ công không xét dấu nên luôn thử ngay, và hủy quyết định thì không còn trong danh sách.
+        """
         today = self._today()
         due = self.sudo().search([
             ('state', '=', 'confirmed'), ('effective_date', '<=', today),
         ], order='effective_date, id')
+        markers = {decision.id: self._apply_error_marker(decision.id, today) for decision in due}
+        failed_today = set(self.env['edu.hr.audit.log'].sudo().search([
+            ('field_name', 'in', list(markers.values()))]).mapped('field_name'))
         applied = 0
         for decision in due:
+            if markers[decision.id] in failed_today:
+                continue
             try:
                 with self.env.cr.savepoint():
                     decision.lock_for_update()
                     applied += decision._apply_due(today)
             except LockError:
                 continue
-            except (UserError, ValidationError) as error:
-                _logger.warning('Departure decision %s remains pending: %s', decision.id, error)
+            except Exception as error:  # noqa: BLE001 - cố ý: không để một quyết định chặn cả cron
+                self._report_apply_failure(decision, error, markers[decision.id])
         return applied
+
+    @api.model
+    def _apply_error_marker(self, decision_id, day):
+        return 'departure.apply_error:%s:%s' % (decision_id, day)
+
+    def _report_apply_failure(self, decision, error, marker):
+        """Ghi lỗi cho Admin (nhật ký hồ sơ, không thêm trường) và log máy chủ không chứa dữ liệu cá nhân.
+
+        Log máy chủ chỉ có mã quyết định, tên lớp ngoại lệ và các dòng gọi hàm; không ghi nội dung ngoại lệ vì lỗi
+        cơ sở dữ liệu có thể kèm giá trị (ví dụ mã nhân sự), và không dùng `_logger.exception` vì nó in cả nội dung đó.
+        Nhật ký hồ sơ chỉ chép lại thông báo khi đó là thông báo nghiệp vụ (UserError) do hệ thống tự viết.
+        """
+        error_class = type(error).__name__
+        frames = ' <- '.join('%s:%s %s' % (os.path.basename(frame.filename), frame.lineno, frame.name)
+                             for frame in reversed(traceback.extract_tb(error.__traceback__)))
+        _logger.error('Departure decision id=%s could not be applied (%s); frames: %s',
+                      decision.id, error_class, frames)
+        if isinstance(error, UserError):
+            cause = '%s: %s' % (error_class, error)
+        else:
+            cause = _('%s (xem log máy chủ, tìm "Departure decision id=%s")', error_class, decision.id)
+        note = _('Hệ thống chưa áp dụng được quyết định nghỉ việc/hưu #%(id)s lúc đến hạn: %(cause)s. '
+                 'Quyết định vẫn ở trạng thái Chờ hiệu lực; hệ thống thử lại vào ngày kế tiếp, '
+                 'hoặc bấm "Áp dụng" để thử ngay, hoặc hủy quyết định.', id=decision.id, cause=cause)
+        employee = decision.employee_id.sudo()
+        try:
+            with self.env.cr.savepoint():
+                self.env['edu.hr.audit.log'].sudo().create({
+                    'employee_id': employee.id, 'employee_name': employee.name, 'staff_code': employee.staff_code,
+                    'action': 'write', 'source': 'departure', 'user_id': self.env.user.id,
+                    'field_name': marker, 'field_label': _('Lỗi áp dụng quyết định nghỉ việc'),
+                    'old_value': '', 'new_value': note, 'effective_date': decision.effective_date,
+                })
+        except Exception as log_error:  # noqa: BLE001 - ghi nhật ký lỗi cũng không được làm hỏng cron
+            _logger.error('Departure decision id=%s: could not write the failure marker (%s)',
+                          decision.id, type(log_error).__name__)
