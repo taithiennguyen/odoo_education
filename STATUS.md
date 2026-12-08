@@ -1,22 +1,39 @@
-# STATUS – Module Nhân sự `edu_hr` (Đợt 1 + 2 + 3 + 4)
+# STATUS – Module Nhân sự `edu_hr` (Đợt 1–4, A–H, I1)
 
-## Đợt H5a – chặn xóa cứng hồ sơ có mã nhân sự (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (698 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
+> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 751** (`run_edu_hr_tests.ps1 -Bridge`, 08/12/2026, 0 lỗi); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026).
+
+## Đợt I1 – khóa điều chuyển, chồng lấn kiêm nhiệm, cron nghỉ việc (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (751 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
+
+- **Phạm vi:** điểm 1.1, 6.1, 6.2 của báo cáo `documentation/edu_hr/14_ra_soat_ma_nguon.md` (chưa commit). Ba commit: `db1f7f71` (1.1), `255a6f0c` (6.1), `ab51fa05` (6.2). Chỉ `.py`, không `-u`; chưa khởi động lại dịch vụ, chưa chạm `odoo_education`. Số test: 698 → 751 (+53: 22 + 17 + 14).
+- **1.1 Điều chuyển khóa theo trạng thái (`models/transfer.py`, commit `db1f7f71`):** `write()` chỉ sửa nội dung khi **Nháp**; ngoài Nháp chỉ bổ sung được tệp đính kèm. `state`, `applied_date`, `version_id`, `appointment_id`, `closed_appointment_id`, `apply_error`, `apply_warning`, `reverts_id` người dùng không ghi trực tiếp (kể cả khi tạo mới). `unlink()` (`@api.ondelete(at_uninstall=False)`) chỉ cho Nháp hoặc Đã hủy, với mọi vai kể cả Administrator, `sudo()` và superuser. Cách phân biệt đường hợp lệ (giống `departure.py`): thao tác hệ thống chạy trong `system_operation` (ContextVar gắn vào cursor, client không giả mạo được bằng context) gồm cron áp dụng, áp dụng thủ công, quyết định điều chỉnh làm bản gốc thành "Đã bị thay thế"; hai nút Xác nhận/Hủy dùng cổng riêng `_TRANSFER_STATE_WRITE` để vẫn bắt buộc số quyết định. Nhập Excel không đụng bảng điều chuyển (test chứng minh). Vai Officer bị từ chối nhờ ACL sẵn có, không nhờ guard mới.
+- **Ngoại lệ bổ sung số quyết định một lần (ngoài yêu cầu gốc):** dòng điều chuyển **cũ chưa có số quyết định** ở trạng thái đã khóa vẫn được điền đúng trường `decision_no` (và chỉ trường đó) **một lần**; sau khi đã có số thì khóa như mọi dòng. Lý do: test cũ `test_transfer_e` (dòng cũ không số vẫn đọc được, người dùng chỉ cần bổ sung số) đòi hành vi này; bỏ ngoại lệ thì phải đổi test và dòng cũ không còn cách bổ sung số.
+- **6.1 Chồng lấn kiêm nhiệm (`models/concurrent.py::_check_no_overlap`, commit `255a6f0c`):** trước đây mọi kiêm nhiệm đang mở cùng đơn vị bị coi là chồng lấn với mọi khoảng khác, nên không thêm được giai đoạn cũ đã kết thúc. Nay một phép so khoảng duy nhất: giao nhau khi `date_from_này <= date_to_kia` và `date_to_này >= date_from_kia` (ngày cuối tính cả ngày; chưa có ngày đến = mở không giới hạn). 17 test, gồm liền kề, trùng đúng một ngày, một bên mở, hai bên mở.
+- **6.2 Cron nghỉ việc/hưu (`models/departure.py::_cron_apply_due_departures`, commit `ab51fa05`):** mỗi quyết định chạy trong savepoint riêng, bắt **mọi** `Exception` (trừ `LockError` thì bỏ qua lượt này); quyết định lỗi giữ "Chờ hiệu lực", thay đổi dở dang bị hoàn lại, quyết định sau vẫn được xử lý. 14 test.
+  - **Dùng `_logger.error`, không dùng `_logger.exception` (cố ý):** `_logger.exception` in cả nội dung ngoại lệ; lỗi cơ sở dữ liệu có thể kèm giá trị, ví dụ `Key (staff_code)=(<mã nhân sự>) already exists`, nên mã nhân sự sẽ lọt vào log máy chủ. Log chỉ có mã quyết định (`id=`), tên lớp ngoại lệ và các dòng gọi hàm (`tập tin:dòng hàm`); không ghi nội dung ngoại lệ, tên, email, lý do. Test khẳng định log không chứa tên, mã, email, lý do hay chuỗi "already exists".
+  - **Lỗi hiện cho Admin mà không thêm trường (không `-u`):** một dòng `edu.hr.audit.log` (`source='departure'`) trên hồ sơ nhân sự đó. Với `UserError` chép nguyên thông báo nghiệp vụ; với lỗi khác chỉ ghi tên lớp và dặn xem log máy chủ.
+  - **Chống lặp vô hạn:** dấu nằm ngay trên dòng nhật ký, `field_name = departure.apply_error:<mã quyết định>:<ngày Bangkok>`. Cùng ngày, cron thấy dấu thì bỏ qua quyết định đó (không thử lại, không ghi thêm); sang ngày sau thử lại **một lần** và ghi dấu mới; lỗi khỏi thì tự áp dụng. Nút "Áp dụng" thủ công không xét dấu nên luôn thử ngay; hủy quyết định thì không còn trong danh sách đến hạn. Cron không bao giờ dừng hẳn một quyết định, chỉ giãn mỗi ngày một lần.
+- **Sửa test cũ cho khớp quy tắc mới:** `test_attachment_access` và `test_attachment_routes` đặt `state` của điều chuyển trực tiếp trong fixture → nay đặt trong `system_operation`; `test_transfer_e` (dòng cũ không số quyết định) → sửa ghi chú bị `UserError`, chỉ điền số quyết định được.
+- **Chưa kiểm chứng:** (a) giao diện trình duyệt của form điều chuyển bị khóa (mới kiểm bằng ORM/RPC; form hiện vẫn cho gõ rồi báo lỗi khi lưu — xem việc cần `-u` ở `13_ke_hoach_hoan_thien.md`); (b) tác động lên các dòng điều chuyển Đã áp dụng/Đã hủy đã có sẵn trên `odoo_education` (chưa đối chiếu dữ liệu thật); (c) cron trên dịch vụ thật (mã chỉ có hiệu lực sau khi khởi động lại; chưa khởi động lại).
+- **Việc cần `-u` (để sau):** form điều chuyển đặt ô chỉ đọc theo trạng thái và ẩn nút Xóa khi Đã áp dụng — ghi ở `13_ke_hoach_hoan_thien.md` (danh sách theo dõi Đợt H, mục 6).
+- **Nạp vào dịch vụ thật:** chỉ cần khởi động lại (không `-u`).
+
+## Đợt H5a – chặn xóa cứng hồ sơ có mã nhân sự (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (698 test `-Bridge`, 0 lỗi), ĐÃ NẠP vào dịch vụ thật 08/12/2026 (khởi động lại, không `-u`)
 
 - **Nguyên nhân (đọc chỉ đọc DB thật):** hai `hr_version` mồ côi (id 54, 55, 29/11/2026) do hai hồ sơ mã `0001` bị xóa cứng bằng nút "Xóa" chuẩn. Lõi Odoo khai báo `hr_version.employee_id` ON DELETE SET NULL và `hr.employee.unlink` không xóa version; nhóm Officer của `hr` có quyền xóa; `edu_hr` chưa có chốt chặn.
 - **Quy tắc (chỉ `.py`, `models/hr_employee.py`):** `@api.ondelete(at_uninstall=False)` từ chối xóa cứng hồ sơ **có mã nhân sự** bằng `UserError` tiếng Việt chỉ sang Xóa mềm hoặc quyết định nghỉ việc/hưu; áp dụng cho Phụ trách, Officer, Quản lý của `hr`, Administrator, `sudo()` và superuser; chạy trước khi xóa nên cả lô bị từ chối nguyên vẹn; không chặn gỡ cài đặt module. Hồ sơ **chưa có mã** (tạo nhầm/nháp) vẫn xóa được và `unlink` xóa kèm version của chính nó, nên không còn bản ghi mồ côi.
 - **Đường gọi `unlink` hồ sơ nhân sự hợp lệ trong mã hiện tại: không có.** Xóa mềm chỉ đặt `active=False`; nhập Excel hoàn tác bằng savepoint; `delete_process` xóa bản ghi quá trình; test hiện có không xóa hồ sơ.
 - **Test mới** `tests/test_hard_delete_guard.py` (8): 4 vai bị từ chối, thông báo đúng, ảnh chụp trước/sau không đổi (hồ sơ, version, phiên bản hiện hành, khen thưởng, nhật ký, số version mồ côi); sudo/superuser; cả lô; hồ sơ đã xóa mềm; xóa mềm + khôi phục vẫn chạy; nhập Excel (kể cả nhập lại) không gọi `unlink`; hồ sơ không mã xóa được, không để version mồ côi; không đụng hồ sơ khác. Viết trước: đỏ đúng lý do (hồ sơ có mã bị xóa mất, xóa nháp tạo version mồ côi như bản thật).
 - **Chưa làm (cần `-u` vì sửa XML):** ẩn nút "Xóa" chuẩn trên giao diện. Ghi vào danh sách theo dõi của `13_ke_hoach_hoan_thien.md` cùng việc dọn hai `hr_version` mồ côi trên `odoo_education` (sửa dữ liệu, chỉ khi người dùng yêu cầu).
-- **Nạp vào dịch vụ thật:** chỉ cần khởi động lại, không `-u`.
+- **Nạp vào dịch vụ thật (đã làm 08/12/2026):** chỉ cần khởi động lại, không `-u`. Dịch vụ `odoo-server-19.0` khởi động lại lúc 06:37 UTC (13:37 giờ Bangkok) ngày 08/12/2026 (dòng `HTTP service running` trong `odoo.log`, tiến trình 7416, nay vẫn chạy; log ghi UTC như đã ghi ở mục F1), sau commit `607c9950` (H2, 00:22 +07) và `23d6dc04` (H5a, 01:14 +07). Đối chiếu chỉ đọc bằng log và thời điểm commit. **Chưa thử hành vi H2/H5a trên dịch vụ thật qua trình duyệt.** Các commit Đợt I1 (17:41–17:58 +07) nằm sau lần khởi động lại này nên **chưa nạp**.
 
-## Đợt H2 – chuyển hướng sau đăng nhập Google (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (690 test `-Bridge`, 0 lỗi), CHƯA nạp vào dịch vụ thật
+## Đợt H2 – chuyển hướng sau đăng nhập Google (08/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (690 test `-Bridge`, 0 lỗi), ĐÃ NẠP vào dịch vụ thật 08/12/2026 (khởi động lại, không `-u`)
 
 - **Đọc chỉ đọc (07/12/2026):** hai lần đăng nhập Google thành công (16:39 và 16:42 UTC) đều là tài khoản **nội bộ** (`share=false`, uid 15 hồ sơ `0004`, uid 14 hồ sơ `0003`, hồ sơ `active`, đã liên kết Google), không phải portal; log không có `rejected`/`AccessDenied`. DB thật không có người dùng portal đang hoạt động. Kết luận: cổng chặn đúng thiết kế, không có lỗ hổng.
 - **Nguyên nhân vào `/my`:** callback gọi `_login_redirect`; `openeducat_core/controllers/app_main.py:45` trả `/my` cho mọi người dùng khi không có `redirect`.
 - **Sửa (chỉ `.py`, không sửa `openeducat_core`, không đổi đăng nhập bằng mật khẩu):** `controllers/google.py` tự chọn đích (`redirect` hợp lệ, không thì `/odoo/action-<xmlid>` từ `_edu_hr_home_action`); `google_login.safe_local_redirect` chỉ nhận đường dẫn nội bộ; `redirect` đi qua `/edu_hr/login`, `/edu_hr/google/start`, `/web/login` và giữ khi đăng nhập lỗi.
 - **Lỗi thật tìm thấy khi viết test:** route `google_callback` mặc định chỉ đọc (`auth='none'` + GET) nhưng ghi CSDL khi xác thực; khi con trỏ chỉ đọc từ chối ghi, Odoo chạy lại yêu cầu lúc `state` đã bị tiêu thụ → `stage=state`. Đã khai báo `readonly=False`. Trên dịch vụ thật chưa gặp (chưa xác minh cấu hình bản sao đọc; không đọc `odoo.conf`).
 - **Test mới** `tests/test_google_redirect.py` (13): vào màn hình chủ không vào `/my`; đích theo vai trò; `redirect` nội bộ được giữ (3 đường vào); `redirect` ngoài/méo bị bỏ (6 dạng + validator 19 dạng); không rò sang lượt sau; portal bị `AccessDenied` `stage=employee`; Tạm khóa/Vô hiệu hóa nhận thông báo chung; controller không ghi đè `_login_redirect`.
-- **Nạp vào dịch vụ thật:** chỉ cần khởi động lại (không `-u`, không đổi `.xml`/dữ liệu/manifest). Chưa khởi động lại.
+- **Nạp vào dịch vụ thật (đã làm 08/12/2026):** chỉ cần khởi động lại (không `-u`, không đổi `.xml`/dữ liệu/manifest). Dịch vụ `odoo-server-19.0` khởi động lại lúc 06:37 UTC (13:37 giờ Bangkok) ngày 08/12/2026 (dòng `HTTP service running` trong `odoo.log`, tiến trình 7416, nay vẫn chạy; log ghi UTC như đã ghi ở mục F1), sau commit `607c9950` (H2, 00:22 +07) và `23d6dc04` (H5a, 01:14 +07). Đối chiếu chỉ đọc bằng log và thời điểm commit. **Chưa thử hành vi H2/H5a trên dịch vụ thật qua trình duyệt.** Các commit Đợt I1 (17:41–17:58 +07) nằm sau lần khởi động lại này nên **chưa nạp**.
 
 ## Đợt H4 – tệp thật và giới hạn 10 MB (07/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (677 test `-Bridge`), CHƯA nạp vào dịch vụ thật
 
@@ -387,7 +404,9 @@
 - Đã thêm các ca hồi quy về quyền đọc, báo cáo và tài khoản. Kết quả 106 bài đạt bên dưới là lần chạy trước của bản `19.0.2.1.0`; bản ứng viên chưa chạy bộ kiểm thử Odoo. Giữ test, script và dữ liệu mẫu trong repo.
 - Chờ duyệt riêng trước khi sửa cấu hình `8069` hoặc cài addon vào `odoo_education`. Google, cầu nối và nhập dữ liệu thật thuộc các lượt riêng.
 
-## Mốc Đợt 1–4 trước khi chuẩn bị bản cài
+> **LỊCH SỬ — từ đây đến hết file** ghi tình trạng tại thời điểm Đợt 1–4 (trước bản cài đầu 28/11/2026), không còn là trạng thái hiện hành: "106 test" nay là 751; "chưa cài `edu_hr` vào `odoo_education`", "`addons_path` thật chưa có `dev_addons`" và "`list_db=True`" đều đã khác (xem `CLAUDE.md` mục 3 và 10). Giữ để tra cứu, không sửa nội dung bên dưới.
+
+## Mốc Đợt 1–4 trước khi chuẩn bị bản cài (LỊCH SỬ)
 
 Cập nhật lần cuối: 2026-11-16. File này ghi **tiến độ thực tế đã kiểm chứng**, không phải kế hoạch.
 **Đợt 1: xong. Đợt 2: xong (OWL + nút chuyển vai trò; đã bỏ nút đổi mật khẩu). Đợt 3: xong. Đợt 4: đã triển khai và kiểm thử (báo cáo PDF, sơ yếu lý lịch, cầu nối OpenEduCat).**
@@ -406,7 +425,7 @@ Lỗi test gần nhất: không còn. Module `edu_hr` version `19.0.2.1.0`; modu
 | `odoo_education` | DB đang dùng | **Không đụng tới**; server thật cổng 8069 vẫn chạy |
 
 ## Kết quả kiểm thử
-- **106 test, 0 thất bại, 0 lỗi** (Đợt 1: 58 · Đợt 2: 16 · Đợt 3: 27 · Đợt 4: 5 cầu nối),
+- **106 test (thời điểm đó; hiện 751), 0 thất bại, 0 lỗi** (Đợt 1: 58 · Đợt 2: 16 · Đợt 3: 27 · Đợt 4: 5 cầu nối),
   chạy `run_edu_hr_tests.ps1 -Bridge` trên DB sạch tạm `edu_hr_test_ci_*` (tự xóa sau khi chạy).
   Không có `-Bridge`: 101 test.
 - `run_edu_hr_tests.ps1` **tự tạo DB sạch tạm** thay vì dùng DB nghiệm thu (một số test đếm số dòng
@@ -467,7 +486,7 @@ Lỗi test gần nhất: không còn. Module `edu_hr` version `19.0.2.1.0`; modu
 8. `views/process_views.xml` khai báo trước `views/menus.xml` → lỗi `External ID not found: menu_edu_hr_root`; đã đổi thứ tự.
 9. `Registry.new(update_module=True)` không tạo bảng cho model mới → phải `odoo-bin -u edu_hr`.
 
-## Hạn chế ghi nhận trước bản cài đầu
+## Hạn chế ghi nhận trước bản cài đầu (LỊCH SỬ)
 
 Xem [việc cần hoàn thiện sau](documentation/edu_hr/09_ton_dog_dot2_dot3.md) để biết trạng thái hiện tại của các mục dưới đây.
 - **Chưa duyệt giao diện bằng trình duyệt thật**: máy không có Playwright/Selenium; đã kiểm bằng HTTP/JSON-RPC, render báo cáo PDF và xác nhận bundle OWL có chứa `edu_hr_personal_page`. Cần bạn mở trình duyệt xem.
@@ -480,7 +499,7 @@ Xem [việc cần hoàn thiện sau](documentation/edu_hr/09_ton_dog_dot2_dot3.m
 - Chưa triển khai lên hệ thống thật: `addons_path` thật chưa có `dev_addons`; chưa cài `edu_hr` vào `odoo_education`.
 - Chưa xử lý rủi ro hạ tầng đã báo (`backups\odoo.conf.backup`, `list_db=True`, nghe `0.0.0.0`).
 
-## Quyết định kỹ thuật tự chọn
+## Quyết định kỹ thuật tự chọn (LỊCH SỬ, Đợt 1–4)
 - `edu_hr` chỉ phụ thuộc `hr`, `mail`; mỗi nhóm quyền một `res.groups.privilege`.
 - Loại nhân sự = 2 cờ `is_lecturer`/`is_staff`; **chuyển vai trò giao diện không đổi cờ và không đổi nhóm quyền** (chỉ đổi nội dung hiển thị).
 - Mọi trường mới trên `hr.employee` có `groups="hr.group_hr_user"`; hàm nội bộ đọc bằng `sudo()`.
@@ -488,7 +507,7 @@ Xem [việc cần hoàn thiện sau](documentation/edu_hr/09_ton_dog_dot2_dot3.m
 - Tám quá trình là 8 model riêng; mixin chỉ chứa phần thực sự chung.
 - Nhãn giao diện viết thẳng tiếng Việt (chưa có `i18n/vi.po`).
 
-## Kế hoạch trước bản cài đầu
+## Kế hoạch trước bản cài đầu (LỊCH SỬ)
 1. **Nghiệm thu Đợt 4** (xem mục "Hướng dẫn nghiệm thu" ở dưới): in thử 2 báo cáo PDF, chạy thử 2 tiện ích của module cầu nối.
 2. **Duyệt để commit mốc Đợt 3 + Đợt 4** (Claude không tự commit).
 3. Trả lời câu hỏi mở **O1** (sơ yếu lý lịch đầy đủ), **O2** (file Excel gốc), **O4** (quyền theo kiêm nhiệm).
@@ -519,7 +538,7 @@ Xem [việc cần hoàn thiện sau](documentation/edu_hr/09_ton_dog_dot2_dot3.m
 
 ### C. Chạy test
 ```powershell
-.\scripts\run_edu_hr_tests.ps1 -Bridge        # 106 test (edu_hr + cầu nối)
+.\scripts\run_edu_hr_tests.ps1 -Bridge        # 106 test lúc đó (nay 751; edu_hr + cầu nối)
 .\scripts\run_edu_hr_tests.ps1                # 101 test (chỉ edu_hr)
 .\scripts\check_reports.py edu_hr_test        # render báo cáo PDF thật
 ```
