@@ -25,6 +25,19 @@ Trang cá nhân (Đợt 2) sẽ xác định nhân sự từ `env.user` ở máy
 ## Quyền theo phạm vi (Đợt F)
 Nhóm `edu_hr.group_edu_hr_scoped_user` chỉ làm hiện menu; quyền thật nằm ở `edu.hr.scope.grant` và được máy chủ kiểm trong từng lần gọi của `edu.hr.scoped.profile`. Không có ACL nào trên `hr.employee`, `hr.version` hay các model quá trình cho nhóm này. Vai trò (BGH, Trưởng/phó, **Thư ký khoa**), ma trận quyền, whitelist trường và các quy tắc bảo vệ: xem `11_quyen_ho_so_theo_pham_vi.md` và `13_ke_hoach_hoan_thien.md` (Đợt F – Quyết định đã duyệt).
 
+### Ma trận theo vai (Đợt F1/F2, bản tóm tắt; nguồn gốc ở `11_quyen_ho_so_theo_pham_vi.md`)
+Quyền theo phạm vi cấp qua `edu.hr.scope.grant` (màn "Quyền truy cập hồ sơ"), tách khỏi ma trận Đợt 1 ở trên. Chi tiết, bảng tải tệp theo vai (F2) và quy tắc bảo vệ: xem `11_quyen_ho_so_theo_pham_vi.md`; các quyết định đã duyệt ngày 05/12/2026: `13_ke_hoach_hoan_thien.md` (mục "Đợt F – Quyết định đã duyệt").
+
+| Vai | Phạm vi | Quyền chính |
+|---|---|---|
+| Hiệu trưởng, Phó Hiệu trưởng (BGH) | Hồ sơ đang sử dụng trong công ty hiện tại | Chỉ đọc; **nhập quyết định** Bổ nhiệm, Khen thưởng, Kỷ luật (sửa bản ghi do chính mình nhập, không xóa) |
+| Trưởng/phó khoa, viện | Khoa/Viện được giao và Bộ môn trực thuộc | Sửa hồ sơ, 6 quá trình (không Kỷ luật, không Lương), đổi Tạm nghỉ ↔ Đang công tác, xóa mềm, kết thúc kiêm nhiệm |
+| Trưởng/phó bộ môn, phòng, ban, trung tâm | Đơn vị được giao | Như trên |
+| Thư ký khoa (chỉ gắn với Khoa) | Khoa được giao và Bộ môn trực thuộc | Như Trưởng/phó nhưng **không xóa hồ sơ**, **không kết thúc kiêm nhiệm** |
+| Chỉ thuộc đơn vị qua kiêm nhiệm | Đơn vị kiêm nhiệm | Chỉ tóm tắt, Bổ nhiệm trong phạm vi (chỉ đọc) và kiêm nhiệm tại đơn vị |
+
+Người quản lý không sửa/xóa/đổi trạng thái hồ sơ của chính mình và của người đang giữ vai phạm vi còn hiệu lực. Điều chuyển không tự kết thúc quyền phạm vi (màn Điều chuyển và màn Quyền truy cập chỉ cảnh báo).
+
 ## Hành vi Odoo 19 đã kiểm chứng (cập nhật so với bản ghi chú cũ)
 1. `base.group_user` không có ACL trên `hr.employee`/`hr.version`. Nhưng `hr.employee` override `search_fetch`/`fetch`: người dùng đó **vẫn tìm được và đọc trường công khai** qua `hr.employee.public`; **mọi trường riêng đều `AccessError`**. Form hồ sơ chuyển hướng (`RedirectWarning`) về danh bạ công khai.
 2. Vì vậy trường mới trên `hr.employee` **phải** có `groups="hr.group_hr_user"` (xem docstring `odoo19\odoo\addons\hr\models\hr_employee.py`); thiếu thì người dùng thường đọc tên cũng lỗi (đã gặp và sửa).
@@ -35,6 +48,6 @@ Nhóm `edu_hr.group_edu_hr_scoped_user` chỉ làm hiện menu; quyền thật n
 
 ## Rủi ro đã biết
 - `openeducat_core.group_op_back_office_admin` ("Manager") kế thừa `base.group_system` và có CRUD trên `hr.employee`: **không** dùng làm quyền nhân sự, **không** cấp cho nhân sự thường; cần kiểm kê tài khoản đang giữ nhóm này.
-- Tài khoản tự ghi được một số trường employee của chính mình qua `res.users` (`HR_WRITABLE_FIELDS`: `work_email`, `private_*`, ngân hàng, `barcode`, `pin`…). Chưa chặn ở Đợt 1 vì chưa có tài khoản nhân sự; **bắt buộc xử lý ở Đợt 2**.
-- Ghi trực tiếp lên `hr.version` chưa vào nhật ký (Đợt 3).
-- `list_db=True`, `dbfilter` rỗng, `http_interface=0.0.0.0` ở cấu hình thật: cần siết khi đưa vào dùng thật.
+- Tài khoản tự ghi được một số trường employee của chính mình qua `res.users` (`HR_WRITABLE_FIELDS`: `work_email`, `private_*`, ngân hàng, `barcode`, `pin`…). **Đã chặn từ Đợt 2:** `models/res_users.py` khai báo `_EDU_BLOCKED` (13 trường: `work_email`, `private_*`, `km_home_work`, `employee_bank_account_ids`, `barcode`, `pin`) và `_self_accessible_fields` loại chúng khỏi tập trường tự ghi.
+- Ghi trực tiếp lên `hr.version` **đã vào nhật ký** (`models/hr_version.py`: `create`/`write` ghi `edu.hr.audit.log` khi thay đổi không đi qua `hr.employee`; có test).
+- Cấu hình thật (xác minh 03/12/2026 qua cấu hình Odoo nạp, không đọc `odoo.conf`; chưa xác minh lại 08/12/2026): đã `list_db=False`, `dbfilter=^odoo_education$`. **Còn `http_interface=0.0.0.0`**, cần siết khi đưa vào dùng thật (xem `CLAUDE.md` mục 10).
