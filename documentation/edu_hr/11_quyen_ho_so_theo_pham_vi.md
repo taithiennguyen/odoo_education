@@ -21,7 +21,31 @@ Ngày bắt đầu và ngày kết thúc đều tính vào khoảng hiệu lực
 
 **Bảo vệ:** người quản lý không sửa, không xóa, không đổi trạng thái hay nhập quá trình cho **hồ sơ của chính mình** và của **người đang giữ vai phạm vi còn hiệu lực**; việc đó do Phụ trách làm. Ngoại lệ: BGH nhập quyết định cho người giữ vai (không áp dụng với chính mình).
 
-**Người đã chuyển đơn vị vẫn giữ quyền cũ.** Điều chuyển không tự kết thúc quyền phạm vi. Màn **Điều chuyển** và màn **Quyền truy cập** hiện cảnh báo nổi bật để Admin tự xử lý.
+**Người đã chuyển đơn vị** không còn giữ quyền cũ: từ Đợt I4 điều chuyển đơn vị **tự kết thúc** dòng quyền ở đơn vị khác đơn vị đến (xem mục "Quyền tự động theo điều chuyển" ngay dưới). Màn **Điều chuyển** báo trước quyền sẽ bị kết thúc; màn **Quyền truy cập** vẫn cảnh báo các dòng cấp tay/cũ còn lệch đơn vị.
+
+## Quyền tự động theo điều chuyển (Đợt I4, 08/12/2026)
+
+Chủ dự án chốt: quyền ở `edu.hr.scope.grant` **tự động theo điều chuyển** cho mọi vai gợi ý (Ban Giám hiệu, Trưởng/Phó đơn vị, Thư ký khoa), không cần Admin cấp tay. Menu **Quyền truy cập hồ sơ** giữ nguyên để xem, kiểm tra và xử lý ngoại lệ (mọi việc cần xử lý giao cho Admin kiêm Phụ trách, `res.users._edu_is_hr_admin()`). Mã: `models/scope_auto.py` (chỉ mã, không bảng, không `-u`), gọi từ `transfer._apply_one`, `transfer.action_supersede` và `departure._apply_due`.
+
+| Sự kiện | Việc hệ thống làm |
+|---|---|
+| Quyết định **"Lên chức vụ"** được áp dụng (cron hoặc nút "Áp dụng"; đúng ngày hiệu lực, không cấp sớm) | Chức vụ đến có `permission_hint`: `truong_don_vi` → `head_<loại đơn vị>`, `pho_don_vi` → `deputy_<loại>`, `thu_ky` → `secretary_faculty` (chỉ đơn vị loại Khoa), `ban_giam_hieu` → `rector` nếu tên chức vụ chuẩn hóa đúng "Hiệu trưởng", còn lại `vice_rector` (toàn trường). Dòng quyền ở đơn vị của Bổ nhiệm mới, `date_from` = ngày hiệu lực. `khac` không cấp gì. |
+| Điều chuyển **đổi đơn vị** (kể cả "Lên chức vụ" có đơn vị đến) | Mọi dòng quyền **theo đơn vị** của người đó mà đơn vị đến **khác** đơn vị được cấp bị kết thúc: `date_to` = ngày hiệu lực − 1 (lưu trữ nếu ngày đó sớm hơn `date_from`; không xóa). So đúng đơn vị, không so theo phạm vi: Trưởng khoa chuyển xuống bộ môn con của chính khoa cũng mất quyền Trưởng khoa. Chuyển vào đúng đơn vị được cấp thì giữ. Quyền toàn trường (Ban Giám hiệu) **không** bị điều chuyển đơn vị kết thúc. |
+| Cấp vai tự động mới | "Mỗi người một vai tự động hiện hành": kết thúc các dòng **tự động** cũ (kể cả Ban Giám hiệu). Dòng **cấp tay** giữ nguyên, chỉ báo trong ghi chú trên hồ sơ. Còn người khác giữ cùng vai ở đơn vị đó: không tự kết thúc, chỉ báo. |
+| Quyết định điều chỉnh được áp dụng, hoặc nút "Đánh dấu bị thay thế" | Kết thúc mọi dòng tự cấp của quyết định cũ (`date_to` = hôm trước), rồi áp dụng quy tắc của quyết định mới. Quyền đã kết thúc không tự khôi phục (Admin bật lại tay nếu cần). |
+| **Nghỉ việc/hưu** được áp dụng | Lưu trữ mọi dòng quyền của tài khoản (kể cả cấp tay), có nhật ký; làm **sau** bước khóa tài khoản, trong savepoint riêng, lỗi chỉ ghi log (`_logger.error`, không ghi nội dung ngoại lệ) và không làm hỏng việc khóa. |
+| **Kiêm nhiệm** | Không tự cấp quyền. |
+| Sửa chức vụ/đơn vị trực tiếp trên hồ sơ (không qua điều chuyển) | Không đổi quyền; màn Quyền truy cập cảnh báo nếu đơn vị chính nằm ngoài đơn vị được cấp. |
+
+**Không đủ điều kiện (không chặn điều chuyển):** không có tài khoản, tài khoản không hoạt động/không nội bộ, có quyền quản trị hoặc HR rộng (`hr.group_hr_user`), chưa có quyền vào công ty, đơn vị không hợp lệ, đơn vị không có vai phù hợp (loại ngoài Khoa/Bộ môn/Viện/Phòng/Ban/Trung tâm; Thư ký ở bộ môn), hoặc lỗi bất ngờ. Khi đó điều chuyển **vẫn được áp dụng**; có dòng nhật ký (`scope.grant.skip:<id quyết định>`), ghi chú trên hồ sơ (chatter, không gửi email) và **đúng một việc cần làm** (`mail.activity`, loại có sẵn "To-Do") cho mỗi Admin kiêm Phụ trách, nêu lý do chung chung (không email, không lý do nhạy cảm). Không có Admin nào thì chỉ có nhật ký, ghi chú và log cảnh báo. Việc cần làm tạo với `mail_activity_quick_update` nên **không gửi email**.
+
+**Ban Giám hiệu:** mỗi lần tự cấp còn tạo một việc cần làm "Đã tự cấp quyền Ban Giám hiệu cho … (quyết định …)" để Admin rà lại; không chặn việc áp dụng.
+
+**Dấu nguồn (phương án A, không `-u`):** mỗi dòng quyền tự cấp có một dòng `edu.hr.audit.log` (`source='transfer'`, `field_name='scope.grant.auto:<id quyết định>:<id quyền>'`); các dòng `scope.grant.end:…`, `scope.grant.skip:…`, `scope.grant.archive:…` ghi việc kết thúc/không cấp/lưu trữ. Chạy lại cron hoặc áp dụng lại không tạo trùng (dấu theo quyết định + khóa tự nhiên người/vai/đơn vị/công ty; việc cần làm theo người nhận + tiêu đề có số quyết định). Phương án B (trường `source_transfer_id` trên `edu.hr.scope.grant`, bộ lọc "Tự động/Thủ công" và "Quyền lệch đơn vị") cần `-u`: xem `13_ke_hoach_hoan_thien.md`, mục Đợt I4.
+
+**Thu hồi nhanh:** Nhân sự trường → Quyền truy cập hồ sơ → mở dòng quyền → bỏ chọn "Đang sử dụng" (lưu trữ); nhóm menu tự gỡ nếu người đó hết quyền.
+
+**Giới hạn đã biết:** chức vụ mới có gợi ý "Khác" không kết thúc vai tự động hiện hành (hạ chức cần Admin tự lưu trữ); điều chỉnh không khôi phục quyền đã kết thúc; kiêm nhiệm và xóa mềm hồ sơ chưa tự đổi quyền; hai người cùng vai ở một đơn vị chỉ được báo, không tự kết thúc.
 
 ## Màn hình của người được cấp quyền
 

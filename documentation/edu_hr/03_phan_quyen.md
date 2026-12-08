@@ -41,7 +41,7 @@ Quyền theo phạm vi cấp qua `edu.hr.scope.grant` (màn "Quyền truy cập 
 | Thư ký khoa (chỉ gắn với Khoa) | Khoa được giao và Bộ môn trực thuộc | Như Trưởng/phó nhưng **không xóa hồ sơ**, **không kết thúc kiêm nhiệm** |
 | Chỉ thuộc đơn vị qua kiêm nhiệm | Đơn vị kiêm nhiệm | Chỉ tóm tắt, Bổ nhiệm trong phạm vi (chỉ đọc) và kiêm nhiệm tại đơn vị |
 
-Người quản lý không sửa/xóa/đổi trạng thái hồ sơ của chính mình và của người đang giữ vai phạm vi còn hiệu lực. Điều chuyển không tự kết thúc quyền phạm vi (màn Điều chuyển và màn Quyền truy cập chỉ cảnh báo).
+Người quản lý không sửa/xóa/đổi trạng thái hồ sơ của chính mình và của người đang giữ vai phạm vi còn hiệu lực. Từ Đợt I4 quyền phạm vi **tự động theo điều chuyển** (tự cấp khi "Lên chức vụ" được áp dụng, tự kết thúc khi đổi đơn vị, tự lưu trữ khi nghỉ việc/hưu; kiêm nhiệm không tự cấp): xem `11_quyen_ho_so_theo_pham_vi.md`, mục "Quyền tự động theo điều chuyển"; màn Điều chuyển và màn Quyền truy cập hiện báo trước việc sẽ xảy ra.
 
 ## Hành vi Odoo 19 đã kiểm chứng (cập nhật so với bản ghi chú cũ)
 1. `base.group_user` không có ACL trên `hr.employee`/`hr.version`. Nhưng `hr.employee` override `search_fetch`/`fetch`: người dùng đó **vẫn tìm được và đọc trường công khai** qua `hr.employee.public`; **mọi trường riêng đều `AccessError`**. Form hồ sơ chuyển hướng (`RedirectWarning`) về danh bạ công khai.
