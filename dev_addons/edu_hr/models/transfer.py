@@ -7,15 +7,37 @@ Hai loại (Đợt E): điều chuyển đơn vị và lên chức vụ (đơn v
 thêm một dòng Bổ nhiệm, cập nhật chức vụ của hồ sơ và đóng bổ nhiệm mở cũ (nếu chỉ có một).
 """
 import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from ..dates import bangkok_today
-from .process import system_operation
+from .process import in_system_operation, system_operation
 
 _logger = logging.getLogger(__name__)
+
+# Đợt I1: người dùng không ghi trực tiếp trạng thái và các trường do máy chủ quản lý; chỉ đổi qua các nút (`action_*`)
+# hoặc thao tác hệ thống (`system_operation`, đã dùng cho cron áp dụng, quyết định điều chỉnh, hủy bỏ qua).
+# Cổng riêng cho riêng việc đổi trạng thái của hai nút Xác nhận/Hủy: KHÔNG dùng `system_operation` vì nó còn bỏ
+# yêu cầu số quyết định, mà Xác nhận vẫn phải đòi số quyết định như trước. ContextVar gắn với cursor (giống
+# `system_operation`), không dùng context ORM vì context do máy khách gửi lên được.
+_TRANSFER_STATE_WRITE = ContextVar('edu_hr_transfer_state_write', default=None)
+SERVER_FIELDS = frozenset({
+    'state', 'applied_date', 'version_id', 'appointment_id', 'closed_appointment_id', 'apply_error', 'apply_warning',
+})
+EDITABLE_AFTER_DRAFT = frozenset({'attachment_ids'})
+
+
+@contextmanager
+def _state_write(env):
+    token = _TRANSFER_STATE_WRITE.set(env.cr)
+    try:
+        yield
+    finally:
+        _TRANSFER_STATE_WRITE.reset(token)
 
 TRANSFER_TYPES = [
     ('unit', 'Điều chuyển đơn vị'),
@@ -74,6 +96,59 @@ class EduHrTransfer(models.Model):
         "(employee_id, effective_date) WHERE state NOT IN ('cancelled', 'superseded')",
         'Mỗi nhân sự chỉ có một quyết định điều chuyển còn hiệu lực cho mỗi ngày hiệu lực.',
     )
+
+    # ------------------------------------------------------------------
+    # Khóa theo trạng thái (Đợt I1)
+    # ------------------------------------------------------------------
+    def _edu_set_state(self, state):
+        """Đổi trạng thái qua nút bấm: đường duy nhất cho người dùng, vẫn qua kiểm tra của `write`."""
+        with _state_write(self.env):
+            return self.write({'state': state})
+
+    def _edu_check_user_write(self, vals):
+        keys = set(vals)
+        if _TRANSFER_STATE_WRITE.get() is self.env.cr:
+            if keys - {'state'}:
+                raise UserError(_('Đường đổi trạng thái chỉ được ghi trạng thái.'))
+            return
+        changed_state = 'state' in vals and any(rec.state != vals['state'] for rec in self)
+        if keys & (SERVER_FIELDS - {'state'}) or changed_state or keys & {'reverts_id'}:
+            raise UserError(_(
+                'Trạng thái và các trường do hệ thống quản lý của quyết định điều chuyển không ghi trực tiếp. '
+                'Hãy dùng các nút Xác nhận, Hủy, Áp dụng hoặc Điều chỉnh.'))
+        locked = self.filtered(lambda rec: rec.state != 'draft')
+        if keys - EDITABLE_AFTER_DRAFT and locked:
+            # Ngoại lệ hẹp: dòng cũ (trước Đợt D) chưa có số quyết định chỉ được bổ sung đúng số quyết định còn trống.
+            if keys <= {'decision_no'} and not any((rec.decision_no or '').strip() for rec in locked):
+                return
+            raise UserError(_(
+                'Chỉ sửa nội dung quyết định điều chuyển khi còn ở trạng thái Nháp (chỉ bổ sung được tệp đính kèm). '
+                'Quyết định đã xác nhận, đã áp dụng hoặc đã hủy phải điều chỉnh bằng quyết định mới.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not in_system_operation(self.env):
+            for vals in vals_list:
+                if vals.get('state', 'draft') != 'draft' or any(vals.get(key) for key in SERVER_FIELDS - {'state'}):
+                    raise UserError(_(
+                        'Quyết định điều chuyển mới phải ở trạng thái Nháp; trạng thái và các trường do hệ thống '
+                        'quản lý không nhập trực tiếp.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not in_system_operation(self.env):
+            self._edu_check_user_write(vals)
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _edu_unlink_only_draft_or_cancelled(self):
+        """Chỉ Nháp hoặc Đã hủy được xóa, với mọi vai (kể cả quản trị, sudo, superuser); gỡ module không bị chặn."""
+        kept = self.filtered(lambda rec: rec.state not in ('draft', 'cancelled'))
+        if kept:
+            raise UserError(_(
+                'Chỉ xóa được quyết định điều chuyển ở trạng thái Nháp hoặc Đã hủy. Quyết định đã xác nhận, đã áp '
+                'dụng hoặc đã bị thay thế là lịch sử công tác: hãy hủy (nếu chưa áp dụng) hoặc lập quyết định điều '
+                'chỉnh.'))
 
     @api.depends('position_to_id', 'position_to_id.permission_hint')
     def _compute_permission_notice(self):
@@ -170,7 +245,7 @@ class EduHrTransfer(models.Model):
             rec._snapshot_source()
             rec._check_type_rules()
             rec._check_post_conflict()
-            rec.state = 'confirmed'
+            rec._edu_set_state('confirmed')
         return True
 
     def action_cancel(self):
@@ -179,7 +254,7 @@ class EduHrTransfer(models.Model):
                 raise UserError(_(
                     'Chỉ hủy được quyết định chưa áp dụng. Quyết định đã áp dụng phải '
                     'điều chỉnh bằng quyết định mới.'))
-            rec.state = 'cancelled'
+            rec._edu_set_state('cancelled')
         return True
 
     def action_apply(self):

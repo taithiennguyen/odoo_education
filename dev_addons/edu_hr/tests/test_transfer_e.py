@@ -223,10 +223,15 @@ class TestTransferDotE(EduHrCase):
         legacy = self._legacy_transfer()
         self.assertFalse(legacy.decision_no)
         self.assertEqual(legacy.with_user(self.manager).state, 'applied')
-        with self.assertRaises(ValidationError):
+        # Đợt I1: dòng đã áp dụng bị khóa nội dung; chỉ bổ sung được đúng số quyết định còn trống, và phải có giá trị.
+        with self.assertRaises(UserError):
             legacy.with_user(self.manager).write({'note': 'Người dùng sửa dòng cũ'})
-        legacy.with_user(self.manager).write({'note': 'Có số', 'decision_no': 'QĐ-BỔ SUNG'})
+        with self.assertRaises(ValidationError):
+            legacy.with_user(self.manager).write({'decision_no': ' '})
+        legacy.with_user(self.manager).write({'decision_no': 'QĐ-BỔ SUNG'})
         self.assertEqual(legacy.decision_no, 'QĐ-BỔ SUNG')
+        with self.assertRaises(UserError):                               # có số rồi thì không đổi được nữa
+            legacy.with_user(self.manager).write({'decision_no': 'QĐ-KHÁC'})
 
     @freeze_time(NOW)
     def test_system_apply_is_not_blocked_by_missing_number(self):

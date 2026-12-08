@@ -10,6 +10,7 @@ from odoo.tests.common import HttpCase
 from odoo.tools import mute_logger
 
 from .attachment_common import ACCESS, PNG_1X1, make_file, pdf
+from .common import system_operation
 
 PASSWORD = 'F2-Http-Pass-2026!x'
 MB = 1024 * 1024
@@ -65,10 +66,11 @@ class TestAttachmentRoutes(HttpCase):
         for store, employee in ((cls.a, cls.emp_a), (cls.b, cls.emp_b), (cls.me, cls.emp_me)):
             for model in ('edu.hr.reward', 'edu.hr.discipline', 'edu.hr.transfer'):
                 extra = {'department_to': cls.faculty_a.id} if model == 'edu.hr.transfer' else {}
-                if model == 'edu.hr.transfer' and employee is cls.emp_me:
-                    extra['state'] = 'confirmed'
                 store[model.split('.')[-1]] = make_file(
                     env, model, employee, 'HTTP-%s-%s' % (employee.staff_code, model.split('.')[-1]), **extra)
+                if model == 'edu.hr.transfer' and employee is cls.emp_me:
+                    with system_operation(env):       # Đợt I1: trạng thái chỉ đổi qua nút hoặc thao tác hệ thống
+                        store['transfer'][0].write({'state': 'confirmed'})
         env.flush_all()
 
     # ------------------------------------------------------------------

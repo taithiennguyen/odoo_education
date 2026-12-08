@@ -12,6 +12,7 @@ from odoo.tests import tagged
 from .attachment_common import (
     ACCESS, FILE_MODELS, PNG_1X1, SCOPED_FILE_MODELS, AttachmentCase, make_file, pdf,
 )
+from .common import system_operation
 
 OTHER_MODELS = ('edu.hr.transfer', 'edu.hr.concurrent.post', 'edu.hr.departure')
 
@@ -225,12 +226,15 @@ class TestSelfDownload(AttachmentCase):
         for model in FILE_MODELS:
             extra = {}
             if model == 'edu.hr.transfer':
-                extra = {'department_to': cls.center.id, 'state': 'confirmed'}
+                extra = {'department_to': cls.center.id}
             if model == 'edu.hr.concurrent.post':
                 extra = {'department_id': cls.faculty_b.id}      # khác đơn vị đến của điều chuyển (quy tắc xung đột)
             cls.mine[model] = make_file(
                 env, model, cls.emp_self, 'SELF-%s' % short(model),
                 owner=admin if model == 'edu.hr.departure' else None, **extra)
+            if model == 'edu.hr.transfer':      # Đợt I1: trạng thái chỉ đổi qua nút hoặc thao tác hệ thống
+                with system_operation(env):
+                    cls.mine[model][0].write({'state': 'confirmed'})
 
     def test_self_downloads_five_types_but_not_departure(self):
         for model in ('edu.hr.reward', 'edu.hr.appointment', 'edu.hr.discipline',
@@ -245,7 +249,8 @@ class TestSelfDownload(AttachmentCase):
         for state, visible in (('draft', False), ('cancelled', False), ('confirmed', True),
                                ('applied', True), ('superseded', True)):
             with self.subTest(state=state):
-                transfer.state = state
+                with system_operation(self.env):
+                    transfer.write({'state': state})
                 if visible:
                     self.assertDownloads(self.plain, attachment)
                 else:
