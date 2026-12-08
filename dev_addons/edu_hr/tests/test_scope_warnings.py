@@ -98,8 +98,13 @@ class TestScopeWarnings(ScopeCase):
         self.assertTrue(outside.scope_warning)
         self.assertIn(self.faculty_a.name, outside.scope_warning)
         self.assertIn('Trưởng khoa', outside.scope_warning)
-        inside = self.transfer(employee, self.subject_a2, effective_date=self.today + timedelta(days=3))
-        self.assertFalse(inside.scope_warning)
+        # Đợt I4 (quyết định a): so đúng đơn vị, không so theo phạm vi gồm bộ môn con -> chuyển xuống bộ môn con
+        # của chính khoa cũng bị cảnh báo (hệ thống sẽ tự kết thúc quyền Trưởng khoa).
+        child = self.transfer(employee, self.subject_a2, effective_date=self.today + timedelta(days=3))
+        self.assertTrue(child.scope_warning)
+        self.assertIn('tự kết thúc', child.scope_warning)
+        into_granted = self.transfer(employee, self.faculty_a, effective_date=self.today + timedelta(days=4))
+        self.assertFalse(into_granted.scope_warning)                # vào đúng đơn vị được cấp: không bị kết thúc
 
     def test_transfer_without_scope_role_or_destination_has_no_warning(self):
         plain_employee = self.link(self.plain, self.subject_a)
@@ -113,16 +118,21 @@ class TestScopeWarnings(ScopeCase):
         promotion = self.transfer(employee, transfer_type='position', position_to_id=position.id)
         self.assertFalse(promotion.scope_warning)
 
-    def test_transfer_does_not_end_the_scope_grant(self):
+    def test_transfer_ends_the_scope_grant_the_day_before(self):
+        # Đợt I4: trước đây điều chuyển KHÔNG kết thúc quyền (chỉ cảnh báo); nay tự kết thúc đến hết ngày hôm trước.
         employee = self.link(self.head_a, self.subject_a)
+        self.grant_head_a.date_from = self.today - timedelta(days=30)   # quyền mẫu bắt đầu hôm nay sẽ bị lưu trữ thay vì đặt ngày
         record = self.transfer(employee, self.center, effective_date=self.today)
+        self.assertTrue(record.scope_warning)                       # trước khi áp dụng: báo sẽ tự kết thúc
         record.action_confirm()
         record.action_apply()
         self.assertEqual(record.state, 'applied')
         self.assertEqual(employee.department_id, self.center)
-        self.assertTrue(self.grant_head_a.active)
-        self.assertEqual(self.grant_head_a.effective_state, 'effective')
-        self.assertTrue(record.scope_warning)                       # vẫn cảnh báo sau khi áp dụng
+        self.assertEqual(self.grant_head_a.date_to, self.today - timedelta(days=1))
+        self.assertTrue(self.grant_head_a.active)                   # không xóa, không lưu trữ
+        self.assertEqual(self.grant_head_a.effective_state, 'expired')
+        record.invalidate_recordset()
+        self.assertFalse(record.scope_warning)                      # đã kết thúc: không còn gì để cảnh báo
 
     def test_transfer_form_shows_a_prominent_alert(self):
         arch = self.env['edu.hr.transfer'].get_view(view_type='form')['arch']

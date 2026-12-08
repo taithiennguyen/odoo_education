@@ -131,7 +131,8 @@ class EduHrScopeGrant(models.Model):
             if main.id not in units:
                 grant.unit_warning = _(
                     'Đơn vị công tác chính hiện tại của người này (%(main)s) nằm ngoài đơn vị được cấp quyền '
-                    '(%(unit)s). Quyền KHÔNG tự kết thúc khi chuyển đơn vị: hãy xem lại hoặc lưu trữ quyền này.',
+                    '(%(unit)s). Quyền chỉ tự kết thúc khi đơn vị đổi bằng quyết định điều chuyển; dòng này còn hiệu lực '
+                    'vì được cấp tay, cấp từ trước, hoặc đơn vị được ghi thẳng vào hồ sơ: hãy xem lại hoặc lưu trữ quyền này.',
                     main=main.name or _('chưa có đơn vị chính'), unit=grant.department_id.name)
 
     @api.onchange('role')

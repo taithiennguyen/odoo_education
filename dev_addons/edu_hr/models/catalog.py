@@ -112,8 +112,9 @@ PERMISSION_HINTS = [
 class EduHrPosition(models.Model):
     """Chức vụ (CHUC_VU trong thiết kế). Nhóm quyền chỉ là GỢI Ý vai trò khi bổ nhiệm.
 
-    Quyền thật được cấp ở `edu.hr.scope.grant` (phân quyền theo phạm vi); chức vụ này
-    không cấp quyền, không đổi nhóm quyền của tài khoản.
+    Quyền thật nằm ở `edu.hr.scope.grant` (phân quyền theo phạm vi). Từ Đợt I4, khi quyết định điều chuyển
+    "Lên chức vụ" được áp dụng, hệ thống tự cấp vai tương ứng (xem `edu.hr.scope.auto`); chức vụ không đổi
+    nhóm quyền của tài khoản. Gợi ý "Khác" không cấp gì.
     """
     _name = 'edu.hr.position'
     _inherit = ['edu.hr.catalog.mixin']
@@ -121,7 +122,8 @@ class EduHrPosition(models.Model):
 
     permission_hint = fields.Selection(
         PERMISSION_HINTS, 'Nhóm quyền gợi ý', required=True, default='khac',
-        help='Chỉ gợi ý vai trò khi bổ nhiệm; không tự cấp quyền.')
+        help='Gợi ý vai trò. Khi quyết định điều chuyển "Lên chức vụ" được áp dụng, hệ thống tự cấp vai tương ứng ở '
+             'Quyền truy cập hồ sơ (Ban Giám hiệu, Trưởng/Phó đơn vị, Thư ký); "Khác" không cấp gì.')
 
     @api.model
     def _edu_sync_title(self, vals):

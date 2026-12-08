@@ -150,41 +150,65 @@ class EduHrTransfer(models.Model):
                 'dụng hoặc đã bị thay thế là lịch sử công tác: hãy hủy (nếu chưa áp dụng) hoặc lập quyết định điều '
                 'chỉnh.'))
 
-    @api.depends('position_to_id', 'position_to_id.permission_hint')
+    @api.depends('transfer_type', 'position_to_id', 'position_to_id.permission_hint', 'position_to_id.name',
+                 'department_to', 'employee_id', 'effective_date')
     def _compute_permission_notice(self):
-        labels = dict(self.env['edu.hr.position']._fields['permission_hint']._description_selection(self.env))
+        """Nói đúng việc sắp xảy ra khi quyết định được áp dụng (Đợt I4: quyền theo phạm vi tự động theo "Lên chức vụ")."""
+        auto = self.env['edu.hr.scope.auto']
+        hints = dict(self.env['edu.hr.position']._fields['permission_hint']._description_selection(self.env))
+        roles = auto._role_labels()
         for rec in self:
-            hint = rec.position_to_id.permission_hint
-            rec.permission_notice = _(
-                'Chức vụ này gợi ý vai trò "%s". Hệ thống KHÔNG tự cấp quyền: nếu cần, hãy cấp ở '
-                'Quyền theo phạm vi.', labels.get(hint, hint)) if hint and hint != 'khac' else False
+            position = rec.position_to_id
+            hint = position.permission_hint
+            rec.permission_notice = False
+            if (rec.transfer_type or 'unit') != 'position' or not hint or hint == 'khac':
+                continue
+            unit = rec.department_to or rec.employee_id.sudo().department_id
+            role, problem = auto._role_for(position, unit)
+            if role:
+                school = role in ('rector', 'vice_rector')
+                rec.permission_notice = _(
+                    'Khi quyết định được áp dụng (từ %(date)s), hệ thống sẽ tự cấp vai "%(role)s" %(where)s cho tài khoản '
+                    'của nhân sự (nếu tài khoản đủ điều kiện; nếu không, Phụ trách nhân sự nhận một việc cần làm).%(extra)s '
+                    'Thu hồi nhanh ở Quyền truy cập hồ sơ.',
+                    date=rec.effective_date.strftime('%d/%m/%Y') if rec.effective_date else '',
+                    role=roles.get(role, role),
+                    where=_('(toàn trường)') if school else _('tại %s', unit.name),
+                    extra=_(' Mỗi lần tự cấp quyền Ban Giám hiệu còn tạo thêm một việc cần làm cho Phụ trách nhân sự để rà lại.')
+                    if school else '')
+            else:
+                rec.permission_notice = _(
+                    'Chức vụ này gợi ý vai trò "%(hint)s" nhưng hệ thống không tự cấp được quyền (%(reason)s) '
+                    'Phụ trách nhân sự sẽ nhận một việc cần làm; điều chuyển vẫn được áp dụng.',
+                    hint=hints.get(hint, hint), reason=problem or '')
 
-    @api.depends('employee_id', 'employee_id.user_id', 'department_to')
+    @api.depends('employee_id', 'employee_id.user_id', 'department_to', 'effective_date')
     def _compute_scope_warning(self):
-        """Cảnh báo (không chặn, không tự kết thúc quyền): người được điều chuyển đang giữ vai phạm vi tại một
-        đơn vị mà đơn vị đến nằm ngoài. Điều chuyển không động tới quyền; Admin tự xử lý ở Quyền truy cập."""
-        profiles = self.env['edu.hr.scoped.profile']
+        """Báo trước (Đợt I4): khi áp dụng, hệ thống TỰ KẾT THÚC dòng quyền theo đơn vị mà đơn vị đến khác đơn vị được cấp
+        (so đúng đơn vị, kể cả bộ môn con của chính khoa); quyền toàn trường không bị ảnh hưởng."""
         grants_model = self.env['edu.hr.scope.grant'].sudo().with_context({})
         today = grants_model._scope_today()
         roles = dict(grants_model._fields['role']._description_selection(self.env))
         for rec in self:
             rec.scope_warning = False
             user = rec.employee_id.sudo().user_id
-            if not user or not rec.department_to:
+            dest = rec.department_to
+            if not user or not dest or dest == (rec.department_from or rec.employee_id.sudo().department_id):
                 continue
             grants = grants_model.search([
                 ('user_id', '=', user.id), ('active', '=', True), ('department_id', '!=', False),
+                ('department_id', '!=', dest.id),
                 ('date_from', '<=', today), '|', ('date_to', '=', False), ('date_to', '>=', today)])
             lines = [
                 _('%(role)s tại %(unit)s', role=roles.get(grant.role, grant.role), unit=grant.department_id.name)
-                for grant in grants
-                if rec.department_to.id not in profiles._unit_ids(grant, grant.company_id.id)]
+                for grant in grants]
             if lines:
+                last_day = (rec.effective_date - timedelta(days=1)) if rec.effective_date else None
                 rec.scope_warning = _(
-                    'CẢNH BÁO QUYỀN: người này đang giữ vai %(roles)s, còn đơn vị đến (%(dest)s) nằm ngoài. '
-                    'Điều chuyển KHÔNG tự kết thúc quyền đó: sau khi điều chuyển họ vẫn giữ quyền cũ. '
-                    'Hãy xem lại ở Quyền truy cập hồ sơ.',
-                    roles='; '.join(lines), dest=rec.department_to.name)
+                    'CẢNH BÁO QUYỀN: người này đang giữ vai %(roles)s. Khi áp dụng, hệ thống sẽ tự kết thúc quyền đó '
+                    '(đến hết ngày %(day)s) vì đơn vị đến (%(dest)s) khác đơn vị được cấp quyền. Quyền toàn trường không '
+                    'bị ảnh hưởng. Nếu cần giữ, cấp lại ở Quyền truy cập hồ sơ sau khi điều chuyển.',
+                    roles='; '.join(lines), day=last_day.strftime('%d/%m/%Y') if last_day else '', dest=dest.name)
 
     @api.onchange('employee_id')
     def _onchange_employee_id(self):
@@ -336,8 +360,20 @@ class EduHrTransfer(models.Model):
         original = self.reverts_id.sudo()
         if original and original.state == 'applied':
             original.write({'state': 'superseded'})
+        self._edu_update_scope_rights()
         _logger.info('Điều chuyển %s (%s): áp dụng từ %s', self.staff_code, self.transfer_type or 'unit',
                      self.effective_date)
+
+    def _edu_update_scope_rights(self):
+        """Đợt I4: tự cấp/kết thúc quyền theo phạm vi theo quyết định vừa áp dụng (`edu.hr.scope.auto`). Bước này nằm trong
+        savepoint riêng và KHÔNG BAO GIỜ chặn việc áp dụng: lỗi chỉ để lại nhật ký, ghi chú và việc cần làm cho Admin."""
+        self.ensure_one()
+        auto = self.env['edu.hr.scope.auto']
+        try:
+            with self.env.cr.savepoint():
+                auto._on_transfer_applied(self)
+        except Exception as exc:  # noqa: BLE001 - mọi lỗi của bước quyền không được làm hỏng điều chuyển
+            auto._report_failure(self, exc)
 
     def _apply_position(self, emp):
         """Lên chức vụ: ghi Bổ nhiệm (không trùng), cập nhật chức vụ hồ sơ, đóng bổ nhiệm mở cũ nếu duy nhất."""
@@ -432,7 +468,18 @@ class EduHrTransfer(models.Model):
             if rec.state == 'applied':
                 with system_operation(self.env):
                     rec.write({'state': 'superseded'})
+                    rec._edu_end_scope_rights_superseded()
         return True
+
+    def _edu_end_scope_rights_superseded(self):
+        """Nút thủ công: kết thúc quyền do quyết định này tự cấp, đến hết hôm qua (cùng hàm khi áp dụng quyết định điều chỉnh)."""
+        self.ensure_one()
+        auto = self.env['edu.hr.scope.auto']
+        try:
+            with self.env.cr.savepoint():
+                auto._on_transfer_superseded(self, bangkok_today(self.env) - timedelta(days=1))
+        except Exception as exc:  # noqa: BLE001
+            auto._report_failure(self, exc)
 
     # ------------------------------------------------------------------
     # Cron

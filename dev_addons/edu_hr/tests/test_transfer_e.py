@@ -149,14 +149,15 @@ class TestTransferDotE(EduHrCase):
         self.assertEqual((newer.state, older.state), ('applied', 'applied'))
         self.assertEqual(self.emp.sudo().position_id, self.pos_head)
 
-    def test_permission_notice_does_not_grant_anything(self):
+    def test_permission_notice_does_not_grant_anything_before_the_decision_is_applied(self):
         grants = self.env['edu.hr.scope.grant']
         before = grants.search_count([])
         rec = self.Transfer.with_user(self.manager).create(self._vals(
             transfer_type='position', position_to_id=self.pos_head.id))
-        self.assertIn('Quyền theo phạm vi', rec.permission_notice)
+        self.assertIn('tự cấp', rec.permission_notice)             # Đợt I4: nói đúng việc sắp xảy ra
+        self.assertNotIn('KHÔNG tự cấp', rec.permission_notice)
         rec.with_user(self.manager).action_confirm()
-        self.assertEqual(grants.search_count([]), before)
+        self.assertEqual(grants.search_count([]), before)          # xác nhận chưa cấp gì; chỉ áp dụng mới cấp
         plain = self.Transfer.with_user(self.manager).create(self._vals(
             effective_date=sd(2026, 12, 20), transfer_type='position', position_to_id=self.pos_plain.id))
         self.assertFalse(plain.permission_notice)
