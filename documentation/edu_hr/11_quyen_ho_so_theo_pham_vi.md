@@ -45,4 +45,6 @@ Tệp quyết định (Bổ nhiệm, Khen thưởng, Kỷ luật, Điều chuy�
 | BGH | Bổ nhiệm, Khen thưởng, Kỷ luật của mọi người | Ba loại trên, chỉ bản ghi do chính mình nhập |
 | Phụ trách nhân sự | Theo ACL của từng loại bản ghi | Qua form quản trị |
 
-Mỗi lượt tải file **Kỷ luật** được ghi vào nhật ký (nguồn `download`) trước khi trả tệp; ghi log lỗi thì không trả tệp. Tệp tối đa 10 MB, mỗi bản ghi tối đa 10 tệp; người theo phạm vi không gỡ được tệp.
+Mỗi lượt tải file **Kỷ luật** được ghi vào nhật ký (nguồn `download`) trước khi trả tệp; ghi log lỗi thì không trả tệp. **Từ Đợt I5 điều này đúng cho cả đường chuẩn `/web/content` và `/web/image`** (Phụ trách nhân sự và Administrator qua được kiểm quyền chuẩn của Odoo nên tải được bằng đường đó; Officer và Giảng viên/Chuyên viên vẫn bị chặn 404/403): mỗi lượt đúng một dòng như route F2, kể cả xem trước và thumbnail; tải lại nhiều lần thì mỗi lượt một dòng. Tệp Khen thưởng, Bổ nhiệm, Điều chuyển và tệp ngoài `edu_hr` không ghi.
+
+**Giới hạn còn lại:** không bắt đọc trực tiếp bằng ORM/RPC hoặc mã chạy `sudo()` (không đi qua `ir.binary`); người làm được là Admin kiêm Phụ trách (vai tin cậy). Tệp chưa gắn bản ghi (`res_id = 0`) cũng không ghi. Chi tiết: `13_ke_hoach_hoan_thien.md`, mục Đợt I5. Tệp tối đa 10 MB, mỗi bản ghi tối đa 10 tệp; người theo phạm vi không gỡ được tệp.
