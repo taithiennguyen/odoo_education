@@ -96,3 +96,31 @@ class TestResearchSummaryUi(ResearchUiCase):
         self._approved_with_quota()
         self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_research_report',
                         login=self.head_user.login)
+
+
+@tagged('post_install', '-at_install', 'edu_hr_research')
+class TestResearchRectorUi(ResearchUiCase):
+    """Hiệu trưởng chỉ thấy số liệu tổng hợp theo Khoa/Viện: không danh sách từng người, không kê khai (GĐ4)."""
+
+    def test_rector_sees_summary_only(self):
+        env = self.env
+        users = env['res.users'].with_context(no_reset_password=True, tracking_disable=True)
+        rector_user = users.create({
+            'name': 'u_research_rector', 'login': 'u_research_rector', 'email': 'u_research_rector@test.local',
+            'password': 'u_research_rector',
+            'group_ids': [Command.set([env.ref('base.group_user').id, env.ref('edu_hr.group_edu_hr_lecturer').id])]})
+        office = env['hr.department'].create({
+            'name': 'Ban Giám hiệu tour', 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        env['hr.employee'].create({
+            'name': 'Hiệu trưởng tour', 'staff_code': 'RS-UI3', 'is_lecturer': True, 'department_id': office.id,
+            'user_id': rector_user.id, 'work_email': rector_user.email})
+        env['edu.hr.scope.grant'].create({'user_id': rector_user.id, 'role': 'rector'})
+        service = env['edu.hr.research.service'].with_user(self.staff_user)
+        detail = service.save_record({
+            'year_id': self.year.id, 'activity_id': self.activity.id, 'name': 'Bài báo đã duyệt cho Hiệu trưởng xem',
+            'total_people': 1, 'participants': [{'employee_id': self.staff.id, 'role': 'main'}]})
+        service.submit_record(detail['id'])
+        env['edu.hr.research.service'].with_user(env.ref('base.user_admin')).approve_record(detail['id'])
+        env.flush_all()
+        self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_research_rector_report',
+                        login=rector_user.login)

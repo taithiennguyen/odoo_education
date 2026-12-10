@@ -108,3 +108,31 @@ registry.category("web_tour.tours").add("edu_hr_research_report", {
         { trigger: `${RESEARCH} .o_eduhr_research_new`, content: "Trở lại màn danh sách" },
     ],
 });
+
+registry.category("web_tour.tours").add("edu_hr_research_rector_report", {
+    steps: () => [
+        { trigger: TAB, content: "Tab NCKH của Hiệu trưởng", run: "click" },
+        {
+            trigger: `${RESEARCH} .o_eduhr_research_report_open`,
+            content: "Hiệu trưởng có nút Thống kê",
+            run: "click",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_research_report:contains('chỉ số liệu tổng hợp')`,
+            content: "Nhãn cho biết đây là số liệu tổng hợp",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_report_units td:contains('Khoa tour')`,
+            content: "Bảng theo Khoa/Viện",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_report_hours:contains('800')`,
+            content: "Tổng giờ đã duyệt toàn trường",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_research_report:not(:has(.o_eduhr_report_people_table))`,
+            content: "Không có danh sách từng người",
+        },
+        { trigger: `${RESEARCH} .o_eduhr_research_report_back`, content: "Về màn trước", run: "click" },
+    ],
+});
