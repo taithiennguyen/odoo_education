@@ -572,6 +572,9 @@ class EduHrImportWizard(models.TransientModel):
                         'Đặt lịch tại mục Quyết định nghỉ việc và nghỉ hưu.'))
                 else:
                     errors.append(_('Ngày hiệu lực tạm nghỉ nằm trong tương lai, chưa được hỗ trợ.'))
+            if vals.get('work_status') in ('resigned', 'retired') and not self.env.user._edu_is_hr_admin():
+                errors.append(_(
+                    'Chỉ Admin kiêm Phụ trách nhân sự được đặt trạng thái nghỉ việc hoặc nghỉ hưu bằng Excel.'))
             if target and target.user_id and vals.get('work_status') in ('resigned', 'retired'):
                 errors.append(_(
                     'Hồ sơ đã có tài khoản. Hãy dùng Quyết định nghỉ việc và nghỉ hưu để xác nhận và khóa tài khoản.'))

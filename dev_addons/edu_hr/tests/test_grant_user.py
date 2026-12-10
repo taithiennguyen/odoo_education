@@ -141,7 +141,7 @@ class TestGrantUser(EduHrCase):
     def test_employee_resigns_after_prepare(self):
         wiz = self._wizard(self.lecturer)
         wiz.action_prepare()
-        self.lecturer.write({
+        self.lecturer.with_user(self.env.ref('base.user_admin')).write({
             'work_status': 'resigned',
             'work_status_date': FROZEN_TODAY,
             'work_status_reason': 'Nghỉ việc sau khi chuẩn bị danh sách',

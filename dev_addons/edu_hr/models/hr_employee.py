@@ -359,7 +359,10 @@ class HrEmployee(models.Model):
         # Đọc trường edu_hr bằng sudo (không phụ thuộc quyền người gọi); ghi vẫn dùng quyền thật.
         managed = records.sudo().filtered('staff_code')
         if managed:
-            managed.filtered(lambda rec: rec.work_status in DEPARTURE_STATES)._edu_require_departure_decision()
+            departing = managed.filtered(lambda rec: rec.work_status in DEPARTURE_STATES)
+            if departing:
+                departing._edu_require_departure_admin()
+                departing._edu_require_departure_decision()
             managed._edu_audit_log('create')
             pending = managed.filtered(lambda r: r.work_status != 'active')
             if pending:
@@ -393,7 +396,11 @@ class HrEmployee(models.Model):
                 if remaining:
                     remaining.write(vals)
                 return employees._edu_confirm_profile_departure(vals)
-            changing._edu_require_departure_decision(vals.get('user_id'))
+            if changing:
+                # Tới đây người gọi không phải Admin kiêm Phụ trách (nhánh trên đã xử lý): chặn mọi hồ sơ,
+                # kể cả hồ sơ chưa có tài khoản (Q16, 10/12/2026).
+                changing._edu_require_departure_admin()
+                changing._edu_require_departure_decision(vals.get('user_id'))
         if vals.get('active') is False:
             deleting = self.sudo().filtered(
                 lambda rec: rec.active and rec.staff_code
@@ -567,6 +574,12 @@ class HrEmployee(models.Model):
                 'reason': reason,
             }).action_confirm()
         return True
+
+    @api.model
+    def _edu_require_departure_admin(self):
+        """Chuyển hồ sơ sang Đã nghỉ việc/Đã nghỉ hưu (sửa hồ sơ hoặc tạo mới ở trạng thái đó) chỉ dành cho
+        Admin kiêm Phụ trách nhân sự, cùng điều kiện với quyết định nghỉ việc và nghỉ hưu (bước 9.1)."""
+        self.env['edu.hr.departure']._check_administrator()
 
     def _edu_require_departure_decision(self, assigned_user_id=False):
         if self and (assigned_user_id or any(self.sudo().mapped('user_id'))):

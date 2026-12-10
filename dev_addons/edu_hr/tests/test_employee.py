@@ -12,6 +12,11 @@ from .common import EduHrCase, FROZEN_TODAY
 @tagged('post_install', '-at_install', 'edu_hr')
 class TestEmployee(EduHrCase):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.admin = cls.env.ref('base.user_admin')   # chuyển sang nghỉ việc/hưu chỉ dành cho Admin kiêm Phụ trách
+
     def _create(self, code, email=None, **extra):
         vals = {
             'name': 'NV %s' % code,
@@ -74,7 +79,7 @@ class TestEmployee(EduHrCase):
 
     def test_resign_archives_and_logs(self):
         emp = self._create('9001')
-        emp.write({
+        emp.with_user(self.admin).write({
             'work_status': 'resigned',
             'work_status_date': FROZEN_TODAY - timedelta(days=1),
             'work_status_reason': 'Thôi việc',
@@ -91,11 +96,11 @@ class TestEmployee(EduHrCase):
         self.assertEqual((log.status_from, log.status_to), ('active', 'resigned'))
         self.assertEqual(log.effective_date, FROZEN_TODAY - timedelta(days=1))
         self.assertTrue(log.create_date)
-        self.assertEqual(log.user_id, self.manager)
+        self.assertEqual(log.user_id, self.admin)
 
     def test_retire_uses_retired_reason(self):
         emp = self._create('9001')
-        emp.write({
+        emp.with_user(self.admin).write({
             'work_status': 'retired',
             'work_status_date': FROZEN_TODAY,
             'work_status_reason': 'Đủ tuổi nghỉ hưu',
@@ -105,13 +110,13 @@ class TestEmployee(EduHrCase):
 
     def test_return_to_active_unarchives(self):
         emp = self._create('9001')
-        emp.write({
+        emp.with_user(self.admin).write({
             'work_status': 'resigned',
             'work_status_date': FROZEN_TODAY,
             'work_status_reason': 'Thôi việc',
         })
         self.assertFalse(emp.active)
-        emp.write({'work_status': 'active'})
+        emp.with_user(self.admin).write({'work_status': 'active'})
         self.assertTrue(emp.active)
         self.assertEqual(emp.work_status, 'active')
         self.assertEqual(len(self.env['edu.hr.status.log'].search([('employee_id', '=', emp.id)])), 2)

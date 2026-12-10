@@ -13,6 +13,7 @@ class TestImportStaff(EduHrCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.admin = cls.env.ref('base.user_admin')
         cls.import_units_done = cls.run_import(cls, 'unit', cls.sample('du_lieu_don_vi_mau.xlsx'))
 
     def _counts(self):
@@ -37,7 +38,7 @@ class TestImportStaff(EduHrCase):
     # ------------------------------------------------------------------
     def test_acceptance_first_file_without_status_columns(self):
         before = self._counts()
-        wiz = self.run_import('staff', self.sample('nghiem_thu_10_lan1.xlsx'), confirm=False)
+        wiz = self.run_import('staff', self.sample('nghiem_thu_10_lan1.xlsx'), confirm=False, user=self.admin)
         actions = {l.key: l.action for l in wiz.line_ids}
         self.assertEqual(actions.pop('0809'), 'error')
         self.assertEqual(set(actions.values()), {'create'})
@@ -57,9 +58,9 @@ class TestImportStaff(EduHrCase):
         self.assertFalse(self.employee('0809').user_id)
 
     def test_acceptance_data_and_idempotent_second_file(self):
-        self.run_import('staff', self.sample('nghiem_thu_10_lan1.xlsx'))
+        self.run_import('staff', self.sample('nghiem_thu_10_lan1.xlsx'), user=self.admin)
         before = self._counts()
-        wiz = self.run_import('staff', self.sample('nghiem_thu_10_lan2.xlsx'), confirm=False)
+        wiz = self.run_import('staff', self.sample('nghiem_thu_10_lan2.xlsx'), confirm=False, user=self.admin)
         actions = {l.key: l.action for l in wiz.line_ids}
         self.assertEqual(actions['0809'], 'create')
         self.assertEqual(actions['0808'], 'update')   # bổ sung ngày hiệu lực + lý do
@@ -113,13 +114,13 @@ class TestImportStaff(EduHrCase):
         self.assertEqual(self.env['edu.hr.status.log'].search_count([('employee_id', '=', e0809.id)]), 1)
 
         # Nhập lại: không đổi, không trùng, không động tới tài khoản
-        again = self.run_import('staff', self.sample('nghiem_thu_10_lan2.xlsx'), confirm=False)
+        again = self.run_import('staff', self.sample('nghiem_thu_10_lan2.xlsx'), confirm=False, user=self.admin)
         self.assertEqual(set(again.line_ids.mapped('action')), {'nochange'})
         again.action_confirm()
         self.assertEqual(self._counts(), after)
 
     def test_full_sample_50_rows(self):
-        wiz = self.run_import('staff', self.sample('du_lieu_nhan_su_mau_50.xlsx'))
+        wiz = self.run_import('staff', self.sample('du_lieu_nhan_su_mau_50.xlsx'), user=self.admin)
         self.assertEqual(len(wiz.line_ids), 50)
         self.assertEqual(set(wiz.line_ids.mapped('action')), {'create'})
         Emp = self.env['hr.employee'].with_context(active_test=False)
@@ -132,7 +133,7 @@ class TestImportStaff(EduHrCase):
         # BM_* thuộc K_KT: 25 giảng viên Khoa Kinh tế
         kt = managed.filtered(lambda e: e.faculty_id.unit_code == 'K_KT')
         self.assertEqual(len(kt), 25)
-        again = self.run_import('staff', self.sample('du_lieu_nhan_su_mau_50.xlsx'), confirm=False)
+        again = self.run_import('staff', self.sample('du_lieu_nhan_su_mau_50.xlsx'), confirm=False, user=self.admin)
         self.assertEqual(set(again.line_ids.mapped('action')), {'nochange'})
 
     # ------------------------------------------------------------------
@@ -249,20 +250,30 @@ class TestImportStaff(EduHrCase):
         future = FROZEN_TODAY.replace(year=FROZEN_TODAY.year + 1).strftime('%d/%m/%Y')
         headers = STAFF_HEADERS + ['Trạng thái nhân sự', 'Ngày hiệu lực trạng thái', 'Lý do trạng thái']
         data = self.xlsx(headers, [self._row('8001') + ['Đã nghỉ việc', future, 'Thôi việc']])
-        wiz = self.run_import('staff', data, confirm=False)
+        wiz = self.run_import('staff', data, confirm=False, user=self.admin)
         self.assertEqual(wiz.line_ids.action, 'error')
         self.assertIn('tương lai', wiz.line_ids.message)
 
     def test_retired_status_and_lookup_after_archive(self):
         headers = STAFF_HEADERS + ['Trạng thái nhân sự', 'Ngày hiệu lực trạng thái', 'Lý do trạng thái']
         data = self.xlsx(headers, [self._row('8002') + ['Đã nghỉ hưu', '01/09/2026', 'Đủ tuổi']])
-        self.run_import('staff', data)
+        self.run_import('staff', data, user=self.admin)
         emp = self.employee('8002')
         self.assertEqual(emp.work_status, 'retired')
         self.assertFalse(emp.active)
         self.assertEqual(emp.departure_reason_id, self.env.ref('hr.departure_retired'))
-        again = self.run_import('staff', data, confirm=False)
+        again = self.run_import('staff', data, confirm=False, user=self.admin)
         self.assertEqual(again.line_ids.action, 'nochange')
+
+    def test_departure_status_by_excel_needs_admin(self):
+        """Nhập Excel cũng là một cửa vào của tiến trình 9.0: người chỉ thuộc nhóm Phụ trách bị báo lỗi ở bước xem trước."""
+        headers = STAFF_HEADERS + ['Trạng thái nhân sự', 'Ngày hiệu lực trạng thái', 'Lý do trạng thái']
+        data = self.xlsx(headers, [self._row('8003') + ['Đã nghỉ việc', '01/09/2026', 'Thôi việc']])
+        wiz = self.run_import('staff', data, confirm=False)
+        self.assertEqual(wiz.line_ids.action, 'error')
+        self.assertIn('Admin kiêm Phụ trách', wiz.line_ids.message)
+        self.assertFalse(self.employee('8003'))
+        self.assertEqual(self.run_import('staff', data, confirm=False, user=self.admin).line_ids.action, 'create')
 
     def test_invalid_status_text(self):
         headers = STAFF_HEADERS + ['Trạng thái nhân sự']

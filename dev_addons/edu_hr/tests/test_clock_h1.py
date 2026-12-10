@@ -97,7 +97,7 @@ class TestClockH1(EduHrCase):
         self.assertEqual(transfer['effective_date'], DAY)
 
     def _status_date_of_the_bangkok_day_is_not_future(self):
-        self.emp2.with_context(tz='UTC').write({
+        self.emp2.with_context(tz='UTC').with_user(self.env.ref('base.user_admin')).write({
             'work_status': 'resigned', 'work_status_date': DAY, 'work_status_reason': 'Thôi việc'})
         self.assertEqual(self.emp2.work_status, 'resigned')
 
@@ -106,7 +106,7 @@ class TestClockH1(EduHrCase):
         headers = list(STAFF_HEADERS) + ['Trạng thái nhân sự', 'Ngày hiệu lực trạng thái', 'Lý do trạng thái']
         row = ['9901', 'Người Thử H1', '9901@t.vn', 'K_KT', 'K_KT', '', 1, 0,
                'Đã nghỉ việc', DAY.strftime('%d/%m/%Y'), 'Thôi việc']
-        wiz = self.run_import('staff', self.xlsx(headers, [row]), confirm=False)
+        wiz = self.run_import('staff', self.xlsx(headers, [row]), confirm=False, user=self.env.ref('base.user_admin'))
         self.assertEqual(wiz.line_ids.action, 'create', wiz.line_ids.message)
 
     def _daily_hr_cron_uses_the_bangkok_day(self):

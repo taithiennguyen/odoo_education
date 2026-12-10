@@ -57,3 +57,4 @@ from . import test_scope_auto_transfer
 from . import test_scope_auto_departure
 from . import test_personal_extension
 from . import test_personal_extension_ui
+from . import test_departure_door
