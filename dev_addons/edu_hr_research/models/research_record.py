@@ -261,6 +261,10 @@ class EduHrResearchRecord(models.Model):
             'user_id': self.env.uid,
         } for rec in self])
 
+    def _refresh_summaries(self):
+        """Cập nhật tổng hợp năm học của mọi người trong các bản ghi này (sau khi duyệt hoặc mở lại)."""
+        self.env['edu.hr.research.summary']._refresh(self.participant_ids.employee_id, self.year_id)
+
     def _do_submit(self):
         self._check_actor()
         self._lock_expect('draft', 'returned')
@@ -287,6 +291,7 @@ class EduHrResearchRecord(models.Model):
                 raise UserError('\n'.join(problems))
         self._transition('approved', approved_by=user.id, approved_at=fields.Datetime.now(), return_reason=False)
         self._audit(_('NCKH: duyệt'))
+        self._refresh_summaries()
         # Admin được duyệt bản ghi có tên mình (không chặn) nhưng phải để lại dấu vết riêng, dễ tìm.
         own = self.filtered(lambda rec: user.employee_id and user.employee_id in rec.declarant_id | rec.participant_ids.employee_id)
         if own:
@@ -302,6 +307,7 @@ class EduHrResearchRecord(models.Model):
         self._lock_expect('approved')
         self._transition('draft', approved_by=False, approved_at=False)
         self._audit(_('NCKH: mở lại'), new=reason)
+        self._refresh_summaries()
 
     # --- Nút trên giao diện quản trị (Admin kiêm Phụ trách) ---
     def action_submit(self):

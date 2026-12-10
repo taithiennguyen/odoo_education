@@ -182,8 +182,10 @@ class TestServiceSelf(ServiceCase):
     def test_account_without_profile_or_role_is_refused(self):
         lonely = self._make_user('r_lonely', self.staff_group_ids)
         self.denied(lonely, 'get_overview')
-        self.denied(self.rector, 'get_overview')
-        self.denied(self.rector, 'list_records', self.year.id, 'mine')
+        # Hiệu trưởng (GĐ4) chỉ có quyền xem thống kê; không có hồ sơ nên không có bản ghi nào của mình.
+        overview = self.call(self.rector, 'get_overview')
+        self.assertEqual((overview['me'], overview['can_declare'], overview['is_approver']), (False, False, False))
+        self.assertEqual(self.call(self.rector, 'list_records', self.year.id, 'mine')['rows'], [])
 
 
 @tagged('post_install', '-at_install', 'edu_hr_research')
@@ -372,9 +374,14 @@ class TestServiceScope(ServiceCase):
 
     def test_rector_has_no_detail_access(self):
         detail = self.submitted()
-        for method, args in (('get_overview', ()), ('get_record', (detail['id'],)),
-                             ('list_records', (self.year.id, 'unit')), ('approve_record', (detail['id'],))):
+        for method, args in (('get_record', (detail['id'],)), ('list_records', (self.year.id, 'unit')),
+                             ('list_records', (self.year.id, 'pending')), ('approve_record', (detail['id'],)),
+                             ('return_record', (detail['id'], 'Không có quyền'))):
             self.denied(self.rector, method, *args)
+        overview = self.call(self.rector, 'get_overview')                    # chỉ mở được tổng quan để xem thống kê
+        self.assertTrue(overview['can_report'])
+        self.assertEqual(overview['pending_count'], 0)
+        self.assertEqual(overview['summary']['record_count'], 0)
 
     def test_expired_scope_grant_loses_the_rights(self):
         detail = self.submitted()

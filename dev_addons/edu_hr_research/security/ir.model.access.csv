@@ -5,3 +5,6 @@ access_edu_hr_research_activity_manager,edu.hr.research.activity manager,model_e
 access_edu_hr_research_record_manager,edu.hr.research.record manager,model_edu_hr_research_record,edu_hr.group_edu_hr_manager,1,1,1,1
 access_edu_hr_research_participant_manager,edu.hr.research.participant manager,model_edu_hr_research_participant,edu_hr.group_edu_hr_manager,1,1,1,1
 access_edu_hr_research_reason_wizard_manager,edu.hr.research.reason.wizard manager,model_edu_hr_research_reason_wizard,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_research_summary_manager,edu.hr.research.summary manager,model_edu_hr_research_summary,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_academic_year_log_manager,edu.hr.academic.year.log manager,model_edu_hr_academic_year_log,edu_hr.group_edu_hr_manager,1,0,0,0
+access_edu_hr_academic_year_unlock_wizard_manager,edu.hr.academic.year.unlock.wizard manager,model_edu_hr_academic_year_unlock_wizard,edu_hr.group_edu_hr_manager,1,1,1,1

@@ -4,6 +4,8 @@
     <menuitem id="menu_edu_hr_research" name="Nghiên cứu khoa học" parent="edu_hr.menu_edu_hr_root" sequence="45"/>
     <menuitem id="menu_edu_hr_research_record" name="Bản ghi NCKH" parent="menu_edu_hr_research"
               action="action_research_record" sequence="5"/>
+    <menuitem id="menu_edu_hr_research_summary" name="Tổng hợp năm học" parent="menu_edu_hr_research"
+              action="action_research_summary" sequence="7"/>
     <menuitem id="menu_edu_hr_research_group" name="Nhóm hoạt động" parent="menu_edu_hr_research"
               action="action_research_group" sequence="10"/>
     <menuitem id="menu_edu_hr_research_activity" name="Loại hoạt động và giờ chuẩn" parent="menu_edu_hr_research"

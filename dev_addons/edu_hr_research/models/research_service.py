@@ -47,9 +47,11 @@ class _Actor:
         self.grants = env['edu.hr.scope.grant']
         self.scope_ids = set()        # nhân sự có đơn vị chính nằm trong phạm vi (cho phép nhập hộ, duyệt)
         self.delete_ids = set()       # phạm vi được xóa (Trưởng/Phó, không gồm Thư ký khoa)
+        self.unit_ids = set()         # đơn vị trong phạm vi (cho thống kê năm đã khóa, đọc theo đơn vị đã chụp)
+        self.school_view = False      # Hiệu trưởng, Phó Hiệu trưởng: chỉ xem thống kê tổng hợp, không xem chi tiết
         if not self.admin:
             self._load_scope()
-        if not (self.admin or self.me or self.grants):
+        if not (self.admin or self.me or self.grants or self.school_view):
             raise AccessError(_('Tài khoản chưa được liên kết với hồ sơ nhân sự.'))
 
     def _load_scope(self):
@@ -58,9 +60,11 @@ class _Actor:
             grants, company_id, today = scoped._scope_context()
         except AccessError:
             return
+        self.school_view = any(grant_kind(grant.role) == 'school' for grant in grants)
         self.grants = grants.filtered(lambda grant: grant.scope == 'unit')
         if not self.grants:
             return
+        self.unit_ids = set(scoped._unit_ids(self.grants, company_id))
         departments = scoped._main_departments(company_id, today)
         for kind_filter, target in (
                 (lambda grant: True, self.scope_ids),
@@ -71,6 +75,11 @@ class _Actor:
     @property
     def is_approver(self):
         return self.admin or bool(self.scope_ids)
+
+    @property
+    def can_report(self):
+        """Xem thống kê: Admin, người giữ quyền đơn vị, và Hiệu trưởng/Phó Hiệu trưởng (chỉ số liệu tổng hợp)."""
+        return self.admin or bool(self.scope_ids) or self.school_view
 
 
 class EduHrResearchService(models.AbstractModel):
@@ -258,9 +267,19 @@ class EduHrResearchService(models.AbstractModel):
             'is_admin': actor.admin, 'is_approver': actor.is_approver,
             'can_declare': bool(actor.me or actor.is_approver) and year.state == 'open',
             'summary': {'approved_hours': 0.0, 'pending_hours': 0.0, 'record_count': 0},
-            'pending_count': 0,
+            'pending_count': 0, 'my_summary': None, 'can_report': actor.can_report,
         }
         if year and actor.me:
+            row = self.env['edu.hr.research.summary'].sudo().search([
+                ('employee_id', '=', actor.me.id), ('year_id', '=', year.id),
+                ('company_id', 'in', [False, actor.company_id])], limit=1)
+            if row:
+                result['my_summary'] = {
+                    'quota': row.quota, 'reduction_rate': row.reduction_rate, 'reduction_reason': row.reduction_reason or '',
+                    'concurrent_rate': row.concurrent_rate, 'effective_quota': round(row.effective_quota, 2),
+                    'total_hours': round(row.total_hours, 2), 'balance': round(row.balance, 2),
+                    'surplus_hours': round(row.surplus_hours, 2), 'result': row.result,
+                }
             parts = self.env['edu.hr.research.participant'].sudo().search([
                 ('employee_id', '=', actor.me.id), ('year_id', '=', year.id),
                 ('company_id', 'in', [False, actor.company_id])])

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_research_year" model="ir.actions.report">
+        <field name="name">Tổng hợp giờ NCKH năm học</field>
+        <field name="model">edu.hr.academic.year</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">edu_hr_research.report_research_year</field>
+        <field name="report_file">edu_hr_research.report_research_year</field>
+        <field name="print_report_name">'Tong_hop_NCKH_' + (object.name or '')</field>
+        <field name="binding_model_id" ref="model_edu_hr_academic_year"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('edu_hr.group_edu_hr_manager'))]"/>
+    </record>
+
+    <template id="report_research_year">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-foreach="pages" t-as="page">
+                    <div class="page" style="page-break-after: always;">
+                        <h2 class="text-center mb-1">TỔNG HỢP GIỜ NGHIÊN CỨU KHOA HỌC</h2>
+                        <p class="text-center mb-1">Năm học <strong t-out="page['year'].name"/></p>
+                        <p class="text-center text-muted mb-3">
+                            Từ <span t-out="page['year'].date_start.strftime('%d/%m/%Y')"/>
+                            đến <span t-out="page['year'].date_end.strftime('%d/%m/%Y')"/>
+                            · <span t-out="'Đã khóa' if page['year'].state == 'locked' else 'Đang mở'"/>
+                        </p>
+
+                        <h4>1. Theo Khoa/Viện</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Khoa/Viện</th>
+                                    <th class="text-end">Số người</th>
+                                    <th class="text-end">Tổng giờ</th>
+                                    <th class="text-end">Hoàn thành</th>
+                                    <th class="text-end">Không hoàn thành</th>
+                                    <th class="text-end">Chưa có định mức</th>
+                                    <th class="text-end">Tỷ lệ hoàn thành</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="page['units']" t-as="unit">
+                                    <td><t t-out="unit['name']"/></td>
+                                    <td class="text-end"><t t-out="unit['people']"/></td>
+                                    <td class="text-end"><t t-out="unit['total_hours']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="text-end"><t t-out="unit['done']"/></td>
+                                    <td class="text-end"><t t-out="unit['not_done']"/></td>
+                                    <td class="text-end"><t t-out="unit['no_quota']"/></td>
+                                    <td class="text-end">
+                                        <t t-if="unit['completion_rate'] is not None"><t t-out="unit['completion_rate']"/>%</t>
+                                        <t t-else="">—</t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>2. Theo nhóm hoạt động (giờ đã duyệt, có ghi danh HCMUTE)</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr><th>Nhóm hoạt động</th><th class="text-end">Lượt tham gia</th><th class="text-end">Tổng giờ</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="page['groups']" t-as="group">
+                                    <td><t t-out="group['name']"/></td>
+                                    <td class="text-end"><t t-out="group['participations']"/></td>
+                                    <td class="text-end"><t t-out="group['total_hours']" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>3. Chi tiết từng người</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>STT</th><th>Họ và tên</th><th>Khoa/Viện</th>
+                                    <th class="text-end">Định mức thực tính</th><th class="text-end">Tổng giờ</th>
+                                    <th class="text-end">Kết quả</th><th>Đánh giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="idx" t-value="0"/>
+                                <t t-foreach="page['rows']" t-as="row">
+                                    <t t-set="idx" t-value="idx + 1"/>
+                                    <tr>
+                                        <td class="text-center"><t t-out="idx"/></td>
+                                        <td><t t-out="row.employee_id.name"/></td>
+                                        <td><t t-out="row.faculty_id.name or ''"/></td>
+                                        <td class="text-end"><t t-out="row.effective_quota" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                        <td class="text-end"><t t-out="row.total_hours" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                        <td class="text-end"><t t-out="row.balance" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                        <td><t t-out="result_labels.get(row.result, '')"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p class="text-muted small">
+                            Kết quả âm là thiếu giờ. Giờ dư chỉ ghi nhận trong năm học này, không bảo lưu sang năm sau.
+                            Chỉ tính bản ghi đã duyệt và có ghi danh HCMUTE.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

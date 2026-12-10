@@ -4,6 +4,9 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
 const SERVICE = "edu.hr.research.service";
+const REPORT = "edu.hr.research.report";
+const RESULT_BADGE = { done: "ok", not_done: "stop", no_quota: "gone" };
+const RESULT_LABEL = { done: "Hoàn thành", not_done: "Không hoàn thành", no_quota: "Chưa nhập định mức" };
 const VIEWS = [
     { key: "mine", label: "Của tôi" },
     { key: "pending", label: "Chờ tôi duyệt", approver: true },
@@ -41,7 +44,8 @@ export class EduHrResearchTab extends Component {
             rows: [],
             hasNext: false,
             offset: 0,
-            mode: "list", // list | detail | form
+            mode: "list", // list | detail | form | report
+            report: null,
             detail: null,
             form: null,
             options: [],
@@ -55,11 +59,11 @@ export class EduHrResearchTab extends Component {
     }
 
     // ---------------------------------------------------------------- gọi máy chủ
-    async call(method, args = []) {
+    async call(method, args = [], model = SERVICE) {
         this.state.busy = true;
         this.state.error = "";
         try {
-            return await this.orm.call(SERVICE, method, args);
+            return await this.orm.call(model, method, args);
         } catch (error) {
             this.state.error = error?.data?.message || error?.message || "Lỗi không xác định";
             return null;
@@ -101,8 +105,45 @@ export class EduHrResearchTab extends Component {
     }
 
     async changeYear(ev) {
+        const yearId = parseInt(ev.target.value, 10);
+        if (this.state.mode === "report") {
+            await this.loadReport(yearId);
+            return;
+        }
         this.state.mode = "list";
-        await this.loadOverview(parseInt(ev.target.value, 10));
+        await this.loadOverview(yearId);
+    }
+
+    // ---------------------------------------------------------------- thống kê (Admin, người giữ quyền đơn vị)
+    async loadReport(yearId) {
+        const report = await this.call("get_report", [yearId || false], REPORT);
+        if (report) {
+            this.state.report = report;
+            this.state.mode = "report";
+            this.state.notice = "";
+        }
+    }
+
+    openReport() {
+        return this.loadReport(this.state.overview.year_id);
+    }
+
+    async closeReport() {
+        this.state.mode = "list";
+        this.state.report = null;
+        await this.loadOverview(this.state.overview.year_id);
+    }
+
+    resultLabel(result) {
+        return RESULT_LABEL[result] || "";
+    }
+
+    resultBadge(result) {
+        return RESULT_BADGE[result] || "gone";
+    }
+
+    rate(value) {
+        return value === null || value === undefined ? "—" : `${this.fmt(value)}%`;
     }
 
     async changeView(key) {

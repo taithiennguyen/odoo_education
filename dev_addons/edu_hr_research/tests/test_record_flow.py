@@ -193,7 +193,7 @@ class TestRecordFlow(RecordCase):
             record.participant_ids.write({'role': 'member'})
         with self.assertRaises(UserError):
             record.write({'year_id': self.old_year.id, 'name': 'Chuyển năm'})
-        self.year.with_user(self.admin).action_unlock()
+        self.year.with_user(self.admin)._do_unlock('Mở khóa để sửa sau khi kiểm thử')
         record.write({'name': 'Sửa sau khi mở khóa'})
         approved._do_reopen('Mở lại sau khi mở khóa')
 

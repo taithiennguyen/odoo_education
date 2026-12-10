@@ -6,8 +6,8 @@ from odoo.tests import tagged
 from odoo.tests.common import HttpCase
 
 
-@tagged('post_install', '-at_install', 'edu_hr_research')
-class TestResearchUi(HttpCase):
+class ResearchUiCase(HttpCase):
+    """Dữ liệu chung cho các tour: năm học, loại hoạt động, nhân sự kê khai và Trưởng khoa (không có test riêng)."""
 
     @classmethod
     def setUpClass(cls):
@@ -46,6 +46,10 @@ class TestResearchUi(HttpCase):
             'user_id': cls.head_user.id, 'role': 'head_faculty', 'department_id': faculty.id})
         env.flush_all()
 
+
+@tagged('post_install', '-at_install', 'edu_hr_research')
+class TestResearchUi(ResearchUiCase):
+
     def test_staff_declares_and_submits(self):
         self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_research_declare',
                         login=self.staff_user.login)
@@ -64,3 +68,31 @@ class TestResearchUi(HttpCase):
                         login=self.head_user.login)
         record = self.env['edu.hr.research.record'].browse(detail['id'])
         self.assertEqual((record.state, record.approved_by), ('approved', self.head_user))
+
+
+@tagged('post_install', '-at_install', 'edu_hr_research')
+class TestResearchSummaryUi(ResearchUiCase):
+    """Thẻ tổng hợp của nhân sự và màn thống kê của Trưởng khoa (GĐ3)."""
+
+    def _approved_with_quota(self):
+        service = self.env['edu.hr.research.service'].with_user(self.staff_user)
+        detail = service.save_record({
+            'year_id': self.year.id, 'activity_id': self.activity.id, 'name': 'Bài báo đã duyệt cho thống kê',
+            'total_people': 1, 'participants': [{'employee_id': self.staff.id, 'role': 'main'}]})
+        service.submit_record(detail['id'])
+        admin = self.env.ref('base.user_admin')
+        self.env['edu.hr.research.service'].with_user(admin).approve_record(detail['id'])
+        row = self.env['edu.hr.research.summary'].with_user(admin).search([
+            ('employee_id', '=', self.staff.id), ('year_id', '=', self.year.id)])
+        row.write({'quota': 500})
+        self.env.flush_all()
+
+    def test_staff_sees_own_summary_card(self):
+        self._approved_with_quota()
+        self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_research_summary_card',
+                        login=self.staff_user.login)
+
+    def test_head_opens_report(self):
+        self._approved_with_quota()
+        self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_research_report',
+                        login=self.head_user.login)

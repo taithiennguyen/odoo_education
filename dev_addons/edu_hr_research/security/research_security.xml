@@ -27,4 +27,9 @@
         <field name="model_id" ref="model_edu_hr_research_participant"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_edu_hr_research_summary_company" model="ir.rule">
+        <field name="name">Tổng hợp NCKH trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_research_summary"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

@@ -34,11 +34,18 @@
                                             </t>
                                         </select>
                                     </div>
-                                    <button type="button" class="btn btn-primary o_eduhr_research_new"
-                                            t-if="state.overview.can_declare" t-att-disabled="state.busy"
-                                            t-on-click="newRecord">
-                                        <i class="fa fa-plus me-1"/>Kê khai mới
-                                    </button>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-secondary o_eduhr_research_report_open"
+                                                t-if="state.overview.can_report" t-att-disabled="state.busy"
+                                                t-on-click="openReport">
+                                            <i class="fa fa-bar-chart me-1"/>Thống kê
+                                        </button>
+                                        <button type="button" class="btn btn-primary o_eduhr_research_new"
+                                                t-if="state.overview.can_declare" t-att-disabled="state.busy"
+                                                t-on-click="newRecord">
+                                            <i class="fa fa-plus me-1"/>Kê khai mới
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="row g-3 mb-3" t-if="state.overview.me">
                                     <div class="col-12 col-md-4">
@@ -57,6 +64,36 @@
                                         <div class="o_eduhr_research_stat">
                                             <div class="small text-muted">Số công trình, hoạt động</div>
                                             <div class="fs-3 fw-bold" t-out="state.overview.summary.record_count"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row g-3 mb-3 o_eduhr_research_summary" t-if="state.overview.my_summary">
+                                    <t t-set="ms" t-value="state.overview.my_summary"/>
+                                    <div class="col-12 col-md-4">
+                                        <div class="o_eduhr_research_stat">
+                                            <div class="small text-muted">Định mức thực tính</div>
+                                            <div class="fs-3 fw-bold" t-out="fmt(ms.effective_quota)"/>
+                                            <div class="small text-muted" t-if="ms.reduction_rate > 0">
+                                                Miễn/giảm <t t-out="fmt(ms.reduction_rate * 100)"/>%<t t-if="ms.reduction_reason">: <t t-out="ms.reduction_reason"/></t>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="o_eduhr_research_stat">
+                                            <div class="small text-muted">Kết quả (âm là thiếu giờ)</div>
+                                            <div class="fs-3 fw-bold" t-out="fmt(ms.balance)"/>
+                                            <div class="small text-muted" t-if="ms.surplus_hours > 0">
+                                                Giờ dư chỉ ghi nhận trong năm học này.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="o_eduhr_research_stat">
+                                            <div class="small text-muted">Đánh giá năm học</div>
+                                            <div class="fs-5 fw-bold">
+                                                <span t-att-class="'eh-badge eh-badge--' + resultBadge(ms.result)"
+                                                      t-out="resultLabel(ms.result)"/>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -130,6 +167,143 @@
                                         Trang sau
                                     </button>
                                 </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ===================== THỐNG KÊ ===================== -->
+                <t t-elif="state.mode === 'report'">
+                    <t t-set="rp" t-value="state.report"/>
+                    <button type="button" class="btn btn-secondary mb-3 o_eduhr_research_report_back" t-on-click="closeReport">
+                        <i class="fa fa-arrow-left me-1"/>Quay lại danh sách
+                    </button>
+                    <div class="o_eduhr_card mb-3 o_eduhr_research_report">
+                        <div class="o_eduhr_card-title">
+                            <span>Thống kê NCKH <t t-if="rp.scope === 'unit'">trong đơn vị</t><t t-else="">toàn trường</t><t t-if="rp.scope === 'summary'"> (chỉ số liệu tổng hợp)</t></span>
+                        </div>
+                        <div class="p-3">
+                            <div class="mb-3">
+                                <label class="form-label small mb-1" for="eh_research_report_year">Năm học</label>
+                                <select id="eh_research_report_year" class="form-select o_eduhr_research_year" t-on-change="changeYear">
+                                    <t t-foreach="rp.years" t-as="year" t-key="year.id">
+                                        <option t-att-value="year.id" t-att-selected="year.id === rp.year_id">
+                                            <t t-out="year.name"/><t t-if="year.state === 'locked'"> (đã khóa)</t>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-6 col-md-3">
+                                    <div class="o_eduhr_research_stat">
+                                        <div class="small text-muted">Số người có dòng tổng hợp</div>
+                                        <div class="fs-3 fw-bold o_eduhr_report_people" t-out="rp.totals.people"/>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="o_eduhr_research_stat">
+                                        <div class="small text-muted">Tổng giờ đã duyệt</div>
+                                        <div class="fs-3 fw-bold o_eduhr_report_hours" t-out="fmt(rp.totals.total_hours)"/>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="o_eduhr_research_stat">
+                                        <div class="small text-muted">Tỷ lệ hoàn thành định mức</div>
+                                        <div class="fs-3 fw-bold o_eduhr_report_rate" t-out="rate(rp.totals.completion_rate)"/>
+                                        <div class="small text-muted">
+                                            <t t-out="rp.totals.done"/> hoàn thành · <t t-out="rp.totals.not_done"/> chưa hoàn thành
+                                            · <t t-out="rp.totals.no_quota"/> chưa có định mức
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="o_eduhr_research_stat">
+                                        <div class="small text-muted">Tổng giờ dư trong năm học</div>
+                                        <div class="fs-3 fw-bold" t-out="fmt(rp.totals.surplus_hours)"/>
+                                        <div class="small text-muted">Không bảo lưu sang năm sau</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="mt-4"><t t-if="rp.scope === 'unit'">Theo đơn vị</t><t t-else="">Theo Khoa/Viện</t></h6>
+                            <div class="table-responsive">
+                                <table class="eh-table eh-table--stack o_eduhr_report_units">
+                                    <thead>
+                                        <tr>
+                                            <th>Đơn vị</th><th class="text-end">Số người</th><th>Tổng giờ</th>
+                                            <th class="text-end">Hoàn thành</th><th class="text-end">Chưa hoàn thành</th>
+                                            <th class="text-end">Tỷ lệ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="rp.units" t-as="unit" t-key="unit.id">
+                                            <td data-l="Đơn vị" class="eh-wide" t-out="unit.name"/>
+                                            <td data-l="Số người" class="text-end" t-out="unit.people"/>
+                                            <td data-l="Tổng giờ">
+                                                <div class="o_eduhr_research_bar"><span t-att-style="'width:' + unit.bar + '%'"/></div>
+                                                <span class="small" t-out="fmt(unit.total_hours)"/>
+                                            </td>
+                                            <td data-l="Hoàn thành" class="text-end" t-out="unit.done"/>
+                                            <td data-l="Chưa hoàn thành" class="text-end" t-out="unit.not_done"/>
+                                            <td data-l="Tỷ lệ" class="text-end" t-out="rate(unit.completion_rate)"/>
+                                        </tr>
+                                        <tr t-if="!rp.units.length"><td colspan="6" class="eh-empty">Chưa có dòng tổng hợp trong năm học này.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h6 class="mt-4">Theo nhóm hoạt động (giờ đã duyệt, có ghi danh HCMUTE)</h6>
+                            <div class="table-responsive">
+                                <table class="eh-table eh-table--stack o_eduhr_report_groups">
+                                    <thead><tr><th>Nhóm hoạt động</th><th class="text-end">Lượt tham gia</th><th>Tổng giờ</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="rp.groups" t-as="group" t-key="group.id">
+                                            <td data-l="Nhóm" class="eh-wide" t-out="group.name"/>
+                                            <td data-l="Lượt" class="text-end" t-out="group.participations"/>
+                                            <td data-l="Tổng giờ">
+                                                <div class="o_eduhr_research_bar"><span t-att-style="'width:' + group.bar + '%'"/></div>
+                                                <span class="small" t-out="fmt(group.total_hours)"/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="!rp.groups.length"><td colspan="3" class="eh-empty">Chưa có giờ đã duyệt.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h6 class="mt-4">Bản ghi theo trạng thái</h6>
+                            <div class="d-flex flex-wrap gap-3 mb-2">
+                                <span t-foreach="rp.states" t-as="item" t-key="item.state" class="o_eduhr_report_state">
+                                    <t t-out="item.label"/>: <strong t-out="item.count"/>
+                                </span>
+                            </div>
+
+                            <t t-if="rp.scope !== 'summary'">
+                            <h6 class="mt-4">Từng người</h6>
+                                <div class="table-responsive">
+                                    <table class="eh-table eh-table--stack o_eduhr_report_people_table">
+                                        <thead>
+                                            <tr>
+                                                <th>Họ và tên</th><th>Đơn vị</th><th class="text-end">Định mức thực tính</th>
+                                                <th class="text-end">Tổng giờ</th><th class="text-end">Kết quả</th><th>Đánh giá</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="rp.people" t-as="person" t-key="person.id">
+                                                <td data-l="Họ và tên" class="eh-wide" t-out="person.name"/>
+                                                <td data-l="Đơn vị" t-out="person.unit"/>
+                                                <td data-l="Định mức" class="text-end" t-out="fmt(person.effective_quota)"/>
+                                                <td data-l="Tổng giờ" class="text-end" t-out="fmt(person.total_hours)"/>
+                                                <td data-l="Kết quả" class="text-end" t-out="fmt(person.balance)"/>
+                                                <td data-l="Đánh giá" class="eh-nowrap">
+                                                    <span t-att-class="'eh-badge eh-badge--' + resultBadge(person.result)"
+                                                          t-out="resultLabel(person.result)"/>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="!rp.people.length"><td colspan="6" class="eh-empty">Chưa có dòng tổng hợp.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="small text-muted mb-0" t-if="rp.people_truncated">Chỉ hiện 200 người đầu; dùng menu Tổng hợp năm học để xem đủ.</p>
                             </t>
                         </div>
                     </div>

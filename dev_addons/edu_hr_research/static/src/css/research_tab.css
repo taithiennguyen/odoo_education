@@ -9,3 +9,17 @@
 }
 .eh .o_eduhr_research .o_eduhr_research_participants input.form-control-sm { min-width: 7rem; }
 .eh .o_eduhr_research .list-group-item-action:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; }
+
+/* Thanh biểu đồ ngang (tím đậm theo quy ước hệ màu: thanh biểu đồ dùng tím) */
+.eh .o_eduhr_research .o_eduhr_research_bar {
+    height: .6rem;
+    background: var(--eh-line);
+    border-radius: .3rem;
+    overflow: hidden;
+    min-width: 6rem;
+}
+.eh .o_eduhr_research .o_eduhr_research_bar > span {
+    display: block;
+    height: 100%;
+    background: var(--eh-purple);
+}

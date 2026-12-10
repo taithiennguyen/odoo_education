@@ -70,7 +70,7 @@ class TestAcademicYear(ResearchCase):
             year.with_user(self.manager).action_unlock()
         with self.assertRaises(UserError):
             year.with_user(self.admin).action_lock()           # đã khóa
-        year.with_user(self.admin).action_unlock()
+        year.with_user(self.admin)._do_unlock('Mở khóa để thử nghiệm')
         self.assertEqual(year.state, 'open')
         with self.assertRaises(UserError):
             year.with_user(self.admin).action_unlock()         # chưa khóa
@@ -83,7 +83,7 @@ class TestAcademicYear(ResearchCase):
                 year.write(vals)
         with self.assertRaises(UserError):
             year.unlink()
-        year.with_user(self.admin).action_unlock()
+        year.with_user(self.admin)._do_unlock('Sửa ngày kết thúc')
         year.write({'date_end': date(2068, 7, 14)})
         year.unlink()
         self.assertFalse(year.exists())

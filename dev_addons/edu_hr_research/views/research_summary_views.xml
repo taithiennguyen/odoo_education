@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_research_summary_list" model="ir.ui.view">
+        <field name="name">edu.hr.research.summary.list</field>
+        <field name="model">edu.hr.research.summary</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" decoration-danger="result == 'not_done'"
+                  decoration-muted="result == 'no_quota'">
+                <field name="year_id" readonly="1"/>
+                <field name="employee_id" readonly="1"/>
+                <field name="faculty_id" readonly="1" optional="show"/>
+                <field name="department_id" readonly="1" optional="hide"/>
+                <field name="unit_frozen" readonly="1" optional="hide"/>
+                <field name="quota" readonly="year_state == 'locked'"/>
+                <field name="reduction_rate" readonly="year_state == 'locked'" optional="show"/>
+                <field name="reduction_reason" readonly="year_state == 'locked'" optional="show"/>
+                <field name="concurrent_rate" readonly="year_state == 'locked'" optional="show"/>
+                <field name="effective_quota"/>
+                <field name="total_hours"/>
+                <field name="balance"/>
+                <field name="surplus_hours" optional="hide"/>
+                <field name="result" widget="badge" decoration-success="result == 'done'"
+                       decoration-danger="result == 'not_done'" decoration-muted="result == 'no_quota'"/>
+                <field name="year_state" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_research_summary_form" model="ir.ui.view">
+        <field name="name">edu.hr.research.summary.form</field>
+        <field name="model">edu.hr.research.summary</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_recompute" type="object" string="Tính lại tổng giờ" invisible="not id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Đối tượng">
+                            <field name="employee_id" options="{'no_create': True}" readonly="id"/>
+                            <field name="year_id" options="{'no_create': True}" readonly="id"/>
+                            <field name="faculty_id"/>
+                            <field name="department_id"/>
+                            <field name="unit_frozen"/>
+                            <field name="snapshot_department_id" invisible="not unit_frozen"/>
+                        </group>
+                        <group string="Admin nhập">
+                            <field name="quota"/>
+                            <field name="reduction_rate"/>
+                            <field name="reduction_reason"/>
+                            <field name="concurrent_rate"/>
+                        </group>
+                    </group>
+                    <group string="Kết quả (máy chủ tính)">
+                        <group>
+                            <field name="effective_quota"/>
+                            <field name="total_hours"/>
+                            <field name="record_count"/>
+                        </group>
+                        <group>
+                            <field name="balance"/>
+                            <field name="surplus_hours"/>
+                            <field name="result" widget="badge" decoration-success="result == 'done'"
+                                   decoration-danger="result == 'not_done'" decoration-muted="result == 'no_quota'"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Định mức thực tính = định mức × (1 − miễn/giảm) × tỷ lệ kiêm nhiệm (để 0 là không kiêm nhiệm).
+                        Kết quả = tổng giờ − định mức thực tính. Giờ dư chỉ ghi nhận trong năm học này, không bảo lưu sang năm sau.
+                    </p>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_research_summary_search" model="ir.ui.view">
+        <field name="name">edu.hr.research.summary.search</field>
+        <field name="model">edu.hr.research.summary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="year_id"/>
+                <field name="faculty_id"/>
+                <field name="department_id"/>
+                <filter name="not_done" string="Không hoàn thành" domain="[('result', '=', 'not_done')]"/>
+                <filter name="done" string="Hoàn thành" domain="[('result', '=', 'done')]"/>
+                <filter name="no_quota" string="Chưa nhập định mức" domain="[('result', '=', 'no_quota')]"/>
+                <filter name="surplus" string="Có giờ dư" domain="[('surplus_hours', '>', 0)]"/>
+                <group>
+                    <filter name="group_year" string="Năm học" context="{'group_by': 'year_id'}"/>
+                    <filter name="group_faculty" string="Khoa/Viện" context="{'group_by': 'faculty_id'}"/>
+                    <filter name="group_result" string="Đánh giá" context="{'group_by': 'result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_research_summary_pivot" model="ir.ui.view">
+        <field name="name">edu.hr.research.summary.pivot</field>
+        <field name="model">edu.hr.research.summary</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="faculty_id" type="row"/>
+                <field name="result" type="col"/>
+                <field name="total_hours" type="measure"/>
+                <field name="effective_quota" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_research_summary_graph" model="ir.ui.view">
+        <field name="name">edu.hr.research.summary.graph</field>
+        <field name="model">edu.hr.research.summary</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="faculty_id"/>
+                <field name="total_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_research_summary" model="ir.actions.act_window">
+        <field name="name">Tổng hợp NCKH năm học</field>
+        <field name="res_model">edu.hr.research.summary</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_group_year': 1}</field>
+    </record>
+</odoo>

@@ -21,12 +21,20 @@
                 <header>
                     <button name="action_lock" type="object" string="Khóa năm học" class="btn-primary"
                             invisible="state != 'open' or not id"
-                            confirm="Khóa năm học này? Tên và thời gian không sửa được cho đến khi mở khóa."/>
-                    <button name="action_unlock" type="object" string="Mở khóa" invisible="state != 'locked'"
-                            confirm="Mở khóa năm học này?"/>
+                            confirm="Khóa năm học này? Bản ghi NCKH và tổng hợp không đổi được cho đến khi mở khóa (mở khóa phải nhập lý do)."/>
+                    <button name="action_unlock" type="object" string="Mở khóa (nhập lý do)" invisible="state != 'locked'"/>
+                    <button name="action_generate_summaries" type="object" string="Tạo dòng tổng hợp cho giảng viên"
+                            invisible="state != 'open' or not id"
+                            confirm="Tạo dòng tổng hợp (định mức để trống) cho mọi giảng viên đang công tác chưa có dòng?"/>
                     <field name="state" widget="statusbar" statusbar_visible="open,locked"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_summaries" type="object" class="oe_stat_button" icon="fa-bar-chart"
+                                invisible="not id">
+                            <field name="summary_count" widget="statinfo" string="Tổng hợp giờ"/>
+                        </button>
+                    </div>
                     <group>
                         <group>
                             <field name="name" placeholder="2025-2026"/>
@@ -37,8 +45,37 @@
                             <field name="date_end"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Lịch sử khóa và mở khóa" name="lock_log">
+                            <field name="lock_log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="Thời điểm"/>
+                                    <field name="action"/>
+                                    <field name="user_id"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_academic_year_unlock_wizard_form" model="ir.ui.view">
+        <field name="name">edu.hr.academic.year.unlock.wizard.form</field>
+        <field name="model">edu.hr.academic.year.unlock.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="year_id"/>
+                    <field name="reason" placeholder="Vì sao cần mở khóa năm học này? (ít nhất 5 ký tự)"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Mở khóa" class="btn-primary"/>
+                    <button special="cancel" string="Hủy"/>
+                </footer>
             </form>
         </field>
     </record>

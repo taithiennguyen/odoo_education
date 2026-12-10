@@ -61,3 +61,50 @@ registry.category("web_tour.tours").add("edu_hr_research_approve", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("edu_hr_research_summary_card", {
+    steps: () => [
+        { trigger: TAB, content: "Tab NCKH có trên Trang cá nhân", run: "click" },
+        {
+            trigger: `${RESEARCH} .o_eduhr_research_summary:contains('Định mức thực tính'):contains('Hoàn thành')`,
+            content: "Thẻ tổng hợp năm học của chính mình: định mức, kết quả, đánh giá",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_research_summary:contains('500')`,
+            content: "Định mức thực tính 500 giờ",
+        },
+        {
+            trigger: `${RESEARCH}:not(:has(.o_eduhr_research_report_open))`,
+            content: "Nhân sự thường không có nút Thống kê",
+        },
+    ],
+});
+
+registry.category("web_tour.tours").add("edu_hr_research_report", {
+    steps: () => [
+        { trigger: TAB, content: "Tab NCKH của Trưởng khoa", run: "click" },
+        {
+            trigger: `${RESEARCH} .o_eduhr_research_report_open`,
+            content: "Trưởng khoa có nút Thống kê",
+            run: "click",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_report_units td:contains('Bộ môn tour')`,
+            content: "Bảng theo đơn vị trong phạm vi quản lý",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_report_hours:contains('800')`,
+            content: "Tổng giờ đã duyệt của đơn vị",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_report_rate:contains('100')`,
+            content: "Tỷ lệ hoàn thành định mức",
+        },
+        {
+            trigger: `${RESEARCH} .o_eduhr_report_people_table td:contains('Nhân sự kê khai tour')`,
+            content: "Danh sách từng người trong đơn vị",
+        },
+        { trigger: `${RESEARCH} .o_eduhr_research_report_back`, content: "Về danh sách", run: "click" },
+        { trigger: `${RESEARCH} .o_eduhr_research_new`, content: "Trở lại màn danh sách" },
+    ],
+});

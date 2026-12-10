@@ -7,3 +7,5 @@ from . import test_record_flow
 from . import test_research_service
 from . import test_personal_tab
 from . import test_research_ui
+from . import test_summary
+from . import test_report

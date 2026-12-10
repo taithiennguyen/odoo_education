@@ -50,6 +50,7 @@ class EduHrResearchParticipant(models.Model):
         'Giờ được tính', compute='_compute_counted_hours', store=True, digits=HOURS_DIGITS)
     needs_adjustment = fields.Boolean('Cần nhập giờ', compute='_compute_needs_adjustment')
     year_id = fields.Many2one(related='record_id.year_id', store=True, index=True)
+    group_id = fields.Many2one(related='record_id.group_id', string='Nhóm hoạt động', store=True, index=True)
     record_state = fields.Selection(related='record_id.state', string='Trạng thái bản ghi', store=True, index=True)
     company_id = fields.Many2one(related='record_id.company_id', store=True)
 
