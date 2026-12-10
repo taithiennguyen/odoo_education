@@ -254,3 +254,14 @@ liệt kê tệp đã đổi, cập nhật STATUS.md, rồi hỏi tôi trước 
 - G5, G6: "Tạo module edu_hr_kpi phụ thuộc edu_hr_research theo mục 3.2. KPI không có minh chứng, không kế thừa edu.hr.attachment.mixin."
 - G7: "Làm tab KPIs, màn hình đánh giá theo phạm vi, smart button, báo cáo. Chạy toàn bộ test với -Bridge -Modules edu_hr,edu_hr_openeducat,edu_hr_research,edu_hr_kpi."
 - G8: "Chỉ chuẩn bị lệnh và diễn tập trên DB bản sao edu_hr_test_rehearsal. Không chạy gì trên odoo_education cho đến khi tôi gõ đồng ý."
+
+---
+
+## 7. Cập nhật 11/12/2026: các giai đoạn GĐ (đánh số theo báo cáo) và việc tách GĐ6
+
+Các giai đoạn "G0–G9" ở mục 5 là kế hoạch ban đầu; trong báo cáo tiến độ dùng đánh số GĐ: G0, GĐ1 (khung NCKH), GĐ2 (bản ghi, duyệt, tab), GĐ3 (tổng hợp, khóa năm học, thống kê), GĐ4 (khung KPI, quyền xem NCKH của Ban Giám hiệu), GĐ5 (kỳ, phiếu, tự đánh giá, đơn vị đánh giá, kéo giờ NCKH, khóa kỳ). Từ GĐ6 tách làm hai phần (Thiện duyệt 11/12):
+
+| Phần | Nội dung | Điều kiện kết thúc |
+| --- | --- | --- |
+| **GĐ6a** | Tab **KPIs** trên Trang cá nhân (chọn kỳ, phiếu của mình, tự đánh giá, lưu nháp, gửi; xem kết quả sau khi kỳ khóa); màn hình **đơn vị đánh giá theo phạm vi** (danh sách phiếu đã gửi, xác nhận kết quả, nhận xét, trả lại kèm lý do); **báo cáo KPI** (Admin toàn trường, đơn vị mình, Ban Giám hiệu chỉ số liệu tổng hợp) | Test đạt, tour giao diện, ảnh Chrome thật; báo cáo và dừng chờ Thiện |
+| **GĐ6b** | Dashboard, test tích hợp toàn chuỗi NCKH → KPI, dữ liệu mẫu, diễn tập trên DB bản sao, sao lưu; **nạp lên `odoo_education` chỉ sau khi Thiện đồng ý riêng** | Thiện duyệt từng bước; không nâng cấp `odoo_education` nếu chưa đủ ba điều kiện của CLAUDE.md mục 2.3 |

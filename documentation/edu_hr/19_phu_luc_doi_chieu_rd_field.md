@@ -201,3 +201,77 @@ Ban hành khi: có ít nhất một tiêu chí, **tổng trọng số = 100** (s
 1. Mỗi nhóm chỉ một bộ **đang ban hành** tại một thời điểm (Q6: "mỗi nhóm một bộ tiêu chí"); đổi bộ = ngừng dùng bộ cũ rồi ban hành bộ mới. Quy tắc này do tôi đặt khi hiện thực hóa Q6, chưa nằm trong RD.
 2. Bộ đã ban hành khóa ngay (không chờ có kỳ dùng): khi chưa có kỳ đánh giá, cách khóa an toàn nhất; quy tắc "bộ đã dùng trong kỳ không sửa" của tài liệu 16 G5.1 được thay bằng quy tắc chặt hơn này. Xét lại ở giai đoạn có kỳ nếu cần mở rộng.
 3. Chưa có kỳ, phiếu, dòng phiếu, `edu.hr.kpi.line.research` (các bảng PHIEU_KPI, DONG_PHIEU_KPI, KY_DANH_GIA làm ở GĐ5 trở đi).
+
+---
+
+# GĐ5 – Kỳ KPI, phiếu, dòng phiếu, tự đánh giá, đơn vị đánh giá, khóa kỳ (`edu_hr_kpi` 19.0.1.1.0)
+
+## 15. KY_DANH_GIA → `edu.hr.kpi.period` (bảng `edu_hr_kpi_period`) – GĐ5
+
+| Cột RD | Field | Kiểu | Ràng buộc RD | Ràng buộc trong mã |
+| --- | --- | --- | --- | --- |
+| nam_hoc_id | `year_id` | Many2one, restrict | UNIQUE | `UNIQUE(year_id)`; không đổi sau khi mở kỳ |
+| ten | `name` | Char | — | mặc định "KPI năm học <tên năm>"; bỏ khoảng trắng thừa |
+| han_tu_danh_gia | `self_deadline` | Date | — | tùy chọn; **chỉ để nhắc, không chặn** |
+| han_don_vi_danh_gia | `unit_deadline` | Date | — | không trước hạn tự đánh giá; chỉ để nhắc |
+| trang_thai | `state` | Selection | nháp, đang đánh giá, đã khóa | `draft`, `running`, `locked`; chỉ đổi bằng nút Mở kỳ / Khóa kỳ |
+| — | `opened_at`, `locked_by`, `locked_at`, `sheet_count`, `evaluated_count`, `company_id` | | không vẽ trong RD | nhật ký mở/khóa; `ir.rule` công ty |
+
+- **Mở kỳ** (Admin kiêm Phụ trách): cần ít nhất một bộ tiêu chí đang ban hành; sinh phiếu cho nhân sự **Đang công tác** (`work_status = active`, chưa lưu trữ), mỗi nhóm mình thuộc một phiếu (người "Cả hai" có 2 phiếu). Nhóm chưa có bộ đang ban hành thì không sinh phiếu và ghi vào chatter của kỳ. Người Tạm nghỉ không sinh tự động; Admin thêm bằng `add_sheet` (không thêm cho người đã nghỉ việc/hưu hoặc đã lưu trữ). "Sinh thêm phiếu" chạy lặp không tạo trùng.
+- **Khóa kỳ** (Admin): mọi phiếu thành `locked`; giờ NCKH được chụp; phiếu chưa được đánh giá khóa **không có điểm cuối và xếp loại** (chatter ghi số phiếu như vậy). Không có thao tác mở khóa kỳ ở GĐ5.
+
+## 16. PHIEU_KPI → `edu.hr.kpi.sheet` (bảng `edu_hr_kpi_sheet`) – GĐ5
+
+| Cột RD | Field | Kiểu | Ràng buộc RD | Ràng buộc trong mã |
+| --- | --- | --- | --- | --- |
+| ky_id | `period_id` | Many2one, restrict | NOT NULL | chỉ tạo khi kỳ đang đánh giá; không đổi |
+| nhan_su_id | `employee_id` | Many2one hr.employee, restrict | NOT NULL | thuộc nhóm của phiếu (`is_lecturer` / `is_staff`); không đổi |
+| nhom | `staff_group` | Selection | giảng viên, chuyên viên | `lecturer`, `staff`; `UNIQUE(period_id, employee_id, staff_group)` |
+| bo_tieu_chi_id | `template_id` | Many2one, restrict | NOT NULL | phải là bộ **đang ban hành** của đúng nhóm lúc sinh phiếu |
+| don_vi_id | `department_id` | Many2one hr.department | chụp lúc sinh phiếu | đơn vị chính lúc sinh phiếu; điều chuyển sau đó **không** đổi người có quyền đánh giá |
+| trang_thai | `state` | Selection | 5 trạng thái | `in_progress`, `submitted`, `returned`, `evaluated`, `locked`; chỉ đổi bằng hàm chuyển trạng thái |
+| diem_tu_danh_gia | `self_score` | Float, lưu | — | tổng điểm dòng từ kết quả tự khai, ≤ 100 |
+| diem_don_vi | `unit_score` | Float, lưu | — | tổng điểm dòng từ kết quả xác nhận, ≤ 100 |
+| diem_cuoi | `final_score` | Float, lưu | — | = `unit_score` khi đã đánh giá, ngược lại 0 |
+| xep_loai | `rating_name` | Char, lưu | — | tên mức của thang chứa điểm cuối; rỗng nếu chưa đánh giá hoặc bộ không có thang |
+| nhan_xet | `comment` | Text | — | ≤ 2000 ký tự; ghi khi đánh giá |
+| nguoi_danh_gia_id | `evaluator_id` | Many2one res.users | — | người đánh giá hoặc người trả lại |
+| ngay_danh_gia | `evaluated_at` | Datetime | — | |
+| — | `return_reason`, `submitted_at`, `self_overdue`, `unit_overdue`, `year_id`, `company_id` | | không vẽ trong RD | lý do trả lại (5..1000 ký tự); cờ quá hạn (tính, không lưu) |
+
+Luồng: Đang thực hiện → Đã gửi → (Trả lại → Đang thực hiện) → Đã đánh giá → Đã khóa.
+
+## 17. DONG_PHIEU_KPI → `edu.hr.kpi.sheet.line`; DONG_PHIEU_NCKH → `edu.hr.kpi.line.research` – GĐ5
+
+| Cột RD | Field | Ghi chú |
+| --- | --- | --- |
+| phieu_id | `sheet_id` (cascade) | |
+| tieu_chi_id | `criterion_id` (restrict) | tiêu chí gốc |
+| ten_tieu_chi, trong_so, chi_tieu | `name`, `weight`, `target` | **bản chụp** từ bộ tiêu chí lúc sinh phiếu, không sửa; kèm `code`, `measure`, `uom`, `source`, `sequence` |
+| ket_qua_tu_khai | `self_value` | chỉ nhập khi phiếu Đang thực hiện/Trả lại; chỉ tiêu chí nhập tay |
+| ket_qua_xac_nhan | `unit_value` | chỉ nhập khi phiếu Đã gửi (khi gửi, khởi tạo bằng kết quả tự khai) |
+| ket_qua_ghi_de, ly_do_ghi_de | `override_value`, `override_reason` | chỉ Admin, chỉ dòng nguồn NCKH; **có lý do thì giá trị ghi đè thay giờ tự lấy** ở cả hai điểm; bỏ lý do thì trở lại giờ tự lấy |
+| diem_tu_khai, diem_xac_nhan | `self_points`, `unit_points` | `trọng số × min(kết quả/chỉ tiêu, 1)`; Đạt/Không đạt = 1/0; làm tròn 2 số lẻ |
+| — | `research_value` | giờ NCKH đã duyệt của năm học của kỳ (cùng điều kiện với tổng hợp năm học: bản ghi Đã duyệt, có ghi danh HCMUTE); tự cập nhật khi bản ghi NCKH được duyệt/mở lại; **chụp lại khi khóa kỳ** |
+| — | `self_ratio`, `unit_ratio`, `overridden` | tính, lưu |
+
+`edu.hr.kpi.line.research` (DONG_PHIEU_NCKH): `line_id` (cascade), `participant_id` (→ `edu.hr.research.participant`, restrict), `hours`. Chỉ tạo khi khóa kỳ (một dòng cho mỗi lượt tham gia đã duyệt); không sửa, không tạo tay. Sửa NCKH sau khi khóa không đổi điểm.
+
+## 18. Điểm lệch có chủ đích so với RD và tài liệu 15/16 (GĐ5)
+
+1. **Chỉ tiêu cố định trên tiêu chí** (Q22): không có chỉ tiêu riêng từng người; người định mức 0 → Admin ghi đè dòng NCKH kèm lý do.
+2. **Hạn tự đánh giá/đơn vị đánh giá chỉ để nhắc** (cờ quá hạn), không chặn gửi hay đánh giá. Thiện chốt 11/12 (Q23).
+3. **Khóa kỳ không đòi mọi phiếu đã đánh giá**: phiếu chưa đánh giá thành `locked` và không có điểm cuối. Thiện duyệt 11/12 (Q25) kèm **hộp thoại cảnh báo trước khi khóa** (`edu.hr.kpi.period.lock.wizard`: số phiếu chưa đánh giá, danh sách đơn vị còn phiếu theo từng trạng thái).
+4. **Không có mở khóa kỳ** (khác năm học NCKH, có mở khóa kèm lý do). Thiện chốt 11/12: không thêm (Q23).
+5. **Phiếu của người giữ vai quyền theo phạm vi** (Trưởng/Phó đơn vị, Thư ký khoa, đang hiệu lực) chỉ Admin đánh giá và chỉ Admin xem trong phạm vi (người đánh giá cũng không thấy phiếu của chính mình trong danh sách đơn vị, chỉ ở "phiếu của tôi"); áp dụng cùng quy tắc "người duyệt" của NCKH. Thiện duyệt 11/12 (Q26); thực tế ai đánh giá Trưởng/Phó đơn vị: xem mục 19.
+6. **Kết quả xác nhận khởi tạo bằng kết quả tự khai** khi gửi phiếu (đơn vị sửa nếu khác). Dịch vụ `evaluate_sheet` vẫn đòi đơn vị nhập đủ mọi tiêu chí nhập tay.
+7. **Chủ phiếu chỉ thấy kết quả của đơn vị (điểm xác nhận, điểm cuối, xếp loại, nhận xét) sau khi kỳ khóa** (tài liệu 15, mục 6), lý do trả lại thì thấy ngay.
+8. **Admin tự đánh giá phiếu của chính mình được phép** nhưng ghi nhật ký (cùng cách xử lý với Admin duyệt NCKH của chính mình).
+9. **Không có giao diện Trang cá nhân cho KPI** ở GĐ5 (thuộc G7); dịch vụ `edu.hr.kpi.service` đã sẵn, kiểm bằng test. Backend Admin có kỳ, phiếu, dòng phiếu.
+10. Tên trường `band_ids` (bộ tiêu chí) thay `rating_ids` vì trùng module `rating` (đã ghi ở mục 11).
+
+## 19. Việc để bàn lại (GĐ5)
+
+1. **Ai đánh giá Trưởng/Phó đơn vị trong thực tế?** Hiện mã cho Admin đánh giá mọi phiếu của người đang giữ vai quyền theo phạm vi (Trưởng/Phó khoa, Trưởng/Phó bộ môn, Thư ký khoa), và chính người đánh giá không đánh giá phiếu của mình. Trong thực tế trường thường để cấp trên trực tiếp đánh giá (Trưởng khoa do Phó Hiệu trưởng phụ trách, Phó khoa do Trưởng khoa, Trưởng bộ môn do Trưởng khoa). Nếu muốn, cần quy tắc "người đánh giá cấp trên" (ví dụ theo đơn vị cha hoặc theo danh sách phụ trách) và quyết định cách xử lý Hiệu trưởng/Phó Hiệu trưởng (hiện không xem phiếu nào).
+2. Có cần cho phép mở khóa kỳ kèm lý do như năm học NCKH không (hiện: không).
+3. Có cần chặn gửi/đánh giá khi quá hạn không (hiện: chỉ nhắc).
