@@ -1,15 +1,18 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1–4, A–H, I1) và mở rộng NCKH/KPIs (G0, GĐ1, GĐ2, GĐ3, GĐ4 khung)
 
-> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1010** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 10/12/2026, 0 lỗi, 419 giây; gốc 815 trước G0); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026); `edu_hr_research` **chưa cài** trên `odoo_education`.
+> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1011** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 10/12/2026, 0 lỗi; gốc 815 trước G0); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026); `edu_hr_research` **chưa cài** trên `odoo_education`.
 
 ## Mở rộng KPI – GĐ4 khung module `edu_hr_kpi` và quyền xem NCKH cho Ban Giám hiệu (10/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (1010 test, 0 lỗi), CHƯA nạp vào dịch vụ thật, CHƯA commit
 
 - **Quyền xem NCKH của Hiệu trưởng/Phó Hiệu trưởng:** chỉ số liệu tổng hợp (theo Khoa/Viện, nhóm hoạt động, trạng thái), không danh sách từng người, không chi tiết bản ghi (đúng `15` mục 5); mã nằm trong commit GĐ3. Test: `test_report.py`, `test_research_service.py` (từ chối chi tiết).
 - **Module mới `dev_addons/edu_hr_kpi` (19.0.1.0.0, phụ thuộc `edu_hr_research`):** `edu.hr.kpi.template` (bộ tiêu chí theo nhóm Giảng viên/Chuyên viên; nháp → đã ban hành → ngừng dùng; ban hành cần ≥ 1 tiêu chí, tổng trọng số = 100, mỗi nhóm một bộ ban hành), `edu.hr.kpi.criterion` (trọng số, cách đo, chỉ tiêu, nguồn nhập tay hoặc giờ NCKH; mã duy nhất trong bộ), `edu.hr.kpi.rating` (thang xếp loại, khoảng điểm không chồng nhau); chỉ sửa khi bộ còn nháp; chỉ Admin kiêm Phụ trách ban hành/ngừng; không có bộ mẫu minh họa. Menu cấu hình ở Admin.
+- **Tour giao diện Hiệu trưởng (11/12 theo yêu cầu):** `edu_hr_research_rector_report` (thấy nút Thống kê, bảng theo Khoa/Viện, tổng giờ, không có danh sách từng người); Hiệu trưởng có hồ sơ nhân sự nên vẫn thấy nút "Kê khai mới" cho công trình của chính mình.
+- **Ảnh:** `documentation/edu_hr/anh_nghiem_thu_gd4/` (4 ảnh chụp bằng Chrome thật: danh sách bộ tiêu chí, form nháp, thang xếp loại, form đã ban hành; DB thử tiếng Anh nên một số nhãn chuẩn Odoo là tiếng Anh).
+- **Chốt 10/12:** Q22 chỉ tiêu cố định trên tiêu chí; Q23 "như đề xuất" (chưa khôi phục được nguyên văn); Q24 giữ mặc định (`15`).
 - **Chưa làm (GĐ5+):** kỳ KPI, phiếu KPI, chấm điểm, luồng duyệt, giao diện Trang cá nhân, tích hợp giờ NCKH vào phiếu.
 - **Test mới 26** (`edu_hr_kpi/tests`: cài đặt, bộ/tiêu chí/thang, quyền).
 - **Lỗi đã gặp và sửa:** trường `rating_ids` trên bộ KPI trùng với trường `rating_ids` mà module `rating` của Odoo thêm vào mọi model có `mail.thread` (miền `res_model`) → lỗi khi tạo thang; đổi tên thành `band_ids`. Ghi ở `19`.
-- **Chưa kiểm chứng:** giao diện backend của khung KPI chưa mở bằng mắt (chỉ kiểm cú pháp view qua cài đặt); dịch vụ thật và `odoo_education`.
+- **Chưa kiểm chứng:** dịch vụ thật và `odoo_education`.
 
 ## Mở rộng NCKH – GĐ3 tổng hợp năm học, khóa kèm lý do, thống kê/báo cáo (10/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (1010 test cùng khung KPI, 0 lỗi), CHƯA nạp vào dịch vụ thật
 

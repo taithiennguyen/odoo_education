@@ -33,6 +33,9 @@ Tài liệu này tiếp nối `documentation/edu_hr/thiet_ke_module_nhan_su.docx
 | Q19 | **Không có hệ số nhân tổng giờ** (điểm X3) | Thiện, 10/12 |
 | Q20 | **CĐLV để sau**; Admin nhập thẳng định mức nghĩa vụ cho từng người (điểm X4); bỏ kiểm tra điều kiện CĐLV 2 | Thiện, 10/12 |
 | Q21 | Khóa năm học: mở khóa bắt buộc có lý do, có lịch sử và nhật ký; Hiệu trưởng/Phó Hiệu trưởng xem thống kê ở GĐ4 | Thiện, 10/12 |
+| Q22 | (câu 15 của báo cáo GĐ4) **Chỉ tiêu cố định trên tiêu chí**: mọi người dùng cùng bộ tiêu chí có cùng chỉ tiêu, không giao chỉ tiêu riêng từng người. Tiêu chí nguồn giờ NCKH của người có định mức 0 do Admin ghi đè (kèm lý do) | Thiện, 10/12 |
+| Q23 | (câu 16 của báo cáo GĐ4) Chốt "như đề xuất" của báo cáo GĐ4. **Chưa khôi phục được nguyên văn đề xuất sau khi nén ngữ cảnh**; mã GĐ5 dùng các mặc định của mục 4.4–4.5 và các điểm lệch ghi ở `19` mục 18. Cần Thiện đối chiếu | Thiện, 10/12 (cần đối chiếu) |
+| Q24 | (câu 14 của báo cáo GĐ4) Giữ mặc định | Thiện, 10/12 |
 
 Từ file tham khảo, mình chỉ lấy cấu trúc: 16 nhóm hoạt động, mỗi nhóm có nhiều loại với số giờ chuẩn riêng; giờ chia theo vai trò (tác giả chính/đồng tác giả, chủ nhiệm/thành viên, chủ biên/thành viên); cuối bảng có định mức nghĩa vụ, miễn giảm, giờ dư năm trước, kết quả và đánh giá hoàn thành. Mình không dùng tên, mã, email hay số giờ của bất kỳ ai.
 
