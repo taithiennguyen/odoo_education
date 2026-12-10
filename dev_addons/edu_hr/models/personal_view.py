@@ -1,7 +1,13 @@
 # -*- coding: utf-8 -*-
 """Model transient hiển thị trang cá nhân cho Giảng viên/Chuyên viên."""
+import json
+import logging
+import re
+from datetime import date, datetime
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
+from odoo.tools import json_default
 
 from ..dates import bangkok_today
 from .attachment import visible_attachments
@@ -12,6 +18,22 @@ from .status_log import WORK_STATUS
 # loại nhân sự trên hồ sơ và không đổi nhóm quyền của tài khoản.
 VIEW_MODES = ('lecturer', 'staff')
 MODE_LABELS = {'lecturer': 'Giảng viên', 'staff': 'Chuyên viên'}
+
+_logger = logging.getLogger(__name__)
+
+# Điểm mở rộng tab (NCKH, KPIs...): module khác thêm tab bằng `_edu_extra_tabs`; máy chủ lọc lại mọi mục trả về.
+CORE_TAB_KEYS = frozenset({'profile', 'history', 'payslip'})
+EXTRA_TAB_KEY = re.compile(r'^[a-z][a-z0-9_]{0,39}$')
+EXTRA_TAB_ICON = re.compile(r'^fa fa-[a-z0-9-]{1,40}$')
+DEFAULT_TAB_ICON = 'fa fa-puzzle-piece'
+DEFAULT_TAB_SEQUENCE = 100
+
+
+def _strict_json_default(value):
+    """Dữ liệu tab chỉ gồm kiểu JSON thuần và ngày/giờ; kiểu khác (recordset, đối tượng...) là lỗi của module mở rộng."""
+    if isinstance(value, (date, datetime)):
+        return json_default(value)
+    raise TypeError('Không chuyển được %s sang JSON' % type(value).__name__)
 
 
 class PersonalView(models.TransientModel):
@@ -237,7 +259,55 @@ class PersonalView(models.TransientModel):
             # Tệp quyết định của CHÍNH nhân sự đăng nhập (máy chủ xác định từ env.user); tải qua route kiểm quyền.
             'decision_files': self.env['edu.hr.attachment.access']._own_decision_files(emp),
             'work_timeline': self.env['edu.hr.work.timeline'].get_work_timeline(),
+            # Điểm mở rộng tab: rỗng nếu chưa cài module nào thêm tab. Chỉ thêm khóa; các khóa cũ không đổi.
+            'extra_tabs': self._edu_collect_extra_tabs(emp, mode),
         }
+
+    @api.model
+    def _edu_extra_tabs(self, emp, mode):
+        """Điểm mở rộng cho module khác (ghi đè bằng `_inherit`, gọi `super()` rồi nối thêm).
+
+        `emp`: hồ sơ của CHÍNH người đăng nhập (máy chủ xác định từ `env.user`, không nhận từ máy khách);
+        `mode`: vai trò giao diện đang xem (`lecturer` hoặc `staff`). Trả danh sách
+        `{'key', 'label', 'icon', 'sequence', 'data'}`; mặc định rỗng. Dữ liệu chỉ gồm trường được liệt kê
+        rõ ràng của đúng người này, không trả cả bản ghi.
+        """
+        return []
+
+    @api.model
+    def _edu_collect_extra_tabs(self, emp, mode):
+        """Gọi điểm mở rộng và lọc kết quả: tab hỏng hoặc sai khuôn dạng bị bỏ, không làm hỏng Trang cá nhân."""
+        try:
+            with self.env.cr.savepoint():
+                tabs = self._edu_extra_tabs(emp, mode)
+        except Exception:  # noqa: BLE001 - lỗi của module mở rộng không được chặn 3 tab chính
+            _logger.exception('Trang cá nhân: không tải được tab mở rộng, bỏ qua các tab này.')
+            return []
+        clean, seen = [], set(CORE_TAB_KEYS)
+        for tab in tabs if isinstance(tabs, (list, tuple)) else ():
+            if not isinstance(tab, dict):
+                continue
+            key, label = tab.get('key'), tab.get('label')
+            if not isinstance(key, str) or not EXTRA_TAB_KEY.match(key) or key in seen:
+                continue
+            if not isinstance(label, str) or not label.strip():
+                continue
+            try:
+                json.dumps(tab.get('data'), default=_strict_json_default)
+            except (TypeError, ValueError):
+                _logger.warning('Trang cá nhân: dữ liệu của tab "%s" không chuyển được sang JSON, bỏ tab.', key)
+                continue
+            icon, sequence = tab.get('icon'), tab.get('sequence')
+            seen.add(key)
+            clean.append({
+                'key': key,
+                'label': label.strip()[:60],
+                'icon': icon if isinstance(icon, str) and EXTRA_TAB_ICON.match(icon) else DEFAULT_TAB_ICON,
+                'sequence': sequence if isinstance(sequence, int) and not isinstance(sequence, bool)
+                else DEFAULT_TAB_SEQUENCE,
+                'data': tab.get('data'),
+            })
+        return sorted(clean, key=lambda item: (item['sequence'], item['key']))
 
     @api.model
     def _edu_processes(self, emp):

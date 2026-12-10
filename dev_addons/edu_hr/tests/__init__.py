@@ -55,3 +55,5 @@ from . import test_discipline_content_log
 from . import test_hr_admin_definition
 from . import test_scope_auto_transfer
 from . import test_scope_auto_departure
+from . import test_personal_extension
+from . import test_personal_extension_ui

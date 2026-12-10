@@ -19,6 +19,15 @@ const DECISION_BLOCKS = [
     { key: "discipline", title: "Kỷ luật", kind: "discipline", range: false },
 ];
 
+// Điểm mở rộng tab: module khác đăng ký `registry.category("edu_hr.personal_tabs").add(key, { Component })`.
+// Tab chỉ hiện khi máy chủ trả đúng `key` trong `extra_tabs` (máy chủ quyết định ai thấy tab nào) và có Component.
+export const personalTabsRegistry = registry.category("edu_hr.personal_tabs");
+const CORE_TABS = [
+    { key: "profile", label: "Hồ sơ", icon: "fa fa-id-card" },
+    { key: "history", label: "Quá trình", icon: "fa fa-history" },
+    { key: "payslip", label: "Bảng lương", icon: "fa fa-money" },
+];
+
 export class EduHrPersonalPage extends Component {
     static template = "edu_hr.PersonalPage";
     static props = { ...standardActionServiceProps };
@@ -60,11 +69,28 @@ export class EduHrPersonalPage extends Component {
     }
 
     get tabs() {
-        return [
-            { key: "profile", label: "Hồ sơ", icon: "fa fa-id-card" },
-            { key: "history", label: "Quá trình", icon: "fa fa-history" },
-            { key: "payslip", label: "Bảng lương", icon: "fa fa-money" },
-        ];
+        return [...CORE_TABS, ...this.extraTabs.map(({ key, label, icon }) => ({ key, label, icon }))];
+    }
+
+    /** Tab do module khác thêm: máy chủ đã lọc và sắp xếp; bỏ tab chưa có Component đăng ký, bỏ khóa trùng tab chính. */
+    get extraTabs() {
+        const coreKeys = CORE_TABS.map((tab) => tab.key);
+        return (this.data?.extra_tabs || []).filter(
+            (tab) => !coreKeys.includes(tab.key) && personalTabsRegistry.contains(tab.key)
+        );
+    }
+
+    /** Tab mở rộng đang chọn kèm Component để `t-component` dựng; null nếu đang ở tab chính. */
+    get currentExtraTab() {
+        const tab = this.extraTabs.find((item) => item.key === this.state.tab);
+        return tab ? { ...tab, Component: personalTabsRegistry.get(tab.key).Component } : null;
+    }
+
+    /** Tải lại dữ liệu mà không đóng tab và không hiện màn hình chờ (tab mở rộng gọi sau khi lưu). */
+    async refresh() {
+        const tab = this.state.tab;
+        this.state.data = await this.orm.call(this.pageModel, "get_personal_page", [this.data?.mode || false]);
+        this.state.tab = tab;
     }
 
     /** Dòng của khối Quá trình công tác: giai đoạn trước/tại trường (hr.version) + kiêm nhiệm + điều chuyển; mới nhất trước. */

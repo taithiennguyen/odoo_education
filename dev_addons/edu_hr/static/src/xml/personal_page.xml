@@ -82,7 +82,7 @@
                             không đổi quyền tài khoản.
                         </t>
                         <t t-else="">
-                            Trang chỉ đọc. Mọi thay đổi hồ sơ do người phụ trách nhân sự thực hiện.
+                            Thông tin hồ sơ chỉ đọc; mọi thay đổi hồ sơ do người phụ trách nhân sự thực hiện.
                         </t>
                     </div>
                 </aside>
@@ -214,6 +214,13 @@
                             </table>
                         </div>
                         <p class="text-muted fst-italic mt-2"><t t-out="data.payslip.note"/></p>
+                    </t>
+
+                    <!-- Tab do module khác thêm qua điểm mở rộng (registry edu_hr.personal_tabs); không có thì không hiện -->
+                    <t t-elif="currentExtraTab">
+                        <t t-set="extra" t-value="currentExtraTab"/>
+                        <t t-component="extra.Component" t-key="extra.key" data="extra.data"
+                           mode="data.mode" reload="() => this.refresh()"/>
                     </t>
                 </section>
             </div>
