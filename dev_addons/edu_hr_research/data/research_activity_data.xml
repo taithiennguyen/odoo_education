@@ -1,0 +1,1039 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinh tự động bởi scripts/gen_research_activity_data.py; sửa CSV rồi sinh lại, không sửa tay. -->
+<odoo noupdate="1">
+    <record id="research_group_01" model="edu.hr.research.group">
+        <field name="name">Bài báo khoa học</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="research_group_02" model="edu.hr.research.group">
+        <field name="name">Báo cáo học thuật</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="research_group_03" model="edu.hr.research.group">
+        <field name="name">Triển lãm nghệ thuật</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="research_group_04" model="edu.hr.research.group">
+        <field name="name">Đề tài cấp Nhà nước</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="research_group_05" model="edu.hr.research.group">
+        <field name="name">Đề tài Quỹ Nafosted và tương đương</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="research_group_06" model="edu.hr.research.group">
+        <field name="name">Đề tài cấp Bộ, Sở và tương đương</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="research_group_07" model="edu.hr.research.group">
+        <field name="name">Chương trình cấp nhà nước</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="research_group_08" model="edu.hr.research.group">
+        <field name="name">Chương trình cấp Bộ</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="research_group_09" model="edu.hr.research.group">
+        <field name="name">Dự án quốc tế</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="research_group_10" model="edu.hr.research.group">
+        <field name="name">Đề tài vườn ươm, đề tài cấp cơ sở</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="research_group_11" model="edu.hr.research.group">
+        <field name="name">HD Đề tài NCKH SV</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="research_group_12" model="edu.hr.research.group">
+        <field name="name">Chuyển giao công nghệ</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="research_group_13" model="edu.hr.research.group">
+        <field name="name">Biên soạn sách, giáo trình</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="research_group_14" model="edu.hr.research.group">
+        <field name="name">Sở hữu trí tuệ</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="research_group_15" model="edu.hr.research.group">
+        <field name="name">Hoạt động hỗ trợ NCKH</field>
+        <field name="sequence">150</field>
+    </record>
+    <record id="research_group_16" model="edu.hr.research.group">
+        <field name="name">Hoạt động khác do BGH phê duyệt</field>
+        <field name="sequence">160</field>
+    </record>
+    <record id="research_activity_001" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí Q1 Scimago</field>
+        <field name="standard_hours">2500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: X:Y</field>
+    </record>
+    <record id="research_activity_002" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí Q2 Scimago</field>
+        <field name="standard_hours">2000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: Z:AA</field>
+    </record>
+    <record id="research_activity_003" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí Q3 Scimago</field>
+        <field name="standard_hours">1600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: AB:AC</field>
+    </record>
+    <record id="research_activity_004" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí Q4 Scimago</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: AD:AE</field>
+    </record>
+    <record id="research_activity_005" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí SCIE chưa xếp hạng Q</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: AF:AG</field>
+    </record>
+    <record id="research_activity_006" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí Scopus chưa xếp hạng Q</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: AH:AI</field>
+    </record>
+    <record id="research_activity_007" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí ESCI chưa xếp hạng Q</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AJ:AK</field>
+    </record>
+    <record id="research_activity_008" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Chương sách CK đăng bởi NXB uy tín do WoS liệt kê</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AL:AM</field>
+    </record>
+    <record id="research_activity_009" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Kỷ yếu HTQT đăng bởi NXB uy tín do WoS liệt kê hoặc đăng trong Book Series, Conference Series xếp hạng Scopus hoặc Bài báo đăng trong volume thuộc Book Series trong danh mục Scopus hoặc Chương sách NXB khác</field>
+        <field name="standard_hours">800.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AN:AO</field>
+    </record>
+    <record id="research_activity_010" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Kỷ yếu HTQT đăng bằng tiếng Anh</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AP:AQ</field>
+    </record>
+    <record id="research_activity_011" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Kỷ yếu HTQT đăng bằng tiếng Việt; Kỷ yếu HT trong nước có ISBN</field>
+        <field name="standard_hours">500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AR:AS</field>
+    </record>
+    <record id="research_activity_012" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí 1,25đ trong danh mục GSNN</field>
+        <field name="standard_hours">900.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AT:AU</field>
+    </record>
+    <record id="research_activity_013" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí 0,75-1đ trong danh mục GSNN</field>
+        <field name="standard_hours">800.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AV:AW</field>
+    </record>
+    <record id="research_activity_014" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí 0,5đ trong danh mục GSNN</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AX:AY</field>
+    </record>
+    <record id="research_activity_015" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí 0,25đ trong danh mục GSNN</field>
+        <field name="standard_hours">500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: AZ:BA</field>
+    </record>
+    <record id="research_activity_016" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí KHGDKT viết bằng TA</field>
+        <field name="standard_hours">700.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: BB:BC</field>
+    </record>
+    <record id="research_activity_017" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí KHGDKT viết bằng TV</field>
+        <field name="standard_hours">400.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: BD:BE</field>
+    </record>
+    <record id="research_activity_018" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí quốc tế khác viết bằng tiếng Anh</field>
+        <field name="standard_hours">400.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: BF:BG</field>
+    </record>
+    <record id="research_activity_019" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Tạp chí trong nước không thuộc danh mục GSNN</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: BH:BI</field>
+    </record>
+    <record id="research_activity_020" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Kỷ yếu HT, tạp chí không đăng toàn văn, không có ISBN</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: BJ:BK</field>
+    </record>
+    <record id="research_activity_021" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_01"/>
+        <field name="name">Nội san khoa học</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">DTG</field>
+        <field name="note">Cột Excel: BL:BM</field>
+    </record>
+    <record id="research_activity_022" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_02"/>
+        <field name="name">BC tham luận HTKH cấp trường</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BN</field>
+    </record>
+    <record id="research_activity_023" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_02"/>
+        <field name="name">Tham luận HTKH cấp trường không báo cáo</field>
+        <field name="standard_hours">70.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BO</field>
+    </record>
+    <record id="research_activity_024" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_02"/>
+        <field name="name">Tham luận HTKH cấp khoa</field>
+        <field name="standard_hours">50.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BP</field>
+    </record>
+    <record id="research_activity_025" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_03"/>
+        <field name="name">Sản phẩm TLMT toàn quốc do hội mỹ thuật VN tổ chức 5 năm 1 lần</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BQ</field>
+    </record>
+    <record id="research_activity_026" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_03"/>
+        <field name="name">Sản phẩm TLMT khu vực do hội mỹ thuật tổ chức hằng năm</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BR</field>
+    </record>
+    <record id="research_activity_027" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_03"/>
+        <field name="name">Sản phẩm TLMT do hội mỹ thuật hay hội VHNT cấp tỉnh, tổ chức</field>
+        <field name="standard_hours">50.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BS</field>
+    </record>
+    <record id="research_activity_028" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_04"/>
+        <field name="name">Nộp hồ sơ đề xuất</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BT</field>
+    </record>
+    <record id="research_activity_029" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_04"/>
+        <field name="name">Nộp hồ sơ đề xuất được duyệt</field>
+        <field name="standard_hours">500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BU</field>
+    </record>
+    <record id="research_activity_030" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_04"/>
+        <field name="name">Đề tài được ký hợp đồng</field>
+        <field name="standard_hours">2200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: BV:BW</field>
+    </record>
+    <record id="research_activity_031" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_04"/>
+        <field name="name">Đề tài được nghiệm thu đạt</field>
+        <field name="standard_hours">2200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: BX:BY</field>
+    </record>
+    <record id="research_activity_032" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_05"/>
+        <field name="name">Nộp hồ sơ đề xuất</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: BZ</field>
+    </record>
+    <record id="research_activity_033" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_05"/>
+        <field name="name">Đề tài được ký hợp đồng</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: CA:CB</field>
+    </record>
+    <record id="research_activity_034" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_05"/>
+        <field name="name">Đề tài được nghiệm thu đạt</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: CC:CD</field>
+    </record>
+    <record id="research_activity_035" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_06"/>
+        <field name="name">Nộp hồ sơ đề xuất</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CE</field>
+    </record>
+    <record id="research_activity_036" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_06"/>
+        <field name="name">Đề tài được ký hợp đồng</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: CF:CG</field>
+    </record>
+    <record id="research_activity_037" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_06"/>
+        <field name="name">Đề tài được nghiệm thu đạt</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="counts_for_regime2" eval="True"/>
+        <field name="note">Cột Excel: CH:CI</field>
+    </record>
+    <record id="research_activity_038" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_07"/>
+        <field name="name">Nộp hồ sơ đề xuất</field>
+        <field name="standard_hours">500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CJ</field>
+    </record>
+    <record id="research_activity_039" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_07"/>
+        <field name="name">Nộp hồ sơ đề xuất được phê duyệt từ 50 tỷ trở lên</field>
+        <field name="standard_hours">3000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CK</field>
+    </record>
+    <record id="research_activity_040" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_07"/>
+        <field name="name">Nộp hồ sơ đề xuất được phê duyệt từ 20-50 tỷ</field>
+        <field name="standard_hours">2000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CL</field>
+    </record>
+    <record id="research_activity_041" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_07"/>
+        <field name="name">Nộp hồ sơ đề xuất được phê duyệt dưới 20 tỷ</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CM</field>
+    </record>
+    <record id="research_activity_042" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_08"/>
+        <field name="name">Nộp hồ sơ đề xuất</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CN</field>
+    </record>
+    <record id="research_activity_043" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_08"/>
+        <field name="name">Nộp hồ sơ đề xuất được phê duyệt</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CO</field>
+    </record>
+    <record id="research_activity_044" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_09"/>
+        <field name="name">Nộp hồ sơ đề xuất</field>
+        <field name="standard_hours">300.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CP</field>
+    </record>
+    <record id="research_activity_045" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_09"/>
+        <field name="name">Thực hiện</field>
+        <field name="standard_hours">2200.0</field>
+        <field name="unit">project</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CQ</field>
+    </record>
+    <record id="research_activity_046" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_10"/>
+        <field name="name">Đề tài vườn ươm</field>
+        <field name="standard_hours">700.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: CR:CS</field>
+    </record>
+    <record id="research_activity_047" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_10"/>
+        <field name="name">Đề tài cấp cơ sở 2024 (ngthu sau 7/2025)</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: CT:CU</field>
+    </record>
+    <record id="research_activity_048" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_10"/>
+        <field name="name">Đề tài cấp cơ sở 2025 (nghiệm thu trước 7/2026)</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CN</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: CV:CW</field>
+    </record>
+    <record id="research_activity_049" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_10"/>
+        <field name="name">Hướng dẫn đề tài NCKH sinh viên 2025 nghiệm thu đợt 2</field>
+        <field name="standard_hours">150.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CX. 150 giờ/đề tài</field>
+    </record>
+    <record id="research_activity_050" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_10"/>
+        <field name="name">Hướng dẫn đề tài NCKH sinh viên 2026 nghiệm thu đợt 1</field>
+        <field name="standard_hours">150.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CY. 150 giờ/đề tài</field>
+    </record>
+    <record id="research_activity_051" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_11"/>
+        <field name="name">Hướng dẫn đề tài NCKH sinh viên tham gia GT</field>
+        <field name="standard_hours">75.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CZ. Cộng 75 giờ khi tham gia; đạt giải cộng thêm (xem 4 dòng thưởng giải)</field>
+    </record>
+    <record id="research_activity_052" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_12"/>
+        <field name="name">Hợp đồng 1,5 tỷ trở lên</field>
+        <field name="standard_hours">2000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: DA</field>
+    </record>
+    <record id="research_activity_053" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_12"/>
+        <field name="name">Hợp đồng 1- dưới 1,5 tỷ</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: DB</field>
+    </record>
+    <record id="research_activity_054" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_12"/>
+        <field name="name">Hợp đồng 0,6- dưới 1 tỷ</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: DC</field>
+    </record>
+    <record id="research_activity_055" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_12"/>
+        <field name="name">Hợp đồng 0,3- dưới 0,6 tỷ</field>
+        <field name="standard_hours">900.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: DD</field>
+    </record>
+    <record id="research_activity_056" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_12"/>
+        <field name="name">Hợp đồng 0,1- dưới 0,3 tỷ</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: DE</field>
+    </record>
+    <record id="research_activity_057" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_12"/>
+        <field name="name">Hợp đồng 50- dưới 100 triệu</field>
+        <field name="standard_hours">400.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: DF</field>
+    </record>
+    <record id="research_activity_058" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_13"/>
+        <field name="name">Soạn mới sách chuyên khảo</field>
+        <field name="standard_hours">1200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CB</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DG:DH</field>
+    </record>
+    <record id="research_activity_059" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_13"/>
+        <field name="name">Tái bản sách chuyên khảo</field>
+        <field name="standard_hours">500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CB</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DI:DJ</field>
+    </record>
+    <record id="research_activity_060" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_13"/>
+        <field name="name">Soạn mới sách tham khảo</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">credit</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CB</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DK:DL</field>
+    </record>
+    <record id="research_activity_061" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_13"/>
+        <field name="name">Tái bản sách tham khảo</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">credit</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CB</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DM:DN</field>
+    </record>
+    <record id="research_activity_062" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_13"/>
+        <field name="name">Soạn mới giáo trình</field>
+        <field name="standard_hours">250.0</field>
+        <field name="unit">credit</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CB</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DO:DP</field>
+    </record>
+    <record id="research_activity_063" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_13"/>
+        <field name="name">Tái bản giáo trình</field>
+        <field name="standard_hours">120.0</field>
+        <field name="unit">credit</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">CB</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DQ:DR</field>
+    </record>
+    <record id="research_activity_064" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng SC do Châu Âu, Hoa Kỳ cấp</field>
+        <field name="standard_hours">2500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DS:DT</field>
+    </record>
+    <record id="research_activity_065" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng SC do Sing, HQ, NB cấp</field>
+        <field name="standard_hours">2000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DU:DV</field>
+    </record>
+    <record id="research_activity_066" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng SC do Việt Nam cấp</field>
+        <field name="standard_hours">2000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DW:DX</field>
+    </record>
+    <record id="research_activity_067" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng GPHI do Châu Âu, Hoa Kỳ cấp</field>
+        <field name="standard_hours">2000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: DY:DZ</field>
+    </record>
+    <record id="research_activity_068" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng GPHI do Sing, HQ, NB cấp</field>
+        <field name="standard_hours">1500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: EA:EB</field>
+    </record>
+    <record id="research_activity_069" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng GPHI do Việt Nam cấp</field>
+        <field name="standard_hours">1000.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: EC:ED</field>
+    </record>
+    <record id="research_activity_070" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Bằng độc quyền KDCN</field>
+        <field name="standard_hours">800.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: EE:EF</field>
+    </record>
+    <record id="research_activity_071" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Giấy chứng nhận Thiết kế mạch THBD</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: EG:EH</field>
+    </record>
+    <record id="research_activity_072" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Giấy chứng nhận đăng ký nhãn hiệu</field>
+        <field name="standard_hours">500.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: EI:EJ</field>
+    </record>
+    <record id="research_activity_073" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_14"/>
+        <field name="name">Chấp nhận đơn SC, GPHI</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">main_shared</field>
+        <field name="main_ratio">0.3</field>
+        <field name="main_label">TGC</field>
+        <field name="member_label">TV</field>
+        <field name="note">Cột Excel: EK:EL</field>
+    </record>
+    <record id="research_activity_074" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thành viên HĐ XD, NT đề tài NCKH cấp trường</field>
+        <field name="standard_hours">10.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EM</field>
+    </record>
+    <record id="research_activity_075" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thành viên HĐ XD, NT đề tài NCKH cấp Bộ, Sở</field>
+        <field name="standard_hours">20.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EN</field>
+    </record>
+    <record id="research_activity_076" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thành viên HĐ XD, NT đề tài NCKH cấp NN, Nafosted</field>
+        <field name="standard_hours">25.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EO</field>
+    </record>
+    <record id="research_activity_077" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thành viên HĐXD, NT đề tài NCKH SV</field>
+        <field name="standard_hours">10.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EP</field>
+    </record>
+    <record id="research_activity_078" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thâm nhập thực tiễn</field>
+        <field name="standard_hours">15.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EQ</field>
+    </record>
+    <record id="research_activity_079" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Tư vấn hoạt động KHCN</field>
+        <field name="standard_hours">20.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: ER</field>
+    </record>
+    <record id="research_activity_080" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thành viên ban khoa học HTQT</field>
+        <field name="standard_hours">15.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: ES</field>
+    </record>
+    <record id="research_activity_081" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Thành viên ban khoa học HTQG</field>
+        <field name="standard_hours">10.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: ET</field>
+    </record>
+    <record id="research_activity_082" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">TBT tạp chí WoS, Scopus</field>
+        <field name="standard_hours">300.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EU</field>
+    </record>
+    <record id="research_activity_083" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">TBT tạp chí QT khác</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EV</field>
+    </record>
+    <record id="research_activity_084" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Phó TBT tạp chí WoS, Scopus</field>
+        <field name="standard_hours">200.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EW</field>
+    </record>
+    <record id="research_activity_085" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">TBT tạp chí QT khác</field>
+        <field name="standard_hours">150.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EX. Tiêu đề trong file ghi TBT, có thể là Phó TBT tạp chí QT khác; cần xác nhận</field>
+    </record>
+    <record id="research_activity_086" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Keynote Speaker HTQT</field>
+        <field name="standard_hours">100.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EY</field>
+    </record>
+    <record id="research_activity_087" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Keynote Speaker HTQG</field>
+        <field name="standard_hours">80.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: EZ</field>
+    </record>
+    <record id="research_activity_088" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Chủ tọa HTQT</field>
+        <field name="standard_hours">50.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FA</field>
+    </record>
+    <record id="research_activity_089" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Chủ tọa HTQG</field>
+        <field name="standard_hours">30.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FB</field>
+    </record>
+    <record id="research_activity_090" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Tham gia HĐ tư vấn KHCN cấp QG</field>
+        <field name="standard_hours">50.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FC</field>
+    </record>
+    <record id="research_activity_091" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Tham gia HĐ tư vấn KHCN cấp Bộ, tỉnh</field>
+        <field name="standard_hours">40.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FD</field>
+    </record>
+    <record id="research_activity_092" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Phản biện bài báo tạp chí WoS, Scopus</field>
+        <field name="standard_hours">30.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FE</field>
+    </record>
+    <record id="research_activity_093" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Phản biện bài báo tạp chí quốc tế khác</field>
+        <field name="standard_hours">20.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FF</field>
+    </record>
+    <record id="research_activity_094" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Phản biện bài báo tạp chí trong DM GSNN</field>
+        <field name="standard_hours">15.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FG</field>
+    </record>
+    <record id="research_activity_095" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Phản biện bài báo tạp chí Không nằm trong DM GSNN</field>
+        <field name="standard_hours">10.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FH</field>
+    </record>
+    <record id="research_activity_096" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_15"/>
+        <field name="name">Phản biện bài báo toàn văn hội thảo khoa học</field>
+        <field name="standard_hours">10.0</field>
+        <field name="unit">time</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: FI</field>
+    </record>
+    <record id="research_activity_097" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_16"/>
+        <field name="name">Viết SAR CTĐT</field>
+        <field name="unit">work</field>
+        <field name="split_method">manual</field>
+        <field name="note">Cột Excel: FJ. File không ghi giờ chuẩn; giờ theo phê duyệt của BGH từng trường hợp</field>
+    </record>
+    <record id="research_activity_098" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_16"/>
+        <field name="name">Biên soạn bài giảng dùng chung phục vụ đào tạo từ xa</field>
+        <field name="unit">work</field>
+        <field name="split_method">manual</field>
+        <field name="note">Cột Excel: FK. File không ghi giờ chuẩn; giờ theo phê duyệt của BGH từng trường hợp</field>
+    </record>
+    <record id="research_activity_099" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_16"/>
+        <field name="name">Cuộc thi Kiến tạo UTE</field>
+        <field name="unit">work</field>
+        <field name="split_method">manual</field>
+        <field name="note">Cột Excel: FL. File không ghi giờ chuẩn; giờ theo phê duyệt của BGH từng trường hợp</field>
+    </record>
+    <record id="research_activity_100" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_11"/>
+        <field name="name">Hướng dẫn đề tài NCKH SV đạt Giải nhất (cộng thêm)</field>
+        <field name="standard_hours">600.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CZ. Cộng thêm ngoài 75 giờ tham gia</field>
+    </record>
+    <record id="research_activity_101" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_11"/>
+        <field name="name">Hướng dẫn đề tài NCKH SV đạt Giải nhì (cộng thêm)</field>
+        <field name="standard_hours">450.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CZ. Cộng thêm ngoài 75 giờ tham gia</field>
+    </record>
+    <record id="research_activity_102" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_11"/>
+        <field name="name">Hướng dẫn đề tài NCKH SV đạt Giải ba (cộng thêm)</field>
+        <field name="standard_hours">300.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CZ. Cộng thêm ngoài 75 giờ tham gia</field>
+    </record>
+    <record id="research_activity_103" model="edu.hr.research.activity">
+        <field name="group_id" ref="research_group_11"/>
+        <field name="name">Hướng dẫn đề tài NCKH SV đạt Giải khuyến khích (cộng thêm)</field>
+        <field name="standard_hours">150.0</field>
+        <field name="unit">work</field>
+        <field name="split_method">each_full</field>
+        <field name="note">Cột Excel: CZ. Cộng thêm ngoài 75 giờ tham gia</field>
+    </record>
+</odoo>

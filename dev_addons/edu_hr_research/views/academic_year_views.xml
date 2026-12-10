@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_academic_year_list" model="ir.ui.view">
+        <field name="name">edu.hr.academic.year.list</field>
+        <field name="model">edu.hr.academic.year</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'locked'">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-muted="state == 'locked'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_academic_year_form" model="ir.ui.view">
+        <field name="name">edu.hr.academic.year.form</field>
+        <field name="model">edu.hr.academic.year</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_lock" type="object" string="Khóa năm học" class="btn-primary"
+                            invisible="state != 'open' or not id"
+                            confirm="Khóa năm học này? Tên và thời gian không sửa được cho đến khi mở khóa."/>
+                    <button name="action_unlock" type="object" string="Mở khóa" invisible="state != 'locked'"
+                            confirm="Mở khóa năm học này?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,locked"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="2025-2026"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_academic_year" model="ir.actions.act_window">
+        <field name="name">Năm học</field>
+        <field name="res_model">edu.hr.academic.year</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Không tạo nhóm quyền mới (quyết định Q9): dùng nhóm của edu_hr. Danh mục dùng chung nhiều công ty
+         (company_id trống) hoặc thuộc công ty được phép. -->
+    <record id="rule_edu_hr_academic_year_company" model="ir.rule">
+        <field name="name">Năm học trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_academic_year"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_research_group_company" model="ir.rule">
+        <field name="name">Nhóm hoạt động NCKH trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_research_group"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_research_activity_company" model="ir.rule">
+        <field name="name">Loại hoạt động NCKH trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_research_activity"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

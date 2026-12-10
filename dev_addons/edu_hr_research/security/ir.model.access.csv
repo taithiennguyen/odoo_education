@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_edu_hr_academic_year_manager,edu.hr.academic.year manager,model_edu_hr_academic_year,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_research_group_manager,edu.hr.research.group manager,model_edu_hr_research_group,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_research_activity_manager,edu.hr.research.activity manager,model_edu_hr_research_activity,edu_hr.group_edu_hr_manager,1,1,1,1

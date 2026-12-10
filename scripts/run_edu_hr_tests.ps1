@@ -3,6 +3,9 @@
 #   .\scripts\run_edu_hr_tests.ps1                            # thử trên bản sao tạm của edu_hr_test
 #   .\scripts\run_edu_hr_tests.ps1 -InPlace                   # chạy ngay trên edu_hr_test (cần DB sạch)
 #   .\scripts\run_edu_hr_tests.ps1 -Database edu_hr_test_oe   # DB có cài OpenEduCat
+#   .\scripts\run_edu_hr_tests.ps1 -Modules edu_hr_research   # cài thêm module mở rộng và chạy test của nó (tag /<module> tự thêm)
+#   .\scripts\run_edu_hr_tests.ps1 -Modules edu_hr_research -Tags /edu_hr_research   # chỉ test module mới
+#   .\scripts\run_edu_hr_tests.ps1 -ExtraTags edu_hr_probe     # thêm tag test rời (ví dụ: test thử tạm)
 #
 # Mặc định KHÔNG chạy trên DB nghiệm thu: một số test giả định DB trống (đếm dòng nhập Excel),
 # nên dùng bản sao tạm mới "<Database>_ci_<timestamp>" (DB sạch, chỉ cài module edu_hr)
@@ -11,7 +14,9 @@ param(
     [string]$Database = 'edu_hr_test',
     [string]$Tags = '/edu_hr',
     [switch]$InPlace,
-    [switch]$Bridge   # cài/chạy thêm module cầu nối edu_hr_openeducat (cần openeducat_core)
+    [switch]$Bridge,  # cài/chạy thêm module cầu nối edu_hr_openeducat (cần openeducat_core)
+    [string[]]$Modules = @(),   # module mở rộng cài thêm sau edu_hr, ví dụ edu_hr_research, edu_hr_kpi (cùng DB sạch tạm)
+    [string[]]$ExtraTags = @()  # tag test thêm, ví dụ edu_hr_probe hoặc /edu_hr_research:TestX
 )
 $ErrorActionPreference = 'Continue'
 $env:PYTHONUTF8 = '1'
@@ -41,6 +46,14 @@ Push-Location $srv
 try {
     $mods = if ($Bridge) { 'edu_hr,edu_hr_openeducat' } else { 'edu_hr' }
     $testTags = if ($Bridge) { '/edu_hr,/edu_hr_openeducat' } else { $Tags }
+    if ($Modules.Count -gt 0) {
+        $mods = $mods + ',' + ($Modules -join ',')
+        # Chỉ tự thêm tag /<module> khi đang chạy toàn bộ tag mặc định; nếu đã chỉ định -Tags thì giữ nguyên.
+        if (-not $PSBoundParameters.ContainsKey('Tags')) {
+            $testTags = $testTags + ',' + (($Modules | ForEach-Object { '/' + $_ }) -join ',')
+        }
+    }
+    if ($ExtraTags.Count -gt 0) { $testTags = $testTags + ',' + ($ExtraTags -join ',') }
     if ($InPlace) {
         & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -u $mods `
             --test-enable --test-tags $testTags --stop-after-init `

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu cha "Nhân sự trường" chỉ hiện cho nhóm Phụ trách (edu_hr); các mục dưới đây kế thừa quyền đó. -->
+    <menuitem id="menu_edu_hr_research" name="Nghiên cứu khoa học" parent="edu_hr.menu_edu_hr_root" sequence="45"/>
+    <menuitem id="menu_edu_hr_research_group" name="Nhóm hoạt động" parent="menu_edu_hr_research"
+              action="action_research_group" sequence="10"/>
+    <menuitem id="menu_edu_hr_research_activity" name="Loại hoạt động và giờ chuẩn" parent="menu_edu_hr_research"
+              action="action_research_activity" sequence="20"/>
+    <menuitem id="menu_edu_hr_academic_year" name="Năm học" parent="edu_hr.menu_edu_hr_catalogs"
+              action="action_academic_year" sequence="90"/>
+</odoo>
