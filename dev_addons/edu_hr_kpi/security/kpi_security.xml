@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_edu_hr_kpi_template_company" model="ir.rule">
+        <field name="name">Bộ tiêu chí KPI trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_kpi_template"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_kpi_criterion_company" model="ir.rule">
+        <field name="name">Tiêu chí KPI trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_kpi_criterion"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_kpi_rating_company" model="ir.rule">
+        <field name="name">Mức xếp loại KPI trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_kpi_rating"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

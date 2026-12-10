@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu cha "Nhân sự trường" chỉ hiện cho nhóm Phụ trách (edu_hr); các mục dưới đây kế thừa quyền đó. -->
+    <menuitem id="menu_edu_hr_kpi" name="KPIs" parent="edu_hr.menu_edu_hr_root" sequence="46"/>
+    <menuitem id="menu_edu_hr_kpi_template" name="Bộ tiêu chí" parent="menu_edu_hr_kpi"
+              action="action_kpi_template" sequence="10"/>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_edu_hr_kpi_template_manager,edu.hr.kpi.template manager,model_edu_hr_kpi_template,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_kpi_criterion_manager,edu.hr.kpi.criterion manager,model_edu_hr_kpi_criterion,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_kpi_rating_manager,edu.hr.kpi.rating manager,model_edu_hr_kpi_rating,edu_hr.group_edu_hr_manager,1,1,1,1

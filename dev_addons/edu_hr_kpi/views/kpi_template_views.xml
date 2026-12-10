@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_kpi_template_list" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.template.list</field>
+        <field name="model">edu.hr.kpi.template</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'retired'">
+                <field name="name"/>
+                <field name="staff_group"/>
+                <field name="criterion_count"/>
+                <field name="total_weight"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'"
+                       decoration-muted="state == 'retired'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kpi_template_form" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.template.form</field>
+        <field name="model">edu.hr.kpi.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Ban hành" class="btn-primary"
+                            invisible="state != 'draft' or not id"
+                            confirm="Ban hành bộ tiêu chí này? Sau đó không sửa được tiêu chí và thang xếp loại."/>
+                    <button name="action_retire" type="object" string="Ngừng dùng" invisible="state != 'published'"
+                            confirm="Ngừng dùng bộ tiêu chí này?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published,retired"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="state != 'draft' or total_weight == 100 or not criterion_count">
+                        Tổng trọng số hiện là <field name="total_weight" nolabel="1" class="oe_inline"/>; phải bằng 100 mới ban hành được.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="staff_group" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="criterion_count"/>
+                            <field name="total_weight"/>
+                            <field name="published_by" invisible="not published_by"/>
+                            <field name="published_at" invisible="not published_at"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tiêu chí" name="criteria">
+                            <field name="criterion_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="weight"/>
+                                    <field name="measure"/>
+                                    <field name="uom"/>
+                                    <field name="target"/>
+                                    <field name="source"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Thang xếp loại" name="ratings">
+                            <field name="band_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="score_from"/>
+                                    <field name="score_to"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ghi chú" name="note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kpi_template_search" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.template.search</field>
+        <field name="model">edu.hr.kpi.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="published" string="Đã ban hành" domain="[('state', '=', 'published')]"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <group>
+                    <filter name="group_staff" string="Nhóm áp dụng" context="{'group_by': 'staff_group'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kpi_template" model="ir.actions.act_window">
+        <field name="name">Bộ tiêu chí KPI</field>
+        <field name="res_model">edu.hr.kpi.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
