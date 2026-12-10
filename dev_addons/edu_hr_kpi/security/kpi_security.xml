@@ -15,4 +15,19 @@
         <field name="model_id" ref="model_edu_hr_kpi_rating"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_edu_hr_kpi_period_company" model="ir.rule">
+        <field name="name">Kỳ đánh giá KPI trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_kpi_period"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_kpi_sheet_company" model="ir.rule">
+        <field name="name">Phiếu KPI trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_kpi_sheet"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_edu_hr_kpi_sheet_line_company" model="ir.rule">
+        <field name="name">Dòng phiếu KPI trong công ty được phép</field>
+        <field name="model_id" ref="model_edu_hr_kpi_sheet_line"/>
+        <field name="domain_force">['|', ('sheet_id.company_id', '=', False), ('sheet_id.company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

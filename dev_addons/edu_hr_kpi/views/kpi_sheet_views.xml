@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_kpi_sheet_list" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.sheet.list</field>
+        <field name="model">edu.hr.kpi.sheet</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="self_overdue or unit_overdue" decoration-muted="state == 'locked'">
+                <field name="period_id"/>
+                <field name="employee_id"/>
+                <field name="staff_group"/>
+                <field name="department_id"/>
+                <field name="self_score"/>
+                <field name="final_score"/>
+                <field name="rating_name"/>
+                <field name="self_overdue" column_invisible="1"/>
+                <field name="unit_overdue" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_progress'"
+                       decoration-warning="state in ('submitted', 'returned')"
+                       decoration-success="state in ('evaluated', 'locked')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kpi_sheet_form" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.sheet.form</field>
+        <field name="model">edu.hr.kpi.sheet</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_submit" type="object" string="Gửi đánh giá" class="btn-primary"
+                            invisible="state not in ('in_progress', 'returned')"/>
+                    <button name="action_evaluate" type="object" string="Xác nhận đánh giá" class="btn-primary"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_return" type="object" string="Trả lại" invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="in_progress,submitted,evaluated,locked"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="period_id"/>
+                            <field name="employee_id"/>
+                            <field name="staff_group"/>
+                            <field name="template_id"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="self_score"/>
+                            <field name="unit_score"/>
+                            <field name="final_score" invisible="not evaluated_at"/>
+                            <field name="rating_name" invisible="not evaluated_at"/>
+                            <field name="evaluator_id" invisible="not evaluated_at"/>
+                            <field name="evaluated_at" invisible="not evaluated_at"/>
+                            <field name="return_reason" invisible="not return_reason"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="sequence" widget="handle"/>
+                            <field name="code" readonly="1"/>
+                            <field name="name" readonly="1"/>
+                            <field name="weight" readonly="1"/>
+                            <field name="target" readonly="1"/>
+                            <field name="source" column_invisible="1"/>
+                            <field name="sheet_state" column_invisible="1"/>
+                            <field name="self_value"
+                                   readonly="source != 'manual' or sheet_state not in ('in_progress', 'returned')"/>
+                            <field name="unit_value" readonly="source != 'manual' or sheet_state != 'submitted'"/>
+                            <field name="research_value" invisible="source != 'research_hours'"/>
+                            <field name="override_value" invisible="source != 'research_hours'"
+                                   readonly="sheet_state == 'locked'"/>
+                            <field name="override_reason" invisible="source != 'research_hours'"
+                                   readonly="sheet_state == 'locked'"/>
+                            <field name="self_points"/>
+                            <field name="unit_points"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="comment" readonly="state != 'submitted'" placeholder="Nhận xét của đơn vị..."/>
+                        <field name="evaluated_at" invisible="1"/>
+                        <field name="self_overdue" invisible="1"/>
+                        <field name="unit_overdue" invisible="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kpi_sheet_return_wizard" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.sheet.return.wizard.form</field>
+        <field name="model">edu.hr.kpi.sheet.return.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="sheet_id" invisible="1"/>
+                    <field name="reason" placeholder="Nêu rõ cần sửa gì (từ 5 ký tự)"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Trả lại" class="btn-primary"/>
+                    <button string="Hủy" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kpi_sheet_search" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.sheet.search</field>
+        <field name="model">edu.hr.kpi.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="period_id"/>
+                <filter name="submitted" string="Chờ đơn vị đánh giá" domain="[('state', '=', 'submitted')]"/>
+                <filter name="returned" string="Bị trả lại" domain="[('state', '=', 'returned')]"/>
+                <filter name="evaluated" string="Đã đánh giá" domain="[('state', 'in', ('evaluated', 'locked'))]"/>
+                <group>
+                    <filter name="group_period" string="Kỳ" context="{'group_by': 'period_id'}"/>
+                    <filter name="group_unit" string="Đơn vị" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kpi_sheet" model="ir.actions.act_window">
+        <field name="name">Phiếu KPI</field>
+        <field name="res_model">edu.hr.kpi.sheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

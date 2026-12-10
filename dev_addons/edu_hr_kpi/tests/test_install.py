@@ -10,7 +10,8 @@ class TestInstall(KpiCase):
         module = self.env['ir.module.module'].search([('name', '=', 'edu_hr_kpi')])
         self.assertEqual(module.state, 'installed')
         self.assertEqual(module.dependencies_id.mapped('name'), ['edu_hr_research'])
-        for name in ('edu.hr.kpi.template', 'edu.hr.kpi.criterion', 'edu.hr.kpi.rating'):
+        for name in ('edu.hr.kpi.template', 'edu.hr.kpi.criterion', 'edu.hr.kpi.rating', 'edu.hr.kpi.period',
+                     'edu.hr.kpi.sheet', 'edu.hr.kpi.sheet.line', 'edu.hr.kpi.line.research', 'edu.hr.kpi.service'):
             self.assertIn(name, self.env)
 
     def test_no_field_was_added_to_employee_or_new_group_created(self):
@@ -19,7 +20,8 @@ class TestInstall(KpiCase):
         self.assertFalse(xml_groups)
 
     def test_no_attachment_and_no_sample_templates(self):
-        for name in ('edu.hr.kpi.template', 'edu.hr.kpi.criterion', 'edu.hr.kpi.rating'):
+        for name in ('edu.hr.kpi.template', 'edu.hr.kpi.criterion', 'edu.hr.kpi.rating', 'edu.hr.kpi.period',
+                     'edu.hr.kpi.sheet', 'edu.hr.kpi.sheet.line'):
             self.assertNotIn('edu.hr.attachment.mixin', self.env[name]._inherit or [])
             self.assertNotIn('attachment_ids', self.env[name]._fields)
         self.assertFalse(self.Template.search([]))            # không có bộ tiêu chí minh họa (Q6)

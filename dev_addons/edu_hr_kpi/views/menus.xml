@@ -4,4 +4,8 @@
     <menuitem id="menu_edu_hr_kpi" name="KPIs" parent="edu_hr.menu_edu_hr_root" sequence="46"/>
     <menuitem id="menu_edu_hr_kpi_template" name="Bộ tiêu chí" parent="menu_edu_hr_kpi"
               action="action_kpi_template" sequence="10"/>
+    <menuitem id="menu_edu_hr_kpi_period" name="Kỳ đánh giá" parent="menu_edu_hr_kpi"
+              action="action_kpi_period" sequence="20"/>
+    <menuitem id="menu_edu_hr_kpi_sheet" name="Phiếu KPI" parent="menu_edu_hr_kpi"
+              action="action_kpi_sheet" sequence="30"/>
 </odoo>
