@@ -34,7 +34,7 @@ Cập nhật ngày 29/11/2026 theo giờ Bangkok. Bản đang chạy là `edu_hr
 | B2-5 | Tab **"Giấy tờ hồ sơ"** | Chưa làm | Cần quyết định lưu trữ file đính kèm (CCCD, bằng cấp) và phân quyền xem |
 | B2-6 | Bảng lương: chọn kỳ / công bố / in | Chưa làm | Cố ý **không** làm (quyết định D3) — chỉ giữ bảng mẫu MINH HỌA |
 | B2-7 | Nút **Đổi mật khẩu** trên Trang cá nhân | **Đã bỏ** (16/11) | Dùng *Tùy chọn cá nhân → Bảo mật* của Odoo |
-| B2-8 | Mục **Nghiên cứu khoa học** trên Trang cá nhân | Chưa làm | Đặc tả yêu cầu mục giao diện dành cho chế độ Giảng viên. |
+| B2-8 | Mục **Nghiên cứu khoa học** trên Trang cá nhân | **Đang làm** (từ 10/12/2026) | Làm bằng module `edu_hr_research` qua điểm mở rộng tab của Trang cá nhân; hiện ở cả chế độ Giảng viên và Chuyên viên. Thiết kế: `15`, `16`, `18`. KPIs (`edu_hr_kpi`) cùng cơ chế. |
 
 ## Tồn đọng từ Đợt 3 (quá trình / điều chuyển)
 

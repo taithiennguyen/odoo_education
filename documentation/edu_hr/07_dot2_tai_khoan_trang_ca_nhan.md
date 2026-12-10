@@ -44,8 +44,10 @@
 - Menu "Thông tin cá nhân" chỉ cho nhóm Giảng viên/Chuyên viên; menu "Nhân sự trường" giữ nguyên chỉ cho Phụ trách nhân sự.
 
 ## Hạn chế đã biết
-- Trong ảnh minh hoạ có các mục **KPIs / Chấm công / E-Office / UIS** — các mục đó **không thuộc
-  `edu_hr`** và **không được xây dựng** (bạn đã loại trừ khỏi phạm vi).
+- Trong ảnh minh hoạ có các mục **KPIs / Chấm công / E-Office / UIS**. **Chấm công / E-Office / UIS** không thuộc
+  `edu_hr` và không được xây dựng. **KPIs đã được đưa vào phạm vi từ 09/12/2026** (Thiện chốt Q1) dưới dạng module mở rộng
+  `edu_hr_kpi`, cùng tab **Nghiên cứu khoa học** của `edu_hr_research`: xem `15_thiet_ke_nckh_kpi.md`,
+  `16_ke_hoach_trien_khai_nckh_kpi.md`, `18_quy_dinh_tu_file_excel_nckh.md`. Hai tab này gắn vào Trang cá nhân bằng một điểm mở rộng nhỏ.
 - Chưa có tab "Thông tin lương / Trình độ chuyên môn / Hợp đồng lao động / Quan hệ gia đình /
   Giấy tờ hồ sơ" như trong ảnh — thuộc các đợt sau cùng sơ yếu lý lịch.
 - Chưa duyệt giao diện bằng mắt; đã kiểm chứng qua HTTP/JSON-RPC và test tự động.

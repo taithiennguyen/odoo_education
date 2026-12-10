@@ -1,0 +1,256 @@
+# Kế hoạch triển khai NCKH và KPIs cho Claude Code
+
+Bản ngày 10/12/2026. Căn cứ: sơ đồ hợp nhất của Thiện "DFD, ERD, RD hợp nhất: quản lý nhân sự, NCKH và KPIs" (https://claude.ai/artifact/8SC26HWM2zzKsMUwYssxST), thiết kế 15 (`15_thiet_ke_nckh_kpi.md`) và mã nguồn nhánh `hoan-thien-edu-hr` (commit 57eae39b, edu_hr 19.0.2.13.0, 815 test).
+
+Cách dùng: chép file này vào `documentation/edu_hr/16_ke_hoach_trien_khai_nckh_kpi.md`, chép thêm `15_thiet_ke_nckh_kpi.md`, rồi mở Claude Code tại thư mục repo và dán lời nhắc ở mục 8 cho từng giai đoạn. Mỗi giai đoạn là một phiên làm việc, kết thúc bằng test đạt và một commit.
+
+---
+
+## 1. Khác biệt giữa sơ đồ hợp nhất và thiết kế 15
+
+| # | Điểm | Thiết kế 15 | Sơ đồ hợp nhất | Ảnh hưởng tới mã |
+| --- | --- | --- | --- | --- |
+| K1 | Tiến trình 9.0 Nghỉ việc và nghỉ hưu | Không có | Thêm 9.0 với 4 tiến trình con; D6 đổi tên "Lệnh điều chuyển, kiêm nhiệm và nghỉ việc" | **Không viết mã mới.** Đã có sẵn: `edu.hr.departure` (`models/departure.py`), lịch sử trạng thái `edu.hr.status.log`, tự khóa tài khoản (Disable) trong `res_users.py`, thu quyền phạm vi trong `scope_auto.py`. Chỉ cập nhật tài liệu |
+| K2 | Minh chứng NCKH | Có minh chứng khi kê khai | **NCKH không có file đính kèm** | `edu.hr.research.record` không kế thừa `edu.hr.attachment.mixin`; bỏ ô minh chứng trên form và tab NCKH; bỏ chữ "minh chứng" ở luồng N3 của NCKH |
+| K3 | Minh chứng KPI | Có minh chứng | Sơ đồ vẽ gắn với `DONG_PHIEU_KPI`; **Thiện chốt 10/12: KPI không cần minh chứng** | Không model nào của NCKH, KPIs kế thừa `edu.hr.attachment.mixin`; bỏ cột `bat_buoc_minh_chung` khỏi `TIEU_CHI`; cần sửa sơ đồ hợp nhất (bỏ liên kết `FILE_DINH_KEM` tới `DONG_PHIEU_KPI`, còn 6 liên kết đa hình) |
+| K4 | 13 bảng mới | 13 bảng | 13 bảng, **trùng khớp từng cột, khóa ngoại và ràng buộc** | Không đổi |
+| K5 | `LICH_SU_TRANG_THAI`, `NHAT_KY_THAY_DOI` | Không nhắc | Vẽ vào D4, D3 | Tương ứng `edu.hr.status.log`, `edu.hr.audit.log` đã có. Không đổi mã |
+| K6 | Số luồng mức 0 | Ghi "10 luồng mới" | 9 luồng mới, tổng 21 | Chỉ sửa tài liệu |
+
+**Trả lời các câu hỏi trong sơ đồ hợp nhất** (mục "Cần Thiện xác nhận"):
+
+- *Ai nhập lệnh nghỉ việc:* mã hiện tại chỉ cho Admin kiêm Phụ trách nhân sự (`departure.py`, dòng 70: "Chỉ Admin kiêm Phụ trách nhân sự được quản lý quyết định nghỉ việc và nghỉ hưu"), có đính kèm file quyết định. Giả định trong sơ đồ đúng với mã.
+- *Minh chứng KPI:* Thiện chốt ngày 10/12 là không cần (K3).
+- *Hai bảng có dấu \*:* xếp như sơ đồ là hợp lý, không ảnh hưởng mã.
+
+---
+
+## 2. Quy tắc bắt buộc cho Claude Code
+
+Claude Code phải đọc `CLAUDE.md` của repo trước. Tóm tắt những điều kế hoạch này dựa vào:
+
+1. Không sửa mã Odoo core, OpenEduCat core.
+2. Test chỉ chạy trên DB tạm `edu_hr_test*` bằng `scripts\run_edu_hr_tests.ps1`. **Không** chạy test, `-u`, `-i` trên `odoo_education`.
+3. Cài lên `odoo_education` chỉ ở giai đoạn G8, sau khi sao lưu DB và filestore đã kiểm (`backup_odoo_education.ps1 -RequireStopped -VerifyAttachments`) và Thiện đồng ý trong lần đó.
+4. Không đọc, in, ghi mật khẩu, khóa, `odoo.conf`. Không gửi email thật.
+5. **Không thêm trường lên `hr.employee`, không thêm nhóm quyền mới.** Quan hệ đi từ model mới tới `hr.employee`.
+6. Không dùng dữ liệu trong file Excel thống kê giờ NCKH của Thiện; test dùng dữ liệu giả. Không commit file đó.
+7. File `.ps1` lưu UTF-8 có BOM. Chạy Python của Odoo với `PYTHONUTF8=1`.
+8. Chỉ commit khi Thiện bảo; không commit `*.dump`, `*.zip`, `backups\`, `odoo.conf*`.
+9. Báo cáo trung thực số test đạt/lỗi; cập nhật `STATUS.md` cuối mỗi giai đoạn.
+
+---
+
+## 3. Kiến trúc
+
+| Module | Phụ thuộc | Nội dung | Cách nạp vào `odoo_education` |
+| --- | --- | --- | --- |
+| `edu_hr` (sửa nhỏ) | giữ nguyên | Điểm mở rộng tab Trang cá nhân: registry trong `personal_page.js`, vùng hiển thị trong `personal_page.xml`, hàm `_edu_extra_tabs()` trong `personal_view.py`; không đổi manifest, không đổi model, không đổi dữ liệu | Khởi động lại dịch vụ, **không** `-u` |
+| `edu_hr_research` | `edu_hr` | Tiến trình 7.0, kho D7, D8; `edu.hr.academic.year` | `-i` |
+| `edu_hr_kpi` | `edu_hr_research` | Tiến trình 8.0, kho D9, D10 | `-i` |
+
+Tiến trình 6.0 mở rộng: báo cáo NCKH nằm trong `edu_hr_research`, báo cáo KPI nằm trong `edu_hr_kpi`, gắn vào menu Báo cáo sẵn có. Không sửa `dashboard.py`.
+
+### 3.1 Cây thư mục
+
+```
+dev_addons/edu_hr_research/
+  __init__.py, __manifest__.py
+  models/  academic_year.py  research_group.py  research_activity.py
+           research_record.py  research_participant.py  research_summary.py
+           research_scope.py  (RPC theo phạm vi)  personal_tab.py  (_edu_extra_tabs)
+           research_report.py
+  security/ ir.model.access.csv  research_security.xml  (ir.rule company)
+  views/   academic_year_views.xml  research_catalog_views.xml  research_record_views.xml
+           research_summary_views.xml  research_report_views.xml  menus.xml
+  data/    research_data.xml  (sequence, năm học hiện tại nếu chưa có)
+  static/src/js/  research_tab.js  research_scope.js
+  static/src/xml/ research_tab.xml  research_scope.xml
+  static/tests/tours/ research_tour.js
+  tests/   common.py  test_academic_year.py  test_hours.py  test_record_flow.py
+           test_research_scope.py  test_summary.py  test_personal_tab.py  test_install.py
+dev_addons/edu_hr_kpi/
+  (cấu trúc tương tự) models/ kpi_template.py  kpi_criterion.py  kpi_rating.py  kpi_period.py
+           kpi_sheet.py  kpi_sheet_line.py  kpi_line_research.py  kpi_scope.py  personal_tab.py  kpi_report.py
+  tests/   test_template.py  test_scoring.py  test_period_flow.py  test_kpi_scope.py
+           test_personal_tab.py  test_install.py
+```
+
+### 3.2 Ánh xạ bảng RD sang model Odoo
+
+Tên cột trong RD giữ không dấu cho tài liệu; trong mã dùng tên tiếng Anh theo phong cách `edu_hr`. Cột kỹ thuật Odoo (`company_id`, `create_uid`, `write_date`, `active`) không vẽ trong RD.
+
+| Bảng RD | Model | Trường chính (RD → mã) |
+| --- | --- | --- |
+| NAM_HOC | `edu.hr.academic.year` | ten→`name`, ngay_bat_dau→`date_start` (mặc định 22/08), ngay_ket_thuc→`date_end` (15/07 năm sau), trang_thai→`state` (`open`, `locked`) |
+| NHOM_HOAT_DONG_NCKH | `edu.hr.research.group` | ten→`name`, thu_tu→`sequence` |
+| LOAI_HOAT_DONG_NCKH | `edu.hr.research.activity` | nhom_id→`group_id`, ten→`name`, gio_chuan→`standard_hours`, don_vi_tinh→`unit` (`work`, `credit`, `time`, `project`), cach_chia→`split_method` (`main_shared`, `equal`, `each_full`), ty_le_vai_chinh→`main_ratio`, nhan_vai_chinh→`main_label` (`TGC`, `CN`, `CB`), nam_hoc_tu_id→`year_from_id`, nam_hoc_den_id→`year_to_id`, dang_dung→`active` |
+| BAN_GHI_NCKH | `edu.hr.research.record` | nam_hoc_id→`year_id`, loai_hoat_dong_id→`activity_id`, ten→`name`, so_luong→`quantity` (mặc định 1), tong_so_nguoi→`total_people`, ghi_danh_hcmute→`hcmute_affiliated`, thong_tin_xuat_ban→`publication_info`, nguoi_ke_khai_id→`declarant_id` (hr.employee), trang_thai→`state` (`draft`, `submitted`, `returned`, `approved`), ly_do_tra_lai→`return_reason`, nguoi_duyet_id→`approved_by` (res.users), ngay_duyet→`approved_at`. **Không có file đính kèm (K2)** |
+| THAM_GIA_NCKH | `edu.hr.research.participant` | ban_ghi_id→`record_id` (cascade), nhan_su_id→`employee_id`, vai_tro→`role` (`main`, `member`), gio_tinh→`computed_hours` (tính lưu), gio_dieu_chinh→`adjusted_hours`, ly_do_dieu_chinh→`adjust_reason`, gio_duoc_tinh→`counted_hours` (tính lưu) |
+| TONG_HOP_NCKH_NAM | `edu.hr.research.summary` | nhan_su_id→`employee_id`, nam_hoc_id→`year_id`, dinh_muc→`quota`, ty_le_mien_giam→`reduction_rate`, ly_do_mien_giam→`reduction_reason`, ty_le_kiem_nhiem→`concurrent_rate`, dinh_muc_thuc_tinh→`effective_quota`, gio_du_nam_truoc→`carried_hours`, tong_gio_thuc_hien→`total_hours`, ket_qua→`balance`, danh_gia→`result` (`done`, `not_done`) |
+| BO_TIEU_CHI | `edu.hr.kpi.template` | ten→`name`, nhom_ap_dung→`staff_group` (`lecturer`, `staff`), trang_thai→`state` (`draft`, `published`, `retired`) |
+| TIEU_CHI | `edu.hr.kpi.criterion` | bo_tieu_chi_id→`template_id` (cascade), ma→`code`, ten→`name`, trong_so→`weight`, kieu_do→`measure` (`count`, `percent`, `hours`, `pass_fail`), don_vi_do→`uom`, chi_tieu→`target`, nguon→`source` (`manual`, `research_hours`), thu_tu→`sequence` |
+| THANG_XEP_LOAI | `edu.hr.kpi.rating` | bo_tieu_chi_id→`template_id` (cascade), ten_muc→`name`, diem_tu→`score_from`, diem_den→`score_to` |
+| KY_DANH_GIA | `edu.hr.kpi.period` | nam_hoc_id→`year_id` (UNIQUE), ten→`name`, han_tu_danh_gia→`self_deadline`, han_don_vi_danh_gia→`unit_deadline`, trang_thai→`state` (`draft`, `running`, `locked`) |
+| PHIEU_KPI | `edu.hr.kpi.sheet` | ky_id→`period_id`, nhan_su_id→`employee_id`, nhom→`staff_group`, bo_tieu_chi_id→`template_id`, don_vi_id→`department_id` (chụp), trang_thai→`state` (`in_progress`, `submitted`, `returned`, `evaluated`, `locked`), diem_tu_danh_gia→`self_score`, diem_don_vi→`unit_score`, diem_cuoi→`final_score`, xep_loai→`rating_name`, nhan_xet→`comment`, nguoi_danh_gia_id→`evaluator_id`, ngay_danh_gia→`evaluated_at` |
+| DONG_PHIEU_KPI | `edu.hr.kpi.sheet.line` | phieu_id→`sheet_id` (cascade), tieu_chi_id→`criterion_id`, ten_tieu_chi→`name`, trong_so→`weight`, chi_tieu→`target`, ket_qua_tu_khai→`self_value`, ket_qua_xac_nhan→`unit_value`, ket_qua_ghi_de→`override_value`, ly_do_ghi_de→`override_reason`, diem_tu_khai→`self_points`, diem_xac_nhan→`unit_points`. **Không có file đính kèm (K3)** |
+| DONG_PHIEU_NCKH | `edu.hr.kpi.line.research` | dong_phieu_id→`line_id` (cascade), tham_gia_id→`participant_id` (restrict), so_gio→`hours` |
+
+Ràng buộc, chỉ mục: lấy đúng mục 4.2 và 4.3 của sơ đồ hợp nhất (SQL constraint cho UNIQUE và CHECK đơn giản; `@api.constrains` cho điều kiện liên bảng như tổng trọng số, không chồng năm học, không chồng khoảng xếp loại).
+
+---
+
+## 4. Quy tắc nghiệp vụ dùng trong mã
+
+Giữ nguyên mục 4 và 5 của thiết kế 15. Nhắc lại phần mã phải làm đúng:
+
+- **Giờ từng người.** H = giờ chuẩn, SL = số lượng, N = tổng số người, C = số vai chính, p = tỷ lệ vai chính. Chính + chung: vai chính p·H·SL/C + (1−p)·H·SL/N, thành viên (1−p)·H·SL/N. Chia đều: H·SL/N. Mỗi người đủ giờ: H·SL. Giờ được tính = giờ điều chỉnh nếu có, ngược lại giờ tính. Loại chưa có giờ chuẩn báo "thiếu cấu hình", không tự cho 0.
+- **Tổng hợp năm học.** Tổng giờ = tổng giờ được tính của bản ghi Đã duyệt, có ghi danh HCMUTE, thuộc năm học. Định mức thực tính = định mức × (1 − miễn giảm) × tỷ lệ kiêm nhiệm (trống = 1). Kết quả = tổng giờ + giờ dư − định mức thực tính; Hoàn thành nếu ≥ 0.
+- **Điểm KPI.** Tỷ lệ = min(kết quả/chỉ tiêu, 1), Đạt/Không đạt = 1/0. Điểm tiêu chí = trọng số × tỷ lệ. Điểm tự đánh giá, điểm đơn vị là tổng, tối đa 100. Điểm cuối = điểm đơn vị. Xếp loại theo thang của bộ. Tiêu chí nguồn giờ NCKH lấy tổng giờ năm học của kỳ, chỉ Admin ghi đè (bắt buộc lý do).
+- **Trạng thái chỉ đổi qua nút hành động**, chặn ghi `state` trực tiếp (theo mẫu `system_operation()` của điều chuyển).
+- **Quyền.** Admin kiêm Phụ trách toàn quyền. Hiệu trưởng, Phó Hiệu trưởng chỉ báo cáo tổng hợp. Trưởng/Phó đơn vị xem, nhập hộ, sửa, duyệt, trả lại, xóa bản ghi chưa duyệt trong đơn vị; đánh giá phiếu KPI đơn vị. Thư ký khoa như Trưởng/Phó nhưng **không xóa**. Nhân sự chỉ của mình. Không tự duyệt, không tự đánh giá (Admin làm thay). Phiếu KPI là dữ liệu nhạy cảm: chỉ chủ phiếu, người có quyền đánh giá phiếu đó và Admin xem chi tiết.
+- **Phạm vi đơn vị.** NCKH theo đơn vị chính hiện tại của người kê khai và người tham gia; KPI theo `department_id` chụp trên phiếu. Dùng lại `grant_kind()`, `_main_departments`, `_unit_ids` trong `scoped_profile.py`, không viết lại logic phạm vi.
+- **Cách cấp quyền giống `edu_hr`.** ACL đọc/ghi trực tiếp chỉ cho `group_edu_hr_manager`; vai theo phạm vi và nhân sự đi qua phương thức RPC có whitelist trường, lấy người dùng từ `env.user`, không tin `employee_id` gửi từ client.
+
+---
+
+## 5. Giai đoạn và task
+
+Ngày 1 là hôm nay (Thứ Năm 10/12), hạn 19/12. Mỗi task ghi: tệp, việc, điều kiện xong, test.
+
+### G0. Chuẩn bị (10/12, nửa buổi)
+
+| Task | Việc | Xong khi |
+| --- | --- | --- |
+| G0.1 | Tạo nhánh `nckh-kpi` từ `hoan-thien-edu-hr` | `git status` sạch trên nhánh mới |
+| G0.2 | Chép `15_thiet_ke_nckh_kpi.md`, `16_ke_hoach_trien_khai_nckh_kpi.md` vào `documentation/edu_hr/`; sửa tài liệu 07 (KPIs vào phạm vi) và 09 (B2-8 chuyển "Đang làm"); thêm 9.0 và K1–K6 vào phần DFD/ERD của tài liệu thiết kế | Tài liệu nhất quán với sơ đồ hợp nhất |
+| G0.3 | Thêm tham số `-Modules` (mặc định `edu_hr`) và `-ExtraTags` vào `scripts\run_edu_hr_tests.ps1`, giữ nguyên hành vi cũ khi không truyền; lưu UTF-8 có BOM | `run_edu_hr_tests.ps1` (không tham số) vẫn chạy 815 test như cũ |
+| G0.4 | Chạy test nền: `.\scripts\run_edu_hr_tests.ps1 -Bridge` | Ghi số test đạt vào `STATUS.md` làm mốc |
+
+### G1. Điểm mở rộng Trang cá nhân trong `edu_hr` (10/12)
+
+| Task | Tệp | Việc | Xong khi |
+| --- | --- | --- | --- |
+| G1.1 | `edu_hr/models/personal_view.py` | Thêm `_edu_extra_tabs(self, emp, mode)` trả `[]`; `get_personal_page` gộp kết quả vào khóa mới `extra_tabs` (danh sách `{key, label, icon, sequence, data}`). Không đổi khóa cũ | Gọi RPC cũ trả đúng dữ liệu cũ + `extra_tabs: []` |
+| G1.2 | `edu_hr/static/src/js/personal_page.js` | Tạo `registry.category("edu_hr.personal_tabs")`; getter `tabs` = 3 tab cũ + tab có trong registry **và** có trong `extra_tabs` của máy chủ, sắp theo `sequence` | Không cài module mới thì vẫn đúng 3 tab |
+| G1.3 | `edu_hr/static/src/xml/personal_page.xml` | Thêm nhánh `t-else` hiển thị `t-component` của tab registry, truyền `data`, `mode`, `reload` | Không đổi giao diện 3 tab cũ |
+| G1.4 | `edu_hr/tests/` | Test `extra_tabs` rỗng; chạy lại `test_personal_*` và tour `personal_tour.js` | Toàn bộ test cũ đạt |
+
+Ghi chú: các tệp tĩnh và Python đổi nội dung chỉ cần khởi động lại dịch vụ; manifest, view, ACL, model của `edu_hr` không đổi nên không cần `-u`.
+
+### G2. Khung `edu_hr_research`, năm học, danh mục, bản ghi, tính giờ (11/12)
+
+| Task | Việc | Test |
+| --- | --- | --- |
+| G2.1 | Manifest (`depends: ['edu_hr']`, version `19.0.1.0.0`), `edu.hr.academic.year` với ràng buộc ngày, không chồng ngày, khóa năm học | `test_academic_year.py`; `test_install.py` cài và gỡ không lỗi, gỡ không đụng dữ liệu `edu_hr` |
+| G2.2 | `edu.hr.research.group`, `edu.hr.research.activity` với ràng buộc RD, hiệu lực theo năm học | Ràng buộc UNIQUE, giới hạn 0..1 |
+| G2.3 | `edu.hr.research.record`, `edu.hr.research.participant`: tính `computed_hours`, `counted_hours` theo 3 cách chia; `total_people` ≥ số người tham gia; cảnh báo trùng (tên + năm học + loại) | `test_hours.py` với số biên: N=1, C=N, p=0, p=1, SL lẻ, thiếu giờ chuẩn |
+| G2.4 | Luồng trạng thái: gửi, duyệt, trả lại (bắt buộc lý do), Admin mở lại (có lý do, nhật ký `edu.hr.audit.log` nguồn `research`); chặn sửa, xóa bản ghi đã duyệt; chặn ghi `state` trực tiếp | `test_record_flow.py` |
+| G2.5 | ACL Admin, `ir.rule` công ty, view list/form/search backend, menu "NCKH" dưới "Nhân sự trường", danh mục "Năm học" | Admin kê khai và duyệt được trên backend |
+
+### G3. Quyền theo phạm vi và tổng hợp năm học (12/12)
+
+| Task | Việc | Test |
+| --- | --- | --- |
+| G3.1 | `research_scope.py`: RPC cho Trưởng/Phó, Thư ký khoa (danh sách theo đơn vị, nhập hộ, sửa, duyệt, trả lại, điều chỉnh giờ có lý do; **Thư ký khoa không có xóa**), whitelist trường | `test_research_scope.py` theo mẫu `test_scope_matrix.py`: khoa A không thấy khoa B, bộ môn chỉ bộ môn, Thư ký khoa xóa bị từ chối, không tự duyệt |
+| G3.2 | RPC cho nhân sự: kê khai, sửa, xóa bản ghi Nháp của mình, gửi duyệt, xem bản ghi có tên mình | Không tin `employee_id` từ client; `export_data`, `read_group` không lộ bản ghi người khác |
+| G3.3 | `edu.hr.research.summary`: tự tạo dòng khi bản ghi được duyệt, tổng giờ tính lưu, Admin nhập định mức, miễn giảm, kiêm nhiệm, giờ dư; khóa theo năm học | `test_summary.py`: công thức mục 4, năm học khóa thì không đổi |
+
+### G4. Giao diện NCKH (13/12)
+
+| Task | Việc | Test |
+| --- | --- | --- |
+| G4.1 | `personal_tab.py` kế thừa `_edu_extra_tabs` trả tab "Nghiên cứu khoa học" cho cả chế độ Giảng viên và Chuyên viên; `research_tab.js/.xml`: chọn năm học, thẻ tổng giờ, định mức, kết quả, bảng công trình theo nhóm, nút cam "Kê khai mới" (không có ô tệp) | `test_personal_tab.py`; tour `research_tour.js` kê khai và gửi duyệt |
+| G4.2 | `research_scope.js/.xml`: màn hình NCKH theo phạm vi (chờ duyệt, lọc năm học, bộ môn, duyệt, trả lại, nhập hộ) theo mẫu `scoped_profiles.js` | Tour cho Trưởng khoa duyệt một bản ghi |
+| G4.3 | Dùng lớp `.eh`, biến màu `edu_hr_theme.css`, nút chính cam `#ff4f00`, nút phụ viền tím `#451d3f` | Xem trên server thử `start_edu_hr_test_server.ps1` |
+
+### G5. Khung `edu_hr_kpi`, bộ tiêu chí, kỳ, sinh phiếu, tính điểm (14/12)
+
+| Task | Việc | Test |
+| --- | --- | --- |
+| G5.1 | `edu.hr.kpi.template`, `criterion`, `rating`: ban hành khi tổng trọng số = 100; bộ đã dùng trong kỳ không sửa tiêu chí; thang không chồng khoảng | `test_template.py` |
+| G5.2 | `edu.hr.kpi.period`: một kỳ mỗi năm học; nút "Mở kỳ" sinh phiếu cho nhân sự Đang công tác, mỗi nhóm mình thuộc một phiếu (người Cả hai có 2 phiếu), chụp đơn vị chính và bản sao tiêu chí; Admin thêm phiếu tay | Người Tạm nghỉ không có phiếu; UNIQUE (kỳ, nhân sự, nhóm) |
+| G5.3 | Tính điểm dòng, phiếu, xếp loại; tiêu chí nguồn giờ NCKH đọc `edu.hr.research.summary` | `test_scoring.py`: tỷ lệ vượt 100% bị chặn ở 1, Đạt/Không đạt, tổng ≤ 100 |
+
+### G6. Quy trình phiếu và quyền (15/12)
+
+| Task | Việc | Test |
+| --- | --- | --- |
+| G6.1 | Tự đánh giá, gửi, đơn vị đánh giá hoặc trả lại có lý do, Admin đánh giá thay phiếu của người đánh giá, Admin khóa kỳ: sinh `edu.hr.kpi.line.research` chụp giờ | `test_period_flow.py`: một kỳ đi hết 5 trạng thái; sửa NCKH sau khóa không đổi điểm |
+| G6.2 | `kpi_scope.py`: RPC Trưởng/Phó, Thư ký khoa theo `department_id` của phiếu; Thư ký khoa không xóa | `test_kpi_scope.py` |
+| G6.3 | Chặn đọc chi tiết phiếu ngoài phạm vi: đồng nghiệp cùng khoa, Hiệu trưởng, Phó Hiệu trưởng chỉ thấy số liệu tổng hợp | Trong `test_kpi_scope.py`: ORM, RPC, `export_data`, `read_group` đều bị từ chối |
+
+### G7. Giao diện KPI, báo cáo, kiểm thử toàn bộ (16/12–17/12)
+
+| Task | Việc | Test |
+| --- | --- | --- |
+| G7.1 | Tab "KPIs" trên Trang cá nhân: chọn kỳ, phiếu theo chế độ Giảng viên/Chuyên viên, nhập kết quả, gửi; kết quả sau khi khóa | Tour tab KPIs |
+| G7.2 | Màn hình đánh giá KPI theo phạm vi; smart button NCKH/KPI trên form hồ sơ (view kế thừa trong module mới, chỉ nhóm Phụ trách) | Tour đánh giá |
+| G7.3 | Báo cáo (6.0 mở rộng): tổng giờ NCKH theo khoa, tỷ lệ hoàn thành định mức, phân bố xếp loại KPI theo năm học; Hiệu trưởng, Phó Hiệu trưởng chỉ số liệu tổng hợp; đơn vị chỉ đơn vị mình | Hiệu trưởng không mở được bản ghi chi tiết |
+| G7.4 | Chạy toàn bộ: `run_edu_hr_tests.ps1 -Bridge -Modules edu_hr,edu_hr_openeducat,edu_hr_research,edu_hr_kpi`; test hiệu năng theo mẫu `test_performance_h7.py` | 815 test cũ + test mới đều đạt |
+
+### G8. Chạy thật trên `odoo_education` (18/12, cần Thiện đồng ý)
+
+| Task | Việc | Xong khi |
+| --- | --- | --- |
+| G8.1 | Diễn tập: khôi phục bản sao `odoo_education` thành `edu_hr_test_rehearsal`, khởi động lại, `-i edu_hr_research,edu_hr_kpi` | Trang cá nhân cũ không đổi, 2 tab mới hiện |
+| G8.2 | Dừng dịch vụ; `backup_odoo_education.ps1 -RequireStopped -VerifyAttachments`; kiểm `pg_restore --list` và checksum | Sao lưu đạt |
+| G8.3 | **Thiện đồng ý** rồi mới: kéo mã, khởi động lại (phần `edu_hr`), `-i edu_hr_research,edu_hr_kpi` trên `odoo_education` | Admin nhập năm học 2026-2027, danh mục, bộ tiêu chí thật |
+
+### G9. Dự phòng và nghiệm thu (19/12)
+
+Sửa lỗi nghiệm thu, hoàn thiện tài liệu khóa luận, cập nhật `STATUS.md`. Nếu trễ, cắt theo thứ tự: báo cáo đơn vị (giữ báo cáo Ban Giám hiệu) → thang xếp loại → định mức trong tổng hợp năm học (giữ tổng giờ). Không cắt test phân quyền.
+
+---
+
+## 6. Rủi ro chính
+
+| Rủi ro | Biện pháp |
+| --- | --- |
+| Sửa Trang cá nhân làm hỏng 3 tab đang dùng | G1 chỉ thêm; `test_personal_*` và `personal_tour.js` phải đạt trước khi sang G2 |
+| Lộ dữ liệu qua quyền mới | Không thêm nhóm, không thêm trường lên `hr.employee`; RPC whitelist; test ORM, RPC, `export_data`, `read_group`, `/web/content` |
+| Không kịp | Mỗi giai đoạn tự đứng được; danh sách cắt ở G9 |
+| Cài lên DB thật lỗi | Diễn tập trên bản sao, sao lưu đã kiểm, Thiện đồng ý từng lần; module mới gỡ được mà không ảnh hưởng `edu_hr` |
+| Quyền phạm vi tự đổi theo điều chuyển (Đợt I4) giữa kỳ | Phiếu chụp đơn vị; người duyệt là người có quyền tại thời điểm thao tác |
+
+---
+
+## 7. Điểm còn chờ Thiện
+
+Không điểm nào chặn G0, G1. Mặc định dùng cho đến khi Thiện trả lời.
+
+| Mã | Câu hỏi | Mặc định | Cần trước |
+| --- | --- | --- | --- |
+| X1 | Dùng danh sách nhóm, loại hoạt động, giờ chuẩn, tỷ lệ vai chính trên tiêu đề cột file Excel làm dữ liệu khởi tạo? (quy định, không phải dữ liệu cá nhân) | Không; Admin tự nhập | G2 |
+| X2 | Quy tắc giờ dư | Dùng toàn bộ, không bảo lưu | G3 |
+| X3 | Hệ số nhân tổng giờ (ví dụ ×1,1) | Không có | G3 |
+| X4 | Kiểm tra chế độ làm việc CĐLV/CĐLV2 | Để sau | G3 |
+| X6 | Tiêu chí KPI thật và thang xếp loại | Admin nhập khi chạy thật | G8 |
+
+X5 (Connect GitHub) không còn cần nếu Thiện chạy Claude Code trên máy mình và tự đẩy mã.
+
+---
+
+## 8. Lời nhắc dán vào Claude Code
+
+**Mở đầu mỗi phiên:**
+
+```
+Đọc CLAUDE.md, STATUS.md, documentation/edu_hr/15_thiet_ke_nckh_kpi.md và
+documentation/edu_hr/16_ke_hoach_trien_khai_nckh_kpi.md. Tuân thủ mục 2 của tài liệu 16.
+Làm giai đoạn <Gx> đúng các task trong bảng, theo thứ tự. Viết test trước, chạy test chỉ
+trên DB tạm bằng scripts\run_edu_hr_tests.ps1. Không chạm vào DB odoo_education.
+Không thêm trường lên hr.employee, không thêm nhóm quyền. Khi xong: báo số test đạt/lỗi,
+liệt kê tệp đã đổi, cập nhật STATUS.md, rồi hỏi tôi trước khi commit.
+```
+
+**Lời nhắc riêng từng giai đoạn** (ghép sau lời mở đầu):
+
+- G0: "Làm G0.1 đến G0.4. Ở G0.3 giữ nguyên hành vi cũ khi không truyền tham số và lưu tệp UTF-8 có BOM."
+- G1: "Làm G1. Chỉ thêm điểm mở rộng, không đổi manifest, view, ACL, model của edu_hr. Chứng minh 3 tab cũ không đổi bằng test và tour hiện có."
+- G2: "Tạo module edu_hr_research theo mục 3.1, 3.2. Bản ghi NCKH không có file đính kèm. Test công thức giờ ở mục 4 với các số biên."
+- G3: "Làm quyền theo phạm vi theo mục 4, dùng lại grant_kind, _main_departments, _unit_ids trong scoped_profile.py. Thư ký khoa có quyền như Trưởng/Phó trừ xóa."
+- G4: "Làm tab Nghiên cứu khoa học qua _edu_extra_tabs và registry edu_hr.personal_tabs, và màn hình NCKH theo phạm vi theo mẫu scoped_profiles.js."
+- G5, G6: "Tạo module edu_hr_kpi phụ thuộc edu_hr_research theo mục 3.2. KPI không có minh chứng, không kế thừa edu.hr.attachment.mixin."
+- G7: "Làm tab KPIs, màn hình đánh giá theo phạm vi, smart button, báo cáo. Chạy toàn bộ test với -Bridge -Modules edu_hr,edu_hr_openeducat,edu_hr_research,edu_hr_kpi."
+- G8: "Chỉ chuẩn bị lệnh và diễn tập trên DB bản sao edu_hr_test_rehearsal. Không chạy gì trên odoo_education cho đến khi tôi gõ đồng ý."
