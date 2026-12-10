@@ -58,6 +58,8 @@ Với loại chỉ có một cột, file CSV tạm để `cach_chia = moi_nguoi`
 
 ## 4. Công thức tổng hợp năm học (cột 171–183)
 
+> **Cập nhật 10/12/2026:** Thiện chốt không bảo lưu giờ dư (Q18), không hệ số (Q19), CĐLV để sau (Q20). Công thức đang dùng trong mã chỉ còn: định mức thực tính = định mức × (1 − miễn giảm) × (tỷ lệ kiêm nhiệm nếu > 0, ngược lại 1); kết quả = tổng giờ − định mức thực tính; giờ dư = max(0, kết quả). Các cột 172, 173 (CĐLV), 178 (giờ tối thiểu mới), 179 (giờ dư năm trước), 182 (CĐLV 2), 183 (bảo lưu) và điều chỉnh E3–E6 bên dưới **không triển khai**; phần dưới giữ để đối chiếu với file gốc.
+
 Công thức giống nhau ở cả 621 dòng. Viết lại bằng tên trường:
 
 | Cột | Đại lượng | Công thức trong file, viết lại |

@@ -29,6 +29,10 @@ Tài liệu này tiếp nối `documentation/edu_hr/thiet_ke_module_nhan_su.docx
 | Q15 | Dùng 16 nhóm và 103 loại hoạt động, giờ chuẩn, tỷ lệ vai chính trong `loai_hoat_dong_nckh_2025_2026.csv` làm dữ liệu khởi tạo (điểm X1) | Thiện, 10/12 |
 | Q16 | Lệnh nghỉ việc và nghỉ hưu (9.0) chỉ do Admin kiêm Phụ trách nhập; không đổi mã | Thiện, 10/12 |
 | Q17 | Chưa nạp mã Đợt I1–I5 lên `odoo_education` cùng lúc; chỉ diễn tập trên DB bản sao ở GĐ6, lần nâng cấp thật do Thiện duyệt riêng | Thiện, 10/12 |
+| Q18 | Giờ dư chỉ ghi nhận ở năm học đó, **không bảo lưu sang năm sau** (điểm X2). Bỏ `gio_du_nam_truoc`, giờ tối thiểu phát sinh mới, giờ bảo lưu | Thiện, 10/12 |
+| Q19 | **Không có hệ số nhân tổng giờ** (điểm X3) | Thiện, 10/12 |
+| Q20 | **CĐLV để sau**; Admin nhập thẳng định mức nghĩa vụ cho từng người (điểm X4); bỏ kiểm tra điều kiện CĐLV 2 | Thiện, 10/12 |
+| Q21 | Khóa năm học: mở khóa bắt buộc có lý do, có lịch sử và nhật ký; Hiệu trưởng/Phó Hiệu trưởng xem thống kê ở GĐ4 | Thiện, 10/12 |
 
 Từ file tham khảo, mình chỉ lấy cấu trúc: 16 nhóm hoạt động, mỗi nhóm có nhiều loại với số giờ chuẩn riêng; giờ chia theo vai trò (tác giả chính/đồng tác giả, chủ nhiệm/thành viên, chủ biên/thành viên); cuối bảng có định mức nghĩa vụ, miễn giảm, giờ dư năm trước, kết quả và đánh giá hoàn thành. Mình không dùng tên, mã, email hay số giờ của bất kỳ ai.
 
@@ -98,9 +102,9 @@ Giờ được tính = giờ điều chỉnh nếu người duyệt đã nhập,
 ### 4.3 Tổng hợp giờ NCKH năm học
 
 - **Tổng giờ thực hiện** = tổng giờ được tính của nhân sự trong các bản ghi Đã duyệt, có ghi danh HCMUTE, thuộc năm học.
-- **Admin nhập**: định mức nghĩa vụ, tỷ lệ miễn giảm và lý do, tỷ lệ định mức khi kiêm nhiệm quản lý, giờ dư năm trước chuyển sang.
-- **Định mức thực tính** = định mức × (1 − miễn giảm) × tỷ lệ kiêm nhiệm (để trống = 1).
-- **Kết quả** = tổng giờ thực hiện + giờ dư được dùng − định mức thực tính; **Đánh giá** = Hoàn thành nếu kết quả ≥ 0. Quy tắc giờ dư được dùng tối đa bao nhiêu và giờ bảo lưu sang năm sau: chờ xác nhận (mục 14, điểm X2); trong lúc chờ, giờ dư được dùng = toàn bộ và không tính bảo lưu.
+- **Admin nhập**: định mức nghĩa vụ (nhập thẳng từng người), tỷ lệ miễn giảm (0..1) và lý do (bắt buộc khi có miễn giảm), tỷ lệ định mức khi kiêm nhiệm quản lý (0 hoặc trống = không kiêm nhiệm).
+- **Định mức thực tính** = định mức × (1 − miễn giảm) × tỷ lệ kiêm nhiệm (0 hoặc trống = 1).
+- **Kết quả** = tổng giờ thực hiện − định mức thực tính (âm là thiếu); **Đánh giá** = Hoàn thành nếu kết quả ≥ 0, Không hoàn thành nếu < 0, "Chưa nhập định mức" nếu định mức = 0. **Giờ dư** = max(0, kết quả), chỉ ghi nhận trong năm học đó, **không bảo lưu sang năm sau** (Q18). Không có hệ số nhân (Q19) và không có CĐLV (Q20): công thức 3 nhánh và giờ tối thiểu 600 trong `18` mục 4 chỉ phục vụ giờ dư năm trước nên không dùng. Cập nhật 10/12/2026.
 
 ### 4.4 KPIs: một kỳ mỗi năm học
 
@@ -668,8 +672,8 @@ Không điểm nào dưới đây chặn việc bắt đầu ngày 1; phương �
 | Mã | Câu hỏi | Mặc định nếu chưa trả lời | Cần trước |
 | --- | --- | --- | --- |
 | X1 | Có được dùng danh sách nhóm/loại hoạt động, giờ chuẩn và tỷ lệ vai chính in trên tiêu đề cột của file làm dữ liệu khởi tạo không? | **Đã chốt 10/12: có**, dùng CSV 103 loại (Q15) | GĐ1 |
-| X2 | Quy tắc giờ dư: được dùng tối đa bao nhiêu, có mức giờ tối thiểu phải phát sinh mới không, giờ bảo lưu sang năm sau tính thế nào | File Excel đã cho công thức (`18` mục 4); **Thiện chốt trước GĐ3** | GĐ3 |
-| X3 | Có trường hợp tổng giờ được nhân hệ số (ví dụ ×1,1) không? Nếu có, áp dụng cho ai | Không có hệ số; **Thiện chốt trước GĐ3** | GĐ3 |
-| X4 | Chế độ làm việc (CĐLV) đã đăng ký và kiểm tra điều kiện CĐLV 2 có cần trong 10 ngày không | File Excel đã cho công thức CĐLV 2 (`18` mục 4); **Thiện chốt trước GĐ3** | GĐ3 |
+| X2 | Quy tắc giờ dư: được dùng tối đa bao nhiêu, có mức giờ tối thiểu phải phát sinh mới không, giờ bảo lưu sang năm sau tính thế nào | **Đã chốt 10/12 (Q18):** không bảo lưu | GĐ3 |
+| X3 | Có trường hợp tổng giờ được nhân hệ số (ví dụ ×1,1) không? Nếu có, áp dụng cho ai | **Đã chốt 10/12 (Q19):** không có hệ số | GĐ3 |
+| X4 | Chế độ làm việc (CĐLV) đã đăng ký và kiểm tra điều kiện CĐLV 2 có cần trong 10 ngày không | **Đã chốt 10/12 (Q20):** để sau, Admin nhập định mức | GĐ3 |
 | X5 | Mã GitHub: Thiện bấm Connect GitHub để mình đẩy nhánh và mở pull request | **Đã chốt 10/12:** chỉ commit cục bộ khi Thiện bảo, chưa mở pull request | Không còn chặn |
 | X6 | Tiêu chí KPI thật của hai nhóm (tên, trọng số, chỉ tiêu) và thang xếp loại | Admin nhập khi chạy thật; test dùng dữ liệu giả | GĐ4 |

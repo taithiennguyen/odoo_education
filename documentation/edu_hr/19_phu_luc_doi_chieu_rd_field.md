@@ -2,7 +2,7 @@
 
 Cập nhật theo từng giai đoạn. Căn cứ: sơ đồ hợp nhất ("DFD, ERD, RD hợp nhất", tài liệu số 3), bảng ánh xạ ở mục 3.2 của `16_ke_hoach_trien_khai_nckh_kpi.md` và điều chỉnh E1–E7 ở `18_quy_dinh_tu_file_excel_nckh.md`. Quy ước đã chốt 10/12/2026: tên model và field bằng tiếng Anh theo bảng ánh xạ ở tài liệu 16; tên cột RD giữ không dấu để đối chiếu. Cột kỹ thuật của Odoo (`id`, `create_uid`, `create_date`, `write_uid`, `write_date`) không liệt kê.
 
-Trạng thái: **GĐ1** (năm học, nhóm, loại hoạt động) và **GĐ2** (bản ghi NCKH, người tham gia; mục 5, 6). Các bảng còn lại bổ sung ở giai đoạn làm tới chúng.
+Trạng thái: **GĐ1** (năm học, nhóm, loại hoạt động) và **GĐ2** (bản ghi NCKH, người tham gia; mục 5, 6) và **GĐ3** (tổng hợp năm học, lịch sử khóa; mục 8, 9) và **GĐ4** (khung KPI: bộ tiêu chí, tiêu chí, thang xếp loại; mục 11–14). Các bảng còn lại bổ sung ở giai đoạn làm tới chúng.
 
 ## 1. NAM_HOC → `edu.hr.academic.year` (bảng `edu_hr_academic_year`)
 
@@ -115,3 +115,89 @@ Bảng giá trị: BAN_GHI_NCKH.trang_thai nháp, chờ duyệt, trả lại, đ
 5. Mở lại bản ghi đã duyệt chỉ Admin, bắt buộc lý do, có nhật ký. Khóa theo năm học đòi lý do để GĐ3.
 6. Hiệu trưởng và Phó Hiệu trưởng chưa có quyền xem NCKH ở GĐ2; chuyển sang GĐ4 cùng phần thống kê (Thiện chốt 10/12/2026).
 7. Điểm lệch 1, 2, 3 (trạng thái trả lại; người duyệt theo đơn vị công tác chính; giao diện duyệt trong tab Trang cá nhân), 6 (giờ điều chỉnh cần lý do; trùng tên chỉ cảnh báo) và 7 (người nghỉ việc giữ bản ghi, không thêm mới) đã được Thiện chấp nhận 10/12/2026.
+
+## 8. TONG_HOP_NCKH_NAM → `edu.hr.research.summary` (bảng `edu_hr_research_summary`) – GĐ3
+
+| Cột RD | Field | Kiểu | Ràng buộc RD | Ràng buộc trong mã |
+| --- | --- | --- | --- | --- |
+| nhan_su_id | `employee_id` | Many2one `hr.employee` | NOT NULL | `required`, `restrict`; không đổi sau khi tạo; `UNIQUE(employee_id, year_id)` |
+| nam_hoc_id | `year_id` | Many2one | NOT NULL | `required`, `restrict`; không đổi sau khi tạo |
+| dinh_muc | `quota` | Float (16,4) | Admin nhập | `CHECK(quota >= 0)`, ≤ 100000; 0 nghĩa là chưa nhập |
+| ty_le_mien_giam | `reduction_rate` | Float | 0..1 | `CHECK(0..1)` |
+| ly_do_mien_giam | `reduction_reason` | Char | — | bắt buộc khi `reduction_rate > 0` |
+| ty_le_kiem_nhiem | `concurrent_rate` | Float | 0 = không kiêm nhiệm | `CHECK(0..1)` |
+| dinh_muc_thuc_tinh | `effective_quota` | Float, tính lưu | tính | `quota × (1 − reduction_rate) × (concurrent_rate nếu > 0, ngược lại 1)` |
+| tong_gio_thuc_hien | `total_hours` | Float, tính lưu | tính | tổng `counted_hours` của người đó trong bản ghi Đã duyệt, có ghi danh HCMUTE, cùng năm học; tính lại khi duyệt/mở lại bản ghi và bằng nút "Tính lại tổng giờ" |
+| ket_qua | `balance` | Float, tính lưu | tính | `total_hours − effective_quota` (âm là thiếu) |
+| danh_gia | `result` | Selection, tính lưu | `done`, `not_done` | `done` (Hoàn thành) nếu `total_hours ≥ effective_quota` (so làm tròn 2 số lẻ), `not_done`, thêm `no_quota` khi `quota = 0` |
+| gio_du_nam_truoc | — | — | — | **không có** (Q18: không bảo lưu giờ dư) |
+| — | `surplus_hours` | Float, tính lưu | không vẽ trong RD | `max(0, balance)`, chỉ ghi nhận trong năm học đó |
+| — | `unit_frozen`, `snapshot_department_id` | Boolean, Many2one `hr.department` | không vẽ trong RD | **ảnh chụp đơn vị**: ghi khi khóa năm học (đơn vị chính của nhân sự lúc khóa), bỏ khi mở khóa; chỉ máy chủ ghi |
+| — | `department_id`, `faculty_id` | Many2one, tính lưu | không vẽ trong RD | đơn vị dùng để thống kê: năm đã khóa = `snapshot_department_id`; năm chưa khóa = đơn vị chính hiện tại của nhân sự (đổi khi điều chuyển); `faculty_id` suy ra từ cây đơn vị |
+| — | `record_count`, `company_id` | Integer tính lưu, Many2one | không vẽ trong RD | số công trình đã duyệt; cột kỹ thuật `ir.rule` |
+
+Ghi trực tiếp (ORM) chỉ Admin kiêm Phụ trách; năm học khóa thì không tạo, sửa, xóa dòng. Không xóa dòng đã có công trình được duyệt. Dòng được tạo tự động khi bản ghi được duyệt (cho mọi người tham gia) hoặc bằng nút "Tạo dòng tổng hợp cho giảng viên" trên form năm học (giảng viên đang công tác chưa có dòng).
+
+## 9. Lịch sử khóa năm học → `edu.hr.academic.year.log` (không có trong RD) – GĐ3
+
+| Field | Kiểu | Ghi chú |
+| --- | --- | --- |
+| `year_id` | Many2one, cascade | năm học |
+| `action` | Selection `lock`, `unlock` | thao tác |
+| `reason` | Text | bắt buộc khi mở khóa (≥ 5 ký tự, ≤ 1000); trống khi khóa |
+| `user_id`, `create_date` | Many2one `res.users`, Datetime | người và thời điểm |
+
+Chỉ thêm, không sửa, không xóa (kể cả Admin). Mở khóa luôn đi qua hộp thoại `edu.hr.academic.year.unlock.wizard`; còn ghi một tin vào chatter của năm học.
+
+## 10. Điểm lệch có chủ đích so với RD (GĐ3, GĐ4)
+
+Thiện đã chấp nhận các điểm 1–4 ngày 10/12/2026 để đối chiếu RD (điểm 3 và 4 được ghi riêng theo yêu cầu).
+
+1. **Bỏ `gio_du_nam_truoc`** và mọi trường bảo lưu giờ dư (Q18); không có CĐLV, hệ số, giờ tối thiểu mới (Q19, Q20). Tài liệu 3 (RD hợp nhất) cần sửa tương ứng (do Thiện sửa).
+2. **`result` thêm giá trị `no_quota`** (Chưa nhập định mức): người chưa có định mức không bị coi là Hoàn thành hay Không hoàn thành. RD chỉ có `done`, `not_done`.
+3. **Nút "Tạo dòng tổng hợp" chỉ tạo cho giảng viên đang công tác** (cờ `is_lecturer`, `work_status = active`). Chuyên viên có dòng khi có công trình được duyệt hoặc Admin tạo tay. (Chấp nhận 10/12/2026.)
+4. **Hiệu trưởng, Phó Hiệu trưởng xem thống kê ở GĐ4**, chỉ số liệu tổng hợp (không danh sách từng người, không chi tiết bản ghi). (Chấp nhận 10/12/2026.)
+5. **Ảnh chụp đơn vị** (cột `unit_frozen`, `snapshot_department_id`) không có trong RD; ghi khi khóa năm học, bỏ khi mở khóa. Thống kê, báo cáo và phạm vi xem của Trưởng/Phó đơn vị đối với năm đã khóa đọc đơn vị đã chụp; năm chưa khóa đọc đơn vị chính hiện tại. Người chuyển đi sau khi khóa vẫn thuộc đơn vị cũ; người mới chuyển đến chưa tính vào đơn vị mới của năm đã khóa. (Thay lệch "không chụp lại đơn vị" của lần báo cáo trước.)
+6. Báo cáo in (PDF) chỉ Admin.
+
+## 11. BO_TIEU_CHI → `edu.hr.kpi.template` (bảng `edu_hr_kpi_template`) – GĐ4
+
+| Cột RD | Field | Kiểu | Ràng buộc RD | Ràng buộc trong mã |
+| --- | --- | --- | --- | --- |
+| ten | `name` | Char | NOT NULL | `UNIQUE(name)`, bỏ khoảng trắng thừa; đổi được khi còn Nháp |
+| nhom_ap_dung | `staff_group` | Selection | giảng viên, chuyên viên | `lecturer`, `staff`; đổi được khi còn Nháp |
+| trang_thai | `state` | Selection | nháp, đã ban hành, ngừng dùng | `draft`, `published`, `retired`; chỉ đổi qua nút Ban hành / Ngừng dùng (Admin kiêm Phụ trách) |
+| — | `criterion_ids`, `band_ids` (không đặt `rating_ids` vì trùng trường của module `rating` trên mail.thread) | One2many | — | sao chép theo bộ (`copy=True`) |
+| — | `total_weight`, `criterion_count` | tính, không lưu | không vẽ trong RD | hiển thị và cảnh báo trên form |
+| — | `published_by`, `published_at`, `note`, `company_id` | | không vẽ trong RD | người/ngày ban hành; ghi chú; cột `ir.rule` công ty |
+
+Ban hành khi: có ít nhất một tiêu chí, **tổng trọng số = 100** (so làm tròn 2 số lẻ), và **chưa có bộ nào khác của cùng nhóm đang ban hành** (cho bộ cũ ngừng dùng trước; nhóm khác không ảnh hưởng). Bộ đã ban hành hoặc ngừng dùng không sửa tiêu chí, thang, tên, nhóm; không xóa; sao chép thành bộ nháp mới để chỉnh. Không có bộ tiêu chí minh họa (Q6).
+
+## 12. TIEU_CHI → `edu.hr.kpi.criterion` (bảng `edu_hr_kpi_criterion`) – GĐ4
+
+| Cột RD | Field | Kiểu | Ràng buộc RD | Ràng buộc trong mã |
+| --- | --- | --- | --- | --- |
+| bo_tieu_chi_id | `template_id` | Many2one, cascade | NOT NULL | `required`, `ondelete='cascade'` |
+| ma | `code` | Char | NOT NULL | `UNIQUE(template_id, code)` |
+| ten | `name` | Char | NOT NULL | `required` |
+| trong_so | `weight` | Float (16,2) | > 0 | `CHECK(weight > 0 AND weight <= 100)` |
+| kieu_do | `measure` | Selection | số lượng, %, giờ, đạt/không đạt | `count`, `percent`, `hours`, `pass_fail` |
+| don_vi_do | `uom` | Char | — | tùy chọn |
+| chi_tieu | `target` | Float (16,2) | > 0 | `CHECK(target >= 0)`; phải > 0 trừ `pass_fail` (`@api.constrains`) |
+| nguon | `source` | Selection | nhập tay, giờ NCKH | `manual`, `research_hours`; `research_hours` bắt buộc kiểu đo `hours` |
+| thu_tu | `sequence` | Integer | — | mặc định 10 |
+| — | `company_id` | liên quan, lưu | không vẽ trong RD | `ir.rule` công ty |
+
+## 13. THANG_XEP_LOAI → `edu.hr.kpi.rating` (bảng `edu_hr_kpi_rating`) – GĐ4
+
+| Cột RD | Field | Kiểu | Ràng buộc RD | Ràng buộc trong mã |
+| --- | --- | --- | --- | --- |
+| bo_tieu_chi_id | `template_id` | Many2one, cascade | NOT NULL | `required`, `ondelete='cascade'` |
+| ten_muc | `name` | Char | NOT NULL | `UNIQUE(template_id, name)` |
+| diem_tu, diem_den | `score_from`, `score_to` | Float (16,2) | 0..100, từ ≤ đến | `CHECK(0 <= from <= to <= 100)`; **các khoảng không chồng nhau** trong cùng bộ (`@api.constrains`, chạm biên cũng là chồng); không bắt buộc phủ kín 0..100; chưa có thang thì xếp loại để trống |
+
+## 14. Điểm lệch có chủ đích so với RD (GĐ4, khung KPI)
+
+1. Mỗi nhóm chỉ một bộ **đang ban hành** tại một thời điểm (Q6: "mỗi nhóm một bộ tiêu chí"); đổi bộ = ngừng dùng bộ cũ rồi ban hành bộ mới. Quy tắc này do tôi đặt khi hiện thực hóa Q6, chưa nằm trong RD.
+2. Bộ đã ban hành khóa ngay (không chờ có kỳ dùng): khi chưa có kỳ đánh giá, cách khóa an toàn nhất; quy tắc "bộ đã dùng trong kỳ không sửa" của tài liệu 16 G5.1 được thay bằng quy tắc chặt hơn này. Xét lại ở giai đoạn có kỳ nếu cần mở rộng.
+3. Chưa có kỳ, phiếu, dòng phiếu, `edu.hr.kpi.line.research` (các bảng PHIEU_KPI, DONG_PHIEU_KPI, KY_DANH_GIA làm ở GĐ5 trở đi).
