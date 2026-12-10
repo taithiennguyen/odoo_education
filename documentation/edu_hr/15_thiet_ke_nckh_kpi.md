@@ -420,7 +420,11 @@ flowchart LR
 | như trên | chưa có tài khoản, thiếu ngày hiệu lực | Bị chặn: bắt buộc có ngày hiệu lực |
 | như trên | tạo hồ sơ mới ngay ở trạng thái Đã nghỉ việc | Cho phép (kết quả trả về `resigned`) |
 
-Kết luận: cửa này **không chặn đúng Admin kiêm Phụ trách như cửa chính** đối với hồ sơ chưa có tài khoản. Theo định nghĩa chốt 08/12/2026 (Đợt I3) quyết định nghỉ việc đòi đủ "quản trị hệ thống kiêm nhóm Phụ trách", và Q16 nói chỉ Admin nhập lệnh. Chưa sửa mã (theo yêu cầu của Thiện); việc đóng cửa này là một đề xuất riêng chờ Thiện quyết.
+Kết luận (trước khi sửa): cửa này **không chặn đúng Admin kiêm Phụ trách như cửa chính** đối với hồ sơ chưa có tài khoản.
+
+**Đã đóng cửa (Thiện duyệt 10/12/2026, commit riêng của `edu_hr`):** chuyển sang Đã nghỉ việc/Đã nghỉ hưu bằng cách sửa `work_status` trên hồ sơ, tạo mới hồ sơ ở trạng thái đó, hoặc nhập Excel chỉ dành cho **Admin kiêm Phụ trách** (`_edu_require_departure_admin` trong `hr_employee.py`; kiểm thêm ở `wizard/import_wizard.py` ngay bước xem trước). Người chỉ thuộc nhóm Phụ trách phải đi qua Quyết định nghỉ việc/nghỉ hưu và chờ Admin xác nhận. Bảng trên là kết quả **trước** khi sửa; sau khi sửa, hai ca ghi "Không bị chặn" và "Cho phép" (hồ sơ chưa có tài khoản; tạo mới ở trạng thái nghỉ việc) đều bị chặn với người không phải Admin, còn Admin vẫn đi đúng cửa chính. Test: `edu_hr/tests/test_departure_door.py` (12 test).
+
+**Nhập Excel (Thiện chốt 10/12/2026):** nhập Excel nhân sự có cột trạng thái công tác Đã nghỉ việc hoặc Đã nghỉ hưu **chỉ Admin kiêm Phụ trách** được thực hiện; người chỉ thuộc nhóm Phụ trách bị báo lỗi ngay ở bước xem trước (`wizard/import_wizard.py`) và phải đi qua Quyết định nghỉ việc/nghỉ hưu. Test: `test_import_staff.py::test_departure_status_by_excel_needs_admin`.
 
 ## 10. ERD phần mở rộng
 
