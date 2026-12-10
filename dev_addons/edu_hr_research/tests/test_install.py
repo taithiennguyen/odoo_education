@@ -10,7 +10,8 @@ class TestInstall(ResearchCase):
         module = self.env['ir.module.module'].search([('name', '=', 'edu_hr_research')])
         self.assertEqual(module.state, 'installed')
         self.assertEqual(module.dependencies_id.mapped('name'), ['edu_hr'])
-        for name in ('edu.hr.academic.year', 'edu.hr.research.group', 'edu.hr.research.activity'):
+        for name in ('edu.hr.academic.year', 'edu.hr.research.group', 'edu.hr.research.activity',
+                     'edu.hr.research.record', 'edu.hr.research.participant', 'edu.hr.research.service'):
             self.assertIn(name, self.env)
 
     def test_no_field_was_added_to_employee_or_new_group_created(self):
@@ -24,6 +25,7 @@ class TestInstall(ResearchCase):
 
     def test_no_attachment_support(self):
         """NCKH không có tệp đính kèm: không model nào dùng edu.hr.attachment.mixin."""
-        for name in ('edu.hr.academic.year', 'edu.hr.research.group', 'edu.hr.research.activity'):
+        for name in ('edu.hr.academic.year', 'edu.hr.research.group', 'edu.hr.research.activity',
+                     'edu.hr.research.record', 'edu.hr.research.participant'):
             self.assertNotIn('edu.hr.attachment.mixin', self.env[name]._inherit or [])
             self.assertNotIn('attachment_ids', self.env[name]._fields)

@@ -6,6 +6,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.edu_hr.models.personal_view import PersonalView
+
 from .common import EduHrCase
 
 OLD_KEYS = {'mode', 'modes', 'dual', 'employee', 'groups', 'payslip', 'processes', 'decisions',
@@ -35,7 +37,9 @@ class TestPersonalExtension(EduHrCase):
         return patch.object(self.registry[PERSONAL_VIEW], '_edu_extra_tabs', lambda self, emp, mode: tabs)
 
     def test_without_any_extension_the_page_is_unchanged_plus_an_empty_list(self):
-        page = self._page()
+        # Dùng hàm gốc của edu_hr, không phụ thuộc module mở rộng nào đang cài (vd. edu_hr_research).
+        with self._patch(lambda view, emp, mode: PersonalView._edu_extra_tabs(view, emp, mode)):
+            page = self._page()
         self.assertEqual(page['extra_tabs'], [])
         self.assertTrue(OLD_KEYS <= set(page))
         self.assertEqual(set(page) - OLD_KEYS, {'extra_tabs'})
@@ -43,7 +47,7 @@ class TestPersonalExtension(EduHrCase):
 
     def test_default_hook_returns_nothing(self):
         view = self.env[PERSONAL_VIEW]
-        self.assertEqual(view._edu_extra_tabs(self.employee, 'lecturer'), [])
+        self.assertEqual(PersonalView._edu_extra_tabs(view, self.employee, 'lecturer'), [])
 
     def test_extension_tab_is_returned_sorted_and_cleaned(self):
         tabs = [

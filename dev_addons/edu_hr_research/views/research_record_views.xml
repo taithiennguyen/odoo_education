@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_research_record_list" model="ir.ui.view">
+        <field name="name">edu.hr.research.record.list</field>
+        <field name="model">edu.hr.research.record</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'returned'">
+                <field name="year_id"/>
+                <field name="name"/>
+                <field name="group_id" optional="show"/>
+                <field name="activity_id"/>
+                <field name="declarant_id"/>
+                <field name="participant_count" string="Số người" optional="show"/>
+                <field name="counted_total" string="Tổng giờ" optional="show"/>
+                <field name="hcmute_affiliated" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-warning="state == 'submitted'" decoration-danger="state == 'returned'"
+                       decoration-muted="state == 'draft'"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_research_record_form" model="ir.ui.view">
+        <field name="name">edu.hr.research.record.form</field>
+        <field name="model">edu.hr.research.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Gửi duyệt" class="btn-primary"
+                            invisible="state not in ('draft', 'returned') or not id"/>
+                    <button name="action_approve" type="object" string="Duyệt" class="btn-primary"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_return_wizard" type="object" string="Trả lại" invisible="state != 'submitted'"/>
+                    <button name="action_reopen_wizard" type="object" string="Mở lại về Nháp"
+                            invisible="state != 'approved'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not hours_issue">
+                        <field name="hours_issue" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not duplicate_warning">
+                        <field name="duplicate_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'returned'">
+                        <strong>Đã trả lại:</strong> <field name="return_reason" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="year_id" options="{'no_create': True}"/>
+                            <field name="activity_id" options="{'no_create': True}"/>
+                            <field name="name"/>
+                            <field name="publication_info"/>
+                        </group>
+                        <group>
+                            <field name="declarant_id" options="{'no_create': True}"/>
+                            <field name="quantity"/>
+                            <field name="total_people"/>
+                            <field name="hcmute_affiliated"/>
+                            <field name="approved_by" invisible="state != 'approved'"/>
+                            <field name="approved_at" invisible="state != 'approved'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Người tham gia (trong trường)" name="participants">
+                            <field name="participant_ids">
+                                <list editable="bottom">
+                                    <field name="employee_id" options="{'no_create': True}"
+                                           readonly="parent.state not in ('draft', 'returned')"/>
+                                    <field name="role" readonly="parent.state not in ('draft', 'returned')"/>
+                                    <field name="computed_hours" string="Giờ tính theo bảng" readonly="1"/>
+                                    <field name="adjusted_hours" readonly="parent.state == 'approved'"/>
+                                    <field name="adjust_reason" readonly="parent.state == 'approved'"/>
+                                    <field name="counted_hours" string="Giờ được tính" readonly="1"/>
+                                    <field name="needs_adjustment" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="counted_total" string="Tổng giờ được tính" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_research_record_search" model="ir.ui.view">
+        <field name="name">edu.hr.research.record.search</field>
+        <field name="model">edu.hr.research.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="declarant_id"/>
+                <field name="activity_id"/>
+                <field name="year_id"/>
+                <filter name="submitted" string="Chờ duyệt" domain="[('state', '=', 'submitted')]"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="returned" string="Trả lại" domain="[('state', '=', 'returned')]"/>
+                <filter name="approved" string="Đã duyệt" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="group_year" string="Năm học" context="{'group_by': 'year_id'}"/>
+                    <filter name="group_group" string="Nhóm hoạt động" context="{'group_by': 'group_id'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_declarant" string="Nhân sự kê khai" context="{'group_by': 'declarant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_research_record" model="ir.actions.act_window">
+        <field name="name">Bản ghi NCKH</field>
+        <field name="res_model">edu.hr.research.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_submitted': 1}</field>
+    </record>
+
+    <record id="view_research_reason_wizard_form" model="ir.ui.view">
+        <field name="name">edu.hr.research.reason.wizard.form</field>
+        <field name="model">edu.hr.research.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="record_id" readonly="1"/>
+                    <field name="kind" invisible="1"/>
+                    <field name="reason" placeholder="Nhập lý do (bắt buộc)"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Xác nhận" class="btn-primary"/>
+                    <button string="Hủy" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

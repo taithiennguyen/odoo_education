@@ -1,0 +1,11 @@
+/* Tab NCKH trên Trang cá nhân: chỉ dùng biến màu của edu_hr_theme.css, nằm trong lớp .eh */
+.eh .o_eduhr_research .o_eduhr_research_stat {
+    border: 1px solid var(--eh-line);
+    border-left: 4px solid var(--eh-kpi-edge);
+    border-radius: var(--eh-radius);
+    background: var(--eh-surface);
+    padding: .75rem 1rem;
+    height: 100%;
+}
+.eh .o_eduhr_research .o_eduhr_research_participants input.form-control-sm { min-width: 7rem; }
+.eh .o_eduhr_research .list-group-item-action:focus-visible { outline: 3px solid var(--eh-focus); outline-offset: 2px; }

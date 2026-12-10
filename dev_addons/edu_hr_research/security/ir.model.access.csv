@@ -2,3 +2,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_edu_hr_academic_year_manager,edu.hr.academic.year manager,model_edu_hr_academic_year,edu_hr.group_edu_hr_manager,1,1,1,1
 access_edu_hr_research_group_manager,edu.hr.research.group manager,model_edu_hr_research_group,edu_hr.group_edu_hr_manager,1,1,1,1
 access_edu_hr_research_activity_manager,edu.hr.research.activity manager,model_edu_hr_research_activity,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_research_record_manager,edu.hr.research.record manager,model_edu_hr_research_record,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_research_participant_manager,edu.hr.research.participant manager,model_edu_hr_research_participant,edu_hr.group_edu_hr_manager,1,1,1,1
+access_edu_hr_research_reason_wizard_manager,edu.hr.research.reason.wizard manager,model_edu_hr_research_reason_wizard,edu_hr.group_edu_hr_manager,1,1,1,1

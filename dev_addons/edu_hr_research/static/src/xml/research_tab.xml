@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="edu_hr_research.ResearchTab">
+        <div class="o_eduhr_research">
+            <div t-if="state.loading" class="text-center text-muted p-4">
+                <i class="fa fa-spinner fa-spin me-2"/>Đang tải dữ liệu NCKH…
+            </div>
+            <t t-else="">
+                <div t-if="state.error" class="alert alert-danger" role="alert" t-out="state.error"/>
+                <div t-if="state.notice" class="alert alert-success" role="status" t-out="state.notice"/>
+
+                <!-- ===================== DANH SÁCH ===================== -->
+                <t t-if="state.mode === 'list'">
+                    <div class="o_eduhr_card mb-3">
+                        <div class="o_eduhr_card-title">
+                            <span>Nghiên cứu khoa học</span>
+                        </div>
+                        <div class="p-3">
+                            <t t-if="!state.overview.year_id">
+                                <div class="eh-empty">Chưa có năm học nào. Người phụ trách nhân sự cần tạo năm học trước.</div>
+                            </t>
+                            <t t-else="">
+                                <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                                    <div>
+                                        <label class="form-label small mb-1" for="eh_research_year">Năm học</label>
+                                        <select id="eh_research_year" class="form-select o_eduhr_research_year"
+                                                t-on-change="changeYear">
+                                            <t t-foreach="state.overview.years" t-as="year" t-key="year.id">
+                                                <option t-att-value="year.id"
+                                                        t-att-selected="year.id === state.overview.year_id">
+                                                    <t t-out="year.name"/><t t-if="year.state === 'locked'"> (đã khóa)</t>
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <button type="button" class="btn btn-primary o_eduhr_research_new"
+                                            t-if="state.overview.can_declare" t-att-disabled="state.busy"
+                                            t-on-click="newRecord">
+                                        <i class="fa fa-plus me-1"/>Kê khai mới
+                                    </button>
+                                </div>
+                                <div class="row g-3 mb-3" t-if="state.overview.me">
+                                    <div class="col-12 col-md-4">
+                                        <div class="o_eduhr_research_stat">
+                                            <div class="small text-muted">Giờ đã duyệt</div>
+                                            <div class="fs-3 fw-bold" t-out="fmt(state.overview.summary.approved_hours)"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="o_eduhr_research_stat">
+                                            <div class="small text-muted">Giờ đang chờ duyệt</div>
+                                            <div class="fs-3 fw-bold" t-out="fmt(state.overview.summary.pending_hours)"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <div class="o_eduhr_research_stat">
+                                            <div class="small text-muted">Số công trình, hoạt động</div>
+                                            <div class="fs-3 fw-bold" t-out="state.overview.summary.record_count"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="small text-muted mb-3" t-if="state.overview.year_state === 'locked'">
+                                    Năm học đã khóa: không kê khai, sửa hay duyệt thêm.
+                                </div>
+
+                                <div class="btn-group mb-3" role="group" aria-label="Danh sách" t-if="availableViews.length > 1">
+                                    <t t-foreach="availableViews" t-as="view" t-key="view.key">
+                                        <button type="button"
+                                                t-att-class="'btn btn-sm o_eduhr_mode' + (state.view === view.key ? ' active' : '')"
+                                                t-att-data-view="view.key" t-on-click="() => this.changeView(view.key)">
+                                            <t t-out="view.label"/>
+                                            <t t-if="view.key === 'pending' and state.overview.pending_count">
+                                                (<t t-out="state.overview.pending_count"/>)
+                                            </t>
+                                        </button>
+                                    </t>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="eh-table eh-table--stack o_eduhr_research_table">
+                                        <thead>
+                                            <tr>
+                                                <th>Công trình, hoạt động</th>
+                                                <th>Loại hoạt động</th>
+                                                <th t-if="state.view !== 'mine'">Nhân sự kê khai</th>
+                                                <th>Vai trò của tôi</th>
+                                                <th class="text-end">Giờ của tôi</th>
+                                                <th>Trạng thái</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.rows" t-as="row" t-key="row.id" class="o_eduhr_row"
+                                                t-att-data-id="row.id">
+                                                <td data-l="Công trình" class="eh-wide">
+                                                    <button type="button" class="btn btn-link p-0 text-start o_eduhr_research_open"
+                                                            t-on-click="() => this.openDetail(row.id)">
+                                                        <strong t-out="row.name"/>
+                                                    </button>
+                                                    <div class="small text-muted" t-if="row.on_behalf">
+                                                        Nhập hộ bởi <t t-out="row.entered_by"/>
+                                                    </div>
+                                                </td>
+                                                <td data-l="Loại hoạt động" t-out="row.activity"/>
+                                                <td t-if="state.view !== 'mine'" data-l="Nhân sự kê khai" t-out="row.declarant.name"/>
+                                                <td data-l="Vai trò" class="eh-nowrap">
+                                                    <t t-if="row.my_role === 'main'">Vai chính</t>
+                                                    <t t-elif="row.my_role === 'member'">Thành viên</t>
+                                                    <t t-elif="row.my_role === 'declarant'">Người kê khai</t>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                                <td data-l="Giờ của tôi" class="text-end eh-nowrap" t-out="fmt(row.my_hours)"/>
+                                                <td data-l="Trạng thái" class="eh-nowrap">
+                                                    <span t-att-class="'eh-badge eh-badge--' + row.badge" t-out="row.state_label"/>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="!state.rows.length" class="o_eduhr_empty">
+                                                <td colspan="6" class="eh-empty">Chưa có bản ghi NCKH trong năm học này.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex gap-2 mt-3">
+                                    <button type="button" class="btn btn-secondary" t-if="state.offset > 0"
+                                            t-att-disabled="state.busy" t-on-click="() => this.loadRows(Math.max(0, state.offset - 25))">
+                                        Trang trước
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" t-if="state.hasNext"
+                                            t-att-disabled="state.busy" t-on-click="() => this.loadRows(state.offset + 25)">
+                                        Trang sau
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ===================== CHI TIẾT ===================== -->
+                <t t-elif="state.mode === 'detail'">
+                    <t t-set="d" t-value="state.detail"/>
+                    <button type="button" class="btn btn-secondary mb-3 o_eduhr_research_back" t-on-click="backToList">
+                        <i class="fa fa-arrow-left me-1"/>Quay lại danh sách
+                    </button>
+                    <div class="o_eduhr_card mb-3">
+                        <div class="o_eduhr_card-title">
+                            <span t-out="d.name"/>
+                            <span t-att-class="'eh-badge eh-badge--' + d.badge" t-out="d.state_label"/>
+                        </div>
+                        <div class="p-3">
+                            <div class="alert alert-danger" role="alert" t-if="d.state === 'returned' and d.return_reason">
+                                <strong>Đã trả lại:</strong> <t t-out="d.return_reason"/>
+                            </div>
+                            <div class="alert alert-info" role="alert" t-if="d.duplicate_warning" t-out="d.duplicate_warning"/>
+                            <div class="alert alert-warning" role="alert" t-if="d.problems.length">
+                                <t t-foreach="d.problems" t-as="problem" t-key="problem_index">
+                                    <div t-out="problem"/>
+                                </t>
+                            </div>
+                            <div class="alert alert-secondary" role="alert" t-if="d.caps.admin_only and d.state === 'submitted'">
+                                Người kê khai đang giữ vai trò quản lý: bản ghi này chỉ Admin duyệt.
+                            </div>
+                            <table class="table table-sm mb-3 align-middle">
+                                <tbody>
+                                    <tr><td class="o_eduhr_label">Năm học</td><td t-out="d.year"/></tr>
+                                    <tr><td class="o_eduhr_label">Loại hoạt động</td>
+                                        <td><t t-out="d.group"/> – <t t-out="d.activity"/></td></tr>
+                                    <tr><td class="o_eduhr_label">Cách tính giờ</td>
+                                        <td>
+                                            <t t-out="d.activity_info.split_label"/>
+                                            <t t-if="d.activity_info.standard_hours">
+                                                · giờ chuẩn <t t-out="fmt(d.activity_info.standard_hours)"/>/<t t-out="d.activity_info.unit_label.toLowerCase()"/>
+                                            </t>
+                                            <t t-else=""> · chưa có giờ chuẩn: người duyệt nhập giờ</t>
+                                        </td></tr>
+                                    <tr><td class="o_eduhr_label">Số lượng, số người</td>
+                                        <td><t t-out="fmt(d.quantity)"/> · <t t-out="d.total_people"/> người (gồm người ngoài trường)</td></tr>
+                                    <tr><td class="o_eduhr_label">Nhân sự kê khai</td><td t-out="d.declarant.name"/></tr>
+                                    <tr t-if="d.on_behalf"><td class="o_eduhr_label">Nhập hộ bởi</td><td t-out="d.entered_by"/></tr>
+                                    <tr t-if="d.publication_info"><td class="o_eduhr_label">Thông tin xuất bản</td><td t-out="d.publication_info"/></tr>
+                                    <tr><td class="o_eduhr_label">Ghi danh HCMUTE</td><td><t t-out="d.hcmute_affiliated ? 'Có' : 'Không (không tính vào giờ năm học)'"/></td></tr>
+                                    <tr t-if="d.approved_by"><td class="o_eduhr_label">Duyệt bởi</td><td><t t-out="d.approved_by"/> (<t t-out="d.approved_at"/> UTC)</td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="table-responsive">
+                                <table class="eh-table eh-table--stack o_eduhr_research_participants">
+                                    <thead>
+                                        <tr>
+                                            <th>Người tham gia</th><th>Vai trò</th>
+                                            <th class="text-end">Giờ tính theo bảng</th>
+                                            <th t-if="d.caps.adjust">Giờ điều chỉnh</th>
+                                            <th t-if="d.caps.adjust">Lý do</th>
+                                            <th t-else="">Lý do điều chỉnh</th>
+                                            <th class="text-end">Giờ được tính</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="d.participants" t-as="part" t-key="part.id" class="o_eduhr_row">
+                                            <td data-l="Người tham gia" t-out="part.name"/>
+                                            <td data-l="Vai trò" t-out="roleLabel(part.role, d.activity_info)"/>
+                                            <td data-l="Giờ tính theo bảng" class="text-end"
+                                                t-out="part.needs_adjustment ? 'Chưa có' : fmt(part.computed_hours)"/>
+                                            <t t-if="d.caps.adjust">
+                                                <td data-l="Giờ điều chỉnh">
+                                                    <input type="text" inputmode="decimal" class="form-control form-control-sm o_eduhr_adjust_hours"
+                                                           t-model="state.adjust[part.id].hours"/>
+                                                </td>
+                                                <td data-l="Lý do">
+                                                    <input type="text" maxlength="200" class="form-control form-control-sm o_eduhr_adjust_reason"
+                                                           t-model="state.adjust[part.id].reason"/>
+                                                </td>
+                                            </t>
+                                            <td t-else="" data-l="Lý do điều chỉnh" t-out="part.adjust_reason or '—'"/>
+                                            <td data-l="Giờ được tính" class="text-end"><strong t-out="fmt(part.counted_hours)"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="small text-muted mt-2">Tổng giờ được tính của công trình: <strong t-out="fmt(d.total_hours)"/></div>
+
+                            <div class="mt-3 d-flex flex-wrap gap-2" t-if="!state.returning">
+                                <button type="button" class="btn btn-primary o_eduhr_research_submit"
+                                        t-if="d.caps.edit" t-att-disabled="state.busy" t-on-click="submitRecord">Gửi duyệt</button>
+                                <button type="button" class="btn btn-secondary o_eduhr_research_edit"
+                                        t-if="d.caps.edit" t-att-disabled="state.busy" t-on-click="editRecord">Sửa</button>
+                                <button type="button" class="btn btn-primary o_eduhr_research_approve"
+                                        t-if="d.caps.approve" t-att-disabled="state.busy" t-on-click="approveRecord">Duyệt</button>
+                                <button type="button" class="btn btn-secondary o_eduhr_research_return"
+                                        t-if="d.caps['return']" t-att-disabled="state.busy" t-on-click="startReturn">Trả lại</button>
+                                <button type="button" class="btn btn-secondary o_eduhr_research_save_adjust"
+                                        t-if="d.caps.adjust" t-att-disabled="state.busy" t-on-click="saveAdjustments">Lưu điều chỉnh giờ</button>
+                                <button type="button" class="btn btn-danger ms-auto o_eduhr_research_delete"
+                                        t-if="d.caps.delete" t-att-disabled="state.busy" t-on-click="deleteRecord">Xóa</button>
+                            </div>
+                            <div class="mt-3" t-else="">
+                                <label class="form-label" for="eh_return_reason">Lý do trả lại (bắt buộc)</label>
+                                <textarea id="eh_return_reason" rows="3" maxlength="1000" class="form-control mb-2 o_eduhr_return_reason"
+                                          t-model="state.returnReason"/>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-primary o_eduhr_return_confirm"
+                                            t-att-disabled="state.busy" t-on-click="confirmReturn">Xác nhận trả lại</button>
+                                    <button type="button" class="btn btn-secondary" t-on-click="() => { state.returning = false }">Hủy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ===================== BIỂU MẪU KÊ KHAI ===================== -->
+                <t t-elif="state.mode === 'form'">
+                    <t t-set="f" t-value="state.form"/>
+                    <form class="o_eduhr_card mb-3 o_eduhr_research_form" t-on-submit.prevent="() => this.saveForm(false)">
+                        <div class="o_eduhr_card-title">
+                            <span t-out="f.id ? 'Sửa bản ghi NCKH' : 'Kê khai NCKH mới'"/>
+                        </div>
+                        <div class="p-3">
+                            <div class="row g-3">
+                                <div class="col-12" t-if="state.overview.is_approver and !f.id">
+                                    <label class="form-label">Nhân sự kê khai</label>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <strong t-out="f.declarant ? f.declarant.name : '—'"/>
+                                        <span class="small text-muted" t-if="f.declarant and state.overview.me and f.declarant.id !== state.overview.me.id">(nhập hộ)</span>
+                                    </div>
+                                    <input type="search" class="form-control o_eduhr_declarant_search" maxlength="100"
+                                           placeholder="Gõ tên để nhập hộ cho nhân sự trong đơn vị"
+                                           t-att-value="state.search.target === 'declarant' ? state.search.term : ''"
+                                           t-on-input="(ev) => this.onSearchInput(ev, 'declarant')" t-on-keydown="onSearchKeydown"/>
+                                    <div class="list-group mt-1" t-if="state.search.target === 'declarant' and state.search.results.length">
+                                        <button type="button" class="list-group-item list-group-item-action"
+                                                t-foreach="state.search.results" t-as="emp" t-key="emp.id"
+                                                t-on-click="() => this.pickEmployee(emp)">
+                                            <t t-out="emp.name"/> <span class="small text-muted" t-out="emp.department"/>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <label class="form-label" for="eh_research_activity">Loại hoạt động</label>
+                                    <select id="eh_research_activity" class="form-select o_eduhr_research_activity"
+                                            t-model.number="f.activity_id">
+                                        <option value="">— Chọn loại hoạt động —</option>
+                                        <t t-foreach="state.options" t-as="group" t-key="group.id">
+                                            <optgroup t-att-label="group.name">
+                                                <option t-foreach="group.activities" t-as="activity" t-key="activity.id"
+                                                        t-att-value="activity.id" t-out="activity.name"/>
+                                            </optgroup>
+                                        </t>
+                                    </select>
+                                    <div class="small text-muted mt-1" t-if="selectedActivity">
+                                        <t t-out="selectedActivity.split_label"/>
+                                        <t t-if="selectedActivity.standard_hours">
+                                            · giờ chuẩn <t t-out="fmt(selectedActivity.standard_hours)"/>/<t t-out="selectedActivity.unit_label.toLowerCase()"/>
+                                        </t>
+                                        <t t-else=""> · chưa có giờ chuẩn: người duyệt sẽ nhập giờ</t>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <label class="form-label" for="eh_research_name">Tên công trình, hoạt động</label>
+                                    <input id="eh_research_name" type="text" maxlength="500" class="form-control o_eduhr_research_name"
+                                           t-model="f.name"/>
+                                </div>
+                                <div class="col-6 col-lg-3">
+                                    <label class="form-label" for="eh_research_qty">Số lượng</label>
+                                    <input id="eh_research_qty" type="text" inputmode="decimal" class="form-control o_eduhr_research_qty"
+                                           t-model="f.quantity"/>
+                                    <div class="form-text" t-if="selectedActivity" t-out="'Tính theo ' + selectedActivity.unit_label.toLowerCase()"/>
+                                </div>
+                                <div class="col-6 col-lg-3">
+                                    <label class="form-label" for="eh_research_people">Tổng số người tham gia</label>
+                                    <input id="eh_research_people" type="number" min="1" max="1000" class="form-control o_eduhr_research_people"
+                                           t-model.number="f.total_people"/>
+                                    <div class="form-text">Gồm cả người ngoài trường.</div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <label class="form-label" for="eh_research_pub">Thông tin xuất bản</label>
+                                    <input id="eh_research_pub" type="text" maxlength="500" class="form-control" t-model="f.publication_info"/>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input id="eh_research_hcmute" type="checkbox" class="form-check-input" t-model="f.hcmute_affiliated"/>
+                                        <label class="form-check-label" for="eh_research_hcmute">Có ghi danh HCMUTE (chỉ công trình ghi danh mới tính vào giờ năm học)</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Người tham gia trong trường</label>
+                                    <input type="search" class="form-control mb-1 o_eduhr_participant_search" maxlength="100"
+                                           placeholder="Gõ tên để thêm người tham gia"
+                                           t-att-value="state.search.target === 'participant' ? state.search.term : ''"
+                                           t-on-input="(ev) => this.onSearchInput(ev, 'participant')" t-on-keydown="onSearchKeydown"/>
+                                    <div class="list-group mb-2" t-if="state.search.target === 'participant' and state.search.results.length">
+                                        <button type="button" class="list-group-item list-group-item-action"
+                                                t-foreach="state.search.results" t-as="emp" t-key="emp.id"
+                                                t-on-click="() => this.pickEmployee(emp)">
+                                            <t t-out="emp.name"/> <span class="small text-muted" t-out="emp.department"/>
+                                        </button>
+                                    </div>
+                                    <table class="eh-table eh-table--stack o_eduhr_research_participants_form">
+                                        <thead><tr><th>Nhân sự</th><th>Vai trò</th><th/></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="f.participants" t-as="part" t-key="part.employee_id">
+                                                <td data-l="Nhân sự" t-out="part.name"/>
+                                                <td data-l="Vai trò">
+                                                    <select class="form-select form-select-sm" t-model="part.role">
+                                                        <option value="main" t-out="roleLabel('main')"/>
+                                                        <option value="member" t-out="roleLabel('member')"/>
+                                                    </select>
+                                                </td>
+                                                <td class="text-end">
+                                                    <button type="button" class="btn btn-sm btn-secondary"
+                                                            t-on-click="() => this.removeParticipant(part_index)">Bỏ</button>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="!f.participants.length"><td colspan="3" class="eh-empty">Chưa có người tham gia.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button type="submit" class="btn btn-secondary o_eduhr_research_save" t-att-disabled="state.busy">Lưu nháp</button>
+                                <button type="button" class="btn btn-primary o_eduhr_research_save_submit" t-att-disabled="state.busy"
+                                        t-on-click="() => this.saveForm(true)">Lưu và gửi duyệt</button>
+                                <button type="button" class="btn btn-secondary" t-on-click="cancelForm">Hủy</button>
+                            </div>
+                        </div>
+                    </form>
+                </t>
+            </t>
+        </div>
+    </t>
+</templates>
