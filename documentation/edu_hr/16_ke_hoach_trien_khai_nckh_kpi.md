@@ -323,3 +323,100 @@ Sản phẩm của diễn tập: báo cáo trong `STATUS.md` (số liệu trư�
 - **Test tích hợp** `edu_hr_kpi/tests/test_chain.py` (10 test): một kịch bản đi hết (năm học → công trình hai người 520/280 giờ → mở kỳ → tự đánh giá 94,67 điểm → đơn vị đánh giá "Xuất sắc" → duyệt thêm giờ khi kỳ còn chạy → khóa năm học và kỳ → mở khóa năm, mở lại công trình: điểm, xếp loại, giờ chụp của phiếu đã khóa không đổi) và các ca biên: nghỉ việc giữa kỳ, điều chuyển giữa kỳ (phiếu giữ đơn vị chụp), người có hai nhóm (giờ chỉ ở phiếu Giảng viên), hai năm học nối tiếp (không bảo lưu giờ, Q6), ghi đè NCKH đặt/xóa/giữ sau khóa, mở lại công trình đã duyệt, không mở lại được khi năm học còn khóa, chạy lặp sinh phiếu và đồng bộ, quyền đánh giá tự cấp theo quyết định "Lên chức vụ" (Đợt I4). **Điều đáng ghi nhận:** phiếu đã **đánh giá nhưng chưa khóa** vẫn đổi điểm theo giờ NCKH được duyệt thêm (giờ chỉ đóng băng khi khóa kỳ); đó là hành vi hiện có, test ghi lại, chưa thay đổi.
 - **Hiệu năng** (`test_performance_kpi.py`, thẻ `edu_hr_kpi_perf`, DB thử trống, ngưỡng do tôi đặt chưa duyệt: thao tác người dùng < 3 giây, hàng loạt < 120 giây; số truy vấn của "duyệt một công trình" không tăng khi phiếu tăng): 500 → 2.000 nhân sự (mỗi người một hoặc hai phiếu): mở kỳ sinh 500 nhân sự 1,6 giây (1.649 truy vấn); sinh bổ sung 1.500 nhân sự 4,9 giây (4.781 truy vấn, tuyến tính, khoảng 3 truy vấn/người); duyệt một công trình 0,05 giây (30–32 truy vấn, không tăng); dashboard Admin 0,06 → 0,28 giây; báo cáo Admin 0,04 → 0,17 giây; danh sách phiếu Trưởng khoa 0,04 → 0,17 giây; khóa kỳ (chụp giờ) 2,9 giây ở 2.000 nhân sự. Đo trên máy phát triển, DB trống không có người dùng khác; con số trên dữ liệu thật của bản sao sẽ đo lại ở bước diễn tập.
 - **Dữ liệu giả** `scripts/seed_kpi_demo.py`: xem đầu file. Đã chạy thử trên DB tạm `edu_hr_test_seedcheck` (đã xóa): 3 khoa, 6 bộ môn, 64 nhân sự, 14 tài khoản `kd_*@example.invalid`, 3 năm học, 84 bản ghi NCKH, 3 kỳ (đã khóa, đang đánh giá đủ 4 trạng thái phiếu, nháp). Từ chối `odoo_education`, `edu_hr_test_copy` khi thiếu `--allow-copy`, và `--allow-copy` với tên khác; chạy lặp thì dừng, không tạo trùng.
+
+## 9. Kế hoạch làm sạch trước khi nạp dữ liệu nhân sự thật (lập 11/12/2026, CHƯA ĐƯỢC DUYỆT, chưa thực hiện thay đổi nào trên DB)
+
+### 9.1 Bối cảnh Thiện đã nêu (11/12/2026)
+- Toàn bộ dữ liệu trên `odoo_education` là dữ liệu thử, không có gì cần giữ. Sau khi hệ thống xong, dữ liệu nhân sự thật nạp vào **DB sạch**. Hạn mục tiêu 19/12/2026.
+- Quy tắc giữ nguyên: chỉ thao tác thử trên `edu_hr_test*`; không ghi `odoo_education`; chỉ commit cục bộ, không đẩy GitHub; Thiện tự sao lưu rồi mới gửi chặng tiếp theo.
+- Mục này **thay hướng** của G8 (mục 5, dòng "Chạy thật trên `odoo_education`", `-i edu_hr_research,edu_hr_kpi` trên DB hiện tại) nếu Thiện duyệt. Tôi **không sửa** G8; chờ Thiện quyết (9.8).
+
+### 9.2 Hiện trạng đo ngày 11/12/2026 (`SELECT` chỉ đọc, chỉ đếm và tên khóa, không đọc giá trị bí mật)
+| Hạng mục | Hiện trạng trên `odoo_education` |
+|---|---|
+| Module đã cài | 100 module; `edu_hr` 19.0.2.13.0; 13 module OpenEduCat (core, admission, timetable, attendance, classroom, exam, fees, library, parent, activity, facility, assignment, erp). **`edu_hr_research`, `edu_hr_kpi` và `edu_hr_openeducat` CHƯA cài** |
+| Dữ liệu OpenEduCat | Chỉ 3 dòng `op_activity_type`; các bảng `op_*` khác trống. Không có ánh xạ đơn vị |
+| Công ty | 1 công ty tên **"My Company"** (mặc định của Odoo), chưa có địa chỉ, MST, website; có số điện thoại và email; `uses_default_logo` = đúng (chưa có logo riêng); chưa chọn bố cục báo cáo; chưa có `report_header`/`report_footer` |
+| Google | 4 khóa `ir.config_parameter` đều có giá trị: `edu_hr.google_client_id`, `edu_hr.google_client_secret`, `edu_hr.google_redirect_uri`, `edu_hr.google_required` (giá trị không đọc) |
+| Máy chủ thư | **0 máy chủ gửi** (`ir_mail_server`) và 0 máy chủ nhận trong DB. SMTP nếu có nằm ở `odoo.conf` (không đọc theo quy tắc 6): **chưa xác minh** |
+| `web.base.url` | Có giá trị |
+| Người dùng | 14 dòng, 8 đang hoạt động: tài khoản quản trị chính, `erp_ai_reviewer_test` (quản trị, tàn dư của module AI đã gỡ), 4 tài khoản `test.*@example.invalid`, 2 tài khoản Gmail/sinh viên của Thiện, 2 tài khoản `@hcmute.edu.vn` đã tắt |
+| Hồ sơ nhân sự | 55 hồ sơ (2 lưu trữ), 62 đơn vị, 2 dòng quyền phạm vi, 6 điều chuyển, 113 dòng nhật ký, 2 phiên bản công tác mồ côi (`employee_id` rỗng) |
+| Danh mục tự nhập | 14 chức vụ (`edu.hr.position`, **không có xml_id**, mỗi dòng có `permission_hint`); 3 loại đơn vị không có xml_id (Thư viện, Trạm Y tế, BGH) cạnh 7 loại có sẵn trong `data/edu_hr_data.xml` |
+| Tệp đính kèm | 1.459 dòng `ir_attachment` (1.166 trên filestore), chỉ **2** thuộc `edu.hr*`; phần còn lại là tệp tài nguyên giao diện do Odoo tự sinh |
+
+### 9.3 Khuyến nghị: dựng DB mới sạch (không xóa dữ liệu thử tại chỗ)
+Lý do chính:
+1. Mã chủ động **chặn xóa** lịch sử: quyết định điều chuyển đã áp dụng/thay thế chỉ xóa được khi Nháp hoặc Đã hủy, kể cả quản trị và `sudo` (`transfer.py`, `_edu_unlink_only_draft_or_cancelled`); nhật ký, phiên bản công tác, bổ nhiệm cũng được giữ làm lịch sử. Xóa tại chỗ buộc phải dùng `DELETE` thô vào `odoo_education`, trái quy tắc 2.3 và dễ để lại mồ côi (đã có 2 phiên bản `employee_id` rỗng).
+2. `edu_hr_research` và `edu_hr_kpi` **chưa từng cài** trên DB này; cài mới là đường duy nhất mà mọi lần chạy test đã đi (mỗi lần test dựng DB tạm bằng `-i`), còn nâng cấp 8 đợt migration trên DB cũ mang theo dấu vết riêng (chức vụ không xml_id, 3 loại đơn vị tay, tàn dư module AI).
+3. Dữ liệu hiện hành không có gì phải giữ, nên ưu điểm lớn nhất của xóa tại chỗ (giữ cấu hình) có thể bù bằng bảng kiểm 9.5.
+
+| Tiêu chí | Dựng DB mới sạch (khuyến nghị) | Xóa dữ liệu thử trên DB hiện tại |
+|---|---|---|
+| Rủi ro dữ liệu thử sót | Không còn gì cũ (số id, nhật ký, hồ sơ, tàn dư đều từ đầu) | Dễ sót: mồ côi, `mail_message`/theo dõi, chuỗi id, nhật ký, quyền, việc cần làm, tệp |
+| Tuân quy tắc 2.3 | Dựng DB mới và nạp trên DB mới; DB cũ không bị ghi | Phải `DELETE`/`-u` trên `odoo_education`: mỗi lần cần sao lưu, kiểm tra và đồng ý riêng |
+| Cấu hình (công ty, Google, thư, người dùng) | **Phải làm lại** (bảng 9.5); có thể sót | Giữ nguyên |
+| Đường cài | Cài mới, đã được test; kiểm thêm bằng một lần dựng thử `edu_hr_test_clean` | Nâng cấp từ 2.13.0 + cài thêm hai module trên DB 100 module |
+| Danh mục tay (14 chức vụ, 3 loại đơn vị) | Phải dựng lại có chủ đích (một lần, đúng danh sách chốt) | Còn nguyên nhưng lẫn dữ liệu thử |
+| Thời gian | Dựng thử (nửa ngày), dựng thật (nửa ngày), nạp Excel | Viết và diễn tập kịch bản xóa an toàn (chưa có, rủi ro cao hơn) |
+| Quay lui | Còn nguyên DB cũ (đổi tên, giữ làm bản lưu) | Chỉ còn bản sao lưu |
+| Tên DB và cấu hình dịch vụ | Cần giữ `dbfilter=^odoo_education$` và URI Google: **dựng DB mới mang tên `odoo_education`** sau khi đổi tên DB cũ (xem 9.7) | Không đổi |
+
+### 9.4 Thứ tự cài module trên DB mới (đề xuất, phải kiểm trên `edu_hr_test_clean`)
+1. DB trống mã hóa UTF-8, không dữ liệu mẫu (`--without-demo=all`), nạp ngôn ngữ `vi_VN`, đặt múi giờ `Asia/Ho_Chi_Minh` cho quản trị (mã tính "hôm nay" theo giờ Bangkok).
+2. `-i edu_hr` (kéo theo `hr`, `mail`, `auth_signup`, `web` và phụ thuộc của chúng). Tạo ba cron 5 phút và dữ liệu nền (loại đơn vị, nhóm hiển thị, trình độ, dân tộc, tôn giáo, loại giảng viên) qua `data/edu_hr_data.xml`; `post_init_hook` khởi tạo trạng thái tài khoản.
+3. `-i edu_hr_research` (nạp `data/research_activity_data.xml`: nhóm hoạt động và 103 loại hoạt động từ CSV, `noupdate`), rồi `-i edu_hr_kpi`.
+4. **Chỉ khi Thiện quyết có dùng OpenEduCat:** `openeducat_core` và các module cần thiết, sau cùng `edu_hr_openeducat`. Cài OpenEduCat **sau** nhóm `edu_hr` để dễ kiểm: nhóm `group_op_back_office_admin` kéo theo `base.group_system` (CLAUDE.md mục 5); sau khi cài phải kiểm kê tài khoản nào có nhóm này. Hiện không có dữ liệu OpenEduCat thật cần chuyển (chỉ 3 loại hoạt động).
+5. Số module của một DB chỉ có nhóm `edu_hr`: **chưa đo**, sẽ đo ở bước dựng thử.
+6. Mọi lệnh dựng DB thật đặt trong một script PowerShell mới (UTF-8 có BOM), tên DB truyền bằng tham số và **từ chối** mọi tên khác `odoo_education` hoặc `edu_hr_test*`; chưa viết, chờ duyệt.
+
+### 9.5 Bảng kiểm thiết lập phải làm lại trên DB mới
+| # | Hạng mục | Làm gì | Ai | Ghi chú / điểm chưa xác minh |
+|---|---|---|---|---|
+| 1 | Công ty | Đổi tên "My Company" thành tên trường; địa chỉ, MST, điện thoại, email, website; **logo** (`logo`); chọn bố cục báo cáo (`web.external_layout` dùng tên, logo, địa chỉ công ty; cả hai mẫu PDF của `edu_hr` và mẫu PDF của NCKH đều gọi bố cục này); `report_header`/`report_footer` nếu cần; đơn vị tiền (kiểm là VND) | Thiện cung cấp nội dung, tôi hướng dẫn nhập | Cần chữ và ảnh logo từ Thiện. Khổ giấy hiện mặc định |
+| 2 | Cài đặt chung | `web.base.url` đúng địa chỉ thật; ngôn ngữ vi_VN làm mặc định; múi giờ | Thiện/tôi | Chưa có tên miền và HTTPS (STATUS Đợt H): ảnh hưởng mục 3 |
+| 3 | Đăng nhập Google | Tạo lại 4 khóa `edu_hr.google_client_id`, `edu_hr.google_client_secret`, `edu_hr.google_redirect_uri` (đường dẫn phải là `/edu_hr/google/callback`, `https` hoặc `http` chỉ khi localhost), `edu_hr.google_required` (để **0** cho tới khi thử xong) | **Thiện tự nhập** (tôi không đọc, không ghi bí mật) | Đã thử thật ngày 07/12 qua localhost. Chưa thử: bắt buộc Google (`required=1`), lối kỹ thuật `/web/login?edu_hr_technical=1`, tên miền/HTTPS. Quản trị đăng nhập Google cần hồ sơ nhân sự có `staff_code`, đang công tác và `work_email` trùng tên đăng nhập; vì vậy bước 7 phải xong trước khi bật `required` |
+| 4 | Máy chủ gửi thư | Hiện DB cũ **0** máy chủ trong bảng; SMTP có thể ở `odoo.conf`. Chọn: (a) cấu hình `ir.mail.server` trong DB mới; (b) để tắt cho tới khi có SMTP | Thiện quyết | **Chưa xác minh SMTP chạy được** (STATUS, mục tồn từ Đợt 2). Khi chưa có: tài khoản vẫn tạo với mật khẩu ngẫu nhiên, thư mời đặt mật khẩu không gửi được. Việc cần làm của quản trị đã tắt email (`mail_activity_quick_update`), phiếu/kỳ NCKH-KPI đã im lặng (Q28) |
+| 5 | Người dùng quản trị | Trong DB mới quản trị là tài khoản gốc: đổi tên đăng nhập sang email công việc, đặt mật khẩu riêng (Thiện tự đặt), gán nhóm Phụ trách nhân sự (`group_edu_hr_manager`) để thành Admin kiêm Phụ trách (`_edu_is_hr_admin`) | Thiện | Không tạo lại `erp_ai_reviewer_test`, 4 tài khoản `test.*`, 2 tài khoản `@hcmute.edu.vn` tắt; không gán `base.group_system` cho ai ngoài quản trị |
+| 6 | Hồ sơ của quản trị | Tạo hồ sơ nhân sự (mã, email công việc = tên đăng nhập, đang công tác) và liên kết với tài khoản quản trị | Thiện (form) | Cần cho Google, cho Trang cá nhân và cho việc cấp quyền tự động |
+| 7 | Danh mục tay | Nhập lại **14 chức vụ** với `permission_hint` đúng (Hiệu trưởng → ban_giam_hieu; Phó Hiệu trưởng → ban_giam_hieu; Trưởng/Phó khoa-viện-bộ môn-phòng-trung tâm → truong_don_vi/pho_don_vi; Thư ký khoa → thu_ky; "Không" → khac) và 3 loại đơn vị (Thư viện, Trạm Y tế, BGH) | Thiện chốt danh sách, tôi hướng dẫn | Chức vụ trên DB cũ **không có xml_id**, nên cài mới có thể để trống; **chưa xác minh** hành vi trên DB trống (đoán: danh mục chỉ sinh từ migration 19.0.2.9.0 và khi nhập chữ chức danh). Sẽ kiểm ở `edu_hr_test_clean`. Phương án: đưa 14 chức vụ vào dữ liệu nền của module (cần duyệt vì đổi mã) hoặc tập lệnh nạp riêng |
+| 8 | Đơn vị | Nhập qua Excel (sheet đơn vị); mã đơn vị duy nhất không phân biệt hoa/thường | Thiện (file thật) | Excel đơn vị đầy đủ từ dòng 21 vẫn là câu hỏi mở (CLAUDE.md mục 8) |
+| 9 | Bảng nhập Excel | Mẫu `mau_don_vi.xlsx`, `mau_nhan_su.xlsx` nằm trong mã (`static/xls`), không cần cài lại; nhập hồ sơ theo luồng đơn vị → nhân sự → xem trước → xác nhận | Thiện | **Hiện không có nhập Excel cho NCKH** (không tìm thấy mã Excel trong `edu_hr_research`); nạp NCKH vào DB mới đi qua giao diện hoặc phải quyết làm thêm. Khởi tạo Excel 4 sheet vẫn là việc Đợt H chưa làm |
+| 10 | Danh mục NCKH | 103 loại hoạt động và các nhóm tự nạp khi cài `edu_hr_research` (CSV `loai_hoat_dong_nckh_2025_2026.csv`); Admin nhập **năm học thật**, định mức/cấu hình năm học, hệ số | Thiện | Điểm X1 trong tài liệu 18 coi như đã chốt. Không nạp dữ liệu từ `seed_kpi_demo.py` vào DB thật (có sẵn chốt chặn tên DB) |
+| 11 | KPI | Bộ tiêu chí và thang xếp loại do Admin nhập theo quy chế thật (Q6: không có bộ mẫu trong module) | Thiện | Chưa có số liệu quy chế thật trong dự án |
+| 12 | Quyền phạm vi | Cấp vai Trưởng/Phó/Ban Giám hiệu/Thư ký cho tài khoản thật sau khi có tài khoản; tự động từ điều chuyển "Lên chức vụ" kể từ Đợt I4 | Thiện | Kiểm chức vụ `permission_hint` trước (mục 7); tên chức vụ Hiệu trưởng phải đúng "Hiệu trưởng" mới ra vai `rector` |
+| 13 | Cron | 3 cron 5 phút của `edu_hr` tự có khi cài | Không | Kiểm đang bật và chạy |
+| 14 | Thông tin đăng nhập kỹ thuật | `list_db=False`, `dbfilter=^odoo_education$`, `http_interface=0.0.0.0`: chỉ xem lại, **không sửa `odoo.conf`** | Thiện | CLAUDE.md mục 10: siết cổng khi đưa vào dùng thật |
+
+### 9.6 Các bước đề xuất và cổng đồng ý (chưa làm bước nào)
+| Bước | Việc | Chạm DB nào | Cổng |
+|---|---|---|---|
+| 1 | Viết script dựng DB sạch có chốt chặn tên; dựng `edu_hr_test_clean` từ trống; đo số module, chạy `-i edu_hr,edu_hr_research,edu_hr_kpi` (có và không `edu_hr_openeducat`); kiểm chức vụ, loại đơn vị, 103 hoạt động, cron, nhóm quyền | `edu_hr_test_clean` (xóa sau) | Thiện duyệt tập lệnh |
+| 2 | Điền thử bảng kiểm 9.5 trên DB thử bằng dữ liệu giả; chốt "danh mục nền" (14 chức vụ) vào module hay tập lệnh | `edu_hr_test_clean` | Thiện quyết (đổi mã cần duyệt) |
+| 3 | Hồi quy đầy đủ (đã đạt 1143); commit cục bộ mã và tài liệu tách riêng | DB thử | Không |
+| 4 | Thiện báo giờ dừng dịch vụ; Thiện sao lưu; tôi chạy `backup_odoo_education.ps1 -RequireStopped -VerifyAttachments` chỉ khi Thiện yêu cầu | `odoo_education` (chỉ đọc) | Thiện |
+| 5 | Đổi tên DB cũ thành bản lưu (ví dụ `odoo_education_old_20261212`, cả thư mục filestore), dựng DB mới `odoo_education`, cài theo 9.4, làm bảng kiểm 9.5 | DB mới | **Thiện đồng ý riêng** (quy tắc 2.3 áp dụng cho `odoo_education` hiện tại) |
+| 6 | Thiện nạp Excel đơn vị, nhân sự thật; nghiệm thu | DB mới | Thiện |
+
+Đường tiến độ đề xuất (nếu duyệt 12/12): 12–13/12 bước 1–2; 14/12 bước 3; 15–16/12 Thiện sao lưu và dừng dịch vụ, bước 5; 17–18/12 nạp dữ liệu thật và sửa lỗi; 19/12 nghiệm thu. Còn dư ít ngày, nên các bước này không chờ phần "so sánh kỳ trước" (tùy chọn).
+
+### 9.7 Tên DB và cấu hình dịch vụ
+- Cấu hình thật có `dbfilter=^odoo_education$` và URI Google gắn với một địa chỉ; đổi tên DB mới sang tên khác buộc sửa `odoo.conf`, điều tôi **không làm**. Vì vậy đề xuất: DB cũ **đổi tên** (kèm thư mục filestore cùng tên) rồi DB mới nhận lại đúng tên `odoo_education`.
+- Đổi tên cần dịch vụ dừng và không phiên nào kết nối. Thư mục filestore thật chưa được xác minh trong tài liệu này (không có đường dẫn trong dự án); sẽ xác minh bằng lệnh hỏi cấu hình tiến trình của Odoo (không đọc `odoo.conf`).
+- Cách khác (không khuyến nghị): tên DB mới khác, Thiện tự sửa `dbfilter`.
+
+### 9.8 Điều cần Thiện quyết
+1. Duyệt hướng **DB mới sạch** (9.3) và đổi tên DB cũ (9.7); hay chọn xóa tại chỗ.
+2. Có dùng OpenEduCat trên DB thật không; nếu có thì module nào (9.4 bước 4).
+3. SMTP: có cung cấp tài khoản gửi thư hay để tắt tới khi có (mục 4 bảng 9.5).
+4. Địa chỉ truy cập thật (tên miền, HTTPS) và có bật bắt buộc Google trước 19/12 không.
+5. Nội dung công ty (tên, địa chỉ, MST, logo).
+6. 14 chức vụ và 3 loại đơn vị đưa vào **dữ liệu nền của module** (cần đổi mã và duyệt) hay nhập tay một lần.
+7. Có cần nhập Excel cho NCKH trước 19/12 không (hiện chưa có).
+8. G8 ở mục 5 thay bằng mục này, hay giữ song song.
+
+### 9.9 Rủi ro và điểm chưa xác minh
+- Thiết lập sót khi dựng lại: giảm bằng bảng 9.5 và bước "điền thử trên DB thử" (bước 2); nên in một bản đối chiếu tên khóa và số lượng giữa DB cũ và DB mới (chỉ đếm, không giá trị).
+- Số module, hành vi cài mới không có migration, chức vụ trên DB trống: chưa xác minh (bước 1).
+- Khôi phục từ sao lưu đã được diễn tập nhiều lần ở Đợt B–F (tài liệu 13), nhưng **đổi tên DB cũ cùng thư mục filestore** thì chưa diễn tập lần nào; sẽ thử trên một DB `edu_hr_test*` trước. Bước 4 vẫn phải có `pg_restore --list` và so checksum filestore.
+- Dữ liệu thật có thể có chữ không chuẩn NFC hay mã có số 0 đầu; luồng nhập Excel đã xử lý (Đợt H3) nhưng chưa thử với file thật của Thiện.
