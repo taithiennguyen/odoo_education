@@ -265,3 +265,55 @@ Các giai đoạn "G0–G9" ở mục 5 là kế hoạch ban đầu; trong báo 
 | --- | --- | --- |
 | **GĐ6a** | Tab **KPIs** trên Trang cá nhân (chọn kỳ, phiếu của mình, tự đánh giá, lưu nháp, gửi; xem kết quả sau khi kỳ khóa); màn hình **đơn vị đánh giá theo phạm vi** (danh sách phiếu đã gửi, xác nhận kết quả, nhận xét, trả lại kèm lý do); **báo cáo KPI** (Admin toàn trường, đơn vị mình, Ban Giám hiệu chỉ số liệu tổng hợp) | Test đạt, tour giao diện, ảnh Chrome thật; báo cáo và dừng chờ Thiện |
 | **GĐ6b** | Dashboard, test tích hợp toàn chuỗi NCKH → KPI, dữ liệu mẫu, diễn tập trên DB bản sao, sao lưu; **nạp lên `odoo_education` chỉ sau khi Thiện đồng ý riêng** | Thiện duyệt từng bước; không nâng cấp `odoo_education` nếu chưa đủ ba điều kiện của CLAUDE.md mục 2.3 |
+
+---
+
+## 8. Kế hoạch GĐ6b (lập 11/12/2026, CHƯA ĐƯỢC DUYỆT, chưa làm gì chạm DB thật)
+
+Mục tiêu: hoàn thiện phần còn lại của KPI (dashboard, kiểm thử tích hợp, dữ liệu mẫu) và **diễn tập nạp** `edu_hr` (Đợt I1–I5) cùng `edu_hr_research`, `edu_hr_kpi` lên **bản sao** của `odoo_education`. Không có bước nào trong kế hoạch này nâng cấp hay ghi vào `odoo_education`; việc nạp thật là một yêu cầu riêng sau khi Thiện xem kết quả diễn tập (CLAUDE.md mục 2.3).
+
+### 8.1 Dashboard KPI (đề xuất, cần Thiện chọn vị trí và phạm vi ở 8.6)
+- **Vị trí đề xuất:** thêm mục **Tổng quan** vào tab KPIs (cùng `edu.hr.kpi.report`, cùng quy tắc phạm vi và Q27), không tạo màn hình riêng; Admin có thêm menu backend dạng pivot/graph chỉ đọc nếu Thiện muốn.
+- **Nội dung:** tiến độ theo kỳ (đã gửi/đã đánh giá/chưa gửi theo đơn vị), số phiếu **quá hạn** tự đánh giá và đơn vị đánh giá (hiện mới có cờ trên từng phiếu), phân bố xếp loại, điểm trung bình theo Khoa/Viện, so sánh với kỳ trước, tỷ lệ người đạt chỉ tiêu giờ NCKH. Hiệu trưởng/Phó Hiệu trưởng: chỉ số liệu tổng hợp (không có từng người), như GĐ6a.
+- **Không làm:** xuất Excel/PDF, thông báo nhắc qua email (không gửi email thật ở môi trường thử; nhắc chỉ bằng cờ trên màn hình, đúng Q23).
+- **Kiểm thử:** test quyền và số liệu của từng chỉ số (viết trước), một tour Chrome thật cho Admin, Trưởng khoa, Hiệu trưởng; ảnh nghiệm thu `anh_nghiem_thu_gd6b/`.
+
+### 8.2 Test tích hợp NCKH → KPI (toàn chuỗi, `edu_hr_kpi/tests/test_chain.py`)
+Một kịch bản đi hết: năm học → loại hoạt động → bản ghi NCKH (nhiều người, nhiều vai) → duyệt → tổng hợp năm học → mở kỳ KPI → giờ NCKH vào đúng dòng phiếu → tự đánh giá/gửi → đơn vị đánh giá → khóa năm học NCKH và khóa kỳ KPI → sửa/mở lại NCKH sau khóa không đổi điểm. Các ca biên cần kiểm: người nghỉ việc giữa kỳ; điều chuyển đơn vị giữa kỳ (phiếu giữ đơn vị chụp); người có cả hai nhóm; hai kỳ nối tiếp hai năm học (giờ không bảo lưu, Q6); ghi đè NCKH và xóa ghi đè; hủy bản ghi NCKH đã được tính; quyền theo phạm vi sau điều chuyển tự động (Đợt I4) với người đánh giá; chạy lặp sinh phiếu. Thêm **đo hiệu năng** sinh phiếu và tổng hợp ở quy mô 2.000 nhân sự (theo mẫu `scripts/perf_edu_hr_*.py`), vì hiện chưa đo.
+
+### 8.3 Dữ liệu mẫu (chỉ để thử, không nằm trong module)
+- Script `scripts/seed_kpi_demo.py`: **từ chối chạy** nếu tên DB không bắt đầu bằng `edu_hr_test`; sinh khoa/bộ môn, nhân sự, tài khoản, một bộ tiêu chí Giảng viên và Chuyên viên mẫu, bản ghi NCKH đã duyệt, một kỳ KPI ở nhiều trạng thái. Không email thật, tên giả.
+- Đúng Q6 (không có bộ tiêu chí minh họa trong module): bộ tiêu chí mẫu chỉ do script này tạo trên DB thử; trên `odoo_education` Admin tự nhập bộ tiêu chí thật.
+
+### 8.4 Diễn tập trên bản sao (theo thủ tục đã dùng ở Đợt B–F, `13_ke_hoach_hoan_thien.md`)
+Điều kiện trước: Thiện đồng ý từng bước 1 và 2 (cần dừng dịch vụ).
+1. **Xác định phạm vi nạp kèm theo:** từ `git log` và `odoo.log` (chỉ đọc) tìm commit đã nạp gần nhất, rồi `git diff --stat <commit>..HEAD -- dev_addons/edu_hr` để liệt kê **chính xác** thay đổi cần `-u` (XML, CSV, manifest, trường mới) và thay đổi chỉ cần khởi động lại (I1 khóa điều chuyển, chồng lấn kiêm nhiệm, cron nghỉ việc; I3 định nghĩa Phụ trách; I4 quyền tự động theo điều chuyển; I5 nhật ký tải tệp Kỷ luật; điểm mở rộng tab). Hiện STATUS ghi I1–I5 "chỉ `.py`" nhưng I1/I4 có việc phụ cần `-u` (form điều chuyển chỉ đọc theo trạng thái, nút Xóa, bộ lọc quyền tự động): **chưa xác minh**, phải chốt ở bước này.
+2. **Sao lưu thật** `odoo_education` khi dịch vụ đã dừng: `backup_odoo_education.ps1 -DryRun` trước, rồi `-RequireStopped -VerifyAttachments`; kiểm `pg_restore --list`, SHA256SUMS, số tệp filestore (CLAUDE.md 2.3.1). Chỉ đọc `odoo_education`.
+3. **Dựng bản sao** `edu_hr_test_copy`: `createdb -T template0`, `pg_restore --no-owner --no-acl` đúng một lần; filestore chỉ chép vào thư mục mang tên DB thử (không bao giờ vào thư mục của `odoo_education`); đối chiếu số tệp và SHA-256; `odoo-bin neutralize` (tắt cron và mail), `--no-http --max-cron-threads=0`.
+4. **Chụp số liệu trước** (số dòng + md5 các bảng chính như Đợt F1, không in dữ liệu cá nhân; thêm `ir_attachment`, `res_groups_users_rel`, `edu_hr_scope_grant`).
+5. **Bước A – nâng `edu_hr`** lên mã hiện hành (`-u edu_hr`): I1–I5 và điểm mở rộng tab. Chụp số liệu; đối chiếu: chỉ khác phần dự kiến; 0 ERROR/Traceback.
+6. **Bước B – cài `edu_hr_research`** (`-i`): kiểm 16 nhóm và 103 loại hoạt động nạp một lần, không động vào bảng của `edu_hr`; ACL/rule; `ir_attachment` không đổi.
+7. **Bước C – cài `edu_hr_kpi`** (`-i`): kiểm không có bộ tiêu chí/kỳ/phiếu nào được tạo sẵn.
+8. **Chạy lặp** (`-u` lần hai, đặt `latest_version` về phiên bản cũ chỉ trên bản sao): kết quả phải giống hệt lần 1.
+9. **Thử chức năng trên bản sao** bằng server `127.0.0.1:8071` (không email, không tác vụ nền): đăng nhập với tài khoản thật đã đặt lại mật khẩu thử chỉ trong bản sao; chạy `seed_kpi_demo.py` (script tự từ chối DB không phải `edu_hr_test*`, nên cần một cờ riêng cho bản sao; sẽ xin Thiện đồng ý cờ này) và chạy `smoke` các vai Admin, Trưởng khoa, Hiệu trưởng, nhân sự; thời gian sinh phiếu và mở tab trên dữ liệu thật.
+10. **Dọn:** `drop_edu_hr_test_db.py edu_hr_test_copy`; kiểm DB và thư mục filestore bản sao đã mất, `odoo_education` giữ nguyên số tệp và không bị sửa.
+
+Sản phẩm của diễn tập: báo cáo trong `STATUS.md` (số liệu trước/sau, thời gian, lỗi, việc phải làm tay sau khi nạp, ví dụ gán `permission_hint` cho chức vụ) và một **danh sách lệnh nạp thật** để Thiện duyệt; không chạy danh sách đó.
+
+### 8.5 Rủi ro và điểm kiểm cần làm trong GĐ6b
+- **Thông báo email từ chatter:** kỳ và phiếu KPI là `mail.thread`; cần kiểm bằng test và trên bản sao rằng không có email gửi đi (người theo dõi, nhắc việc) khi sinh phiếu, gửi, trả lại, đánh giá. **Chưa kiểm** đến nay; nếu có thì tắt theo dõi trên phiếu trước khi nạp (CLAUDE.md mục 2.4).
+- **Hiệu năng** sinh phiếu và tổng hợp ở hàng nghìn nhân sự: chưa đo (xem 8.2).
+- **Thiết bị di động:** tab KPIs chưa xem trên thiết bị thật; sẽ chụp ở khung hẹp bằng Chrome.
+- **Bộ lọc quyền tự động của Đợt I4:** cần nghiệm lại trên dữ liệu thật của bản sao (đúng người đang giữ vai quyền).
+- **SMTP** của bản cài thật có dấu hiệu lỗi (CLAUDE.md mục 6): không ảnh hưởng diễn tập vì neutralize, nhưng ghi lại cho lần nạp thật.
+- **Tour `TestFilesUi`** đã tách ba tour ngắn (11/12) vì từng bị ngắt kết nối Chrome khi máy nặng; chạy hồi quy đầy đủ nên để máy rảnh.
+
+### 8.6 Điểm cần Thiện quyết trước khi bắt đầu
+1. Dashboard nằm ở mục **Tổng quan** trong tab KPIs (đề xuất) hay thêm menu backend riêng cho Admin, hay cả hai?
+2. Có cần so sánh nhiều kỳ/năm học và tỷ lệ đạt giờ NCKH trong dashboard (đề xuất: có), hay chỉ số liệu của kỳ đang xem?
+3. Thứ tự: làm 8.1–8.3 trước rồi mới diễn tập (đề xuất), hay diễn tập `edu_hr` Đợt I1–I5 trước vì nó độc lập với KPI?
+4. Thời điểm dừng dịch vụ để sao lưu (bước 2): Thiện báo khi không có người dùng đăng nhập.
+5. Cờ cho phép `seed_kpi_demo.py` chạy trên bản sao `edu_hr_test_copy` (đề xuất: tham số `--allow-copy` chỉ nhận đúng tên DB đó).
+
+### 8.7 Ước lượng và điều kiện kết thúc
+8.1 + 8.2 + 8.3: mỗi phần một báo cáo ngắn, test viết trước, hồi quy đầy đủ cuối mỗi phần (khoảng 18 phút/lần). 8.4: trong một buổi, từng bước dừng chờ Thiện ở bước 2 (dừng dịch vụ) và trước khi kết thúc. Hoàn thành GĐ6b khi: test đạt, diễn tập hai lần giống nhau, bản sao đã xóa, báo cáo và danh sách lệnh nạp thật nộp cho Thiện. **Nạp thật là yêu cầu riêng.**
