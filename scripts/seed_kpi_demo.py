@@ -77,7 +77,7 @@ def main(env):
     for model in ('edu.hr.academic.year', 'edu.hr.kpi.period', 'edu.hr.kpi.template'):
         if model not in env:
             raise SystemExit('Thiếu model %s: cài edu_hr_research và edu_hr_kpi trong DB này trước.' % model)
-    if DB == COPY_DB and env['ir.mail.server'].sudo().search_count([('active', '=', True)]):
+    if DB == COPY_DB and env['ir.mail_server'].sudo().search_count([('active', '=', True)]):
         raise SystemExit('Từ chối: bản sao còn máy chủ gửi thư đang bật; chạy `odoo-bin neutralize` trước.')
     mails_before = env['mail.mail'].sudo().search_count([])
 

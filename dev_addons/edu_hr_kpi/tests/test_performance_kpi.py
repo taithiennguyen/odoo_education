@@ -3,10 +3,15 @@
 Ngưỡng do tôi đặt, chưa được duyệt: thao tác của người dùng (duyệt một bản ghi, dashboard, báo cáo, danh sách) < 3 giây; thao tác hàng loạt
 của Admin (mở kỳ, khóa kỳ) < 120 giây. Số truy vấn của thao tác một bản ghi không được tăng khi số phiếu từ 500 lên 2.000.
 
-Không nằm trong bộ test mặc định (tốn vài phút, đo thời gian nên phụ thuộc máy): chạy bằng
-`.\\scripts\\run_edu_hr_tests.ps1 -Modules edu_hr_research,edu_hr_kpi -Tags edu_hr_kpi_perf`. Đo bằng đồng hồ thật của freezegun.
+KHÔNG chạy trong bộ test thường (tốn vài phút, đo thời gian nên phụ thuộc máy và tải): bị bỏ qua trừ khi đặt biến môi trường
+`EDU_HR_RUN_PERF=1`. Cách chạy: `$env:EDU_HR_RUN_PERF='1'; .\\scripts\\run_edu_hr_tests.ps1 -Modules edu_hr_research,edu_hr_kpi -Tags edu_hr_kpi_perf`.
+(Thẻ `-standard` không đủ: thẻ module `/edu_hr_kpi` của lần chạy đầy đủ vẫn chọn test này; ngày 11/12/2026 nó chạy trong lần hồi quy
+đầy đủ trên DB đã đầy dữ liệu của các test khác và vượt ngưỡng 3 giây ở dashboard.) Đo bằng đồng hồ thật của freezegun.
+Đo ở quy mô thật trên DB có dữ liệu giao dịch: `scripts\\perf_kpi_clean.py`.
 """
 import logging
+import os
+import unittest
 
 import freezegun.api as freezegun_api
 
@@ -22,6 +27,7 @@ BULK_LIMIT = 120.0
 QUIET = dict(tracking_disable=True, mail_notrack=True, mail_create_nolog=True)
 
 
+@unittest.skipUnless(os.environ.get('EDU_HR_RUN_PERF') == '1', 'Đo hiệu năng: chỉ chạy khi đặt EDU_HR_RUN_PERF=1')
 @tagged('post_install', '-at_install', '-standard', 'edu_hr_kpi_perf')
 class TestPerformanceKpi(SheetCase):
 
