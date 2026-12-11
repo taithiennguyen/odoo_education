@@ -58,3 +58,4 @@ from . import test_scope_auto_departure
 from . import test_personal_extension
 from . import test_personal_extension_ui
 from . import test_departure_door
+from . import test_personal_layout_ui

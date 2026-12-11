@@ -57,7 +57,7 @@
             </div>
 
             <!-- Nội dung -->
-            <div t-elif="data" class="d-flex flex-grow-1 overflow-hidden">
+            <div t-elif="data" class="o_eduhr_body d-flex flex-grow-1 overflow-hidden">
                 <!-- Cột trái: vai trò + tab -->
                 <aside class="o_eduhr_side d-flex flex-column p-3 gap-2">
                     <div class="o_eduhr_role-card">

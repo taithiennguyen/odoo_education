@@ -131,4 +131,62 @@
     .o_eduhr_block .eh-table th {
         padding-left: .9rem;
     }
+
+    // Khung hẹp (điện thoại): menu trái thu gọn thành thanh tab ngang cuộn được ở trên cùng, nội dung dùng hết bề rộng.
+    // Khung rộng (> 768px) không đổi.
+    @media (max-width: 768px) {
+        .o_eduhr_body {
+            flex-direction: column;
+            overflow: auto !important;
+        }
+
+        .o_eduhr_side {
+            flex: 0 0 auto;
+            padding: .4rem .5rem !important;
+            gap: 0 !important;
+            border-right: 0;
+            border-bottom: 1px solid var(--eh-line);
+            overflow: visible;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+
+            .o_eduhr_role-card,
+            > .mt-auto {
+                display: none;
+            }
+
+            > nav {
+                flex-direction: row !important;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                margin-top: 0 !important;
+                gap: .35rem !important;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        .o_eduhr_tab {
+            flex: 0 0 auto;
+            white-space: nowrap;
+            padding: .45rem .75rem;
+            border: 1px solid var(--eh-line);
+        }
+
+        .o_eduhr_tab.active {
+            border-color: var(--eh-purple);
+        }
+
+        // Nội dung tab: không có chiều cao cố định, cuộn cùng cả thân trang.
+        .o_eduhr_body > section {
+            flex: 1 0 auto !important;
+            overflow: visible !important;
+            padding: .75rem !important;
+        }
+
+        .o_eduhr_header {
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+    }
 }
