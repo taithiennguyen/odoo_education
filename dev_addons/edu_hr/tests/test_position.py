@@ -15,8 +15,8 @@ class TestPosition(EduHrCase):
         return self.env['hr.employee'].with_user(self.manager).create(vals)
 
     def test_default_hint_is_other_and_name_cleaned(self):
-        pos = self.env['edu.hr.position'].create({'name': '  Trưởng   khoa '})
-        self.assertEqual(pos.name, 'Trưởng khoa')
+        pos = self.env['edu.hr.position'].create({'name': '  Trưởng   ban '})      # tên chưa có trong dữ liệu nền
+        self.assertEqual(pos.name, 'Trưởng ban')
         self.assertEqual(pos.permission_hint, 'khac')
 
     def test_hint_values(self):
@@ -24,12 +24,12 @@ class TestPosition(EduHrCase):
         self.assertEqual(values, ['ban_giam_hieu', 'truong_don_vi', 'pho_don_vi', 'thu_ky', 'khac'])
 
     def test_name_unique_case_insensitive(self):
-        self.env['edu.hr.position'].create({'name': 'Phó khoa'})
+        # 'Phó khoa' đã có trong dữ liệu nền (edu_hr.position_pho_khoa): tên trùng khác hoa/thường/khoảng trắng bị chặn.
         with self.assertRaises(ValidationError):
             self.env['edu.hr.position'].create({'name': ' PHÓ  KHOA'})
 
     def test_only_manager_manages_catalog(self):
-        self.env['edu.hr.position'].with_user(self.manager).create({'name': 'Thư ký khoa'})
+        self.env['edu.hr.position'].with_user(self.manager).create({'name': 'Thư ký bộ môn'})
         with self.assertRaises(AccessError):
             self.env['edu.hr.position'].with_user(self.plain).search([])
         with self.assertRaises(AccessError):
@@ -37,7 +37,7 @@ class TestPosition(EduHrCase):
 
     def test_hint_grants_nothing(self):
         """Nhóm quyền của chức vụ chỉ gợi ý: gán chức vụ không đổi nhóm quyền, không tạo phân quyền."""
-        pos = self.env['edu.hr.position'].create({'name': 'Hiệu trưởng', 'permission_hint': 'ban_giam_hieu'})
+        pos = self.env.ref('edu_hr.position_hieu_truong')      # dữ liệu nền, gợi ý ban_giam_hieu
         emp = self._emp('9101')
         emp.sudo().user_id = self.plain
         groups_before = self.plain.group_ids
@@ -48,14 +48,14 @@ class TestPosition(EduHrCase):
         self.assertEqual(self.env['edu.hr.scope.grant'].search_count([]), grants_before)
 
     def test_position_id_syncs_legacy_title(self):
-        pos = self.env['edu.hr.position'].create({'name': 'Trưởng bộ môn'})
+        pos = self.env.ref('edu_hr.position_truong_bo_mon')
         emp = self._emp('9102', position_id=pos.id)
         self.assertEqual(emp.position_title, 'Trưởng bộ môn')
         emp.write({'position_id': False})
         self.assertFalse(emp.position_title)
 
     def test_legacy_title_resolves_to_catalog_or_clears(self):
-        pos = self.env['edu.hr.position'].create({'name': 'Trưởng phòng'})
+        pos = self.env.ref('edu_hr.position_truong_phong')
         emp = self._emp('9103', position_title=' trưởng  PHÒNG ')
         self.assertEqual(emp.position_id, pos)
         emp.write({'position_title': 'Chức vụ không có trong danh mục'})
@@ -110,11 +110,11 @@ class TestPosition(EduHrCase):
         d = self._emp('9114')
         # Dữ liệu cũ: chỉ có chữ (ghi thẳng SQL để giả lập trước migration)
         self.env.cr.execute(
-            "UPDATE hr_employee SET position_title = %s WHERE id = %s", ['Trưởng khoa', a.id])
+            "UPDATE hr_employee SET position_title = %s WHERE id = %s", ['Trưởng ban', a.id])
         self.env.cr.execute(
-            "UPDATE hr_employee SET position_title = %s WHERE id = %s", ['trưởng  KHOA ', b.id])
+            "UPDATE hr_employee SET position_title = %s WHERE id = %s", ['trưởng  BAN ', b.id])
         self.env.cr.execute(
-            "UPDATE hr_employee SET position_title = %s WHERE id = %s", ['Thư ký khoa', c.id])
+            "UPDATE hr_employee SET position_title = %s WHERE id = %s", ['Thư ký ban', c.id])
         Emp.invalidate_model(['position_title', 'position_id'])
         before_audit = self.env['edu.hr.audit.log'].search_count([])
         Position = self.env['edu.hr.position']
@@ -128,7 +128,7 @@ class TestPosition(EduHrCase):
         # Không tự suy nhóm quyền
         self.assertEqual(set((a.position_id | c.position_id).mapped('permission_hint')), {'khac'})
         # Giữ nguyên chữ gốc, không ghi nhật ký sửa hồ sơ hàng loạt
-        self.assertEqual(b.position_title, 'trưởng  KHOA ')
+        self.assertEqual(b.position_title, 'trưởng  BAN ')
         self.assertEqual(self.env['edu.hr.audit.log'].search_count([]), before_audit)
         self.assertEqual(stats['employees'], 3)
         # Chạy lần 2: không đổi gì

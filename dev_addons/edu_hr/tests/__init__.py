@@ -59,3 +59,4 @@ from . import test_personal_extension
 from . import test_personal_extension_ui
 from . import test_departure_door
 from . import test_personal_layout_ui
+from . import test_base_data

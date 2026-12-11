@@ -330,7 +330,7 @@ class TestImportStaff(EduHrCase):
         self.assertEqual(again.line_ids.action, 'nochange')
 
     def test_position_column_uses_catalog(self):
-        existing = self.env['edu.hr.position'].create({'name': 'Trưởng khoa', 'permission_hint': 'truong_don_vi'})
+        existing = self.env.ref('edu_hr.position_truong_khoa')       # dữ liệu nền
         headers = STAFF_HEADERS + ['Chức vụ']
         data = self.xlsx(headers, [
             self._row('8311') + ['trưởng  KHOA'],
@@ -346,6 +346,24 @@ class TestImportStaff(EduHrCase):
         self.assertEqual(new.name, 'Chức vụ mới lạ')
         self.assertEqual(new.permission_hint, 'khac')     # không tự suy nhóm quyền
         self.assertEqual(self.employee('8312').position_title, 'Chức vụ mới lạ')
+
+    def test_blank_position_is_valid_in_excel_and_creates_no_catalog_entry(self):
+        """Chức vụ để trống là hợp lệ: có cột nhưng ô trống, hoặc không có cột; hồ sơ vẫn lưu, danh mục không thêm dòng."""
+        Position = self.env['edu.hr.position']
+        before = Position.search_count([('active', 'in', (True, False))])
+        wiz = self.run_import('staff', self.xlsx(STAFF_HEADERS + ['Chức vụ'], [
+            self._row('8321') + [''],
+            self._row('8322') + ['   '],
+        ]), confirm=False)
+        self.assertEqual({l.key: l.action for l in wiz.line_ids}, {'8321': 'create', '8322': 'create'})
+        wiz.action_confirm()
+        self.run_import('staff', self.xlsx(STAFF_HEADERS, [self._row('8323')]))        # không có cột Chức vụ
+        for code in ('8321', '8322', '8323'):
+            employee = self.employee(code)
+            self.assertTrue(employee)
+            self.assertFalse(employee.position_id)
+            self.assertFalse(employee.position_title)
+        self.assertEqual(Position.search_count([('active', 'in', (True, False))]), before)
 
     def test_duplicate_identification_is_row_error(self):
         headers = STAFF_HEADERS + ['CCCD']

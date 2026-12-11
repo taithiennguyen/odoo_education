@@ -46,8 +46,8 @@ class ScopeAutoCase(EduHrCase):
         cls.school = unit('Trường I4', 'truong')                    # loại ngoài sáu loại có vai
         cls.hint = {key: env['edu.hr.position'].create({'name': 'CV %s' % key, 'permission_hint': key})
                     for key in ('truong_don_vi', 'pho_don_vi', 'thu_ky', 'khac')}
-        cls.pos_rector = env['edu.hr.position'].create({'name': 'Hiệu trưởng', 'permission_hint': 'ban_giam_hieu'})
-        cls.pos_vice = env['edu.hr.position'].create({'name': 'Phó Hiệu trưởng', 'permission_hint': 'ban_giam_hieu'})
+        cls.pos_rector = env.ref('edu_hr.position_hieu_truong')       # dữ liệu nền (từ 11/12/2026)
+        cls.pos_vice = env.ref('edu_hr.position_pho_hieu_truong')
         cls.Transfer = env['edu.hr.transfer']
         cls.Grant = env['edu.hr.scope.grant']
         cls.admin = env.ref('base.user_admin')

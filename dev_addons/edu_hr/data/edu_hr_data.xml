@@ -32,6 +32,16 @@
         <field name="name">Trung tâm</field>
         <field name="sequence">7</field>
     </record>
+    <!-- Ba loại đơn vị nhập tay trên odoo_education cũ (thứ tự mặc định 10); đưa vào dữ liệu nền ngày 11/12/2026. -->
+    <record id="unit_type_thu_vien" model="edu.hr.unit.type">
+        <field name="name">Thư viện</field>
+    </record>
+    <record id="unit_type_tram_y_te" model="edu.hr.unit.type">
+        <field name="name">Trạm Y tế</field>
+    </record>
+    <record id="unit_type_bgh" model="edu.hr.unit.type">
+        <field name="name">BGH</field>
+    </record>
 
     <!-- Nhóm hiển thị: "Đào tạo", "Chức năng" thấy trong Excel đơn vị mẫu; "Hỗ trợ" suy ra từ sơ đồ. -->
     <record id="display_group_dao_tao" model="edu.hr.display.group">
@@ -68,5 +78,61 @@
     </record>
     <record id="religion_khong" model="edu.hr.religion">
         <field name="name">Không</field>
+    </record>
+
+    <!-- Chức vụ và nhóm quyền GỢI Ý (13 dòng theo danh sách chủ dự án chốt 11/12/2026, đối chiếu odoo_education cũ chỉ đọc). Nhóm quyền chỉ là gợi ý:
+         từ Đợt I4, quyết định "Lên chức vụ" đã áp dụng tự cấp vai theo gợi ý (Hiệu trưởng phải đúng tên chuẩn hóa
+         "Hiệu trưởng" mới ra vai rector). Để trống chức vụ là hợp lệ (hồ sơ và Excel vẫn lưu được). -->
+    <record id="position_giam_doc_trung_tam" model="edu.hr.position">
+        <field name="name">Giám đốc trung tâm</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_hieu_truong" model="edu.hr.position">
+        <field name="name">Hiệu trưởng</field>
+        <field name="permission_hint">ban_giam_hieu</field>
+    </record>
+    <record id="position_pho_bo_mon" model="edu.hr.position">
+        <field name="name">Phó bộ môn</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_pho_giam_doc_trung_tam" model="edu.hr.position">
+        <field name="name">Phó giám đốc trung tâm</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_pho_hieu_truong" model="edu.hr.position">
+        <field name="name">Phó Hiệu trưởng</field>
+        <field name="permission_hint">ban_giam_hieu</field>
+    </record>
+    <record id="position_pho_khoa" model="edu.hr.position">
+        <field name="name">Phó khoa</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_pho_phong" model="edu.hr.position">
+        <field name="name">Phó phòng</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_truong_bo_mon" model="edu.hr.position">
+        <field name="name">Trưởng bộ môn</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_truong_khoa" model="edu.hr.position">
+        <field name="name">Trưởng khoa</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_truong_phong" model="edu.hr.position">
+        <field name="name">Trưởng phòng</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_vien_pho" model="edu.hr.position">
+        <field name="name">Viện phó</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_vien_truong" model="edu.hr.position">
+        <field name="name">Viện trưởng</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_thu_ky_khoa" model="edu.hr.position">
+        <field name="name">Thư ký khoa</field>
+        <field name="permission_hint">thu_ky</field>
     </record>
 </odoo>

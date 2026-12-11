@@ -70,7 +70,7 @@ def main(env):
     unit_types = env['edu.hr.unit.type'].search_count([])
     activities = env['edu.hr.research.activity'].search_count([])
     groups = env['edu.hr.research.group'].search_count([])
-    report('Dữ liệu nền: 14 chức vụ, 10 loại đơn vị', positions == 14 and unit_types == 10, '%d chức vụ, %d loại đơn vị' % (positions, unit_types))
+    report('Dữ liệu nền: 13 chức vụ, 10 loại đơn vị', positions == 13 and unit_types == 10, '%d chức vụ, %d loại đơn vị' % (positions, unit_types))
     report('Dữ liệu nền NCKH: 103 loại hoạt động', activities == 103, '%d loại hoạt động, %d nhóm' % (activities, groups))
     crons = env['ir.cron'].sudo().search([('cron_name', 'ilike', 'Nhân sự')])
     report('Ba cron nhân sự có mặt và đang bật', len(crons) == 3 and all(crons.mapped('active')), ', '.join(crons.mapped('cron_name')))
@@ -118,7 +118,7 @@ def main(env):
         ('position_thu_ky_khoa', 'khoa', 'secretary_faculty'), ('position_truong_phong', 'phong', 'head_office'),
         ('position_pho_phong', 'phong', 'deputy_office'), ('position_vien_truong', 'vien', 'head_institute'),
         ('position_vien_pho', 'vien', 'deputy_institute'), ('position_hieu_truong', None, 'rector'),
-        ('position_pho_hieu_truong', None, 'vice_rector'), ('position_khong', 'khoa', None),
+        ('position_pho_hieu_truong', None, 'vice_rector'),
     ]
     Transfer = as_admin['edu.hr.transfer']
     for number, (xmlid, unit_key, role) in enumerate(cases, 1):
