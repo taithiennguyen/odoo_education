@@ -1,6 +1,9 @@
 """Kỳ và phiếu KPI không phát sinh email thật, thông báo trong ứng dụng hay hoạt động (11/12/2026).
 
-Chatter vẫn ghi: tin nhắn nhật ký còn nguyên (theo dõi giá trị trường chưa có test riêng).
+Chatter vẫn ghi: tin nhắn nhật ký còn nguyên và theo dõi giá trị trường vẫn tạo `mail.tracking.value`.
+
+Vì sao trước đây `tracking=True` không tạo giá trị theo dõi trong test: xem docstring test cuối (dấu "bỏ theo dõi" còn
+treo trong `cr.precommit.data` vì test không commit).
 """
 from odoo.tests import tagged
 
@@ -43,7 +46,7 @@ class TestKpiNoMail(SheetCase):
     def test_models_use_the_silent_thread_and_have_no_activity(self):
         for name in ('edu.hr.kpi.template', 'edu.hr.kpi.period', 'edu.hr.kpi.sheet'):
             model = self.env[name]
-            self.assertIn('edu.hr.kpi.silent.thread', model._inherit, name)
+            self.assertIn('edu.hr.silent.thread', model._inherit, name)
             self.assertNotIn('activity_ids', model._fields, name)            # không dùng mail.activity.mixin
             self.assertNotIn('mail.activity.mixin', model._inherit, name)
         for name in ('edu.hr.kpi.criterion', 'edu.hr.kpi.rating', 'edu.hr.kpi.sheet.line', 'edu.hr.kpi.line.research'):
@@ -115,3 +118,21 @@ class TestKpiNoMail(SheetCase):
         self.assertTrue(self.sheet_of(newcomer))
         period.add_sheet(self.emp_leave, 'lecturer')
         self.assertEqual(self.counts(), before)
+
+    def test_field_tracking_creates_tracking_values_when_pending_discards_are_flushed(self):
+        """Điều tra 11/12/2026: `tracking=True` vẫn chạy trong test; chỉ bị chặn do trạng thái "đã hủy theo dõi" còn treo.
+
+        Bản ghi tạo khi `tracking_disable=True` được đánh dấu "bỏ theo dõi" (`_track_discard`) trong
+        `cr.precommit.data`. Ngoài thực tế dấu này bị xóa ở lần commit của yêu cầu; trong test không có commit nên dấu
+        còn treo suốt giao dịch và mọi lần ghi sau đó của bản ghi ấy KHÔNG được theo dõi (dù đã bật lại hai cờ
+        `tracking_disable`, `mail_notrack`). Chạy `cr.precommit.run()` trước khi ghi thì theo dõi hoạt động bình thường.
+        """
+        period = self.open_period()
+        self.env.cr.precommit.run()                       # xóa dấu "bỏ theo dõi" còn treo từ lúc tạo kỳ
+        tracked = period.with_context(tracking_disable=False, mail_notrack=False).with_user(self.admin)
+        tracked.write({'name': 'Kỳ KPI đổi tên để thử theo dõi'})
+        self.env.cr.precommit.run()
+        values = self.env['mail.tracking.value'].sudo().search([
+            ('mail_message_id.model', '=', 'edu.hr.kpi.period'), ('mail_message_id.res_id', '=', period.id)])
+        self.assertTrue(values, 'đổi tên kỳ phải tạo giá trị theo dõi khi theo dõi được bật')
+        self.assertIn('Kỳ KPI đổi tên để thử theo dõi', values.mapped('new_value_char'))

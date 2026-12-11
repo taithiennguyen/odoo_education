@@ -9,3 +9,4 @@ from . import test_personal_tab
 from . import test_research_ui
 from . import test_summary
 from . import test_report
+from . import test_research_mail

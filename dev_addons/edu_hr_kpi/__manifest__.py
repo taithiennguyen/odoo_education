@@ -1,6 +1,6 @@
 {
     "name": "Đánh giá KPIs theo năm học (edu_hr_kpi)",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "category": "Human Resources",
     "summary": "Bộ tiêu chí KPI, trọng số, chỉ tiêu và thang xếp loại cho Giảng viên và Chuyên viên",
     "description": """

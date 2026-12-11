@@ -21,7 +21,7 @@ IDENTITY_FIELDS = frozenset({'year_id'})
 
 class EduHrKpiPeriod(models.Model):
     _name = 'edu.hr.kpi.period'
-    _inherit = ['edu.hr.kpi.silent.thread']
+    _inherit = ['edu.hr.silent.thread']
     _description = 'Kỳ đánh giá KPI'
     _order = 'year_id desc, id desc'
 

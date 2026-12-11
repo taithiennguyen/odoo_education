@@ -1,6 +1,6 @@
 {
     "name": "Nghiên cứu khoa học - giờ NCKH theo năm học (edu_hr_research)",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.2.1",
     "category": "Human Resources",
     "summary": "Thống kê giờ nghiên cứu khoa học theo năm học: năm học, nhóm và loại hoạt động, giờ chuẩn",
     "description": """

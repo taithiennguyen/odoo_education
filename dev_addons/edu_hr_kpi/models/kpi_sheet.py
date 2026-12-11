@@ -33,7 +33,7 @@ DEPARTED = tuple(code for code, _label in DEPARTURE_STATUS)
 
 class EduHrKpiSheet(models.Model):
     _name = 'edu.hr.kpi.sheet'
-    _inherit = ['edu.hr.kpi.silent.thread']
+    _inherit = ['edu.hr.silent.thread']
     _description = 'Phiếu KPI'
     _order = 'period_id desc, department_id, employee_id, staff_group'
 
@@ -48,7 +48,8 @@ class EduHrKpiSheet(models.Model):
     line_ids = fields.One2many('edu.hr.kpi.sheet.line', 'sheet_id', 'Dòng phiếu')
     self_score = fields.Float('Điểm tự đánh giá', compute='_compute_scores', store=True, digits=(16, 2))
     unit_score = fields.Float('Điểm đơn vị', compute='_compute_scores', store=True, digits=(16, 2))
-    final_score = fields.Float('Điểm cuối', compute='_compute_scores', store=True, digits=(16, 2))
+    final_score = fields.Float('Điểm cuối', compute='_compute_scores', store=True, digits=(16, 2),
+                               aggregator='avg')   # thống kê lấy trung bình, không cộng điểm các phiếu
     rating_name = fields.Char('Xếp loại', compute='_compute_scores', store=True)
     comment = fields.Text('Nhận xét của đơn vị')
     return_reason = fields.Char('Lý do trả lại', readonly=True, copy=False)

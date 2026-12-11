@@ -5,6 +5,7 @@ from datetime import date
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .test_kpi_report import ReportCase
 
@@ -164,12 +165,36 @@ class TestAdminWithoutProfile(DashboardCase):
         views = sheet_model.get_views([(False, 'pivot'), (False, 'graph'), (False, 'list')])['views']
         self.assertTrue(views['pivot']['arch'] and views['graph']['arch'])
         data = sheet_model.formatted_read_group(
-            [('period_id', '=', self.period.id)], ['department_id', 'state'], ['final_score:sum', '__count'])
+            [('period_id', '=', self.period.id)], ['department_id', 'state'], ['final_score:avg', '__count'])
         self.assertTrue(data)
         self.assertEqual(sum(row['__count'] for row in data), self.Sheet.with_user(self.admin).search_count(
             [('period_id', '=', self.period.id)]))
-        action = self.env.ref('edu_hr_kpi.action_kpi_sheet')
-        self.assertEqual(action.view_mode, 'list,form,pivot,graph')
+        action = self.env.ref('edu_hr_kpi.action_kpi_sheet_stats')
+        self.assertEqual(action.view_mode, 'pivot,graph,list,form')
+        self.assertEqual(self.env.ref('edu_hr_kpi.action_kpi_sheet').view_mode, 'list,form')
+        self.assertEqual(safe_eval(action.context).get('search_default_evaluated'), 1)
+
+    def test_pivot_averages_final_score_over_evaluated_sheets_only(self):
+        """Bộ lọc mặc định "Đã đánh giá" + trung bình: phiếu chưa đánh giá (điểm cuối 0) không kéo số liệu về 0."""
+        self.fill()
+        sheet_model = self.Sheet.with_user(self.root_admin)
+        arch = sheet_model.get_views([(False, 'pivot'), (False, 'search')])['views']
+        self.assertIn('name="final_score"', arch['pivot']['arch'])
+        self.assertIn("name=\"evaluated\"", arch['search']['arch'])
+        domain = [('period_id', '=', self.period.id)]
+        evaluated_domain = domain + [('state', 'in', ('evaluated', 'locked'))]
+        evaluated = sheet_model.search(evaluated_domain)
+        everyone = sheet_model.search(domain)
+        self.assertTrue(evaluated and len(evaluated) < len(everyone), 'cần cả phiếu đã và chưa đánh giá')
+        self.assertFalse(everyone.filtered(lambda s: s.state in ('in_progress', 'submitted')).filtered('final_score'))
+        data = sheet_model.formatted_read_group(evaluated_domain, [], ['final_score:avg', '__count'])
+        expected = sum(evaluated.mapped('final_score')) / len(evaluated)
+        self.assertAlmostEqual(data[0]['final_score:avg'], expected, places=2)
+        # Không lọc thì trung bình thấp hơn: đúng là phiếu chưa đánh giá kéo về 0.
+        unfiltered = sheet_model.formatted_read_group(domain, [], ['final_score:avg'])
+        self.assertLess(unfiltered[0]['final_score:avg'], data[0]['final_score:avg'])
+        # Cột `final_score` khai báo `aggregator='avg'`: mặc định của pivot là trung bình, không phải tổng.
+        self.assertEqual(sheet_model._fields['final_score'].aggregator, 'avg')
 
     def test_ordinary_user_still_cannot_read_the_sheets_in_backend(self):
         self.deny(lambda: self.Sheet.with_user(self.u_a).read_group([], ['state'], ['state']), exc=REFUSED)

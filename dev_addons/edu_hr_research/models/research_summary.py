@@ -25,7 +25,7 @@ MAX_QUOTA = 100000.0
 
 class EduHrResearchSummary(models.Model):
     _name = 'edu.hr.research.summary'
-    _inherit = ['mail.thread']
+    _inherit = ['edu.hr.silent.thread']
     _description = 'Tổng hợp NCKH năm học'
     _order = 'year_id desc, faculty_id, employee_id'
 

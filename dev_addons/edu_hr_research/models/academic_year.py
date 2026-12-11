@@ -32,7 +32,7 @@ def default_year_bounds(today):
 
 class EduHrAcademicYear(models.Model):
     _name = 'edu.hr.academic.year'
-    _inherit = ['mail.thread']
+    _inherit = ['edu.hr.silent.thread']
     _description = 'Năm học'
     _order = 'date_start desc, id desc'
 

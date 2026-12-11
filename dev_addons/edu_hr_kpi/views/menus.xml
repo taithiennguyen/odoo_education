@@ -8,4 +8,6 @@
               action="action_kpi_period" sequence="20"/>
     <menuitem id="menu_edu_hr_kpi_sheet" name="Phiếu KPI" parent="menu_edu_hr_kpi"
               action="action_kpi_sheet" sequence="30"/>
+    <menuitem id="menu_edu_hr_kpi_sheet_stats" name="Thống kê phiếu KPI" parent="menu_edu_hr_kpi"
+              action="action_kpi_sheet_stats" sequence="35"/>
 </odoo>

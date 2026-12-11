@@ -27,7 +27,7 @@ MAX_REASON = 1000
 
 class EduHrResearchRecord(models.Model):
     _name = 'edu.hr.research.record'
-    _inherit = ['mail.thread']
+    _inherit = ['edu.hr.silent.thread']
     _description = 'Bản ghi NCKH'
     _order = 'year_id desc, id desc'
 

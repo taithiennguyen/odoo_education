@@ -11,3 +11,5 @@ from . import test_kpi_report
 from . import test_kpi_ui
 from . import test_kpi_mail
 from . import test_kpi_dashboard
+from . import test_chain
+from . import test_performance_kpi
