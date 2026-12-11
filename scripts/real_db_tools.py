@@ -40,7 +40,8 @@ def main(argv):
                          '--logfile', os.path.join(os.environ['TEMP'], 'real_db_tools.log')])
     if command == 'filestore':
         path = os.path.join(config['data_dir'], 'filestore', name)
-        print(path, 'TỒN TẠI' if os.path.isdir(path) else 'KHÔNG TỒN TẠI')
+        # Dấu hiệu ASCII (EXISTS/MISSING): PowerShell giải mã UTF-8 bằng bảng mã OEM nên chữ có dấu bị hỏng
+        print(path, 'EXISTS' if os.path.isdir(path) else 'MISSING')
         return 0
     import odoo
     from odoo import api

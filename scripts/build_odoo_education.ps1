@@ -89,7 +89,9 @@ if ($nameOk) {
     if ($e -notmatch '^(YES|NO)$') { Write-Error "Không kiểm được DB tồn tại ($e). Dừng."; exit 2 }
     $dbExists = ($e -eq 'YES')
     $f = (& $py -I -X utf8 $tools filestore $Database) -join ''
-    $fsExists = ($f -match 'KHÔNG TỒN TẠI$') -eq $false
+    # Python in dấu hiệu ASCII EXISTS/MISSING (chữ có dấu bị PowerShell giải mã sai bảng mã). Không thấy dấu hiệu nào -> dừng, không đoán.
+    if ($f -notmatch '(EXISTS|MISSING)$') { Write-Error "Không kiểm được filestore ($f). Dừng."; exit 2 }
+    $fsExists = ($f -match 'EXISTS$')
     Write-Host "Filestore: $f"
 }
 $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
