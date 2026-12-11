@@ -6,7 +6,8 @@
 # Không gửi thư (không có máy chủ thư nào trong DB mới), không chạy cron (--max-cron-threads=0).
 param(
     [string]$Database = 'edu_hr_test_clean',
-    [switch]$KeepExisting
+    [switch]$KeepExisting,
+    [switch]$KeepAutocomplete   # giữ partner_autocomplete (mặc định gỡ, giống bản dựng thật; doc 16 mục 10)
 )
 $ErrorActionPreference = 'Continue'
 $env:PYTHONUTF8 = '1'
@@ -43,5 +44,9 @@ try {
         $bad | Select-Object -First 5 | ForEach-Object { Write-Host ("   !! " + $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length))) }
         if ($bad.Count -gt 0) { Write-Host "Dừng ở bước $($s.n): xem $log"; exit 1 }
     }
+    if (-not $KeepAutocomplete) {
+        $out = & $py -I -X utf8 'D:\ERP_EDUCATION\scripts\real_db_tools.py' remove_autocomplete $Database
+        Write-Host ("Bước 6 (gỡ partner_autocomplete): " + ($out -join ' '))
+    }
 } finally { Pop-Location }
-Write-Host "Xong: DB $Database đã cài đủ 5 bước. Log trong $run (build_${Database}_step*.log)."
+Write-Host "Xong: DB $Database đã cài đủ 5 bước (và gỡ partner_autocomplete trừ khi -KeepAutocomplete). Log trong $run (build_${Database}_step*.log)."
