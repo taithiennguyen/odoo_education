@@ -1,6 +1,18 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1–4, A–H, I1) và mở rộng NCKH/KPIs (G0, GĐ1–GĐ6a)
 
-> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1124** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 10/12/2026, 0 thất bại; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026); `edu_hr_research` **chưa cài** trên `odoo_education`.
+> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1143** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 11/12/2026, 0 thất bại; trước đó 1124 ngày 11/12, 1100 ngày 10/12; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `edu_hr` trên `odoo_education` đã cài `19.0.2.13.0`; `edu_hr_openeducat` chưa cài (`SELECT` chỉ đọc 08/12/2026); `edu_hr_research` **chưa cài** trên `odoo_education`.
+
+## GĐ6b – chatter chung cho 6 model, pivot Admin, test tích hợp, hiệu năng, dữ liệu giả (11/12/2026): MÃ XONG, 1143 TEST ĐẠT trên DB tạm, CHƯA nạp vào dịch vụ thật, CHƯA commit
+
+- **Chatter im lặng chuyển sang `edu_hr_research`:** `edu.hr.silent.thread` (`edu_hr_research/models/silent_thread.py`, nhập đầu tiên) do **sáu** model dùng (năm học, bản ghi NCKH, tổng hợp NCKH, bộ tiêu chí, kỳ, phiếu). Test mới `edu_hr_research/tests/test_research_mail.py` (7, có ca đối chứng; đảo `return []` thì test đỏ). Phiên bản: `edu_hr_research` 19.0.1.2.1, `edu_hr_kpi` 19.0.1.3.1.
+- **Pivot Phiếu KPI (Q29 ở `15`):** action và menu mới "Thống kê phiếu KPI" (pivot, graph, danh sách) có bộ lọc mặc định "Đã đánh giá"; `final_score` có `aggregator='avg'`. Menu "Phiếu KPI" chỉ còn danh sách và form. Ảnh mới `anh_nghiem_thu_gd6b/gd6b_thong_ke_pivot.png`, `gd6b_thong_ke_graph.png` (DB thử, dữ liệu giả).
+- **Điều tra `tracking=True` trong test:** không phải lỗi mã. Bản ghi tạo với `tracking_disable=True` bị đánh dấu "bỏ theo dõi" trong `cr.precommit.data`; ngoài thực tế dấu bị xóa ở commit, trong test không commit nên dấu treo suốt giao dịch. Chạy `cr.precommit.run()` trước khi ghi thì có `mail.tracking.value` (test mới trong `test_kpi_mail`). Đã đưa vào danh sách kiểm trên bản sao (`16` mục 8.5). Chi tiết ở `19` mục 21.
+- **Test tích hợp NCKH → KPI:** `test_chain.py`, 10 test (kịch bản đi hết và các ca biên); phát hiện ghi nhận: phiếu đã đánh giá nhưng chưa khóa vẫn đổi điểm theo giờ NCKH duyệt thêm. Chi tiết `16` mục 8.8.
+- **Hiệu năng** (`test_performance_kpi.py`, thẻ `edu_hr_kpi_perf`, không chạy mặc định): 500 → 2.000 nhân sự; mở kỳ 1,6 giây (500 người), sinh bổ sung 1.500 người 4,9 giây, duyệt một công trình 0,05 giây và số truy vấn không tăng, dashboard/báo cáo/danh sách dưới 0,3 giây, khóa kỳ 2,9 giây. Ngưỡng do tôi đặt, chưa duyệt; DB trống.
+- **Dữ liệu giả:** `scripts/seed_kpi_demo.py` (3 khoa, 6 bộ môn, 64 nhân sự, 14 tài khoản `kd_*@example.invalid`, 84 bản ghi NCKH, 3 kỳ ở các trạng thái). Từ chối mọi DB không bắt đầu bằng `edu_hr_test`; `edu_hr_test_copy` chỉ khi có `--allow-copy` (đúng tên đó) và đã neutralize. Đã chạy thử trên DB tạm `edu_hr_test_seedcheck` (đã xóa).
+- **Test mới 19** (1124 → 1143): `test_research_mail` 7, `test_kpi_mail` +1, `test_kpi_dashboard` +1, `test_chain` 10.
+- **Không đụng `odoo_education`.** Hai dòng quyền theo phạm vi tự cấp ngày 08/12 giữ nguyên (Thiện tự xử lý qua giao diện Admin).
+- **Chưa làm:** so sánh kỳ trước; diễn tập trên bản sao (chờ Thiện báo giờ dừng dịch vụ).
 
 ## GĐ6b – phần email và dashboard (11/12/2026): MÃ XONG, TEST ĐẠT trên DB tạm (1124 test `-Bridge -Modules edu_hr_research,edu_hr_kpi`, 0 lỗi), CHƯA nạp vào dịch vụ thật, CHƯA commit
 
