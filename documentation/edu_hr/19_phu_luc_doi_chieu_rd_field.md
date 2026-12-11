@@ -275,3 +275,24 @@ Luồng: Đang thực hiện → Đã gửi → (Trả lại → Đang thực hi
 1. **Ai đánh giá Trưởng/Phó đơn vị trong thực tế?** Hiện mã cho Admin đánh giá mọi phiếu của người đang giữ vai quyền theo phạm vi (Trưởng/Phó khoa, Trưởng/Phó bộ môn, Thư ký khoa), và chính người đánh giá không đánh giá phiếu của mình. Trong thực tế trường thường để cấp trên trực tiếp đánh giá (Trưởng khoa do Phó Hiệu trưởng phụ trách, Phó khoa do Trưởng khoa, Trưởng bộ môn do Trưởng khoa). Nếu muốn, cần quy tắc "người đánh giá cấp trên" (ví dụ theo đơn vị cha hoặc theo danh sách phụ trách) và quyết định cách xử lý Hiệu trưởng/Phó Hiệu trưởng (hiện không xem phiếu nào).
 2. Có cần cho phép mở khóa kỳ kèm lý do như năm học NCKH không (hiện: không).
 3. Có cần chặn gửi/đánh giá khi quá hạn không (hiện: chỉ nhắc).
+
+## 20. GĐ6a – tab KPIs trên Trang cá nhân và báo cáo KPI (11/12/2026)
+
+`edu_hr_kpi` 19.0.1.2.0. Giao diện OWL gắn vào điểm mở rộng `_edu_extra_tabs` và registry `edu_hr.personal_tabs` của `edu_hr` (cùng cách tab Nghiên cứu khoa học); không sửa `edu_hr`/`edu_hr_research`.
+
+| Thành phần | Tệp | Nội dung |
+|---|---|---|
+| Khai báo tab | `models/personal_tab.py` | tab `kpi`, nhãn "KPIs", không mang dữ liệu (dữ liệu lấy qua dịch vụ, kiểm quyền theo người dùng) |
+| Giao diện | `static/src/js/kpi_tab.js`, `xml/kpi_tab.xml`, `css/kpi_tab.css` | ba mục: **Phiếu của tôi** (mở phiếu, nhập kết quả, Lưu nháp, Gửi đánh giá; hiện lý do trả lại), **Đơn vị đánh giá** (lọc theo trạng thái, phân trang 50, Đánh giá/Trả lại kèm lý do ≥ 5 ký tự, nhận xét), **Báo cáo** |
+| Báo cáo | `models/kpi_report.py` (`edu.hr.kpi.report.get_report`) | số phiếu, đã đánh giá, tỷ lệ hoàn thành, điểm trung bình, phân bố xếp loại, theo Khoa/Viện (toàn trường) hoặc theo đơn vị (trong phạm vi), theo nhóm và trạng thái, danh sách từng người (tối đa 300) |
+| Dịch vụ | `models/kpi_service.py` | `get_overview` thêm `can_report` |
+
+**Phạm vi báo cáo (kiểm ở máy chủ):** Admin kiêm Phụ trách: toàn trường, có từng người. Trưởng/Phó đơn vị, Thư ký khoa: các phiếu có đơn vị chụp nằm trong phạm vi, có từng người (trừ phiếu của người giữ vai quyền và phiếu của chính mình, giống màn đánh giá). **Hiệu trưởng/Phó Hiệu trưởng: toàn trường, chỉ số liệu tổng hợp; máy chủ không trả danh sách từng người** (test kiểm cả chuỗi JSON không chứa tên nhân sự). Người khác: từ chối. Điểm cuối, xếp loại và trung bình chỉ tính trên phiếu đã đánh giá.
+
+**Điểm lệch/ghi chú GĐ6a:**
+1. Số liệu tổng (số phiếu, đã đánh giá) của Trưởng/Phó đơn vị tính **cả phiếu của người giữ vai quyền và của chính họ** trong phạm vi, còn danh sách từng người thì **ẩn** hai loại này; vì vậy số dòng trong danh sách có thể ít hơn số phiếu. **Đã chốt 11/12 (Q27 ở `15`):** giữ tổng đầy đủ và thêm dòng ghi chú "trong đó N phiếu do Admin đánh giá, không hiện trong danh sách" (`admin_only_count`).
+2. Chủ phiếu chỉ thấy kết quả của đơn vị sau khi kỳ khóa (giữ nguyên GĐ5); màn "Phiếu của tôi" ghi rõ điều này khi phiếu đã gửi.
+3. Hiệu trưởng/Phó Hiệu trưởng có hồ sơ nhân sự nên vẫn có mục "Phiếu của tôi"; không có mục "Đơn vị đánh giá".
+4. Không có dashboard, đồ thị, xuất tệp báo cáo (GĐ6b).
+5. Chưa kiểm thiết bị di động (bảng dùng lớp `eh-table--stack` như tab NCKH; chưa xem trên thiết bị thật).
+6. Giá trị Đạt/Không đạt dùng danh sách chọn gắn `t-on-change` (không dùng `t-model` cho `select`); mẫu OWL không có hàm `String`, đã dùng hàm trợ giúp trong lớp.
