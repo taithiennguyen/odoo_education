@@ -188,12 +188,18 @@ function bigSteps(content, start) {
     ];
 }
 
-registry.category("web_tour.tours").add("edu_hr_h4_files", {
+/* Đợt H4 tách làm ba tour chạy nối tiếp trong cùng một test (mỗi tour một trình duyệt mới) để mỗi lần chạy ngắn hơn,
+   ít bị ngắt kết nối khi máy nặng. Dữ liệu giữ nguyên giữa các tour: 8 tệp sau tour 1, vẫn 8 sau tour 2, 10 sau tour 3. */
+const OPEN_RECORD = [
+    { trigger: ".o_edu_hr_dashboard .eh-tab[data-tab='people']", content: "Tab danh sách nhân sự", run: "click" },
+    { trigger: ".o_edu_hr_dash_people td button:contains('NS H4 UI')", content: "Mở hồ sơ", run: "click" },
+    { trigger: "button[aria-pressed]:contains('Khen thưởng')", content: "Mở quá trình Khen thưởng", run: "click" },
+    { trigger: `${ROW} label:contains("Tải lên tệp")`, content: "Dòng quyết định có nút tải lên" },
+];
+
+registry.category("web_tour.tours").add("edu_hr_h4_files_types", {
     steps: () => [
-        { trigger: ".o_edu_hr_dashboard .eh-tab[data-tab='people']", content: "Tab danh sách nhân sự", run: "click" },
-        { trigger: ".o_edu_hr_dash_people td button:contains('NS H4 UI')", content: "Mở hồ sơ", run: "click" },
-        { trigger: "button[aria-pressed]:contains('Khen thưởng')", content: "Mở quá trình Khen thưởng", run: "click" },
-        { trigger: `${ROW} label:contains("Tải lên tệp")`, content: "Dòng quyết định có nút tải lên" },
+        ...OPEN_RECORD,
         ...KINDS.map(([sample, name, mime]) => step(`Tải lên và tải về ${sample}`, async () => {
             const bytes = await fetchSample(sample);
             await uploadAndVerify(bytes, name, mime === OOXML_WORD || mime === OOXML_EXCEL
@@ -201,6 +207,12 @@ registry.category("web_tour.tours").add("edu_hr_h4_files", {
         })),
         ...bigSteps("Tệp 9,9 MB được chấp nhận và tải về đúng từng byte", () =>
             uploadAndVerify(paddedPdf(Math.floor(9.9 * MIB)), "Gần giới hạn 9,9 MB.pdf", ["application/pdf"], "9,9 MiB")),
+    ],
+});
+
+registry.category("web_tour.tours").add("edu_hr_h4_files_oversize", {
+    steps: () => [
+        ...OPEN_RECORD,
         step("Giao diện chặn tệp 10,1 MB bằng thông báo tiếng Việt và không gửi yêu cầu nào", async () => {
             const original = window.fetch;
             let uploads = 0;
@@ -235,6 +247,12 @@ registry.category("web_tour.tours").add("edu_hr_h4_files", {
                 fail(`Phải còn ${KINDS.length + 1} tệp, đang có ${names.length}: ${names}`);
             }
         }),
+    ],
+});
+
+registry.category("web_tour.tours").add("edu_hr_h4_files_limit", {
+    steps: () => [
+        ...OPEN_RECORD,
         step("Tệp thứ 9 và thứ 10", async () => {
             await uploadAndVerify(paddedPdf(2048), "Tệp thứ chín.pdf", ["application/pdf"], "tệp 9");
             await uploadAndVerify(paddedPdf(4096), "Tệp thứ mười.pdf", ["application/pdf"], "tệp 10");

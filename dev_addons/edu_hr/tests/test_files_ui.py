@@ -1,6 +1,6 @@
 """Đợt H4: tải tệp thật bằng giao diện (Chrome thật) với tài khoản Trưởng khoa KHÔNG phải quản trị.
 
-Tour `edu_hr_h4_files` (static/tests/tours/files_tour.js) tải lên 7 loại tệp thật, tệp 9,9 MB, thử 10,1 MB (giao diện chặn)
+Ba tour `edu_hr_h4_files_types`, `edu_hr_h4_files_oversize`, `edu_hr_h4_files_limit` (static/tests/tours/files_tour.js, chạy nối tiếp) tải lên 7 loại tệp thật, tệp 9,9 MB, thử 10,1 MB (giao diện chặn)
 và 10,1 MB/12 MB gửi thẳng (máy chủ chặn), rồi tải về so SHA-256. Ở đây kiểm thêm tình trạng cơ sở dữ liệu sau tour."""
 import hashlib
 import unicodedata
@@ -59,7 +59,9 @@ class TestFilesUi(HttpCase):
         self.assertFalse(self.u_head.has_group('base.group_system'))
         Attachment = self.env['ir.attachment'].sudo().with_context(active_test=False)
         before = Attachment.search_count([])
-        self.start_tour('/odoo', 'edu_hr_h4_files', login=self.u_head.login, timeout=400)
+        # Ba tour nối tiếp, mỗi tour một trình duyệt mới và ngắn hơn: tệp hợp lệ → tệp quá cỡ → đủ 10 tệp.
+        for tour in ('edu_hr_h4_files_types', 'edu_hr_h4_files_oversize', 'edu_hr_h4_files_limit'):
+            self.start_tour('/odoo', tour, login=self.u_head.login, timeout=400)
         mine = Attachment.search([('res_model', '=', 'edu.hr.reward'), ('res_id', '=', self.reward.id)])
         self.assertEqual(len(mine), 10, 'đúng 10 tệp hợp lệ gắn vào bản ghi')
         self.assertEqual(Attachment.search_count([]), before + 10,
