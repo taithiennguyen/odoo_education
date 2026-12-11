@@ -27,4 +27,5 @@ class TestPersonalTab(RecordCase):
 
     def test_tab_is_offered_to_a_lecturer(self):
         data = self.page(self.u_a)
-        self.assertEqual([tab['key'] for tab in data['extra_tabs']], ['research'])
+        # Module khác (ví dụ edu_hr_kpi) có thể thêm tab của mình; ở đây chỉ kiểm tab NCKH có đúng một lần.
+        self.assertEqual([tab['key'] for tab in data['extra_tabs']].count('research'), 1)

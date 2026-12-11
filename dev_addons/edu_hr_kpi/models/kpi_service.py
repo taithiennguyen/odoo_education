@@ -195,6 +195,7 @@ class EduHrKpiService(models.AbstractModel):
             'period': self._period_row(period) if period else False,
             'my_sheets': mine,
             'can_evaluate': bool(actor.admin or actor.unit_ids),
+            'can_report': bool(actor.admin or actor.unit_ids or actor.school_view),
             'is_admin': actor.admin,
         }
 

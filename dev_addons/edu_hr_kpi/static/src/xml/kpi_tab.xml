@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="edu_hr_kpi.KpiTab">
+        <div class="o_eduhr_kpi">
+            <div t-if="state.loading" class="text-center text-muted p-4">
+                <i class="fa fa-spinner fa-spin me-2"/>Đang tải dữ liệu KPI…
+            </div>
+            <t t-else="">
+                <div t-if="state.error" class="alert alert-danger" role="alert" t-out="state.error"/>
+                <div t-if="state.notice" class="alert alert-success" role="status" t-out="state.notice"/>
+
+                <!-- ===================== DANH SÁCH / BÁO CÁO ===================== -->
+                <div class="o_eduhr_card mb-3" t-if="state.mode === 'list'">
+                    <div class="o_eduhr_card-title"><span>KPIs</span></div>
+                    <div class="p-3">
+                        <t t-if="!state.overview.period">
+                            <div class="eh-empty o_eduhr_kpi_no_period">Chưa có kỳ đánh giá KPI nào đang mở. Người phụ trách nhân sự sẽ mở kỳ.</div>
+                        </t>
+                        <t t-else="">
+                            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                                <div>
+                                    <label class="form-label small mb-1" for="eh_kpi_period">Kỳ đánh giá</label>
+                                    <select id="eh_kpi_period" class="form-select o_eduhr_kpi_period" t-on-change="changePeriod">
+                                        <t t-foreach="state.overview.periods" t-as="period" t-key="period.id">
+                                            <option t-att-value="period.id" t-att-selected="period.id === state.overview.period.id">
+                                                <t t-out="period.name"/> (<t t-out="period.state_label"/>)
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="small text-muted">
+                                    <div t-if="state.overview.period.self_deadline">Hạn tự đánh giá: <strong t-out="state.overview.period.self_deadline"/></div>
+                                    <div t-if="state.overview.period.unit_deadline">Hạn đơn vị đánh giá: <strong t-out="state.overview.period.unit_deadline"/></div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-3" role="group" aria-label="Mục KPI" t-if="views.length > 1">
+                                <t t-foreach="views" t-as="view" t-key="view.key">
+                                    <button type="button"
+                                            t-att-class="'btn btn-sm o_eduhr_mode o_eduhr_kpi_view' + (state.view === view.key ? ' active' : '')"
+                                            t-att-data-view="view.key" t-on-click="() => this.setView(view.key)">
+                                        <t t-out="view.label"/>
+                                    </button>
+                                </t>
+                            </div>
+
+                            <!-- Phiếu của tôi -->
+                            <t t-if="state.view === 'mine'">
+                                <div class="table-responsive">
+                                    <table class="eh-table eh-table--stack o_eduhr_kpi_mine">
+                                        <thead>
+                                            <tr><th>Phiếu</th><th>Trạng thái</th><th class="text-end">Điểm tự đánh giá</th>
+                                                <th class="text-end">Điểm cuối</th><th>Xếp loại</th><th/></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.overview.my_sheets" t-as="row" t-key="row.id" class="o_eduhr_row">
+                                                <td data-l="Phiếu" class="eh-wide">
+                                                    <strong t-out="'KPI ' + row.staff_group_label"/>
+                                                    <div class="small text-muted" t-out="row.department"/>
+                                                    <div class="small text-danger" t-if="row.self_overdue">Quá hạn tự đánh giá</div>
+                                                </td>
+                                                <td data-l="Trạng thái" class="eh-nowrap">
+                                                    <span t-att-class="'eh-badge eh-badge--' + row.badge" t-out="row.state_label"/>
+                                                </td>
+                                                <td data-l="Điểm tự đánh giá" class="text-end" t-out="score(row.self_score)"/>
+                                                <td data-l="Điểm cuối" class="text-end" t-out="score(row.final_score)"/>
+                                                <td data-l="Xếp loại" t-out="row.rating || '—'"/>
+                                                <td class="text-end">
+                                                    <button type="button" class="btn btn-primary btn-sm o_eduhr_kpi_open"
+                                                            t-att-disabled="state.busy" t-on-click="() => this.openSheet(row.id)">
+                                                        <t t-if="row.caps.edit">Đánh giá</t><t t-else="">Xem phiếu</t>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="!state.overview.my_sheets.length" class="o_eduhr_empty">
+                                                <td colspan="6" class="eh-empty">Bạn chưa có phiếu KPI trong kỳ này.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+
+                            <!-- Đơn vị đánh giá -->
+                            <t t-elif="state.view === 'unit'">
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <t t-foreach="unitFilters" t-as="item" t-key="item.key">
+                                        <button type="button"
+                                                t-att-class="'btn btn-sm o_eduhr_mode o_eduhr_kpi_filter' + (state.unit.filter === item.key ? ' active' : '')"
+                                                t-att-data-filter="item.key" t-on-click="() => this.changeUnitFilter(item.key)">
+                                            <t t-out="item.label"/>
+                                        </button>
+                                    </t>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="eh-table eh-table--stack o_eduhr_kpi_unit">
+                                        <thead>
+                                            <tr><th>Nhân sự</th><th>Nhóm</th><th>Đơn vị</th><th>Trạng thái</th>
+                                                <th class="text-end">Điểm tự đánh giá</th><th class="text-end">Điểm cuối</th><th/></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.unit.rows" t-as="row" t-key="row.id" class="o_eduhr_row" t-att-data-id="row.id">
+                                                <td data-l="Nhân sự" class="eh-wide"><strong t-out="row.employee.name"/></td>
+                                                <td data-l="Nhóm" t-out="row.staff_group_label"/>
+                                                <td data-l="Đơn vị" t-out="row.department"/>
+                                                <td data-l="Trạng thái" class="eh-nowrap">
+                                                    <span t-att-class="'eh-badge eh-badge--' + row.badge" t-out="row.state_label"/>
+                                                    <div class="small text-danger" t-if="row.unit_overdue">Quá hạn</div>
+                                                </td>
+                                                <td data-l="Điểm tự đánh giá" class="text-end" t-out="score(row.self_score)"/>
+                                                <td data-l="Điểm cuối" class="text-end" t-out="score(row.final_score)"/>
+                                                <td class="text-end">
+                                                    <button type="button" class="btn btn-primary btn-sm o_eduhr_kpi_open"
+                                                            t-att-disabled="state.busy" t-on-click="() => this.openSheet(row.id)">
+                                                        <t t-if="row.caps.evaluate">Đánh giá</t><t t-else="">Xem phiếu</t>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr t-if="!state.unit.rows.length" class="o_eduhr_empty">
+                                                <td colspan="7" class="eh-empty">Không có phiếu nào ở mục này.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex gap-2 mt-3">
+                                    <button type="button" class="btn btn-secondary" t-if="unitPages.prev" t-att-disabled="state.busy"
+                                            t-on-click="() => this.loadUnit(state.unit.page - 1)">Trang trước</button>
+                                    <button type="button" class="btn btn-secondary" t-if="unitPages.next" t-att-disabled="state.busy"
+                                            t-on-click="() => this.loadUnit(state.unit.page + 1)">Trang sau</button>
+                                </div>
+                            </t>
+
+                            <!-- Báo cáo -->
+                            <t t-elif="state.view === 'report' and state.report">
+                                <t t-set="rp" t-value="state.report"/>
+                                <div class="o_eduhr_kpi_report">
+                                    <p class="small text-muted">
+                                        <t t-if="rp.scope === 'unit'">Báo cáo trong đơn vị bạn phụ trách.</t>
+                                        <t t-elif="rp.scope === 'summary'">Báo cáo toàn trường (chỉ số liệu tổng hợp, không có từng người).</t>
+                                        <t t-else="">Báo cáo toàn trường. Điểm và xếp loại chỉ tính trên phiếu đã được đơn vị đánh giá.</t>
+                                    </p>
+                                    <p class="small text-muted o_eduhr_report_admin_only" t-if="rp.admin_only_count">
+                                        Trong tổng số phiếu có <strong t-out="rp.admin_only_count"/> phiếu do Admin đánh giá (phiếu của người giữ vai quản lý và của chính bạn), không hiện trong danh sách từng người.
+                                    </p>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Số phiếu</div>
+                                            <strong class="fs-4 o_eduhr_report_sheets" t-out="rp.totals.sheets"/></div></div>
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Đã đánh giá</div>
+                                            <strong class="fs-4 o_eduhr_report_evaluated" t-out="rp.totals.evaluated"/></div></div>
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Tỷ lệ hoàn thành đánh giá</div>
+                                            <strong class="fs-4 o_eduhr_report_rate" t-out="rate(rp.totals.completion_rate)"/></div></div>
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Điểm trung bình</div>
+                                            <strong class="fs-4 o_eduhr_report_average" t-out="score(rp.totals.average_score)"/></div></div>
+                                    </div>
+
+                                    <h6 class="mt-3">Phân bố xếp loại (phiếu đã đánh giá)</h6>
+                                    <div class="table-responsive">
+                                        <table class="eh-table eh-table--stack o_eduhr_report_ratings">
+                                            <thead><tr><th>Xếp loại</th><th class="text-end">Số phiếu</th><th>Tỷ lệ</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="rp.ratings" t-as="item" t-key="item.name">
+                                                    <td data-l="Xếp loại" class="eh-wide" t-out="item.name"/>
+                                                    <td data-l="Số phiếu" class="text-end" t-out="item.count"/>
+                                                    <td data-l="Tỷ lệ">
+                                                        <div class="o_eduhr_kpi_bar"><span t-att-style="'width:' + item.bar + '%'"/></div>
+                                                        <span class="small" t-out="rate(item.percent)"/>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="!rp.ratings.length"><td colspan="3" class="eh-empty">Chưa có phiếu nào được đánh giá.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <h6 class="mt-3"><t t-if="rp.scope === 'unit'">Theo đơn vị</t><t t-else="">Theo Khoa/Viện</t></h6>
+                                    <div class="table-responsive">
+                                        <table class="eh-table eh-table--stack o_eduhr_report_units">
+                                            <thead><tr><th>Đơn vị</th><th class="text-end">Số phiếu</th><th class="text-end">Chờ đánh giá</th>
+                                                <th>Đã đánh giá</th><th class="text-end">Điểm trung bình</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="rp.units" t-as="unit" t-key="unit.id">
+                                                    <td data-l="Đơn vị" class="eh-wide" t-out="unit.name"/>
+                                                    <td data-l="Số phiếu" class="text-end" t-out="unit.sheets"/>
+                                                    <td data-l="Chờ đánh giá" class="text-end" t-out="unit.waiting"/>
+                                                    <td data-l="Đã đánh giá">
+                                                        <div class="o_eduhr_kpi_bar"><span t-att-style="'width:' + unit.bar + '%'"/></div>
+                                                        <span class="small"><t t-out="unit.evaluated"/> (<t t-out="rate(unit.completion_rate)"/>)</span>
+                                                    </td>
+                                                    <td data-l="Điểm trung bình" class="text-end" t-out="score(unit.average_score)"/>
+                                                </tr>
+                                                <tr t-if="!rp.units.length"><td colspan="5" class="eh-empty">Chưa có phiếu trong kỳ này.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <h6 class="mt-3">Theo nhóm và trạng thái</h6>
+                                    <div class="d-flex flex-wrap gap-3 mb-2">
+                                        <span t-foreach="rp.groups" t-as="group" t-key="group.staff_group" class="o_eduhr_report_group">
+                                            <t t-out="group.label"/>: <strong t-out="group.sheets"/> phiếu, <strong t-out="group.evaluated"/> đã đánh giá
+                                        </span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-3 mb-2">
+                                        <span t-foreach="rp.states" t-as="item" t-key="item.state" class="o_eduhr_report_state">
+                                            <t t-out="item.label"/>: <strong t-out="item.count"/>
+                                        </span>
+                                    </div>
+
+                                    <t t-if="rp.scope !== 'summary'">
+                                        <h6 class="mt-3">Từng người</h6>
+                                        <div class="table-responsive">
+                                            <table class="eh-table eh-table--stack o_eduhr_report_people_table">
+                                                <thead><tr><th>Họ và tên</th><th>Nhóm</th><th>Đơn vị</th><th>Trạng thái</th>
+                                                    <th class="text-end">Điểm tự đánh giá</th><th class="text-end">Điểm cuối</th><th>Xếp loại</th></tr></thead>
+                                                <tbody>
+                                                    <tr t-foreach="rp.people" t-as="person" t-key="person.id">
+                                                        <td data-l="Họ và tên" class="eh-wide" t-out="person.name"/>
+                                                        <td data-l="Nhóm" t-out="person.staff_group"/>
+                                                        <td data-l="Đơn vị" t-out="person.unit"/>
+                                                        <td data-l="Trạng thái" t-out="person.state"/>
+                                                        <td data-l="Điểm tự đánh giá" class="text-end" t-out="score(person.self_score)"/>
+                                                        <td data-l="Điểm cuối" class="text-end" t-out="score(person.final_score)"/>
+                                                        <td data-l="Xếp loại" t-out="person.rating || '—'"/>
+                                                    </tr>
+                                                    <tr t-if="!rp.people.length"><td colspan="7" class="eh-empty">Chưa có phiếu.</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <p class="small text-muted mb-0" t-if="rp.people_truncated">Chỉ hiện 300 người đầu; dùng menu Phiếu KPI để xem đủ.</p>
+                                    </t>
+                                </div>
+                            </t>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- ===================== CHI TIẾT PHIẾU ===================== -->
+                <t t-elif="state.mode === 'detail'">
+                    <t t-set="d" t-value="state.detail"/>
+                    <button type="button" class="btn btn-secondary mb-3 o_eduhr_kpi_back" t-on-click="backToList">
+                        <i class="fa fa-arrow-left me-1"/>Quay lại danh sách
+                    </button>
+                    <div class="o_eduhr_card mb-3 o_eduhr_kpi_sheet">
+                        <div class="o_eduhr_card-title">
+                            <span>KPI <t t-out="d.staff_group_label"/> – <t t-out="d.employee.name"/> (<t t-out="d.period.name"/>)</span>
+                            <span t-att-class="'eh-badge eh-badge--' + d.badge" t-out="d.state_label"/>
+                        </div>
+                        <div class="p-3">
+                            <div class="alert alert-danger o_eduhr_kpi_returned" role="alert" t-if="d.state === 'returned' and d.return_reason">
+                                <strong>Đã trả lại:</strong> <t t-out="d.return_reason"/> Hãy sửa rồi gửi lại.
+                            </div>
+                            <div class="alert alert-secondary" role="alert" t-if="d.caps.mine and d.state === 'submitted'">
+                                Phiếu đã gửi, đang chờ đơn vị đánh giá. Kết quả của đơn vị hiện sau khi kỳ được khóa.
+                            </div>
+                            <div class="small text-muted mb-2">Đơn vị: <t t-out="d.department"/></div>
+
+                            <div class="table-responsive">
+                                <table class="eh-table eh-table--stack o_eduhr_kpi_lines">
+                                    <thead>
+                                        <tr>
+                                            <th>Tiêu chí</th><th class="text-end">Trọng số</th><th class="text-end">Chỉ tiêu</th>
+                                            <th>Kết quả tự khai</th>
+                                            <th t-if="d.caps.results">Kết quả xác nhận</th>
+                                            <th class="text-end">Điểm tự khai</th>
+                                            <th class="text-end" t-if="d.caps.results">Điểm xác nhận</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="d.lines" t-as="line" t-key="line.id" class="o_eduhr_row" t-att-data-code="line.code">
+                                            <td data-l="Tiêu chí" class="eh-wide">
+                                                <strong t-out="line.name"/>
+                                                <div class="small text-muted"><t t-out="line.measure_label"/><t t-if="line.uom"> (<t t-out="line.uom"/>)</t></div>
+                                            </td>
+                                            <td data-l="Trọng số" class="text-end" t-out="fmt(line.weight)"/>
+                                            <td data-l="Chỉ tiêu" class="text-end">
+                                                <t t-if="line.measure === 'pass_fail'">Đạt</t><t t-else="" t-out="fmt(line.target)"/>
+                                            </td>
+                                            <td data-l="Kết quả tự khai">
+                                                <t t-if="line.can_edit">
+                                                    <select t-if="line.measure === 'pass_fail'" class="form-select form-select-sm o_eduhr_kpi_value"
+                                                            t-att-data-code="line.code" t-on-change="(ev) => this.setValue(line.id, ev.target.value)">
+                                                        <option value="1" t-att-selected="isPass(line.id)">Đạt</option>
+                                                        <option value="0" t-att-selected="!isPass(line.id)">Không đạt</option>
+                                                    </select>
+                                                    <input t-else="" type="text" inputmode="decimal" class="form-control form-control-sm o_eduhr_kpi_value"
+                                                           t-att-data-code="line.code" t-model="state.values[line.id]"/>
+                                                </t>
+                                                <t t-elif="line.source === 'research_hours'">
+                                                    <span class="o_eduhr_kpi_research"><t t-out="fmt(line.research_value)"/> giờ NCKH đã duyệt (tự lấy)</span>
+                                                    <div class="small text-muted" t-if="line.overridden">
+                                                        Admin ghi đè: <t t-out="fmt(line.override_value)"/> giờ – <t t-out="line.override_reason"/>
+                                                    </div>
+                                                </t>
+                                                <t t-elif="line.measure === 'pass_fail'"><t t-out="line.self_value ? 'Đạt' : 'Không đạt'"/></t>
+                                                <t t-else="" t-out="fmt(line.self_value)"/>
+                                            </td>
+                                            <td data-l="Kết quả xác nhận" t-if="d.caps.results">
+                                                <t t-if="line.can_confirm">
+                                                    <select t-if="line.measure === 'pass_fail'" class="form-select form-select-sm o_eduhr_kpi_value"
+                                                            t-att-data-code="line.code" t-on-change="(ev) => this.setValue(line.id, ev.target.value)">
+                                                        <option value="1" t-att-selected="isPass(line.id)">Đạt</option>
+                                                        <option value="0" t-att-selected="!isPass(line.id)">Không đạt</option>
+                                                    </select>
+                                                    <input t-else="" type="text" inputmode="decimal" class="form-control form-control-sm o_eduhr_kpi_value"
+                                                           t-att-data-code="line.code" t-model="state.values[line.id]"/>
+                                                </t>
+                                                <t t-elif="line.source === 'research_hours'">Như giờ NCKH đã duyệt</t>
+                                                <t t-elif="line.measure === 'pass_fail'"><t t-out="line.unit_value ? 'Đạt' : 'Không đạt'"/></t>
+                                                <t t-else="" t-out="fmt(line.unit_value)"/>
+                                            </td>
+                                            <td data-l="Điểm tự khai" class="text-end" t-out="fmt(line.self_points)"/>
+                                            <td data-l="Điểm xác nhận" class="text-end" t-if="d.caps.results" t-out="fmt(line.unit_points)"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="row g-3 mt-1">
+                                <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                    <div class="small text-muted">Điểm tự đánh giá</div>
+                                    <strong class="fs-4 o_eduhr_kpi_self_score" t-out="fmt(d.self_score)"/></div></div>
+                                <t t-if="d.final_score !== undefined">
+                                    <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                        <div class="small text-muted">Điểm cuối (đơn vị)</div>
+                                        <strong class="fs-4 o_eduhr_kpi_final_score" t-out="fmt(d.final_score)"/></div></div>
+                                    <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                        <div class="small text-muted">Xếp loại</div>
+                                        <strong class="fs-4 o_eduhr_kpi_rating" t-out="d.rating || '—'"/></div></div>
+                                </t>
+                            </div>
+
+                            <div class="mt-3" t-if="d.caps.evaluate">
+                                <label class="form-label" for="eh_kpi_comment">Nhận xét của đơn vị</label>
+                                <textarea id="eh_kpi_comment" rows="3" maxlength="2000" class="form-control o_eduhr_kpi_comment"
+                                          t-model="state.comment"/>
+                            </div>
+                            <div class="mt-3" t-elif="d.comment">
+                                <div class="small text-muted">Nhận xét của đơn vị</div>
+                                <div class="o_eduhr_kpi_comment_text" t-out="d.comment"/>
+                            </div>
+                            <div class="alert alert-secondary mt-3" role="alert" t-if="d.caps.admin_only and d.state === 'submitted'">
+                                Người được đánh giá đang giữ vai trò quản lý: phiếu này chỉ Admin đánh giá.
+                            </div>
+
+                            <div class="mt-3 d-flex flex-wrap gap-2" t-if="!state.returning">
+                                <button type="button" class="btn btn-secondary o_eduhr_kpi_save" t-if="d.caps.edit"
+                                        t-att-disabled="state.busy" t-on-click="() => this.saveSelf()">Lưu nháp</button>
+                                <button type="button" class="btn btn-primary o_eduhr_kpi_submit" t-if="d.caps.submit"
+                                        t-att-disabled="state.busy" t-on-click="submitSheet">Gửi đánh giá</button>
+                                <button type="button" class="btn btn-primary o_eduhr_kpi_evaluate" t-if="d.caps.evaluate"
+                                        t-att-disabled="state.busy" t-on-click="evaluateSheet">Xác nhận đánh giá</button>
+                                <button type="button" class="btn btn-secondary o_eduhr_kpi_return" t-if="d.caps['return']"
+                                        t-att-disabled="state.busy" t-on-click="startReturn">Trả lại</button>
+                            </div>
+                            <div class="mt-3" t-else="">
+                                <label class="form-label" for="eh_kpi_return_reason">Lý do trả lại (bắt buộc)</label>
+                                <textarea id="eh_kpi_return_reason" rows="3" maxlength="1000" class="form-control mb-2 o_eduhr_kpi_return_reason"
+                                          t-model="state.returnReason"/>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-primary o_eduhr_kpi_return_confirm"
+                                            t-att-disabled="state.busy" t-on-click="confirmReturn">Xác nhận trả lại</button>
+                                    <button type="button" class="btn btn-secondary" t-on-click="() => { state.returning = false }">Hủy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </div>
+    </t>
+
+</templates>

@@ -6,4 +6,6 @@ from . import kpi_period
 from . import kpi_sheet
 from . import kpi_sheet_line
 from . import kpi_service
+from . import kpi_report
+from . import personal_tab
 from . import research_hook
