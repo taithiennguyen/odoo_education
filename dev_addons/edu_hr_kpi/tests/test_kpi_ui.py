@@ -124,3 +124,19 @@ class TestKpiUi(KpiUiCase):
         self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_kpi_rector_report',
                         login=self.rector_user.login)
 
+    def _evaluated_sheet(self):
+        self.submit_as_service(self.staff, self.staff_user, GD=2, KL=1)
+        sheet = self.sheet(self.staff)
+        self.env['edu.hr.kpi.service'].with_user(self.head_user).evaluate_sheet(
+            sheet.id, [{'line_id': line.id, 'value': 1 if line.code == 'KL' else 2} for line in sheet.line_ids], '')
+        self.env.flush_all()
+
+    def test_head_opens_dashboard(self):
+        self._evaluated_sheet()
+        self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_kpi_unit_dashboard',
+                        login=self.head_user.login)
+
+    def test_rector_dashboard_is_summary_only(self):
+        self._evaluated_sheet()
+        self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_kpi_rector_dashboard',
+                        login=self.rector_user.login)

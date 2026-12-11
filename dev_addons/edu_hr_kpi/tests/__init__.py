@@ -9,3 +9,5 @@ from . import test_kpi_sheet_security
 from . import test_personal_tab
 from . import test_kpi_report
 from . import test_kpi_ui
+from . import test_kpi_mail
+from . import test_kpi_dashboard

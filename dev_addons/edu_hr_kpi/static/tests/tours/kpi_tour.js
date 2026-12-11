@@ -112,3 +112,36 @@ registry.category("web_tour.tours").add("edu_hr_kpi_rector_report", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("edu_hr_kpi_unit_dashboard", {
+    steps: () => [
+        { trigger: TAB, content: "Tab KPIs của Trưởng khoa", run: "click" },
+        {
+            trigger: `${KPI} .o_eduhr_kpi_view[data-view='overview']:contains('Tổng quan')`,
+            content: "Có mục Tổng quan",
+            run: "click",
+        },
+        { trigger: `${KPI} .o_eduhr_dash_done:contains('1 / 3')`, content: "Một trên hai phiếu đã được đánh giá" },
+        { trigger: `${KPI} .o_eduhr_dash_progress td:contains('Khoa tour KPI')`, content: "Tiến độ theo đơn vị" },
+        { trigger: `${KPI} .o_eduhr_dash_progress .o_eduhr_kpi_stack`, content: "Thanh tiến độ xếp chồng" },
+        { trigger: `${KPI} .o_eduhr_dash_research .eh-empty`, content: "Chưa có tiêu chí giờ NCKH nên bảng đạt chỉ tiêu trống" },
+        { trigger: `${KPI} .o_eduhr_dash_ratings td:contains('Xuất sắc')`, content: "Phân bố xếp loại" },
+        { trigger: `${KPI} .o_eduhr_dash_self_overdue`, content: "Số phiếu quá hạn tự đánh giá" },
+    ],
+});
+
+registry.category("web_tour.tours").add("edu_hr_kpi_rector_dashboard", {
+    steps: () => [
+        { trigger: TAB, content: "Tab KPIs của Hiệu trưởng", run: "click" },
+        {
+            trigger: `${KPI} .o_eduhr_kpi_view[data-view='overview']:contains('Tổng quan')`,
+            content: "Có mục Tổng quan",
+            run: "click",
+        },
+        { trigger: `${KPI} .o_eduhr_dash_progress td:contains('Khoa tour KPI')`, content: "Tiến độ theo Khoa/Viện" },
+        {
+            trigger: `${KPI}:contains('chỉ số liệu tổng hợp'):not(:contains('Nhân sự KPI tour')):not(:has(.o_eduhr_report_people_table))`,
+            content: "Chỉ số liệu tổng hợp, không có tên nhân sự",
+        },
+    ],
+});

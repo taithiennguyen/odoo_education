@@ -129,6 +129,103 @@
                                 </div>
                             </t>
 
+                            <!-- Tổng quan -->
+                            <t t-elif="state.view === 'overview' and state.dashboard">
+                                <t t-set="db" t-value="state.dashboard"/>
+                                <div class="o_eduhr_kpi_dashboard">
+                                    <p class="small text-muted">
+                                        <t t-if="db.scope === 'unit'">Tổng quan trong đơn vị bạn phụ trách.</t>
+                                        <t t-elif="db.scope === 'summary'">Tổng quan toàn trường (chỉ số liệu tổng hợp, không có từng người).</t>
+                                        <t t-else="">Tổng quan toàn trường.</t>
+                                    </p>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Đã đánh giá</div>
+                                            <strong class="fs-4 o_eduhr_dash_done"><t t-out="db.totals.evaluated"/> / <t t-out="db.totals.sheets"/></strong></div></div>
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Đạt chỉ tiêu giờ NCKH</div>
+                                            <strong class="fs-4 o_eduhr_dash_research_rate" t-out="rate(db.research.rate)"/>
+                                            <div class="small text-muted"><t t-out="db.research.achieved"/> / <t t-out="db.research.eligible"/> phiếu</div></div></div>
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Quá hạn tự đánh giá</div>
+                                            <strong class="fs-4 o_eduhr_dash_self_overdue" t-out="db.overdue.self"/></div></div>
+                                        <div class="col-6 col-md-3"><div class="o_eduhr_kpi_stat">
+                                            <div class="small text-muted">Quá hạn đơn vị đánh giá</div>
+                                            <strong class="fs-4 o_eduhr_dash_unit_overdue" t-out="db.overdue.unit"/></div></div>
+                                    </div>
+
+                                    <h6 class="mt-3">Tiến độ theo đơn vị</h6>
+                                    <div class="small text-muted mb-2">
+                                        <span class="o_eduhr_kpi_key o_eduhr_kpi_key--todo"/> Chưa gửi
+                                        <span class="o_eduhr_kpi_key o_eduhr_kpi_key--wait ms-3"/> Chờ đánh giá
+                                        <span class="o_eduhr_kpi_key o_eduhr_kpi_key--stop ms-3"/> Đã trả lại
+                                        <span class="o_eduhr_kpi_key o_eduhr_kpi_key--done ms-3"/> Đã đánh giá
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="eh-table eh-table--stack o_eduhr_dash_progress">
+                                            <thead><tr><th>Đơn vị</th><th class="text-end">Số phiếu</th><th>Tiến độ</th>
+                                                <th class="text-end">Quá hạn</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="db.progress" t-as="unit" t-key="unit.id">
+                                                    <td data-l="Đơn vị" class="eh-wide" t-out="unit.name"/>
+                                                    <td data-l="Số phiếu" class="text-end" t-out="unit.sheets"/>
+                                                    <td data-l="Tiến độ">
+                                                        <div class="o_eduhr_kpi_stack"
+                                                             t-att-title="'Chưa gửi ' + unit.in_progress + ', chờ đánh giá ' + unit.submitted + ', đã trả lại ' + unit.returned + ', đã đánh giá ' + unit.done">
+                                                            <span class="o_eduhr_kpi_seg o_eduhr_kpi_seg--done" t-att-style="'width:' + unit.bars.done + '%'"/>
+                                                            <span class="o_eduhr_kpi_seg o_eduhr_kpi_seg--wait" t-att-style="'width:' + unit.bars.submitted + '%'"/>
+                                                            <span class="o_eduhr_kpi_seg o_eduhr_kpi_seg--stop" t-att-style="'width:' + unit.bars.returned + '%'"/>
+                                                            <span class="o_eduhr_kpi_seg o_eduhr_kpi_seg--todo" t-att-style="'width:' + unit.bars.in_progress + '%'"/>
+                                                        </div>
+                                                        <span class="small"><t t-out="unit.done"/> đã đánh giá · <t t-out="unit.submitted"/> chờ · <t t-out="unit.in_progress"/> chưa gửi</span>
+                                                    </td>
+                                                    <td data-l="Quá hạn" class="text-end"><t t-out="unit.self_overdue"/> / <t t-out="unit.unit_overdue"/></td>
+                                                </tr>
+                                                <tr t-if="!db.progress.length"><td colspan="4" class="eh-empty">Chưa có phiếu trong kỳ này.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p class="small text-muted">Quá hạn: tự đánh giá / đơn vị đánh giá.</p>
+
+                                    <h6 class="mt-3">Tỷ lệ đạt chỉ tiêu giờ NCKH theo đơn vị</h6>
+                                    <div class="table-responsive">
+                                        <table class="eh-table eh-table--stack o_eduhr_dash_research">
+                                            <thead><tr><th>Đơn vị</th><th class="text-end">Phiếu có chỉ tiêu</th><th class="text-end">Đạt</th><th>Tỷ lệ</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="db.research.units" t-as="unit" t-key="unit.id">
+                                                    <td data-l="Đơn vị" class="eh-wide" t-out="unit.name"/>
+                                                    <td data-l="Phiếu có chỉ tiêu" class="text-end" t-out="unit.eligible"/>
+                                                    <td data-l="Đạt" class="text-end" t-out="unit.achieved"/>
+                                                    <td data-l="Tỷ lệ">
+                                                        <div class="o_eduhr_kpi_bar"><span t-att-style="'width:' + (unit.rate || 0) + '%'"/></div>
+                                                        <span class="small" t-out="rate(unit.rate)"/>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="!db.research.units.length"><td colspan="4" class="eh-empty">Chưa có phiếu nào có tiêu chí giờ NCKH.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <h6 class="mt-3">Phân bố xếp loại (phiếu đã đánh giá)</h6>
+                                    <div class="table-responsive">
+                                        <table class="eh-table eh-table--stack o_eduhr_dash_ratings">
+                                            <thead><tr><th>Xếp loại</th><th class="text-end">Số phiếu</th><th>Tỷ lệ</th></tr></thead>
+                                            <tbody>
+                                                <tr t-foreach="db.ratings" t-as="item" t-key="item.name">
+                                                    <td data-l="Xếp loại" class="eh-wide" t-out="item.name"/>
+                                                    <td data-l="Số phiếu" class="text-end" t-out="item.count"/>
+                                                    <td data-l="Tỷ lệ">
+                                                        <div class="o_eduhr_kpi_bar"><span t-att-style="'width:' + item.bar + '%'"/></div>
+                                                        <span class="small" t-out="rate(item.percent)"/>
+                                                    </td>
+                                                </tr>
+                                                <tr t-if="!db.ratings.length"><td colspan="3" class="eh-empty">Chưa có phiếu nào được đánh giá.</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </t>
+
                             <!-- Báo cáo -->
                             <t t-elif="state.view === 'report' and state.report">
                                 <t t-set="rp" t-value="state.report"/>

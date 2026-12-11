@@ -33,7 +33,7 @@ DEPARTED = tuple(code for code, _label in DEPARTURE_STATUS)
 
 class EduHrKpiSheet(models.Model):
     _name = 'edu.hr.kpi.sheet'
-    _inherit = ['mail.thread']
+    _inherit = ['edu.hr.kpi.silent.thread']
     _description = 'Phiếu KPI'
     _order = 'period_id desc, department_id, employee_id, staff_group'
 

@@ -30,6 +30,7 @@ export class EduHrKpiTab extends Component {
             mode: "list", // list | detail
             unit: { filter: "submitted", rows: [], total: 0, page: 1, pageSize: 50 },
             report: null,
+            dashboard: null,
             detail: null,
             values: {},
             comment: "",
@@ -85,6 +86,8 @@ export class EduHrKpiTab extends Component {
             await this.loadUnit(1);
         } else if (this.state.view === "report") {
             await this.loadReport();
+        } else if (this.state.view === "overview") {
+            await this.loadDashboard();
         }
     }
 
@@ -118,6 +121,13 @@ export class EduHrKpiTab extends Component {
         const report = await this.call("get_report", [this.periodId], REPORT);
         if (report) {
             this.state.report = report;
+        }
+    }
+
+    async loadDashboard() {
+        const dashboard = await this.call("get_dashboard", [this.periodId], REPORT);
+        if (dashboard) {
+            this.state.dashboard = dashboard;
         }
     }
 
@@ -241,7 +251,7 @@ export class EduHrKpiTab extends Component {
         return [
             { key: "mine", label: "Phiếu của tôi" },
             ...(overview?.can_evaluate ? [{ key: "unit", label: "Đơn vị đánh giá" }] : []),
-            ...(overview?.can_report ? [{ key: "report", label: "Báo cáo" }] : []),
+            ...(overview?.can_report ? [{ key: "overview", label: "Tổng quan" }, { key: "report", label: "Báo cáo" }] : []),
         ];
     }
 

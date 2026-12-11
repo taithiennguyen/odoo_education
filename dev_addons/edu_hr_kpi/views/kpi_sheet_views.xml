@@ -123,9 +123,31 @@
         </field>
     </record>
 
+    <record id="view_kpi_sheet_pivot" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.sheet.pivot</field>
+        <field name="model">edu.hr.kpi.sheet</field>
+        <field name="arch" type="xml">
+            <pivot string="Phiếu KPI" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_kpi_sheet_graph" model="ir.ui.view">
+        <field name="name">edu.hr.kpi.sheet.graph</field>
+        <field name="model">edu.hr.kpi.sheet</field>
+        <field name="arch" type="xml">
+            <graph string="Phiếu KPI" type="bar" sample="1">
+                <field name="rating_name"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
     <record id="action_kpi_sheet" model="ir.actions.act_window">
         <field name="name">Phiếu KPI</field>
         <field name="res_model">edu.hr.kpi.sheet</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,pivot,graph</field>
     </record>
 </odoo>

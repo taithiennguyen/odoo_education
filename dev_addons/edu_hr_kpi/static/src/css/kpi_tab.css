@@ -21,3 +21,26 @@
     height: 100%;
     background: var(--eh-purple);
 }
+
+/* Tổng quan: thanh tiến độ xếp chồng (màu theo trạng thái chuẩn: xanh = đã đánh giá, hổ phách = chờ, đỏ = trả lại, xám = chưa gửi);
+   ngoài màu còn có số liệu bằng chữ ở cạnh thanh và chú giải. */
+.eh .o_eduhr_kpi .o_eduhr_kpi_stack {
+    display: flex;
+    height: .8rem;
+    min-width: 10rem;
+    border-radius: .4rem;
+    overflow: hidden;
+    background: var(--eh-line);
+}
+.eh .o_eduhr_kpi .o_eduhr_kpi_seg { display: block; height: 100%; }
+.eh .o_eduhr_kpi .o_eduhr_kpi_seg--done, .eh .o_eduhr_kpi .o_eduhr_kpi_key--done { background: var(--eh-ok); }
+.eh .o_eduhr_kpi .o_eduhr_kpi_seg--wait, .eh .o_eduhr_kpi .o_eduhr_kpi_key--wait { background: var(--eh-wait); }
+.eh .o_eduhr_kpi .o_eduhr_kpi_seg--stop, .eh .o_eduhr_kpi .o_eduhr_kpi_key--stop { background: var(--eh-stop); }
+.eh .o_eduhr_kpi .o_eduhr_kpi_seg--todo, .eh .o_eduhr_kpi .o_eduhr_kpi_key--todo { background: var(--eh-gone); opacity: .45; }
+.eh .o_eduhr_kpi .o_eduhr_kpi_key {
+    display: inline-block;
+    width: .8rem;
+    height: .8rem;
+    border-radius: .2rem;
+    vertical-align: middle;
+}

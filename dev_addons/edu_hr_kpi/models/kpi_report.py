@@ -63,6 +63,70 @@ class EduHrKpiReport(models.AbstractModel):
             data['people'], data['people_truncated'], data['admin_only_count'] = self._people(service, actor, sheets)
         return data
 
+    @api.model
+    def get_dashboard(self, period_id=False):
+        """Tổng quan của kỳ: tiến độ theo đơn vị, phân bố xếp loại, tỷ lệ đạt giờ NCKH, số phiếu quá hạn.
+
+        Cùng phạm vi và cùng quy tắc ẩn như `get_report`; không có danh sách từng người ở bất kỳ phạm vi nào.
+        """
+        service = self.env['edu.hr.kpi.service']
+        actor = _Actor(service)
+        scope = self._scope(actor)
+        periods, period = service._period(actor, period_id)
+        data = {
+            'scope': scope, 'periods': [service._period_row(p) for p in periods],
+            'period': service._period_row(period) if period else False,
+        }
+        sheets = self.env['edu.hr.kpi.sheet']
+        if period:
+            domain = [('period_id', '=', period.id)]
+            if scope == 'unit':
+                domain.append(('department_id', 'in', list(actor.unit_ids)))
+            sheets = sheets.sudo().search(domain)
+        by_faculty = scope != 'unit'
+        data.update(
+            totals=self._totals(sheets), ratings=self._ratings(sheets),
+            progress=self._progress(sheets, by_faculty), research=self._research_rate(sheets, by_faculty),
+            overdue={'self': len(sheets.filtered('self_overdue')), 'unit': len(sheets.filtered('unit_overdue'))},
+        )
+        return data
+
+    @api.model
+    def _unit_of(self, sheet, by_faculty):
+        department = sheet.department_id
+        return (department.faculty_id or department) if by_faculty else department
+
+    @api.model
+    def _progress(self, sheets, by_faculty):
+        """Mỗi đơn vị: số phiếu theo giai đoạn (chưa gửi, chờ đánh giá, đã trả lại, đã đánh giá) và phần trăm cho thanh tiến độ."""
+        rows = []
+        for unit, group in sheets.grouped(lambda sheet: self._unit_of(sheet, by_faculty)).items():
+            total = len(group)
+            counts = {
+                'in_progress': len(group.filtered(lambda sheet: sheet.state == 'in_progress')),
+                'submitted': len(group.filtered(lambda sheet: sheet.state == 'submitted')),
+                'returned': len(group.filtered(lambda sheet: sheet.state == 'returned')),
+                'done': len(group.filtered(lambda sheet: sheet.state in EVALUATED)),
+            }
+            rows.append(dict(
+                counts, id=unit.id, name=unit.complete_name or unit.name or _('Chưa có đơn vị'), sheets=total,
+                self_overdue=len(group.filtered('self_overdue')), unit_overdue=len(group.filtered('unit_overdue')),
+                bars={key: _percent(value, total) or 0.0 for key, value in counts.items()}))
+        return sorted(rows, key=lambda row: row['name'])
+
+    @api.model
+    def _research_rate(self, sheets, by_faculty):
+        """Tỷ lệ phiếu có dòng giờ NCKH đạt chỉ tiêu (tỷ lệ dòng ≥ 1; chỉ tính dòng có chỉ tiêu > 0)."""
+        lines = sheets.line_ids.filtered(lambda line: line.source == 'research_hours' and line.target > 0)
+        def pack(group):
+            achieved = len(group.filtered(lambda line: line.self_ratio >= 1.0))
+            return {'eligible': len(group), 'achieved': achieved, 'rate': _percent(achieved, len(group))}
+        units = []
+        for unit, group in lines.grouped(lambda line: self._unit_of(line.sheet_id, by_faculty)).items():
+            units.append(dict(pack(group), id=unit.id,
+                              name=unit.complete_name or unit.name or _('Chưa có đơn vị')))
+        return dict(pack(lines), units=sorted(units, key=lambda row: row['name']))
+
     # ------------------------------------------------------------------
     @api.model
     def _evaluated(self, sheets):

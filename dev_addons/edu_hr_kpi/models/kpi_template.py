@@ -31,7 +31,7 @@ def _state_write(env):
 
 class EduHrKpiTemplate(models.Model):
     _name = 'edu.hr.kpi.template'
-    _inherit = ['mail.thread']
+    _inherit = ['edu.hr.kpi.silent.thread']
     _description = 'Bộ tiêu chí KPI'
     _order = 'staff_group, name, id'
 
