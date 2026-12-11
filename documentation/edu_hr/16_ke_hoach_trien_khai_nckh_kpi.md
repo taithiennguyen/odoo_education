@@ -420,3 +420,53 @@ Lý do chính:
 - Số module, hành vi cài mới không có migration, chức vụ trên DB trống: chưa xác minh (bước 1).
 - Khôi phục từ sao lưu đã được diễn tập nhiều lần ở Đợt B–F (tài liệu 13), nhưng **đổi tên DB cũ cùng thư mục filestore** thì chưa diễn tập lần nào; sẽ thử trên một DB `edu_hr_test*` trước. Bước 4 vẫn phải có `pg_restore --list` và so checksum filestore.
 - Dữ liệu thật có thể có chữ không chuẩn NFC hay mã có số 0 đầu; luồng nhập Excel đã xử lý (Đợt H3) nhưng chưa thử với file thật của Thiện.
+
+## 10. Danh sách lệnh dựng `odoo_education` sạch (lập 11/12/2026, **CHƯA CHẠY, CHƯA ĐƯỢC DUYỆT**; chỉ chạy khi Thiện báo giờ dừng dịch vụ và đồng ý riêng theo CLAUDE.md §2.3)
+
+Nguyên tắc: mỗi bước có **kiểm tra** (lệnh đọc, kết quả mong đợi) và **quay lại** (cách trở về trạng thái trước bước đó). Dừng ngay nếu kiểm tra sai, không chạy tiếp. Mọi lệnh PowerShell, thư mục `D:\ERP_EDUCATION`, cổng thử 8071/8074 (không trùng 8069 của dịch vụ). Dấu **[CHỜ GIÁ TRỊ THẬT]** là mục Thiện phải cung cấp; tôi không đọc, không ghi bí mật.
+
+Đã kiểm trên `edu_hr_test_clean` (ngày 11/12/2026) với đúng thứ tự 5 bước bên dưới: ERROR/CRITICAL = 0 mỗi bước, tổng cuối 99 module (xem STATUS). **Chưa có** script dựng mang tên `odoo_education` (`scripts\build_clean_test_db.ps1` từ chối mọi tên khác `edu_hr_test*` có chủ ý); bước B5 cần một tham số `-Real` có chốt chặn tên riêng, **viết và Thiện duyệt trước**.
+
+### A. Điều kiện trước khi bắt đầu (không chạm gì)
+| # | Việc | Kiểm tra |
+|---|---|---|
+| A1 | Thiện đã tự sao lưu và gửi chặng tiếp theo; Thiện báo giờ dừng dịch vụ | Có tin nhắn của Thiện |
+| A2 | Hồi quy đầy đủ đạt, mã đã commit cục bộ (không đẩy GitHub), **dữ liệu nền 14 chức vụ + 3 loại đơn vị đã được Thiện xác nhận và đã commit** | `git status` sạch (trừ `.claude/`), `git log -1` |
+| A3 | Thiện đồng ý bằng lời cho **đúng lần này** | Có tin nhắn |
+
+### B. Các bước (chạy tuần tự)
+| Bước | Lệnh / việc | Kiểm tra sau bước | Quay lại nếu hỏng |
+|---|---|---|---|
+| B1 Dừng dịch vụ | `Stop-Service odoo-server-19.0` (PowerShell quản trị) | `(Get-Service odoo-server-19.0).Status` = `Stopped`; kết nối tới DB `odoo_education` = 0 (`SELECT count(*) FROM pg_stat_activity WHERE datname='odoo_education'` bằng psql chỉ-đọc) | `Start-Service odoo-server-19.0` |
+| B2 Sao lưu | `.\scripts\backup_odoo_education.ps1 -RequireStopped -VerifyAttachments` (chỉ đọc DB) | Thư mục sao lưu **mới** có file `-Fc`; `pg_restore --list` thành công; số tệp và checksum filestore khớp | Không đổi gì ở DB, chỉ cần `Start-Service` |
+| B3 Đổi tên DB cũ | `ALTER DATABASE odoo_education RENAME TO odoo_education_old_<yyyymmdd>;` chạy **từ kết nối DB khác** (ví dụ DB `postgres`). `pgpass` hiện chỉ khớp host `localhost` + DB `odoo_education`, nên Thiện tự đặt `PGPASSWORD` trong phiên PowerShell (tôi không đọc, không in); tài khoản DB là superuser nên có quyền | `SELECT datname FROM pg_database` có `odoo_education_old_<ngày>` và **không còn** `odoo_education` | `ALTER DATABASE odoo_education_old_<ngày> RENAME TO odoo_education;` |
+| B4 Đổi tên filestore | Trước hết **xác minh** thư mục filestore của dịch vụ: `C:\Users\LENOVO\AppData\Local\OpenERP S.A.\Odoo\filestore\odoo_education` (chưa xác minh khớp `store_fname` trong `ir_attachment`: đếm vài tệp có thật). Rồi `Rename-Item <thư mục>\odoo_education odoo_education_old_<ngày>` | Thư mục mới đặt tên đúng; số tệp bằng số lúc B2 | `Rename-Item` ngược lại |
+| B5 Dựng DB mới (5 bước cài, cổng 8071/8074, `--without-demo=True`, `--max-cron-threads=0`) | Dùng script mới (chờ viết/duyệt) theo đúng khuôn `build_clean_test_db.ps1`: (1) `-i edu_hr --load-language=vi_VN`; (2) 13 module OpenEduCat (`openeducat_core` … `openeducat_erp`); (3) `-i edu_hr_openeducat`; (4) `-i edu_hr_research`; (5) `-i edu_hr_kpi`; với `-c odoo.conf` (không sửa conf) | Sau **mỗi** bước: log `ERROR`/`CRITICAL` = 0; `SELECT name,state FROM ir_module_module WHERE name IN (...)` = `installed`; sau bước 5: 99 module; `python scripts\check_clean_db.py` bản trỏ DB thật **chưa có** (hiện chỉ cho `edu_hr_test*`, tránh ghi: chỉ nên dùng phần chỉ-đọc, viết riêng nếu cần) | Dừng ở bước lỗi; `DROP DATABASE odoo_education` (DB mới, rỗng giá trị) + xóa thư mục filestore mới; làm lại B3–B4 ngược lại (đổi tên DB/filestore cũ về `odoo_education`) |
+| B6 Dữ liệu nền kiểm lại | Truy vấn đọc: 14 chức vụ, 10 loại đơn vị, 103 hoạt động NCKH, 3 cron hoạt động, `hr_version` có `employee_id` rỗng = 0, `ir_mail_server` = 0 | Số đếm đúng | Như B5 |
+| B7 Thiết lập (giao diện, Thiện hoặc tôi hướng dẫn) | Xem bảng C | Xem bảng C | Xem C |
+| B8 Khởi động | `Start-Service odoo-server-19.0` | `curl.exe -s -o NUL -w "%{http_code}" http://localhost:8069/web/login` = 200; log dịch vụ không có `ERROR`; 3 cron nhân sự chạy | `Stop-Service`, đổi tên ngược B3–B4, `Start-Service` |
+| B9 Nghiệm thu nhập liệu | Thiện nhập Excel đơn vị rồi nhân sự thật; không nhập Excel cho NCKH (Thiện đã chốt) | Xem trước đúng, nhập lại không trùng | Nếu hỏng nặng: quay lại B3–B4 (DB cũ vẫn nguyên) |
+
+### C. Thiết lập trên DB mới (bảng kiểm 9.5 sau khi đã thử)
+| # | Hạng mục | Cách làm | Trạng thái giá trị |
+|---|---|---|---|
+| C1 | **Mật khẩu quản trị** | DB tạo bằng dòng lệnh có thể mang mật khẩu mặc định của Odoo (**chưa xác minh** trên bản dựng thử, vì script thiết lập mẫu đã đổi ngay). **Phải đổi trước B8**, vì `http_interface=0.0.0.0` | Thiện tự đặt, tôi không thấy giá trị |
+| C2 | Đăng nhập quản trị = email công việc; hồ sơ nhân sự của quản trị (`staff_code`, email trùng đăng nhập, đang công tác); nhóm Phụ trách nhân sự | Form Odoo | Email thật: **[CHỜ GIÁ TRỊ THẬT]** |
+| C3 | Công ty: tên, địa chỉ, MST, điện thoại, email, website, **logo**; tiền VND; bố cục báo cáo; `partner.lang = vi_VN` (để nhãn PDF tiếng Việt) | Cài đặt → Công ty | **[CHỜ GIÁ TRỊ THẬT]**: tên, địa chỉ, MST, logo |
+| C4 | `web.base.url` | Cài đặt kỹ thuật | **[CHỜ GIÁ TRỊ THẬT]**: tên miền, HTTPS |
+| C5 | Đăng nhập Google: `edu_hr.google_client_id`, `edu_hr.google_client_secret`, `edu_hr.google_redirect_uri` (`/edu_hr/google/callback`), `edu_hr.google_required` giữ **0** | Thiện tự nhập | **[CHỜ GIÁ TRỊ THẬT]** (Google OAuth) |
+| C6 | SMTP | **Để tắt** (không tạo `ir.mail_server`) tới khi Thiện có tài khoản | Thiện chốt: tắt |
+| C7 | Gỡ `partner_autocomplete` nếu Thiện không dùng (xem phát hiện 1 ở báo cáo) | Ứng dụng → Gỡ cài đặt | Thiện quyết |
+| C8 | Quyền phạm vi, kỳ KPI, bộ tiêu chí, năm học NCKH | Admin nhập theo quy chế thật (bảng 9.5 mục 10–12) | **[CHỜ GIÁ TRỊ THẬT]** (quy chế, năm học) |
+
+### D. Quay lại tổng quát (trong mọi trường hợp DB cũ còn nguyên)
+1. `Stop-Service odoo-server-19.0`; kiểm 0 kết nối.
+2. Từ DB `postgres`: `ALTER DATABASE odoo_education RENAME TO odoo_education_failed_<ngày>;` rồi `ALTER DATABASE odoo_education_old_<ngày> RENAME TO odoo_education;`.
+3. Đổi tên ngược hai thư mục filestore (DB mới → `..._failed_<ngày>`, DB cũ → `odoo_education`).
+4. `Start-Service odoo-server-19.0`; kiểm HTTP 200. Chỉ xóa `..._failed_` khi Thiện yêu cầu.
+
+### E. Điều đã phát hiện khi diễn tập cần Thiện biết (chi tiết ở STATUS)
+1. Core Odoo gửi thư "Cập nhật bảo mật" tới email quản trị mỗi lần đổi đăng nhập hoặc mật khẩu quản trị; khi có SMTP thật, thư đi tới email thật. Không do `edu_hr*`. Nên đặt đăng nhập/mật khẩu quản trị **trước** khi cấu hình SMTP.
+2. `partner_autocomplete` và `iap` đã cài sẵn; khi mở giao diện có lệnh `res.company/iap_enrich_auto` (làm giàu thông tin công ty). **Chưa xác minh** có gửi tên/MST công ty ra dịch vụ IAP bên ngoài hay không.
+3. `http_interface=0.0.0.0`: cổng 8069 mở trên mọi giao diện; siết khi đưa vào dùng thật (CLAUDE.md §10, tôi không sửa `odoo.conf`).
+4. Trang cá nhân (`edu_hr`) ở khung điện thoại 390 px: menu trái không thu gọn, vùng nội dung còn khoảng 130 px (ảnh `*_hep_*`). Khung ≥ 1440 px đạt. Cần Thiện quyết có sửa không.
