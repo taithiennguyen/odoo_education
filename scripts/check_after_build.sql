@@ -8,14 +8,17 @@
 \echo [G1] Tài khoản đang hoạt động: MONG ĐỢI đúng 1 dòng (quản trị). Các dòng không hoạt động (OdooBot, public, mẫu) là của Odoo.
 SELECT id, login, active FROM res_users ORDER BY id;
 
-\echo [G2] Chức vụ: MONG ĐỢI 13 dòng, tất cả có xml_id của edu_hr, không có dòng nhập tay.
+\echo [G2] Chức vụ: MONG ĐỢI 23 dòng (căn chỉnh Phụ lục I, 12/12/2026), tất cả có xml_id của edu_hr, không có dòng nhập tay.
 SELECT count(*) AS so_chuc_vu, count(*) FILTER (WHERE d.id IS NOT NULL) AS co_xml_id
 FROM edu_hr_position p LEFT JOIN ir_model_data d ON d.model = 'edu.hr.position' AND d.res_id = p.id AND d.module = 'edu_hr';
 SELECT p.name, p.permission_hint FROM edu_hr_position p ORDER BY p.name;
+\echo [G2b] Tên chức vụ cũ đã đổi: MONG ĐỢI 0 dòng (Phó khoa, Phó phòng, Phó bộ môn, Viện phó, Giám đốc trung tâm, Phó giám đốc trung tâm viết theo tên cũ).
+SELECT name FROM edu_hr_position
+WHERE name IN ('Phó khoa', 'Phó phòng', 'Phó bộ môn', 'Viện phó', 'Giám đốc trung tâm', 'Phó giám đốc trung tâm') ORDER BY name;
 
-\echo [G3] Loại đơn vị: MONG ĐỢI 10 dòng (7 có sẵn + Thư viện, Trạm Y tế, BGH).
+\echo [G3] Loại đơn vị: MONG ĐỢI 12 dòng (7 có sẵn + Thư viện, Trạm Y tế, BGH, Phân hiệu, Tạp chí).
 SELECT count(*) AS so_loai_don_vi FROM edu_hr_unit_type;
-SELECT name FROM edu_hr_unit_type WHERE name IN ('Thư viện', 'Trạm Y tế', 'BGH') ORDER BY name;
+SELECT name FROM edu_hr_unit_type WHERE name IN ('Thư viện', 'Trạm Y tế', 'BGH', 'Phân hiệu', 'Tạp chí') ORDER BY name;
 
 \echo [G4] Cron nhân sự: MONG ĐỢI 3 dòng, active = t.
 SELECT d.name AS xml_id, c.active FROM ir_model_data d JOIN ir_cron c ON c.id = d.res_id
@@ -25,7 +28,7 @@ WHERE d.module = 'edu_hr' AND d.model = 'ir.cron' ORDER BY d.name;
 SELECT name, state FROM ir_module_module
 WHERE name IN ('partner_autocomplete', 'iap', 'iap_mail', 'snailmail', 'sms') ORDER BY name;
 
-\echo [G6] Phiên bản module chính: MONG ĐỢI edu_hr 19.0.2.13.0, edu_hr_research 19.0.1.2.1, edu_hr_kpi 19.0.1.3.1, edu_hr_openeducat 19.0.1.0.0, đều installed.
+\echo [G6] Phiên bản module chính: MONG ĐỢI edu_hr 19.0.2.14.0, edu_hr_research 19.0.1.2.1, edu_hr_kpi 19.0.1.3.1, edu_hr_openeducat 19.0.1.0.0, đều installed.
 SELECT name, state, latest_version FROM ir_module_module
 WHERE name IN ('edu_hr', 'edu_hr_research', 'edu_hr_kpi', 'edu_hr_openeducat') ORDER BY name;
 
