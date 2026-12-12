@@ -616,3 +616,87 @@ $conf = 'C:\Program Files\Odoo 19.0.20261102\server\odoo.conf'
 - Thời gian chạy d2 và hành vi `Read-Host -AsSecureString` trong **Windows PowerShell 5.1 quản trị** (đã thử logic bằng `-SelfTest`, `-DryRun`; **chưa chạy `-Real`** vì sẽ tạo `odoo_education`).
 - Định dạng phản hồi của g2 trên dịch vụ thật; quy trình `Rename-Item` filestore khi dịch vụ vừa dừng (c5); diễn tập khôi phục từ bản sao lưu (b8) chưa làm.
 - Giả thuyết ở h3 (nhãn thuế lấy từ nước, không theo ngôn ngữ) chưa in thử vì phần đầu trang không trích được trong lần kiểm bằng tay.
+
+## 13. Chặng 3b: dựng lại DB sau khi đổi chức vụ và vai (soạn 12/12/2026; **CHƯA CHẠY lệnh nào, CHƯA chạm `odoo_education`**)
+
+**Vì sao dựng lại mà không `-u`.** Dữ liệu nền chức vụ và loại đơn vị nằm trong khối `noupdate="1"` của `data/edu_hr_data.xml` (có test chặn đổi), nên `-u edu_hr` **không** đổi tên 6 chức vụ đã có và **không** thêm lại gì trên DB đã cài; chỉ DB dựng mới nhận bản mới (23 chức vụ, 12 loại đơn vị, `edu_hr` 19.0.2.14.0). `odoo_education` hiện (dựng ngày 11/12) chỉ có dữ liệu nền, nên dựng lại ít mất mát; mọi thứ nhập tay từ 11/12 phải kiểm ở bước 3b.0 trước khi dừng dịch vụ.
+
+**Quy ước** như mục 12 (Thiện chạy trong PowerShell **quản trị**, thư mục `D:\ERP_EDUCATION`; Claude chỉ chạy lệnh chỉ đọc hoặc trên DB `edu_hr_test*`; dừng và báo nếu kết quả khác cột "Mong đợi"; không `DROP DATABASE`, không `pg_terminate_backend`). **Hậu tố mới phải khác `20261211`** (DB `odoo_education_old_20261211` và thư mục filestore cùng tên **đang giữ bản chặng 3, không được đụng, không đổi tên đè**). Đặt một lần đầu phiên:
+
+```powershell
+$ngay = '20261213'   # yyyymmdd ngày thực hiện chặng 3b; PHẢI khác 20261211
+$psql = 'C:\Program Files\Odoo 19.0.20261102\PostgreSQL\bin\psql.exe'
+$fs   = 'C:\Users\LENOVO\AppData\Local\OpenERP S.A.\Odoo\filestore'
+$conf = 'C:\Program Files\Odoo 19.0.20261102\server\odoo.conf'
+```
+
+### 3b.0 Chuẩn bị (dịch vụ **đang chạy**)
+| # | Lệnh | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| 0.1 | `git status --short; git log --oneline -6` | Thiện hoặc Claude | chạy | Chỉ còn `.claude/` chưa theo dõi; có 3 commit căn chỉnh Phụ lục I (mã+test, script kiểm, tài liệu) | Không đổi gì |
+| 0.2 | `.\scripts\build_odoo_education.ps1 -SelfTest` | Thiện hoặc Claude | chạy | Kết thúc `Tổng: 0 lỗi. (Không chạm DB nào.)` | Không đổi gì |
+| 0.3 | `$env:PGOPTIONS='-c default_transaction_read_only=on'; & $psql --no-password -h localhost -U odoo_education -d odoo_education -At -c "SELECT (SELECT count(*) FROM hr_employee), (SELECT count(*) FROM hr_department), (SELECT count(*) FROM edu_hr_scope_grant), (SELECT count(*) FROM edu_hr_audit_log), (SELECT count(*) FROM ir_attachment WHERE res_model LIKE 'edu.hr.%')"` | Thiện hoặc Claude | chạy | Số nhỏ, đúng với dữ liệu Thiện nhớ đã nhập từ 11/12 (sạch: `1\|1\|0\|0\|0`). **Nếu có dữ liệu thật đã nhập: dừng, báo**; dữ liệu đó sẽ nằm lại ở DB cũ và phải nhập lại (hoặc chọn hướng khác) | Không đổi gì |
+| 0.4 | `.\scripts\backup_odoo_education.ps1 -DryRun` | Thiện | chạy | Không có dòng `FAIL`; không tạo thư mục | Không đổi gì |
+| 0.5 | Thiện chuẩn bị mật khẩu quản trị mới cho DB dựng lại (có thể dùng lại giá trị chặng 3; **không** ghi vào tệp nào) và mật khẩu PostgreSQL của `odoo_education` (cho c1) | Thiện | - | Có đủ trước khi dừng dịch vụ | - |
+
+### 3b.a Dừng dịch vụ
+| # | Lệnh | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| a1 | `Stop-Service -Name odoo-server-19.0` | Thiện | chạy → **dừng** | Trả về sau vài giây | `Start-Service -Name odoo-server-19.0` |
+| a2 | `(Get-Service odoo-server-19.0).Status` | Thiện | dừng | `Stopped` (nếu `StopPending` quá 60 giây: dừng và báo) | Như a1 |
+| a3 | `$env:PGOPTIONS='-c default_transaction_read_only=on'; & $psql --no-password -h localhost -U odoo_education -d odoo_education -At -c "SELECT count(*) FROM pg_stat_activity WHERE datname='odoo_education' AND pid <> pg_backend_pid()"` | Thiện hoặc Claude | dừng | `0` | Không đổi gì |
+
+### 3b.b Sao lưu (cổng CLAUDE.md §2.3.1; thư mục sao lưu **mới**)
+| # | Lệnh | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| b1 | `.\scripts\backup_odoo_education.ps1 -RequireStopped -VerifyAttachments` | Thiện | dừng | Thư mục **mới** `D:\ERP_EDUCATION_BACKUPS\odoo_education\<yyyy-MM-dd_HHmmss>\` (khác `2026-12-11_222148`); cuối in `pg_restore --list thành công; filestore khớp số tệp và checksum` | Chạy lại hoặc `Start-Service` |
+| b2 | Đặt `$bk` = thư mục vừa tạo; `Get-Content "$bk\backup-info.json"` | Thiện | dừng | Có tên DB, kích thước dump, số tệp filestore | - |
+| b3 | `& 'C:\Program Files\Odoo 19.0.20261102\PostgreSQL\bin\pg_restore.exe' --list "$bk\odoo_education.dump" \| Select-String 'TABLE DATA public (res_users\|hr_employee\|ir_attachment\|edu_hr_position)'` | Thiện hoặc Claude | dừng | Đủ 4 dòng | Chạy lại b1; không sang c |
+| b4 | `(Get-ChildItem "$bk\filestore\odoo_education" -Recurse -File \| Measure-Object).Count` và `(Get-ChildItem "$fs\odoo_education" -Recurse -File \| Measure-Object).Count` | Thiện | dừng | Hai số bằng nhau (lần dựng 11/12: 472 tệp, có thể đã đổi) | Chạy lại b1 |
+| b5 | `Get-Content "$bk\SHA256SUMS.txt" \| Select-Object -First 3` rồi so với `(Get-FileHash "$bk\odoo_education.dump" -Algorithm SHA256).Hash` | Thiện | dừng | Hash dump khớp | Chạy lại b1 |
+
+**Cổng:** chỉ sang (c) khi b2-b5 đạt và Thiện nói "đã kiểm sao lưu".
+
+### 3b.c Đổi tên DB và filestore hiện tại sang hậu tố MỚI (không đụng `odoo_education_old_20261211`)
+| # | Lệnh | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| c1 | `$sec = Read-Host 'Mật khẩu PostgreSQL (không lưu)' -AsSecureString; $env:PGPASSWORD = [System.Net.NetworkCredential]::new('', $sec).Password` | Thiện | dừng | Không in gì | `Remove-Item Env:\PGPASSWORD` |
+| c2 | `& $psql -h localhost -U odoo_education -d postgres -At -c "SELECT datname FROM pg_database WHERE datname LIKE 'odoo_education%' ORDER BY 1"` | Thiện | dừng | Đúng hai dòng: `odoo_education` và `odoo_education_old_20261211`. **Nếu đã có `odoo_education_old_$ngay`: dừng, chọn hậu tố khác** | Không đổi gì |
+| c3 | `& $psql -h localhost -U odoo_education -d postgres -At -c "SELECT count(*) FROM pg_stat_activity WHERE datname='odoo_education'"` | Thiện | dừng | `0` (nếu > 0 đóng công cụ đang giữ phiên rồi chạy lại) | Không đổi gì |
+| c4 | `& $psql -h localhost -U odoo_education -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE odoo_education RENAME TO odoo_education_old_$ngay;"` | Thiện | dừng | In `ALTER DATABASE` | `& $psql -h localhost -U odoo_education -d postgres -c "ALTER DATABASE odoo_education_old_$ngay RENAME TO odoo_education;"` |
+| c5 | `Test-Path "$fs\odoo_education_old_$ngay"` | Thiện | dừng | `False` (thư mục đích chưa có; nếu `True` thì khôi phục tên DB bằng lệnh quay lui c4 rồi dừng) | - |
+| c6 | `Rename-Item -LiteralPath "$fs\odoo_education" -NewName "odoo_education_old_$ngay"` | Thiện | dừng | Không lỗi | `Rename-Item -LiteralPath "$fs\odoo_education_old_$ngay" -NewName odoo_education` |
+| c7 | `& $psql -h localhost -U odoo_education -d postgres -At -c "SELECT datname FROM pg_database WHERE datname LIKE 'odoo_education%' ORDER BY 1"` rồi `Test-Path "$fs\odoo_education"` và `(Get-ChildItem "$fs\odoo_education_old_$ngay" -Recurse -File \| Measure-Object).Count` | Thiện | dừng | Hai dòng `odoo_education_old_20261211`, `odoo_education_old_<ngày>` (**không còn** `odoo_education`); `False`; số tệp bằng số ở b4 | Như c4, c6 |
+| c8 | `Remove-Item Env:\PGPASSWORD` | Thiện | dừng | Biến mất | - |
+
+### 3b.d Dựng lại
+| # | Lệnh | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| d1 | `.\scripts\build_odoo_education.ps1 -Real -DryRun` | Thiện | dừng | `Chốt chặn đạt cho 'odoo_education' (Real=True; DB chưa có, filestore chưa có; dịch vụ đã dừng).`, mã thoát 0 | Không đổi gì |
+| d2 | `.\scripts\build_odoo_education.ps1 -Real` | Thiện (gõ tay) | dừng | Gõ `DUNG odoo_education SACH`, mật khẩu quản trị hai lần; 5 bước `ERROR/CRITICAL=0`, module nạp 60/96/97/98/99; gỡ `partner_autocomplete`; đặt mật khẩu quản trị | Script không bao giờ xóa DB; nếu lỗi: giữ nguyên, báo, rồi **Quay lui tổng quát** |
+
+### 3b.e `odoo.conf` (đã đặt ở chặng 3; chỉ kiểm, không sửa)
+| # | Lệnh | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| e1 | `Select-String -Path $conf -Pattern '^(http_interface\|list_db\|dbfilter\|data_dir)\s*='` (chỉ bốn khóa) | Thiện | dừng | `http_interface = 127.0.0.1`, `list_db = False`, `dbfilter = ^odoo_education$`, `data_dir` như cũ | Khôi phục từ `$conf.truoc_20261211` nếu sai |
+
+### 3b.f Khởi động và kiểm tra
+| # | Lệnh / thao tác | Ai | Dịch vụ | Mong đợi | Quay lui |
+|---|---|---|---|---|---|
+| f1 | `Start-Service -Name odoo-server-19.0` | Thiện | dừng → **chạy** | Không lỗi; đợi 30-60 giây | `Stop-Service` rồi Quay lui tổng quát |
+| f2 | `(Get-Service odoo-server-19.0).Status; Get-NetTCPConnection -LocalPort 8069 -State Listen \| Select-Object LocalAddress` | Thiện hoặc Claude | chạy | `Running`; `127.0.0.1` | Như f1 |
+| f3 | `curl.exe -s -o NUL -w "%{http_code}" http://localhost:8069/web/login` | Thiện hoặc Claude | chạy | `200` | Như f1 |
+| f4 | `$env:PGOPTIONS='-c default_transaction_read_only=on'; & $psql --no-password -h localhost -U odoo_education -d odoo_education -f scripts\check_after_build.sql` | Claude hoặc Thiện | chạy | `[G1]`..`[G12]` đúng dòng "MONG ĐỢI" của bản mới: 1 tài khoản hoạt động; **23 chức vụ** có xml_id và `[G2b]` 0 dòng; **12 loại đơn vị** gồm Phân hiệu, Tạp chí; 3 cron bật; `partner_autocomplete` uninstalled; `edu_hr 19.0.2.14.0`; 98 module installed | Quay lui tổng quát |
+| f5 | Đăng nhập `admin` bằng mật khẩu mới; mở Danh mục → Chức vụ và Loại đơn vị | Thiện | chạy | Thấy 23 chức vụ (tên mới "Phó Trưởng khoa"…) và 12 loại đơn vị | Quay lui tổng quát |
+| f6 | **Làm lại việc thủ công của chặng 3 (DB mới không giữ):** lưu trữ hai menu cầu nối OpenEduCat "Ánh xạ đơn vị OpenEduCat", "Đề xuất ánh xạ theo mã" (Cài đặt kỹ thuật → Mục menu), theo quyết định 11/12/2026 | Thiện | chạy | `ir_ui_menu.active = f` cho cả hai (kiểm bằng `SELECT` chỉ đọc) | Bật lại menu |
+| f7 | Kiểm `edu_hr.google_required` như g6 chặng 3; (h) công ty thật vẫn hoãn như chặng 3 | Thiện | chạy | `0` hoặc chưa có | - |
+
+### Quay lui tổng quát chặng 3b (về DB chặng 3, mọi bước chỉ đổi tên)
+1. `Stop-Service -Name odoo-server-19.0`; chạy lại c1 và c3 (cần 0 kết nối).
+2. `& $psql -h localhost -U odoo_education -d postgres -c "ALTER DATABASE odoo_education RENAME TO odoo_education_failed_$ngay;"` (nếu DB mới đã dựng).
+3. `& $psql -h localhost -U odoo_education -d postgres -c "ALTER DATABASE odoo_education_old_$ngay RENAME TO odoo_education;"`
+4. `Rename-Item -LiteralPath "$fs\odoo_education" -NewName "odoo_education_failed_$ngay"` (nếu thư mục mới có) rồi `Rename-Item -LiteralPath "$fs\odoo_education_old_$ngay" -NewName odoo_education`.
+5. `Start-Service -Name odoo-server-19.0`; `curl.exe -s -o NUL -w "%{http_code}" http://localhost:8069/web/login` = `200`.
+6. `odoo_education_old_20261211` và bản sao lưu ở 3b.b **không đổi, không xóa**; chỉ xóa `..._failed_<ngày>` khi Thiện yêu cầu.
+
+**Điểm chưa xác minh:** `-Real` và các lệnh đổi tên chưa chạy lại với hậu tố mới; số tệp filestore sau 11/12 có thể đã đổi; việc nâng cấp riêng `edu_hr_openeducat` sau này có làm hai menu hiện lại không (xem STATUS.md).

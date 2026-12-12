@@ -258,6 +258,10 @@ Whitelist trường quá trình (chặn mọi khóa khác): Lịch sử bản th
 
 **Migration 2.13.0:** chỉ rút ngắn `nextcall` của cron "áp dụng điều chuyển" nếu đang xa hơn một chu kỳ (5 phút) so với hiện tại; không kéo dài; chạy lặp không đổi kết quả; không đổi dữ liệu, không xóa cột, không đổi ACL. Thêm giá trị `secretary_faculty` vào lựa chọn Vai trò (cột chuỗi, không đổi lược đồ).
 
+### Điều chỉnh danh mục theo Phụ lục I (12/12/2026, `edu_hr` 19.0.2.14.0) — mã và test xong; triển khai bằng dựng lại DB sạch (chặng 3b), KHÔNG migration
+
+Đổi tên 6 chức vụ (giữ xml_id): Phó Trưởng khoa, Phó Trưởng phòng, Phó Trưởng bộ môn, Phó Viện trưởng, Giám đốc Trung tâm, Phó Giám đốc Trung tâm; thêm 10 chức vụ (Trưởng/Phó Trưởng ban, Trưởng/Phó Trưởng trạm Y tế, Giám đốc/Phó Giám đốc Phân hiệu, Chánh/Phó Chánh văn phòng Đảng ủy, Tổng biên tập/Phó Tổng biên tập Tạp chí khoa học) → tổng 23; thêm loại đơn vị Phân hiệu và Tạp chí → tổng 12; thêm 6 vai (`head_/deputy_` × `campus`, `journal`, `clinic`) có phạm vi chỉ là chính đơn vị. "Hiệu trưởng" giữ nguyên tên. Vị trí việc làm và bậc nghề nghiệp (phần C của Phụ lục) **chưa làm**. Dữ liệu nền là `noupdate` nên `-u` không đổi tên bản ghi đã có: chỉ DB dựng mới nhận tên mới.
+
 ### Kết quả thực hiện Đợt F1 (05/12/2026, `edu_hr` 19.0.2.13.0) — mã và test xong, đã diễn tập migration; CHƯA nâng cấp `odoo_education`
 
 Kết quả, số liệu diễn tập và hạn chế: xem `STATUS.md` (mục F1). Tóm tắt: 416 test, 0 lỗi (test viết trước, pha đỏ 147 lỗi đúng lý do); diễn tập 2.12.0 → 2.13.0 hai lần trên bản sao từ sao lưu `2026-12-04_182053`, snapshot chỉ khác phiên bản module; kiểm chức năng trên dữ liệu có hình dạng thật đạt; giao diện OWL chưa mở bằng trình duyệt.

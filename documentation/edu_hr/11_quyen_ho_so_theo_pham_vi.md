@@ -13,6 +13,7 @@ Administrator kiêm Phụ trách nhân sự mở **Nhân sự trường → Quy�
 | Hiệu trưởng, Phó Hiệu trưởng | Xem hồ sơ đang sử dụng trong công ty hiện tại. | Chỉ đọc. Đọc và **nhập quyết định** Bổ nhiệm, Khen thưởng, Kỷ luật; sửa bản ghi do chính mình nhập; không xóa. |
 | Trưởng/phó khoa, viện | Khoa hoặc Viện được giao và các Bộ môn trực thuộc trực tiếp. | Sửa hồ sơ, nhập/sửa 6 quá trình (không Kỷ luật, không Lương), đổi Tạm nghỉ ↔ Đang công tác, xóa mềm hồ sơ, kết thúc kiêm nhiệm; xóa bản ghi quá trình chỉ khi do chính mình nhập. |
 | Trưởng/phó bộ môn, phòng, ban, trung tâm | Đơn vị được giao. | Như trên. |
+| Giám đốc/Phó Giám đốc **Phân hiệu**, Tổng biên tập/Phó Tổng biên tập **Tạp chí**, Trưởng/Phó trưởng **Trạm Y tế** (thêm 12/12/2026, Phụ lục I, `edu_hr` 19.0.2.14.0) | **Chỉ chính đơn vị được cấp** (không kéo theo đơn vị con; `_unit_ids` không đổi, chỉ Khoa/Viện gồm thêm Bộ môn trực thuộc). Mỗi vai chỉ gắn đúng loại đơn vị của nó (Phân hiệu, Tạp chí, Trạm Y tế). | Như Trưởng/phó phòng; không có nhóm hay quy tắc riêng, dùng chung nhóm "người dùng theo phạm vi". |
 | **Thư ký khoa** (mới, chỉ gắn với Khoa) | Khoa được giao và các Bộ môn trực thuộc. | Như Trưởng/phó nhưng **không xóa hồ sơ** và **không kết thúc kiêm nhiệm**. |
 
 Ngày bắt đầu và ngày kết thúc đều tính vào khoảng hiệu lực theo giờ Bangkok. Để trống ngày kết thúc nếu chưa chốt. Lưu trữ quyền để ngừng áp dụng. Vai trò theo đơn vị xét phiên bản công tác chính mới nhất đã tới ngày hiệu lực và các kiêm nhiệm đang hiệu lực. Khi một phân công chấm dứt, các phân công khác đang hiệu lực vẫn được xét.

@@ -272,7 +272,7 @@ Luồng: Đang thực hiện → Đã gửi → (Trả lại → Đang thực hi
 
 ## 19. Việc để bàn lại (GĐ5)
 
-1. **Ai đánh giá Trưởng/Phó đơn vị trong thực tế?** Hiện mã cho Admin đánh giá mọi phiếu của người đang giữ vai quyền theo phạm vi (Trưởng/Phó khoa, Trưởng/Phó bộ môn, Thư ký khoa), và chính người đánh giá không đánh giá phiếu của mình. Trong thực tế trường thường để cấp trên trực tiếp đánh giá (Trưởng khoa do Phó Hiệu trưởng phụ trách, Phó khoa do Trưởng khoa, Trưởng bộ môn do Trưởng khoa). Nếu muốn, cần quy tắc "người đánh giá cấp trên" (ví dụ theo đơn vị cha hoặc theo danh sách phụ trách) và quyết định cách xử lý Hiệu trưởng/Phó Hiệu trưởng (hiện không xem phiếu nào).
+1. **Ai đánh giá Trưởng/Phó đơn vị trong thực tế?** Hiện mã cho Admin đánh giá mọi phiếu của người đang giữ vai quyền theo phạm vi (Trưởng/Phó khoa, Trưởng/Phó bộ môn, Thư ký khoa), và chính người đánh giá không đánh giá phiếu của mình. Trong thực tế trường thường để cấp trên trực tiếp đánh giá (Trưởng khoa do Phó Hiệu trưởng phụ trách, Phó Trưởng khoa do Trưởng khoa, Trưởng bộ môn do Trưởng khoa). Nếu muốn, cần quy tắc "người đánh giá cấp trên" (ví dụ theo đơn vị cha hoặc theo danh sách phụ trách) và quyết định cách xử lý Hiệu trưởng/Phó Hiệu trưởng (hiện không xem phiếu nào).
 2. Có cần cho phép mở khóa kỳ kèm lý do như năm học NCKH không (hiện: không).
 3. Có cần chặn gửi/đánh giá khi quá hạn không (hiện: chỉ nhắc).
 

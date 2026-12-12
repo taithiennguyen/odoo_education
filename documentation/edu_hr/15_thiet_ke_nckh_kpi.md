@@ -148,7 +148,7 @@ Quyền kiểm tra ở máy chủ theo đúng cách của `edu_hr`: ACL trực t
 
 Quy tắc bổ sung:
 
-- **Phạm vi đơn vị**: Trưởng/Phó khoa và Thư ký khoa gồm các bộ môn thuộc khoa; Trưởng/Phó bộ môn chỉ bộ môn. NCKH tính theo đơn vị chính hiện tại của người tham gia; KPI theo đơn vị được chụp trên phiếu.
+- **Phạm vi đơn vị**: Trưởng/Phó khoa và Thư ký khoa gồm các bộ môn thuộc khoa; Trưởng/Phó bộ môn chỉ bộ môn; các vai thêm 12/12/2026 (Giám đốc/Phó Giám đốc Phân hiệu, Tổng biên tập/Phó Tổng biên tập Tạp chí, Trưởng/Phó Trưởng trạm Y tế) chỉ gồm chính đơn vị được cấp. NCKH tính theo đơn vị chính hiện tại của người tham gia; KPI theo đơn vị được chụp trên phiếu.
 - **Không tự duyệt, tự đánh giá**: không duyệt bản ghi có tên mình, không đánh giá phiếu của mình.
 - **Không có tệp**: NCKH và KPIs không có file đính kèm. Phiếu KPI cá nhân chỉ chủ phiếu, người có quyền đánh giá phiếu đó và Admin xem.
 - **Kiểm tra đủ đường**: ORM/RPC, `export_data`, `/web/content`, `read_group`; tách "tìm kiếm trả danh sách đã lọc" với "đọc trực tiếp bị từ chối".
