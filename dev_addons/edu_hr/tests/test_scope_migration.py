@@ -31,9 +31,9 @@ class TestScopeMigration(EduHrCase):
         migration_module().migrate(self.env.cr, '19.0.2.12.0')
         self.transfer_cron.invalidate_recordset()
 
-    def test_manifest_version_is_2_13_0(self):
+    def test_manifest_version_is_2_14_0(self):
         from odoo.modules.module import get_manifest
-        self.assertEqual(get_manifest('edu_hr')['version'], '19.0.2.13.0')
+        self.assertEqual(get_manifest('edu_hr')['version'], '19.0.2.14.0')
 
     def test_far_nextcall_is_pulled_back_to_now(self):
         far = FROZEN_DATETIME + timedelta(hours=7)

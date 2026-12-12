@@ -33,6 +33,36 @@ class TestScopeMatrix(ScopeCase):
         self.deny(self.grants.create, {
             'user_id': self.secretary_user.id, 'role': 'secretary_faculty'}, exc=ValidationError)
 
+    # ---------------------------------------------------------------- Vai Phân hiệu / Tạp chí / Trạm Y tế (Phụ lục I)
+    def test_campus_journal_clinic_roles_are_bound_to_their_unit_type_and_cover_only_that_unit(self):
+        """Vai mới chỉ gắn đúng loại đơn vị của nó, phạm vi chỉ là chính đơn vị (không kéo theo đơn vị con)."""
+        Dept = self.env['hr.department']
+        cases = (('campus', 'phan_hieu'), ('journal', 'tap_chi'), ('clinic', 'tram_y_te'))
+        for key, unit_type in cases:
+            for prefix in ('head', 'deputy'):
+                role = '%s_%s' % (prefix, key)
+                with self.subTest(role=role):
+                    unit = Dept.create({
+                        'name': 'Đơn vị %s' % role, 'company_id': self.env.company.id,
+                        'unit_type_id': self.env.ref('edu_hr.unit_type_' + unit_type).id})
+                    child = Dept.create({
+                        'name': 'Con của %s' % role, 'parent_id': unit.id, 'company_id': self.env.company.id,
+                        'unit_type_id': self.env.ref('edu_hr.unit_type_phong').id})
+                    grant = self.grants.create({
+                        'user_id': self.secretary_user.id, 'role': role, 'department_id': unit.id})
+                    self.assertEqual(grant.scope, 'unit')
+                    self.assertEqual(grant.effective_state, 'effective')
+                    profiles = self.env['edu.hr.scoped.profile']
+                    self.assertEqual(profiles._unit_ids(grant, self.env.company.id), {unit.id})
+                    self.assertNotIn(child.id, profiles._unit_ids(grant, self.env.company.id))
+                    grant.unlink()
+                    # sai loại đơn vị, hoặc thiếu đơn vị: bị chặn
+                    self.deny(self.grants.create, {
+                        'user_id': self.secretary_user.id, 'role': role, 'department_id': self.faculty_a.id},
+                        exc=ValidationError)
+                    self.deny(self.grants.create, {'user_id': self.secretary_user.id, 'role': role},
+                              exc=ValidationError)
+
     def test_secretary_sees_faculty_and_child_subjects(self):
         self.make_secretary()
         rows = self.profiles(self.secretary_user).list_profiles('F-')['rows']

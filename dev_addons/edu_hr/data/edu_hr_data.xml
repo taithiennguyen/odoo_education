@@ -42,6 +42,17 @@
     <record id="unit_type_bgh" model="edu.hr.unit.type">
         <field name="name">BGH</field>
     </record>
+    <!-- Phụ lục I (dự thảo) của trường, 12/12/2026: Phân hiệu và Tạp chí có vị trí việc làm quản lý riêng (Trưởng/Phó) nên
+         có loại riêng và vai riêng (scope_grant.UNIT_ROLES). Không phải cấp khoa/viện: Khoa vẫn đặt được dưới Phân hiệu,
+         còn Bộ môn chỉ đặt dưới Khoa/Viện. Văn phòng Đảng ủy dùng loại "Phòng" (Chánh văn phòng nhận vai Trưởng phòng). -->
+    <record id="unit_type_phan_hieu" model="edu.hr.unit.type">
+        <field name="name">Phân hiệu</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="unit_type_tap_chi" model="edu.hr.unit.type">
+        <field name="name">Tạp chí</field>
+        <field name="sequence">12</field>
+    </record>
 
     <!-- Nhóm hiển thị: "Đào tạo", "Chức năng" thấy trong Excel đơn vị mẫu; "Hỗ trợ" suy ra từ sơ đồ. -->
     <record id="display_group_dao_tao" model="edu.hr.display.group">
@@ -80,11 +91,12 @@
         <field name="name">Không</field>
     </record>
 
-    <!-- Chức vụ và nhóm quyền GỢI Ý (13 dòng theo danh sách chủ dự án chốt 11/12/2026, đối chiếu odoo_education cũ chỉ đọc). Nhóm quyền chỉ là gợi ý:
+    <!-- Chức vụ và nhóm quyền GỢI Ý (23 dòng: 13 dòng chốt 11/12/2026 đối chiếu odoo_education cũ chỉ đọc, 6 dòng trong đó đổi tên
+         theo Phụ lục I dự thảo ngày 12/12/2026 giữ nguyên xml_id, và 10 dòng bổ sung cuối danh sách). Nhóm quyền chỉ là gợi ý:
          từ Đợt I4, quyết định "Lên chức vụ" đã áp dụng tự cấp vai theo gợi ý (Hiệu trưởng phải đúng tên chuẩn hóa
          "Hiệu trưởng" mới ra vai rector). Để trống chức vụ là hợp lệ (hồ sơ và Excel vẫn lưu được). -->
     <record id="position_giam_doc_trung_tam" model="edu.hr.position">
-        <field name="name">Giám đốc trung tâm</field>
+        <field name="name">Giám đốc Trung tâm</field>
         <field name="permission_hint">truong_don_vi</field>
     </record>
     <record id="position_hieu_truong" model="edu.hr.position">
@@ -92,11 +104,11 @@
         <field name="permission_hint">ban_giam_hieu</field>
     </record>
     <record id="position_pho_bo_mon" model="edu.hr.position">
-        <field name="name">Phó bộ môn</field>
+        <field name="name">Phó Trưởng bộ môn</field>
         <field name="permission_hint">pho_don_vi</field>
     </record>
     <record id="position_pho_giam_doc_trung_tam" model="edu.hr.position">
-        <field name="name">Phó giám đốc trung tâm</field>
+        <field name="name">Phó Giám đốc Trung tâm</field>
         <field name="permission_hint">pho_don_vi</field>
     </record>
     <record id="position_pho_hieu_truong" model="edu.hr.position">
@@ -104,11 +116,11 @@
         <field name="permission_hint">ban_giam_hieu</field>
     </record>
     <record id="position_pho_khoa" model="edu.hr.position">
-        <field name="name">Phó khoa</field>
+        <field name="name">Phó Trưởng khoa</field>
         <field name="permission_hint">pho_don_vi</field>
     </record>
     <record id="position_pho_phong" model="edu.hr.position">
-        <field name="name">Phó phòng</field>
+        <field name="name">Phó Trưởng phòng</field>
         <field name="permission_hint">pho_don_vi</field>
     </record>
     <record id="position_truong_bo_mon" model="edu.hr.position">
@@ -124,7 +136,7 @@
         <field name="permission_hint">truong_don_vi</field>
     </record>
     <record id="position_vien_pho" model="edu.hr.position">
-        <field name="name">Viện phó</field>
+        <field name="name">Phó Viện trưởng</field>
         <field name="permission_hint">pho_don_vi</field>
     </record>
     <record id="position_vien_truong" model="edu.hr.position">
@@ -134,5 +146,49 @@
     <record id="position_thu_ky_khoa" model="edu.hr.position">
         <field name="name">Thư ký khoa</field>
         <field name="permission_hint">thu_ky</field>
+    </record>
+
+    <!-- 10 chức vụ bổ sung theo Phụ lục I (dự thảo), 12/12/2026. Chức vụ đứng đầu: truong_don_vi; chức vụ phó: pho_don_vi.
+         Vai được suy ra từ (gợi ý, loại đơn vị đích), không từ tên chức vụ: Trưởng/Phó ban -> vai Ban; Trạm Y tế, Phân hiệu,
+         Tạp chí -> vai riêng; Chánh văn phòng Đảng ủy đặt ở đơn vị loại Phòng nên nhận vai Trưởng/Phó phòng. -->
+    <record id="position_truong_ban" model="edu.hr.position">
+        <field name="name">Trưởng ban</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_pho_truong_ban" model="edu.hr.position">
+        <field name="name">Phó Trưởng ban</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_truong_tram_y_te" model="edu.hr.position">
+        <field name="name">Trưởng trạm Y tế</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_pho_truong_tram_y_te" model="edu.hr.position">
+        <field name="name">Phó Trưởng trạm Y tế</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_giam_doc_phan_hieu" model="edu.hr.position">
+        <field name="name">Giám đốc Phân hiệu</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_pho_giam_doc_phan_hieu" model="edu.hr.position">
+        <field name="name">Phó Giám đốc Phân hiệu</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_chanh_van_phong_dang_uy" model="edu.hr.position">
+        <field name="name">Chánh văn phòng Đảng ủy</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_pho_chanh_van_phong_dang_uy" model="edu.hr.position">
+        <field name="name">Phó Chánh văn phòng Đảng ủy</field>
+        <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <record id="position_tong_bien_tap" model="edu.hr.position">
+        <field name="name">Tổng biên tập Tạp chí khoa học</field>
+        <field name="permission_hint">truong_don_vi</field>
+    </record>
+    <record id="position_pho_tong_bien_tap" model="edu.hr.position">
+        <field name="name">Phó Tổng biên tập Tạp chí khoa học</field>
+        <field name="permission_hint">pho_don_vi</field>
     </record>
 </odoo>

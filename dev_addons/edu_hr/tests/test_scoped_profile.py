@@ -337,6 +337,15 @@ class TestScopedProfile(EduHrCase):
             ('Trưởng bộ môn', 'head'), ('Phó bộ môn', 'deputy'),
             ('Viện trưởng', 'head'), ('Viện phó', 'deputy'),
             ('Giám đốc trung tâm', 'head'), ('Phó giám đốc trung tâm', 'deputy'),
+            # Tên chức vụ sau căn chỉnh Phụ lục I (12/12/2026)
+            ('Phó Trưởng khoa', 'deputy'), ('Phó Trưởng phòng', 'deputy'), ('Phó Trưởng bộ môn', 'deputy'),
+            ('Phó Viện trưởng', 'deputy'), ('Giám đốc Trung tâm', 'head'), ('Phó Giám đốc Trung tâm', 'deputy'),
+            ('Trưởng ban', 'head'), ('Phó Trưởng ban', 'deputy'),
+            ('Trưởng trạm Y tế', 'head'), ('Phó Trưởng trạm Y tế', 'deputy'),
+            ('Giám đốc Phân hiệu', 'head'), ('Phó Giám đốc Phân hiệu', 'deputy'),
+            ('Chánh văn phòng Đảng ủy', 'head'), ('Phó Chánh văn phòng Đảng ủy', 'deputy'),
+            ('Tổng biên tập Tạp chí khoa học', 'head'), ('Phó Tổng biên tập Tạp chí khoa học', 'deputy'),
+            ('Phó Hiệu trưởng', 'deputy'), ('Hiệu trưởng', 'head'),
             ('Thư ký khoa', 'secretary'), ('Giảng viên kiêm chuyên viên', 'lecturer'),
             ('Phó giáo sư', 'staff'), ('', 'staff'),
         ):

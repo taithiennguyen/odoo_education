@@ -13,12 +13,12 @@ UNIT_GROUPS = (
     ('subject', ('bo mon',)),
 )
 HEAD_TITLE = re.compile(
-    r'^(?:quyen )?(?:hieu truong|vien truong|khoa truong|giam doc|chanh van phong'
-    r'|truong (?:khoa|bo mon|phong|ban|vien|trung tam)|chu nhiem bo mon)(?: |$)'
+    r'^(?:quyen )?(?:hieu truong|vien truong|khoa truong|giam doc|chanh van phong|tong bien tap'
+    r'|truong (?:khoa|bo mon|phong|ban|vien|trung tam|tram)|chu nhiem bo mon)(?: |$)'
 )
 DEPUTY_TITLE = re.compile(
-    r'^(?:vien pho|khoa pho|pho (?:truong )?(?:hieu truong|giam doc|chanh van phong'
-    r'|khoa|bo mon|phong|ban|vien|trung tam))(?: |$)'
+    r'^(?:vien pho|khoa pho|pho (?:truong )?(?:hieu truong|giam doc|chanh van phong|tong bien tap'
+    r'|khoa|bo mon|phong|ban|vien|trung tam|tram))(?: |$)'
 )
 
 

@@ -138,6 +138,32 @@ class TestScopeAutoGrant(ScopeAutoCase):
                 self.assertFalse(self._activities(employee))                    # không có việc cần làm khi cấp bình thường
 
     @freeze_time(NOW)
+    def test_campus_journal_and_clinic_get_their_own_head_and_deputy_roles_for_the_unit_only(self):
+        """Phụ lục I (12/12/2026): Phân hiệu, Tạp chí, Trạm Y tế có vai Trưởng/Phó riêng; phạm vi chỉ là đơn vị đó."""
+        Dept = self.env['hr.department']
+        for kind, head, deputy in (('phan_hieu', 'head_campus', 'deputy_campus'),
+                                   ('tap_chi', 'head_journal', 'deputy_journal'),
+                                   ('tram_y_te', 'head_clinic', 'deputy_clinic')):
+            unit = Dept.create({'name': 'Đơn vị %s I4' % kind, 'company_id': self.env.company.id,
+                                'unit_type_id': self.env.ref('edu_hr.unit_type_' + kind).id})
+            child = Dept.create({'name': 'Con %s I4' % kind, 'parent_id': unit.id, 'company_id': self.env.company.id,
+                                 'unit_type_id': self.env.ref('edu_hr.unit_type_phong').id})
+            for hint, role in (('truong_don_vi', head), ('pho_don_vi', deputy)):
+                with self.subTest(unit=kind, hint=hint):
+                    employee = self._person(self.center)
+                    rec = self._promote(employee, hint, unit)
+                    self.assertEqual(rec.state, 'applied')
+                    grant = self._grants(employee)
+                    self.assertEqual((len(grant), grant.role, grant.department_id, grant.date_from, grant.scope),
+                                     (1, role, unit, D10, 'unit'))
+                    self.assertEqual(self.env['edu.hr.scoped.profile']._unit_ids(grant, grant.company_id.id), {unit.id})
+                    self.assertNotIn(child.id, self.env['edu.hr.scoped.profile']._unit_ids(grant, grant.company_id.id))
+            # Thư ký khoa chỉ ở Khoa: không cấp ở loại đơn vị mới
+            employee = self._person(self.center)
+            self._promote(employee, 'thu_ky', unit)
+            self.assertFalse(self._grants(employee))
+
+    @freeze_time(NOW)
     def test_other_hint_grants_nothing(self):
         employee = self._person()
         rec = self._promote(employee, 'khac', self.faculty)
