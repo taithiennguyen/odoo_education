@@ -63,6 +63,25 @@ class TestScopeMatrix(ScopeCase):
                     self.deny(self.grants.create, {'user_id': self.secretary_user.id, 'role': role},
                               exc=ValidationError)
 
+    def test_role_labels_follow_appendix_one_and_keys_are_unchanged(self):
+        """Nhãn vai theo tên chức danh Phụ lục I (12/12/2026); khóa vai giữ nguyên."""
+        selection = dict(self.env['edu.hr.scope.grant']._fields['role'].selection)
+        expected = {
+            'rector': 'Hiệu trưởng', 'vice_rector': 'Phó Hiệu trưởng',
+            'head_faculty': 'Trưởng khoa', 'deputy_faculty': 'Phó Trưởng khoa',
+            'head_institute': 'Viện trưởng', 'deputy_institute': 'Phó Viện trưởng',
+            'head_office': 'Trưởng phòng', 'deputy_office': 'Phó Trưởng phòng',
+            'head_board': 'Trưởng ban', 'deputy_board': 'Phó Trưởng ban',
+            'head_center': 'Giám đốc Trung tâm', 'deputy_center': 'Phó Giám đốc Trung tâm',
+            'head_subject': 'Trưởng bộ môn', 'deputy_subject': 'Phó Trưởng bộ môn',
+            'head_clinic': 'Trưởng trạm Y tế', 'deputy_clinic': 'Phó Trưởng trạm Y tế',
+            'head_campus': 'Giám đốc Phân hiệu', 'deputy_campus': 'Phó Giám đốc Phân hiệu',
+            'head_journal': 'Tổng biên tập Tạp chí khoa học',
+            'deputy_journal': 'Phó Tổng biên tập Tạp chí khoa học',
+            'secretary_faculty': 'Thư ký khoa',
+        }
+        self.assertEqual(selection, expected)
+
     def test_secretary_sees_faculty_and_child_subjects(self):
         self.make_secretary()
         rows = self.profiles(self.secretary_user).list_profiles('F-')['rows']

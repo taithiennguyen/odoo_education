@@ -6,16 +6,16 @@ from ..dates import bangkok_today
 
 SCHOOL_ROLES = [('rector', 'Hiệu trưởng'), ('vice_rector', 'Phó Hiệu trưởng')]
 UNIT_ROLES = {
-    'faculty': ('khoa', 'Trưởng khoa', 'Phó trưởng khoa'),
-    'subject': ('bo_mon', 'Trưởng bộ môn', 'Phó trưởng bộ môn'),
-    'institute': ('vien', 'Viện trưởng', 'Phó viện trưởng'),
-    'office': ('phong', 'Trưởng phòng', 'Phó trưởng phòng'),
-    'board': ('ban', 'Trưởng ban', 'Phó trưởng ban'),
+    'faculty': ('khoa', 'Trưởng khoa', 'Phó Trưởng khoa'),
+    'subject': ('bo_mon', 'Trưởng bộ môn', 'Phó Trưởng bộ môn'),
+    'institute': ('vien', 'Viện trưởng', 'Phó Viện trưởng'),
+    'office': ('phong', 'Trưởng phòng', 'Phó Trưởng phòng'),
+    'board': ('ban', 'Trưởng ban', 'Phó Trưởng ban'),
     'center': ('trung_tam', 'Giám đốc Trung tâm', 'Phó Giám đốc Trung tâm'),
     # Phụ lục I (dự thảo) 12/12/2026. Phạm vi của ba vai này CHỈ là chính đơn vị được cấp (không gồm đơn vị con),
     # xem `scoped_profile._unit_ids`; chỉ Khoa/Viện gồm thêm các Bộ môn trực thuộc.
     'campus': ('phan_hieu', 'Giám đốc Phân hiệu', 'Phó Giám đốc Phân hiệu'),
-    'journal': ('tap_chi', 'Tổng biên tập Tạp chí', 'Phó Tổng biên tập Tạp chí'),
+    'journal': ('tap_chi', 'Tổng biên tập Tạp chí khoa học', 'Phó Tổng biên tập Tạp chí khoa học'),
     'clinic': ('tram_y_te', 'Trưởng trạm Y tế', 'Phó Trưởng trạm Y tế'),
 }
 SECRETARY_ROLE = 'secretary_faculty'
