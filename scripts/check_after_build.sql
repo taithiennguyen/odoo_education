@@ -1,3 +1,5 @@
+\encoding UTF8
+-- Dòng trên PHẢI ở đầu tệp: ép psql đọc tệp và các chuỗi tiếng Việt trong WHERE bằng UTF-8, không phụ thuộc bảng mã console (trước đây console WIN1252 làm G2b luôn trả 0 dòng và dòng chọn tên chức vụ báo lỗi chuyển mã).
 -- Kiểm sau khi dựng DB sạch (chặng 3, bước g). CHỈ ĐỌC: luôn chạy với PGOPTIONS="-c default_transaction_read_only=on".
 --   $env:PGOPTIONS='-c default_transaction_read_only=on'
 --   & 'C:\Program Files\Odoo 19.0.20261102\PostgreSQL\bin\psql.exe' --no-password -h localhost -U odoo_education -d <DB> -f scripts\check_after_build.sql
@@ -40,7 +42,7 @@ SELECT (SELECT count(*) FROM op_faculty) AS op_faculty, (SELECT count(*) FROM op
 SELECT count(*) AS installed FROM ir_module_module WHERE state = 'installed';
 SELECT state, count(*) FROM ir_module_module WHERE state NOT IN ('installed', 'uninstalled', 'uninstallable') GROUP BY state;
 
-\echo [G9] Không có dữ liệu thử: MONG ĐỢI hồ sơ 1 (quản trị), phòng ban 1 (đơn vị gốc của công ty do module hr tạo), mọi bảng nghiệp vụ còn lại 0.
+\echo [G9] Không có dữ liệu thử: MONG ĐỢI hồ sơ 1 (quản trị), phòng ban 1 (đơn vị "Quản trị": đơn vị gốc mặc định của module hr, mã trống, không theo công ty; lưu trữ khi nhập đơn vị thật), mọi bảng nghiệp vụ còn lại 0.
 SELECT (SELECT count(*) FROM hr_employee) AS hr_employee,
        (SELECT count(*) FROM hr_department) AS hr_department,
        (SELECT count(*) FROM edu_hr_transfer) AS dieu_chuyen,
