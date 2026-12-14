@@ -2,6 +2,16 @@
 
 > **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1155** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 12/12/2026, 0 thất bại, 628 giây; trước đó 1154; trước đó 1143 ngày 11/12, 1124 ngày 11/12, 1100 ngày 10/12; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `odoo_education` (DB sạch dựng lại 13/12/2026, chặng 3b): `edu_hr` `19.0.2.14.0`, `edu_hr_openeducat`, `edu_hr_research`, `edu_hr_kpi` đều installed, 98 module installed (xem mục chặng 3b ngay dưới).
 
+## VTVL – giai đoạn A1 (15/12/2026): MÃ VÀ TEST XONG trên DB tạm, `edu_hr 19.0.2.15.0`, CHƯA nâng cấp `odoo_education`, CHỜ DUYỆT trước khi sang A1b/B-lite
+
+- **Phạm vi:** danh mục `edu.hr.grade` (5 bậc) và `edu.hr.vtvl` (56 mã: 22 QL, 8 CM, 26 HT), trường `edu.hr.position.vtvl_id` (22 chức vụ QL ↔ 22 mã QL; Thư ký khoa không gắn), view, menu Danh mục, ACL (chỉ nhóm Phụ trách), dữ liệu nền `noupdate` (`data/edu_hr_vtvl.xml`, sinh từ CSV bằng `tools/vtvl_data.py xml`). Chưa có VTVL/bậc trên hồ sơ (A2), chưa Excel (A3), chưa tỷ lệ bậc (A4).
+- **Đối chiếu dữ liệu:** `tools/vtvl_data.py check` so `tools/vtvl_reference.csv` với **cả hai PDF** (Phụ lục I và file Link): 56/56 khớp (mã, tên, chức danh, bậc, URL), 0 lệch. Thử 9 đột biến CSV (đổi bậc, sai chức danh, sai tên, sai URL, xóa dòng…) đều bị bắt. Đã sửa hai lỗi của chính công cụ (tên HT55 bị cắt do hai dấu cách; cú pháp `ref` sinh ra).
+- **Test:** 19 test mới `TestVtvlCatalog`; chạy đỏ trước (`KeyError: 'edu.hr.vtvl'`), rồi xanh 19/19. Hồi quy đầy đủ `run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi` (DB sạch tạm có `--db-filter`, đã tự xóa): **1174 test, 0 lỗi, 0 thất bại, 632 giây** (1155 + 19). Thử đột biến mã (phá dữ liệu HT46, xóa ACL, vô hiệu ràng buộc) → test đỏ đúng chỗ; đã khôi phục, `cmp` giống bản gốc.
+- **Sửa có chủ đích:** `test_scope_migration.py` kỳ vọng phiên bản `19.0.2.15.0`; `check_after_build.sql` G6 đổi sang `2.15.0` (chưa chạy trên `odoo_education`).
+- **Dữ liệu giả cho DB thử:** `scripts/seed_demo_fake_data.py` (chỉ nhận DB `edu_hr_test*`; 32 đơn vị, 120 nhân sự, 30 người giữ vai, mật khẩu ngẫu nhiên không in ra, không gửi thư).
+- **Chưa xác minh:** điều khoản Nghị định 232/2026 (chưa tìm lại được văn bản chính thức); link `link.hcmute.edu.vn/vtvl-*` chưa mở thử; chưa xem giao diện thật bằng trình duyệt.
+- **Bản ghi nền không cập nhật được bằng `-u`** (`noupdate`), nhưng 56 VTVL là bản ghi mới nên `-u` sẽ tạo; liên kết với 23 chức vụ làm qua `position_ids` trên bản ghi VTVL mới nên không cần migration.
+
 ## Chặng 3b – XONG PHẦN DỰNG VÀ KIỂM (13/12/2026): `odoo_education` SẠCH, `edu_hr 19.0.2.14.0`, ĐANG CHẠY (chỉ nghe 127.0.0.1)
 
 - **Việc làm:** dựng lại `odoo_education` sạch bằng `build_odoo_education.ps1 -Real` để nhận 23 chức vụ và 12 loại đơn vị (dữ liệu nền `noupdate="1"` nên `-u` không đổi tên được). Người dùng chạy từng lệnh và dán kết quả; Claude chỉ hướng dẫn và đối chiếu.
