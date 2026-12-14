@@ -124,6 +124,20 @@ class EduHrPosition(models.Model):
         PERMISSION_HINTS, 'Nhóm quyền gợi ý', required=True, default='khac',
         help='Gợi ý vai trò. Khi quyết định điều chuyển "Lên chức vụ" được áp dụng, hệ thống tự cấp vai tương ứng ở '
              'Quyền truy cập hồ sơ (Ban Giám hiệu, Trưởng/Phó đơn vị, Thư ký); "Khác" không cấp gì.')
+    vtvl_id = fields.Many2one(
+        'edu.hr.vtvl', 'VTVL quản lý (mã QL)', index=True, ondelete='restrict',
+        domain="[('vtvl_group', '=', 'QL')]",
+        help='Mã vị trí việc làm quản lý (QL) của chức danh này theo Phụ lục I. Mỗi mã QL chỉ gắn với một chức vụ; '
+             'Thư ký khoa không thuộc Phụ lục I nên để trống.')
+
+    @api.constrains('vtvl_id')
+    def _check_vtvl(self):
+        for rec in self.filtered('vtvl_id'):
+            if rec.vtvl_id.vtvl_group != 'QL':
+                raise ValidationError(_('Chức vụ "%s" chỉ gắn được với VTVL quản lý (mã QL).', rec.name))
+            others = self.with_context(active_test=False).search_count([('vtvl_id', '=', rec.vtvl_id.id), ('id', '!=', rec.id)])
+            if others:
+                raise ValidationError(_('Mã %s đã gắn với một chức vụ khác.', rec.vtvl_id.code))
 
     @api.model
     def _edu_sync_title(self, vals):

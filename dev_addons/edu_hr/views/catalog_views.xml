@@ -136,6 +136,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="permission_hint"/>
+                <field name="vtvl_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="active" optional="show"/>
             </list>
         </field>

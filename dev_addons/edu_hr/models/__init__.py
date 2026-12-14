@@ -1,4 +1,5 @@
 from . import catalog
+from . import vtvl
 from . import hr_department
 from . import status_log
 from . import audit_log

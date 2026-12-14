@@ -1,6 +1,6 @@
 {
     "name": "Nhân sự trường (edu_hr)",
-    "version": "19.0.2.14.0",
+    "version": "19.0.2.15.0",
     "category": "Human Resources",
     "summary": "Quản lý hồ sơ nhân sự trường đại học: đơn vị, hồ sơ, trạng thái, nhập Excel, trang cá nhân",
     "description": """
@@ -23,8 +23,10 @@ Module Nhân sự cho ERP Education (Đợt 1 + Đợt 2)
         "security/edu_hr_security.xml",
         "security/ir.model.access.csv",
         "data/edu_hr_data.xml",
+        "data/edu_hr_vtvl.xml",
         "data/edu_hr_cron.xml",
         "views/catalog_views.xml",
+        "views/vtvl_views.xml",
         "views/hr_department_views.xml",
         "views/import_wizard_views.xml",
         "views/grant_user_wizard_views.xml",

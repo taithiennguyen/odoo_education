@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bậc nghề nghiệp -->
+    <record id="view_grade_list" model="ir.ui.view">
+        <field name="name">edu.hr.grade.list</field>
+        <field name="model">edu.hr.grade</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="level"/>
+                <field name="active" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_grade" model="ir.actions.act_window">
+        <field name="name">Bậc nghề nghiệp</field>
+        <field name="res_model">edu.hr.grade</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Chưa có bậc nghề nghiệp nào</p>
+            <p>Bậc nghề nghiệp (Bậc 1 đến Bậc 5) theo Phụ lục I. Khác với bậc lương, học hàm, học vị và chức vụ quản lý.</p>
+        </field>
+    </record>
+
+    <!-- Vị trí việc làm (VTVL) -->
+    <record id="view_vtvl_list" model="ir.ui.view">
+        <field name="name">edu.hr.vtvl.list</field>
+        <field name="model">edu.hr.vtvl</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="title"/>
+                <field name="vtvl_group" widget="badge"/>
+                <field name="grade_ids" widget="many2many_tags"/>
+                <field name="grade_mode" optional="hide"/>
+                <field name="name" optional="hide"/>
+                <field name="description_url" widget="url" optional="hide"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_vtvl_form" model="ir.ui.view">
+        <field name="name">edu.hr.vtvl.form</field>
+        <field name="model">edu.hr.vtvl</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Đã lưu trữ" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="code" placeholder="Mã VTVL, ví dụ QL31"/></h1>
+                        <h2><field name="title" placeholder="Chức danh tại Trường"/></h2>
+                    </div>
+                    <group>
+                        <group string="Danh mục">
+                            <field name="vtvl_group"/>
+                            <field name="name"/>
+                            <field name="description_url" widget="url"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Bậc nghề nghiệp">
+                            <field name="grade_mode"/>
+                            <field name="grade_ids" widget="many2many_tags" invisible="grade_mode != 'own'"/>
+                            <field name="special_rule"/>
+                        </group>
+                    </group>
+                    <group string="Chức vụ gắn với mã QL" invisible="vtvl_group != 'QL'">
+                        <field name="position_ids" nolabel="1" colspan="2">
+                            <list>
+                                <field name="name"/>
+                                <field name="permission_hint"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_vtvl_search" model="ir.ui.view">
+        <field name="name">edu.hr.vtvl.search</field>
+        <field name="model">edu.hr.vtvl</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code" filter_domain="['|', '|', ('code', 'ilike', self), ('title', 'ilike', self), ('name', 'ilike', self)]"
+                       string="Mã hoặc tên VTVL"/>
+                <filter name="filter_ql" string="Quản lý (QL)" domain="[('vtvl_group', '=', 'QL')]"/>
+                <filter name="filter_cm" string="Chuyên môn, nghiệp vụ (CM)" domain="[('vtvl_group', '=', 'CM')]"/>
+                <filter name="filter_ht" string="Hỗ trợ (HT)" domain="[('vtvl_group', '=', 'HT')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_vtvl_group" string="Nhóm VTVL" context="{'group_by': 'vtvl_group'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_vtvl" model="ir.actions.act_window">
+        <field name="name">Vị trí việc làm (VTVL)</field>
+        <field name="res_model">edu.hr.vtvl</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Chưa có vị trí việc làm nào</p>
+            <p>56 mã theo Phụ lục I (22 quản lý, 8 chuyên môn nghiệp vụ, 26 hỗ trợ). Vị trí quản lý không có bậc riêng.</p>
+        </field>
+    </record>
+</odoo>

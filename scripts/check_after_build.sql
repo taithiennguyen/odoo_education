@@ -30,7 +30,7 @@ WHERE d.module = 'edu_hr' AND d.model = 'ir.cron' ORDER BY d.name;
 SELECT name, state FROM ir_module_module
 WHERE name IN ('partner_autocomplete', 'iap', 'iap_mail', 'snailmail', 'sms') ORDER BY name;
 
-\echo [G6] Phiên bản module chính: MONG ĐỢI edu_hr 19.0.2.14.0, edu_hr_research 19.0.1.2.1, edu_hr_kpi 19.0.1.3.1, edu_hr_openeducat 19.0.1.0.0, đều installed.
+\echo [G6] Phiên bản module chính: MONG ĐỢI edu_hr 19.0.2.15.0, edu_hr_research 19.0.1.2.1, edu_hr_kpi 19.0.1.3.1, edu_hr_openeducat 19.0.1.0.0, đều installed.
 SELECT name, state, latest_version FROM ir_module_module
 WHERE name IN ('edu_hr', 'edu_hr_research', 'edu_hr_kpi', 'edu_hr_openeducat') ORDER BY name;
 

@@ -20,7 +20,7 @@ import subprocess
 import sys
 import unicodedata
 from pathlib import Path
-from xml.sax.saxutils import escape, quoteattr
+from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
 CSV_PATH = HERE / 'vtvl_reference.csv'
@@ -298,7 +298,7 @@ def build_xml(rows):
             out.append('        <field name="special_rule">%s</field>' % escape(row['special_rule']))
         out.append('        <field name="sequence">%d</field>' % (index * 10))
         if row['code'] in QL_POSITIONS:
-            out.append('        <field name="position_ids" eval="[(4, ref(%s))]"/>' % quoteattr(QL_POSITIONS[row['code']]))
+            out.append('        <field name="position_ids" eval="[(4, ref(\'%s\'))]"/>' % QL_POSITIONS[row['code']])
         out.append('    </record>')
     out.append('</odoo>')
     return '\n'.join(out) + '\n'

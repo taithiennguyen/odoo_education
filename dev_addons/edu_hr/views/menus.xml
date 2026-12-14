@@ -47,4 +47,8 @@
               action="action_religion" sequence="70"/>
     <menuitem id="menu_edu_hr_cat_position" name="Chức vụ" parent="menu_edu_hr_catalogs"
               action="action_position" sequence="80"/>
+    <menuitem id="menu_edu_hr_cat_vtvl" name="Vị trí việc làm (VTVL)" parent="menu_edu_hr_catalogs"
+              action="action_vtvl" sequence="90"/>
+    <menuitem id="menu_edu_hr_cat_grade" name="Bậc nghề nghiệp" parent="menu_edu_hr_catalogs"
+              action="action_grade" sequence="100"/>
 </odoo>
