@@ -57,11 +57,11 @@ try {
     if ($InPlace) {
         & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -u $mods `
             --test-enable --test-tags $testTags --stop-after-init `
-            --db-filter=$dbf --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+            --db-filter=$dbf --http-port=8079 --gevent-port=8078 --max-cron-threads=0 --logfile=$log *> $null
     } else {
         & $py "$srv\odoo-bin" -c "$srv\odoo.conf" --addons-path="$addons" -d $target -i $mods `
             --test-enable --test-tags $testTags --stop-after-init `
-            --db-filter=$dbf --http-port=8070 --gevent-port=8073 --max-cron-threads=0 --logfile=$log *> $null
+            --db-filter=$dbf --http-port=8079 --gevent-port=8078 --max-cron-threads=0 --logfile=$log *> $null
     }
 } finally { Pop-Location }
 
