@@ -101,6 +101,11 @@ with registry.cursor() as cr:
     non_teaching = [units[n] for _k, n, c in STRUCTURE if _k in ('phong', 'ban', 'tram_y_te', 'trung_tam', 'tap_chi')]
 
     # ---- Nhân sự thường -----------------------------------------------------------------------------
+    # VTVL và bậc giả để demo cột/lọc "Chưa có VTVL", "Chưa có bậc", tự gán bậc: giảng viên CM76 (bậc 3/4/5), chuyên viên HT.
+    Vtvl, Grade = env['edu.hr.vtvl'], env['edu.hr.grade']
+    cm76 = Vtvl.search([('code', '=', 'CM76')], limit=1)
+    ht_list = Vtvl.search([('code', 'in', ['HT46', 'HT47', 'HT58', 'HT62']), ('grade_mode', '=', 'own')])
+    cm_cycle = [3, 3, 3, 4, 4, 5]
     people = []
     for i in range(SIZE):
         lecturer = i % 5 != 0                       # 4/5 giảng viên (ở bộ môn), 1/5 chuyên viên (ở phòng/ban/trung tâm)
@@ -108,6 +113,15 @@ with registry.cursor() as cr:
         people.append({
             'name': fake_name(i), 'staff_code': 'DM-%04d' % (i + 1), 'work_email': 'dm%04d@demo.invalid' % (i + 1),
             'is_lecturer': lecturer, 'is_staff': not lecturer or i % 17 == 0, 'department_id': unit.id})
+        if i % 11 == 10:
+            pass                                    # không gán VTVL: để lọc "Chưa có VTVL"
+        elif lecturer and cm76:
+            level = cm_cycle[i % len(cm_cycle)]
+            people[-1].update(vtvl_id=cm76.id, grade_id=Grade.search([('level', '=', level)], limit=1).id)
+        elif ht_list:
+            vtvl = ht_list[i % len(ht_list)]
+            grades = vtvl.grade_ids.sorted('level')
+            people[-1].update(vtvl_id=vtvl.id, grade_id=grades[i % len(grades)].id if i % 7 else False)
     for start in range(0, len(people), 500):
         Emp.create(people[start:start + 500])
 
