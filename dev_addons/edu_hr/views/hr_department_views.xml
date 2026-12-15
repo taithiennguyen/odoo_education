@@ -10,6 +10,8 @@
                 <field name="unit_type_id"/>
                 <field name="display_group_id"/>
                 <field name="faculty_id"/>
+                <field name="head_position_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="deputy_position_id" options="{'no_create': True, 'no_open': True}"/>
             </xpath>
         </field>
     </record>

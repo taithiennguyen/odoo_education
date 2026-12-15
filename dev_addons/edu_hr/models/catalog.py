@@ -54,6 +54,39 @@ class EduHrCatalogMixin(models.AbstractModel):
         return self.browse()
 
 
+# Phụ lục B (doc 21): loại đơn vị -> (chức vụ Trưởng, chức vụ Phó), tức mã QL của Phụ lục I. Khóa là xml_id của loại
+# đơn vị, giá trị là xml_id của chức vụ (đã gắn mã QL ở `edu_hr_vtvl.xml`). Trường (gốc) và Thư viện không có trong
+# Phụ lục I nên KHÔNG có ánh xạ; không tự tạo mã cho vai ngoài 56 mã.
+UNIT_TYPE_MANAGER_POSITIONS = {
+    'unit_type_bgh': ('position_hieu_truong', 'position_pho_hieu_truong'),                       # QL10 / QL20
+    'unit_type_khoa': ('position_truong_khoa', 'position_pho_khoa'),                             # QL31 / QL41
+    'unit_type_vien': ('position_vien_truong', 'position_vien_pho'),                             # QL32 / QL42
+    'unit_type_phong': ('position_truong_phong', 'position_pho_phong'),                          # QL33 / QL43
+    'unit_type_ban': ('position_truong_ban', 'position_pho_truong_ban'),                         # QL34 / QL44
+    'unit_type_tram_y_te': ('position_truong_tram_y_te', 'position_pho_truong_tram_y_te'),       # QL35 / QL45
+    'unit_type_trung_tam': ('position_giam_doc_trung_tam', 'position_pho_giam_doc_trung_tam'),   # QL36 / QL46
+    'unit_type_phan_hieu': ('position_giam_doc_phan_hieu', 'position_pho_giam_doc_phan_hieu'),   # QL37 / QL47
+    'unit_type_tap_chi': ('position_tong_bien_tap', 'position_pho_tong_bien_tap'),               # QL39 / QL49
+    'unit_type_bo_mon': ('position_truong_bo_mon', 'position_pho_bo_mon'),                       # QL50 / QL60
+}
+# Ngoại lệ mức đơn vị (theo mã đơn vị đã chuẩn hóa): Văn phòng Đảng ủy là loại Phòng nhưng dùng QL38 / QL48.
+UNIT_CODE_MANAGER_POSITIONS = {
+    'VP-DANGUY': ('position_chanh_van_phong_dang_uy', 'position_pho_chanh_van_phong_dang_uy'),   # QL38 / QL48
+}
+
+
+def check_manager_positions(records):
+    """Chức danh Trưởng/Phó của đơn vị hoặc loại đơn vị phải là chức vụ đã gắn mã QL và hai chức danh phải khác nhau."""
+    for rec in records:
+        head, deputy = rec.head_position_id, rec.deputy_position_id
+        for position in (head, deputy):
+            if position and not position.sudo().vtvl_id:
+                raise ValidationError(_('Chức vụ "%s" chưa gắn mã VTVL quản lý (QL) nên không dùng làm chức danh Trưởng/Phó.',
+                                        position.name))
+        if head and head == deputy:
+            raise ValidationError(_('Chức danh Trưởng và chức danh Phó phải khác nhau.'))
+
+
 class EduHrUnitType(models.Model):
     _name = 'edu.hr.unit.type'
     _inherit = ['edu.hr.catalog.mixin']
@@ -62,6 +95,40 @@ class EduHrUnitType(models.Model):
     is_faculty = fields.Boolean(
         'Cấp khoa/viện',
         help='Đơn vị thuộc loại này được coi là Khoa/Viện khi suy ra khoa của bộ môn hoặc nhân sự.')
+    head_position_id = fields.Many2one(
+        'edu.hr.position', 'Chức danh Trưởng đơn vị', ondelete='restrict',
+        domain="[('vtvl_id', '!=', False)]",
+        help='Chức vụ (mã QL) của người đứng đầu đơn vị thuộc loại này theo Phụ lục I. Chỉ là nhãn và mã hiển thị, '
+             'không tự cấp quyền. Trống = loại này không có trong Phụ lục I (Trường, Thư viện).')
+    deputy_position_id = fields.Many2one(
+        'edu.hr.position', 'Chức danh Phó đơn vị', ondelete='restrict',
+        domain="[('vtvl_id', '!=', False)]",
+        help='Chức vụ (mã QL) của cấp phó đơn vị thuộc loại này theo Phụ lục I. Chỉ là nhãn và mã hiển thị.')
+
+    @api.constrains('head_position_id', 'deputy_position_id')
+    def _check_manager_positions(self):
+        check_manager_positions(self)
+
+    @api.model
+    def _edu_apply_manager_position_defaults(self):
+        """Điền chức danh Trưởng/Phó theo Phụ lục B cho loại đơn vị CÒN TRỐNG (không ghi đè chỉnh tay).
+
+        Chạy khi cài mới (`data/edu_hr_unit_position.xml`) và khi nâng cấp từ bản trước (`migrations/19.0.2.15.0`),
+        vì dữ liệu nền `noupdate` không cập nhật bản ghi đã có. Chạy lặp không đổi gì thêm.
+        """
+        for type_xmlid, (head_xmlid, deputy_xmlid) in UNIT_TYPE_MANAGER_POSITIONS.items():
+            unit_type = self.env.ref('edu_hr.%s' % type_xmlid, raise_if_not_found=False)
+            if not unit_type:
+                continue
+            unit_type = unit_type.sudo()
+            vals = {}
+            for field, xmlid in (('head_position_id', head_xmlid), ('deputy_position_id', deputy_xmlid)):
+                position = self.env.ref('edu_hr.%s' % xmlid, raise_if_not_found=False)
+                if position and not unit_type[field]:
+                    vals[field] = position.id
+            if vals:
+                unit_type.write(vals)
+        return True
 
 
 class EduHrDisplayGroup(models.Model):

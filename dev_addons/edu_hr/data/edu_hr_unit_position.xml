@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A1b: ánh xạ loại đơn vị -> chức danh quản lý (mã QL, Phụ lục B của doc 21) và ngoại lệ Văn phòng Đảng ủy.
+         Chỉ chạy khi CÀI MỚI (noupdate); nâng cấp DB đã có do migrations/19.0.2.15.0/post-migrate.py. Hai hàm chỉ điền
+         ô còn trống, chạy lặp không đổi gì thêm. Bảng ánh xạ nằm ở models/catalog.py (UNIT_TYPE_MANAGER_POSITIONS). -->
+    <function model="edu.hr.unit.type" name="_edu_apply_manager_position_defaults"/>
+    <function model="hr.department" name="_edu_apply_manager_position_defaults"/>
+</odoo>

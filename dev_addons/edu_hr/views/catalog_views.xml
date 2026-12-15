@@ -9,6 +9,8 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="is_faculty"/>
+                <field name="head_position_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="deputy_position_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="active" optional="show"/>
             </list>
         </field>

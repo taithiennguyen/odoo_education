@@ -24,6 +24,7 @@ Module Nhân sự cho ERP Education (Đợt 1 + Đợt 2)
         "security/ir.model.access.csv",
         "data/edu_hr_data.xml",
         "data/edu_hr_vtvl.xml",
+        "data/edu_hr_unit_position.xml",
         "data/edu_hr_cron.xml",
         "views/catalog_views.xml",
         "views/vtvl_views.xml",

@@ -91,7 +91,8 @@ with registry.cursor() as cr:
     units, subjects = {}, []
     for kind, name, children in STRUCTURE:
         unit = Dept.create({'name': name, 'company_id': env.company.id, 'parent_id': root.id,
-                            'unit_type_id': env.ref('edu_hr.unit_type_' + kind).id})
+                            'unit_type_id': env.ref('edu_hr.unit_type_' + kind).id,
+                            'unit_code': 'VP-DANGUY' if name == 'Văn phòng Đảng ủy' else False})
         units[name] = unit
         for child in children:
             subjects.append(Dept.create({

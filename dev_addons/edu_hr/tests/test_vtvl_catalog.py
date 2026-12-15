@@ -1,7 +1,7 @@
 """Giai đoạn A1: danh mục Vị trí việc làm (VTVL), Bậc nghề nghiệp và mã VTVL quản lý của chức vụ.
 
 Dữ liệu chuẩn là `tools/vtvl_reference.csv`, đã đối chiếu từng dòng với Phụ lục I và file Link bằng `tools/vtvl_data.py check`.
-Test này so CƠ SỞ DỮ LIỆU với CSV (tên, chức danh, bậc, link, quy tắc), nên đọc sai khi nạp dữ liệu nền sẽ bị bắt.
+Test này so CƠ SỞ DỮ LIỆU với CSV (tên, chức danh, bậc, quy tắc), nên đọc sai khi nạp dữ liệu nền sẽ bị bắt.
 """
 import csv
 import io
