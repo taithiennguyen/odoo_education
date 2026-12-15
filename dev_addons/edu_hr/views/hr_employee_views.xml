@@ -51,6 +51,16 @@
                             <field name="deleted_at"/>
                             <field name="deleted_by_id"/>
                         </group>
+                        <group string="Vị trí việc làm và bậc nghề nghiệp">
+                            <field name="vtvl_grade_ids" invisible="1"/>
+                            <field name="vtvl_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="vtvl_group" readonly="1" invisible="not vtvl_id"/>
+                            <field name="grade_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="not vtvl_id"/>
+                            <field name="grade_hint" readonly="1" invisible="not grade_hint" nolabel="1" colspan="2"
+                                   class="text-warning"/>
+                            <field name="position_vtvl_code" readonly="1" invisible="not position_id"/>
+                        </group>
                         <group string="Công tác và chuyên môn">
                             <field name="position_id" readonly="1" string="Chức vụ (cấp ở Vai trò nhân sự)"/>
                             <field name="position_title" readonly="1" optional="hide"
@@ -94,6 +104,11 @@
                 <field name="department_id"/>
                 <field name="faculty_id"/>
                 <field name="staff_role"/>
+                <field name="vtvl_id" optional="show"/>
+                <field name="vtvl_group" optional="hide"/>
+                <field name="grade_id" optional="show"/>
+                <field name="position_id" string="Chức vụ quản lý" optional="show"/>
+                <field name="position_vtvl_code" optional="show"/>
                 <field name="work_status"/>
                 <field name="active" column_invisible="True"/>
             </list>
@@ -110,6 +125,10 @@
                        filter_domain="['|', '|', '|', ('name', 'ilike', self), ('staff_code', 'ilike', self), ('civil_servant_no', 'ilike', self), ('work_email', 'ilike', self)]"/>
                 <field name="department_id"/>
                 <field name="faculty_id"/>
+                <field name="vtvl_id" string="Mã hoặc tên VTVL"
+                       filter_domain="['|', '|', ('vtvl_id.code', 'ilike', self), ('vtvl_id.name', 'ilike', self), ('vtvl_id.title', 'ilike', self)]"/>
+                <field name="grade_id"/>
+                <field name="position_id" string="Chức vụ quản lý"/>
                 <separator/>
                 <filter name="lecturer" string="Giảng viên" domain="[('is_lecturer', '=', True)]"/>
                 <filter name="staff" string="Chuyên viên" domain="[('is_staff', '=', True)]"/>
@@ -124,11 +143,21 @@
                         domain="[('deleted_at', '!=', False), ('active', 'in', [True, False])]"/>
                 <separator/>
                 <filter name="no_code" string="Chưa có mã nhân sự" domain="[('staff_code', '=', False)]"/>
+                <separator/>
+                <filter name="vtvl_cm" string="VTVL chuyên môn (CM)" domain="[('vtvl_group', '=', 'CM')]"/>
+                <filter name="vtvl_ht" string="VTVL hỗ trợ (HT)" domain="[('vtvl_group', '=', 'HT')]"/>
+                <filter name="no_vtvl" string="Chưa có VTVL" domain="[('vtvl_id', '=', False)]"/>
+                <filter name="no_grade" string="Chưa có bậc" domain="[('vtvl_id', '!=', False), ('grade_id', '=', False)]"/>
+                <filter name="has_manager_post" string="Có chức vụ quản lý" domain="[('position_id', '!=', False)]"/>
                 <group>
                     <filter name="group_dept" string="Đơn vị" context="{'group_by': 'department_id'}"/>
                     <filter name="group_faculty" string="Khoa/Viện" context="{'group_by': 'faculty_id'}"/>
                     <filter name="group_role" string="Loại nhân sự" context="{'group_by': 'staff_role'}"/>
                     <filter name="group_status" string="Trạng thái công tác" context="{'group_by': 'work_status'}"/>
+                    <filter name="group_vtvl" string="VTVL" context="{'group_by': 'vtvl_id'}"/>
+                    <filter name="group_vtvl_group" string="Nhóm VTVL" context="{'group_by': 'vtvl_group'}"/>
+                    <filter name="group_grade" string="Bậc" context="{'group_by': 'grade_id'}"/>
+                    <filter name="group_position" string="Chức vụ quản lý" context="{'group_by': 'position_id'}"/>
                 </group>
             </search>
         </field>

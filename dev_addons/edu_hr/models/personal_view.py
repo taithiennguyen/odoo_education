@@ -244,6 +244,7 @@ class PersonalView(models.TransientModel):
             'work_status': dict(self._fields['work_status']._description_selection(
                 self.env)).get(emp.work_status, ''),
             'staff_type': self._edu_staff_type_label(emp),
+            **self._edu_vtvl_data(emp),
         }
         return {
             'mode': mode,
@@ -446,6 +447,30 @@ class PersonalView(models.TransientModel):
         return out[:self.DECISION_LIMIT]
 
     @api.model
+    def _edu_vtvl_data(self, emp):
+        """A2: VTVL, bậc và chức vụ quản lý của CHÍNH nhân sự (chỉ đọc, whitelist; `emp` đã là hồ sơ của người đăng nhập)."""
+        vtvl, grade = emp.vtvl_id, emp.grade_id
+        group_labels = dict(self.env['edu.hr.vtvl']._fields['vtvl_group']._description_selection(self.env))
+        posts = []
+        assignments = self.env['edu.hr.role.assignment'].sudo().search(
+            [('employee_id', '=', emp.id), ('active', '=', True)], order='date_from, id')
+        for rec in assignments:
+            if rec.state != 'effective':
+                continue
+            posts.append({
+                'title': rec.position_id.name or dict(rec._fields['role']._description_selection(self.env)).get(rec.role, ''),
+                'unit': rec.department_id.name or '',
+                'code': rec.vtvl_code or '',
+                'decision_no': rec.decision_no or '',
+                'date_from': fields.Date.to_string(rec.date_from) if rec.date_from else '',
+            })
+        return {
+            'vtvl_code': vtvl.code or '', 'vtvl_name': vtvl.name or '', 'vtvl_group': group_labels.get(vtvl.vtvl_group, ''),
+            'vtvl_title': vtvl.title or '', 'grade': ('Bậc %s' % grade.level) if grade else '',
+            'manager_posts': posts,
+        }
+
+    @api.model
     def _edu_staff_type_label(self, emp):
         if emp.is_lecturer and emp.is_staff:
             return 'Cả hai'
@@ -482,6 +507,22 @@ class PersonalView(models.TransientModel):
                 ('job', 'Chức danh'), ('position_title', 'Chức vụ'),
                 ('work_status', 'Trạng thái công tác'), ('staff_type', 'Loại nhân sự')),
         }]
+        vtvl_rows = rows(
+            ('vtvl_code', 'Mã VTVL'), ('vtvl_name', 'Tên VTVL'), ('vtvl_group', 'Nhóm VTVL'),
+            ('vtvl_title', 'Chức danh nghề nghiệp'), ('grade', 'Bậc hiện tại'))
+        manager_rows = []
+        for index, post in enumerate(data.get('manager_posts') or [], 1):
+            prefix = 'Chức vụ quản lý %s – ' % index if len(data['manager_posts']) > 1 else 'Chức vụ quản lý – '
+            manager_rows += [
+                {'label': prefix + 'Chức vụ', 'value': ('%s (%s)' % (post['title'], post['unit'])) if post['unit'] else post['title'] or '—'},
+                {'label': prefix + 'Mã VTVL quản lý', 'value': post['code'] or '—'},
+                {'label': prefix + 'Số quyết định', 'value': post['decision_no'] or '—'},
+                {'label': prefix + 'Hiệu lực từ', 'value': post['date_from'] or '—'},
+            ]
+        groups.append({
+            'title': 'Vị trí việc làm và bậc nghề nghiệp',
+            'rows': vtvl_rows + (manager_rows or [{'label': 'Chức vụ quản lý đang giữ', 'value': '—'}]),
+        })
         if mode == 'lecturer':
             groups.append({
                 'title': 'Chuyên môn giảng dạy',

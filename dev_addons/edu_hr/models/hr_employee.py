@@ -40,7 +40,7 @@ AUDIT_FIELDS = [
     'lecturer_type_id', 'alias_name', 'sex', 'birthday', 'place_of_birth', 'native_place',
     'identification_id', 'ethnicity_id', 'religion_id', 'private_phone', 'private_street',
     'contact_address', 'tax_code', 'height', 'weight', 'health_status', 'blood_group',
-    'work_status', 'work_status_date', 'work_status_reason', 'active',
+    'work_status', 'work_status_date', 'work_status_reason', 'active', 'vtvl_id', 'grade_id',
 ]
 
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
@@ -74,6 +74,7 @@ class HrEmployee(models.Model):
     position_title = fields.Char(
         'Chức vụ (chữ, cũ)', groups=HR_GROUP,
         help='Trường chữ cũ, giữ để tương thích. Dùng "Chức vụ" (danh mục); hai trường được đồng bộ.')
+    position_vtvl_code = fields.Char('Mã VTVL quản lý', related='position_id.vtvl_id.code', groups=HR_GROUP)
     degree_id = fields.Many2one('edu.hr.degree', 'Học vị', groups=HR_GROUP)
     academic_rank_id = fields.Many2one('edu.hr.academic.rank', 'Học hàm', groups=HR_GROUP)
     lecturer_type_id = fields.Many2one('edu.hr.lecturer.type', 'Loại giảng viên', groups=HR_GROUP)
@@ -234,6 +235,22 @@ class HrEmployee(models.Model):
         if self.work_status in DEPARTURE_STATES and self.work_status != self._origin.work_status:
             self.work_status_date = self.env['edu.hr.departure']._today()
             self.work_status_reason = False
+
+    @api.onchange('vtvl_id')
+    def _onchange_edu_vtvl_id(self):
+        """Chọn VTVL: bỏ bậc không hợp lệ; VTVL một bậc thì bậc đã xác định; CM76 gợi ý theo chức danh nghề nghiệp.
+        Máy chủ vẫn kiểm lại khi lưu (`hr.version._check_vtvl_grade`)."""
+        vtvl = self.vtvl_id
+        if self.grade_id and (not vtvl or self.grade_id not in vtvl.grade_ids):
+            self.grade_id = False
+        if vtvl and not self.grade_id and vtvl.grade_mode == 'own':
+            if len(vtvl.grade_ids) == 1:
+                self.grade_id = vtvl.grade_ids
+            else:
+                suggested, _basis = self.env['hr.version']._edu_grade_basis(
+                    vtvl, self.job_id.name, self.academic_rank_id.name, self.job_title)
+                if suggested:
+                    self.grade_id = suggested
 
     # ------------------------------------------------------------------
     # Helpers
