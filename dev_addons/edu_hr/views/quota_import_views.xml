@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_quota_import_wizard_form" model="ir.ui.view">
+        <field name="name">edu.hr.quota.import.wizard.form</field>
+        <field name="model">edu.hr.quota.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Nhập tỷ lệ bậc và biên chế (Excel)" create="0" delete="0">
+                <header>
+                    <button name="action_preview" string="Xem trước" type="object" class="btn-primary"
+                            invisible="state != 'upload'"/>
+                    <button name="action_confirm" string="Xác nhận lưu" type="object" class="btn-primary"
+                            invisible="state != 'preview' or count_error > 0"
+                            confirm="Lưu toàn bộ tỷ lệ và biên chế trong file. Tỷ lệ đang dùng của phiên bản khác bị lưu trữ (không xóa). Tiếp tục?"/>
+                    <button name="action_reset" string="Chọn file khác" type="object" invisible="state == 'upload'"/>
+                    <button name="action_download_template" string="Tải file mẫu" type="object" invisible="state != 'upload'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="upload,preview,done"/>
+                </header>
+                <sheet>
+                    <group invisible="state != 'upload'">
+                        <field name="file" filename="filename"/>
+                        <field name="filename" invisible="1"/>
+                        <field name="version"/>
+                        <field name="headcount_illustrative"/>
+                        <field name="headcount_source" invisible="headcount_illustrative"/>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="state != 'upload'">
+                        File .xlsx có sheet <b>Tỷ lệ bậc</b> (Mã VTVL, Bậc, cột các năm 2026-2031; "-" = chưa có viên chức) và/hoặc sheet
+                        <b>Biên chế</b> (Mã VTVL, Năm 2027-2031, Biên chế, Nguồn). Chỉ lưu khi <b>toàn bộ</b> file hợp lệ: mỗi nhóm
+                        (VTVL, năm) tổng 100%, 2027-2031 là bội của 5% và đúng trần khoản 4, bậc phải thuộc VTVL. Nạp phiên bản mới thì
+                        tỷ lệ đang dùng của cùng VTVL và năm được lưu trữ, không xóa.
+                    </div>
+                    <group invisible="state == 'upload'" col="10">
+                        <field name="count_create" string="Tạo mới"/>
+                        <field name="count_update" string="Cập nhật"/>
+                        <field name="count_archive" string="Lưu trữ"/>
+                        <field name="count_nochange" string="Không đổi"/>
+                        <field name="count_error" string="Lỗi"/>
+                    </group>
+                    <field name="line_ids" invisible="state == 'upload'" readonly="1">
+                        <list create="0" delete="0" edit="0" decoration-danger="action == 'error'"
+                              decoration-success="action in ('create', 'update') and parent.state == 'done'"
+                              decoration-info="action in ('create', 'update', 'archive')" decoration-muted="action == 'nochange'">
+                            <field name="sheet"/>
+                            <field name="row_no"/>
+                            <field name="key"/>
+                            <field name="action"/>
+                            <field name="diff"/>
+                            <field name="message"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_quota_import" model="ir.actions.act_window">
+        <field name="name">Nhập tỷ lệ bậc và biên chế (Excel)</field>
+        <field name="res_model">edu.hr.quota.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="view_quota_import_history_list" model="ir.ui.view">
+        <field name="name">edu.hr.quota.import.history.list</field>
+        <field name="model">edu.hr.quota.import.history</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="version"/>
+                <field name="filename"/>
+                <field name="summary"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_quota_import_history_form" model="ir.ui.view">
+        <field name="name">edu.hr.quota.import.history.form</field>
+        <field name="model">edu.hr.quota.import.history</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <sheet>
+                    <group>
+                        <field name="create_date"/>
+                        <field name="user_id"/>
+                        <field name="version"/>
+                        <field name="filename"/>
+                        <field name="summary"/>
+                    </group>
+                    <field name="detail" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_quota_import_history" model="ir.actions.act_window">
+        <field name="name">Lịch sử nhập tỷ lệ và biên chế</field>
+        <field name="res_model">edu.hr.quota.import.history</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

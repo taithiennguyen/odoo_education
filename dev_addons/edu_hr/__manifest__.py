@@ -31,6 +31,7 @@ Module Nhân sự cho ERP Education (Đợt 1 + Đợt 2)
         "views/catalog_views.xml",
         "views/vtvl_views.xml",
         "views/grade_quota_views.xml",
+        "views/quota_import_views.xml",
         "views/hr_department_views.xml",
         "views/import_wizard_views.xml",
         "views/grant_user_wizard_views.xml",

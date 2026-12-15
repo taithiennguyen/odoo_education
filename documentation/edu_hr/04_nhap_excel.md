@@ -34,9 +34,19 @@ Các cột tùy chọn: xem bảng ánh xạ ở [02](02_to_chuc_va_du_lieu.md).
 - Tạm nghỉ: ngày hiệu lực chưa bắt buộc (cảnh báo). Đã nghỉ việc/hưu: bắt buộc; thành công thì lưu trữ hồ sơ.
 - Không tạo `res.users`, không gửi email.
 
+## Nhập tỷ lệ bậc và biên chế (Excel) – mục 5, 16/12/2026
+Menu **Danh mục → Nhập tỷ lệ bậc và biên chế (Excel)** (nhóm Phụ trách nhân sự). Luồng như các wizard khác: **Chọn file → Xem trước → Xác nhận lưu**; xem trước **không ghi** gì. File mẫu `static/xls/mau_ty_le_bac.xlsx` (sinh bằng `tools/generate_quota_template.py` từ chính dữ liệu nền Phụ lục II v9: nạp lại file mẫu cho kết quả "Không đổi" toàn bộ).
+- **Sheet "Tỷ lệ bậc"** (theo cách trình bày của Phụ lục II): cột `Mã VTVL`, `Bậc`, rồi các cột năm `2026`…`2031`. Ô là số (`15`), chữ (`15%`, `2,9%`) hoặc ô định dạng phần trăm của Excel; `-` hoặc ô trống = chưa có viên chức. 2026 là **thực trạng**, 2027–2031 là **tỷ lệ áp dụng**.
+- **Sheet "Biên chế"**: `Mã VTVL`, `Năm` (2027–2031), `Biên chế` (số nguyên ≥ 0), `Nguồn` (tùy chọn). Hộp "Biên chế trong file là số MINH HỌA" (mặc định bật, giữ nhãn minh họa); tắt thì **bắt buộc ghi nguồn** (số quyết định giao biên chế) ở cột Nguồn hoặc ô "Nguồn biên chế".
+- **Kiểm chặt (cùng quy tắc với CSV nền, một nơi duy nhất `quota_rules.py`):** mã VTVL phải có trong danh mục, không thuộc nhóm QL và có ít nhất 2 bậc; bậc phải thuộc VTVL; không trùng dòng; mỗi nhóm (VTVL, năm) tổng **100%** (2026 sai số làm tròn ≤ 0,2); 2027–2031 mỗi tỷ lệ là **bội của 5%** và đúng **trần khoản 4 Mục I** (5 tổ hợp bậc); một chữ số thập phân; tỷ lệ 0 < x < 1 không có dấu % bị từ chối (nghi ghi 0,05 thay cho 5%); cột năm ngoài 2026–2031 bị từ chối; biên chế 2026 bị từ chối (thực trạng không có chỉ tiêu).
+- **Toàn bộ hoặc không gì cả:** còn **một** lỗi thì nút "Xác nhận lưu" bị ẩn và gọi trực tiếp cũng bị từ chối; kế hoạch được dựng lại từ file lúc xác nhận (không tin bản xem trước).
+- **Phiên bản và lịch sử:** ô "Phiên bản tỷ lệ" là nhãn văn bản (ví dụ "Phụ lục II v10"). Nạp **cùng phiên bản** thì sửa tại chỗ (dòng không còn trong file được lưu trữ); nạp **phiên bản khác** thì tỷ lệ đang dùng của cùng (VTVL, năm) được **lưu trữ**, không xóa; VTVL và năm không có trong file giữ nguyên. Báo cáo kiểm tra tỷ lệ chỉ đọc bản đang dùng. Mỗi lần lưu ghi một dòng vào **Danh mục → Lịch sử nhập tỷ lệ và biên chế** (người nhập, thời điểm, phiên bản, tên file, từng thay đổi cũ → mới; chỉ đọc).
+- Biên chế (một số duy nhất mỗi VTVL và năm) được ghi đè khi nhập; giá trị cũ nằm trong lịch sử nhập ở trên. Code: `wizard/quota_import_wizard.py`; test: `tests/test_quota_import.py`.
+
 ## File mẫu (`dev_addons\edu_hr\static\xls\`)
 | File | Dùng để |
 |---|---|
+| `mau_ty_le_bac.xlsx` | Mẫu nhập tỷ lệ bậc (sheet "Tỷ lệ bậc", 328 dòng dữ liệu nền dạng bảng Phụ lục II) và biên chế minh họa (sheet "Biên chế"); sinh bằng `tools\generate_quota_template.py` |
 | `mau_don_vi.xlsx`, `mau_nhan_su.xlsx` | Template tải từ nút "Tải file mẫu" (`mau_nhan_su.xlsx` có thêm 2 cột Mã VTVL, Bậc ở cuối và hai sheet tra cứu "Hướng dẫn", "Danh mục VTVL"; nhập chỉ đọc sheet đầu) |
 | `du_lieu_don_vi_mau.xlsx` | 37 đơn vị: 20 dòng thấy trong ảnh + 17 dòng suy ra từ sơ đồ (đánh dấu ở cột Ghi chú) |
 | `du_lieu_nhan_su_mau_50.xlsx` | 50 hồ sơ 0760–0809 dựng theo đúng quy luật dữ liệu mẫu (thêm ngày hiệu lực/lý do **minh họa** cho 0808, 0809) |

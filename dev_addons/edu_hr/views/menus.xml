@@ -58,4 +58,8 @@
               action="action_grade_quota" sequence="110"/>
     <menuitem id="menu_edu_hr_cat_vtvl_headcount" name="Biên chế theo VTVL (minh họa)" parent="menu_edu_hr_catalogs"
               action="action_vtvl_headcount" sequence="120"/>
+    <menuitem id="menu_edu_hr_cat_quota_import" name="Nhập tỷ lệ bậc và biên chế (Excel)" parent="menu_edu_hr_catalogs"
+              action="action_quota_import" sequence="130"/>
+    <menuitem id="menu_edu_hr_cat_quota_import_history" name="Lịch sử nhập tỷ lệ và biên chế" parent="menu_edu_hr_catalogs"
+              action="action_quota_import_history" sequence="140"/>
 </odoo>

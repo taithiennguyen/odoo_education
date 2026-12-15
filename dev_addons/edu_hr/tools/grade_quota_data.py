@@ -17,6 +17,8 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from quota_rules import CEILINGS, group_problems  # noqa: E402,F401  (quy tắc dùng chung với wizard nhập Excel)
 CSV_PATH = HERE / 'grade_quota_reference.csv'
 VTVL_CSV = HERE / 'vtvl_reference.csv'
 XML_PATH = HERE.parent / 'data' / 'edu_hr_grade_quota.xml'
@@ -33,16 +35,6 @@ HEADCOUNT = {'CM76': 350, 'CM79': 12, 'CM80': 10, 'CM63': 6, 'CM64': 3, 'CM65': 
              'HT49': 35, 'HT50': 7, 'HT51': 10, 'HT52': 8, 'HT54': 10, 'HT56': 12, 'HT61': 11, 'HT62': 10}
 HEADCOUNT_LABEL = 'MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT'
 ROW = re.compile(r'Bậc\s+(\d)\s+((?:(?:-|\d+(?:,\d)?%)\s+){5}(?:-|\d+(?:,\d)?%))\s*$')
-
-# Trần theo tổ hợp bậc (khoản 4 Mục I): {tổ hợp: {bậc: (tối thiểu, tối đa)}}; chỉ nêu những ràng buộc có trong quy định.
-CEILINGS = {
-    (3, 4, 5): {5: (None, 30), 4: (None, 40), 3: (30, None)},
-    (3, 4): {4: (None, 40), 3: (60, None)},
-    (2, 3, 4): {4: (None, 40)},
-    (2, 3): {3: (None, 50), 2: (50, None)},
-    (1, 2, 3): {3: (None, 50)},
-}
-
 
 def read_vtvl_grades():
     with open(VTVL_CSV, encoding='utf-8-sig', newline='') as handle:
@@ -87,23 +79,13 @@ def build(rows, grades):
 
 
 def problems(records, grades):
-    """Kiểm: tổng 100% (thực trạng sai số ≤ 0,2), bội 5% và trần khoản 4 cho 2027-2031."""
-    issues = []
+    """Kiểm: tổng 100% (thực trạng sai số ≤ 0,2), bội 5% và trần khoản 4 cho 2027-2031 (quy tắc ở ../quota_rules.py)."""
     by = {}
     for rec in records:
         by.setdefault((rec['vtvl'], rec['year']), {})[rec['grade']] = rec['rate']
+    issues = []
     for (code, year), rates in sorted(by.items()):
-        total = round(sum(rates.values()), 1)
-        if abs(total - 100) > (0.2 if year == 2026 else 0):
-            issues.append('%s %s: tổng %s%% khác 100%%' % (code, year, total))
-        if year > 2026:
-            for level, rate in rates.items():
-                if rate % 5:
-                    issues.append('%s %s bậc %s: %s%% không là bội của 5%%' % (code, year, level, rate))
-            for level, (low, high) in CEILINGS.get(tuple(sorted(grades[code])), {}).items():
-                value = rates.get(level, 0)
-                if (high is not None and value > high) or (low is not None and value < low):
-                    issues.append('%s %s bậc %s: %s%% vượt giới hạn khoản 4 (%s..%s)' % (code, year, level, value, low, high))
+        issues += group_problems(code, year, rates, grades[code])
     return issues
 
 
