@@ -4,7 +4,7 @@ Chỉ chạy trên DB có tên bắt đầu bằng `edu_hr_test`. Mọi nhân s�
   * mã nhân sự `DM-xxxx` (nhân sự thường) và `DM-9xxx` (người giữ vai quản lý);
   * email `...@demo.invalid` (tên miền dành riêng, không bao giờ gửi được thư thật);
   * tài khoản vai quản lý có mật khẩu ngẫu nhiên, KHÔNG in ra và không lưu ở đâu (chỉ để giữ quyền theo phạm vi,
-    không dùng để đăng nhập; đăng nhập demo bằng tài khoản `phutrach@test.local` của `setup_edu_hr_test_users.py`).
+    không dùng để đăng nhập; xem Ma trận vai trò bằng tài khoản `admin` của DB thử, là Admin kiêm Phụ trách; `phutrach@test.local` chỉ có nhóm Phụ trách nên KHÔNG thấy menu đó, dùng để kiểm từ chối).
 Không gửi email (ngữ cảnh tắt mời đặt mật khẩu); tên đơn vị lấy theo cơ cấu công khai của trường, người là giả.
 
 Cách dùng (PowerShell, thư mục gốc dự án; thứ tự: dựng DB thử rồi mới nạp dữ liệu giả):
