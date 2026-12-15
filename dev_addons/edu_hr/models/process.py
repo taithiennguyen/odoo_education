@@ -264,3 +264,37 @@ class EduHrDiscipline(models.Model):
     date = fields.Date('Ngày quyết định')
     discipline_type = fields.Char('Hình thức')
     reason = fields.Text('Lý do')
+
+
+class EduHrGradeDecision(models.Model):
+    """Xếp bậc nghề nghiệp (khối thứ 9 của quá trình, A5): quyết định xếp một nhân sự vào một bậc của một VTVL chuyên môn/hỗ trợ.
+
+    Chỉ GHI NHẬN quyết định (số quyết định bắt buộc, như Bổ nhiệm nhập tay); KHÔNG tự đổi VTVL/bậc trên hồ sơ và ngược lại,
+    để tránh hai nguồn tự ghi đè nhau: bậc đang hiệu lực vẫn là `vtvl_id`/`grade_id` trên hồ sơ (có nhật ký thay đổi).
+    Dữ liệu nhạy cảm như Diễn biến lương: chỉ bản thân và Phụ trách nhân sự; vai theo phạm vi không xem.
+    """
+    _name = 'edu.hr.grade.decision'
+    _inherit = ['edu.hr.process.mixin', 'edu.hr.decision.mixin']
+    _description = 'Xếp bậc'
+    _order = 'date_from desc, id desc'
+
+    date = fields.Date('Ngày quyết định')
+    date_from = fields.Date('Hiệu lực từ ngày', required=True)
+    vtvl_id = fields.Many2one('edu.hr.vtvl', 'VTVL', required=True, index=True, ondelete='restrict',
+                              domain="[('vtvl_group', 'in', ('CM', 'HT'))]")
+    grade_id = fields.Many2one('edu.hr.grade', 'Bậc', required=True, index=True, ondelete='restrict')
+
+    _grade_decision_unique = models.Constraint(
+        'unique (employee_id, vtvl_id, grade_id, date_from)',
+        'Nhân sự đã có quyết định xếp bậc này (cùng VTVL, bậc và ngày hiệu lực).')
+
+    @api.constrains('vtvl_id', 'grade_id')
+    def _check_grade_of_vtvl(self):
+        for rec in self:
+            vtvl, grade = rec.vtvl_id, rec.grade_id
+            if vtvl.vtvl_group == 'QL':
+                raise ValidationError('VTVL quản lý (%s) không có bậc riêng: hãy chọn VTVL chuyên môn hoặc hỗ trợ.' % vtvl.code)
+            if grade not in vtvl.grade_ids:
+                raise ValidationError('Bậc %s không thuộc các bậc hợp lệ của VTVL %s (%s).' % (
+                    grade.level, vtvl.code, ', '.join(str(g.level) for g in vtvl.grade_ids.sorted('level')) or 'không có'))
+

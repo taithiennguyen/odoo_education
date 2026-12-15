@@ -32,7 +32,7 @@ Tiến độ thực tế: [STATUS.md](../../STATUS.md).
 dev_addons\edu_hr\            (module chính)
   __manifest__.py            depends: hr, mail
   models\                    catalog, hr_department, hr_employee, status_log, audit_log,
-                             process (8 quá trình), concurrent, transfer, work_timeline,
+                             process (8 quá trình + Xếp bậc), concurrent, transfer, work_timeline,
                              report_service, personal_view, res_users
   wizard\                    import_wizard.py (+ import_utils.py), grant_user_wizard.py
   security\                  edu_hr_security.xml, ir.model.access.csv

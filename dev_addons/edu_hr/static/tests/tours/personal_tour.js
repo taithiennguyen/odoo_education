@@ -1,9 +1,9 @@
-/** Tour Trang cá nhân → tab Quá trình (Đợt U, sửa sau nghiệm thu): 8 khối riêng, số quyết định + trạng thái + tệp nằm
+/** Tour Trang cá nhân → tab Quá trình (Đợt U, sửa sau nghiệm thu): 9 khối riêng (Xếp bậc là khối thứ 9), số quyết định + trạng thái + tệp nằm
  * trong dòng của từng khối; hệ màu mới (nền trắng, thanh tiêu đề hồng đào, không còn mảng tím lớn). */
 import { registry } from "@web/core/registry";
 
 const PAGE = ".o_eduhr_personal.eh";
-const BLOCKS = ["work", "salary", "personal", "training", "refresher", "appointment", "reward", "discipline"];
+const BLOCKS = ["work", "salary", "personal", "training", "refresher", "appointment", "reward", "discipline", "grade"];
 const TITLES = {
     work: "Quá trình công tác",
     salary: "Diễn biến lương",
@@ -13,6 +13,7 @@ const TITLES = {
     appointment: "Bổ nhiệm",
     reward: "Khen thưởng",
     discipline: "Kỷ luật",
+    grade: "Xếp bậc",
 };
 const DMY = /^\d{2}\/\d{2}\/\d{4}$/;
 const PURPLE = "rgb(69, 29, 63)";
@@ -47,7 +48,7 @@ registry.category("web_tour.tours").add("edu_hr_personal_processes", {
         { trigger: `${PAGE} .o_eduhr_block[data-block="discipline"]`, content: "Trang đã dựng xong" },
         {
             trigger: PAGE,
-            content: "Đúng 8 khối riêng, theo thứ tự trước Đợt U, mỗi khối có thanh tiêu đề riêng",
+            content: "Đúng 9 khối riêng (8 khối cũ theo thứ tự trước Đợt U, rồi Xếp bậc), mỗi khối có thanh tiêu đề riêng",
             run: check(() => {
                 const names = [...document.querySelectorAll(`${PAGE} .o_eduhr_block`)].map((el) => el.dataset.block);
                 if (JSON.stringify(names) !== JSON.stringify(BLOCKS)) {
@@ -57,7 +58,7 @@ registry.category("web_tour.tours").add("edu_hr_personal_processes", {
                     const title = block(name).querySelector(".o_eduhr_card-title");
                     return title && title.innerText.includes(TITLES[name]);
                 });
-            }, "Phải có đúng 8 khối: Quá trình công tác, Diễn biến lương, Lịch sử bản thân, Đào tạo, Bồi dưỡng, Bổ nhiệm, Khen thưởng, Kỷ luật"),
+            }, "Phải có đúng 9 khối: Quá trình công tác, Diễn biến lương, Lịch sử bản thân, Đào tạo, Bồi dưỡng, Bổ nhiệm, Khen thưởng, Kỷ luật, Xếp bậc"),
         },
         {
             trigger: PAGE,
@@ -136,6 +137,16 @@ registry.category("web_tour.tours").add("edu_hr_personal_processes", {
                     cell(rows[0], "Số quyết định").innerText.trim() === "UI-KL" &&
                     cell(rows[0], "Trạng thái").querySelector(".eh-badge--stop");
             }, "Kỷ luật phải có đúng 1 dòng, số QĐ UI-KL, nhãn đỏ"),
+        },
+        {
+            trigger: PAGE,
+            content: "Khối Xếp bậc (thứ 9): VTVL, bậc và số QĐ nằm trong dòng; chỉ đọc",
+            run: check(() => {
+                const rows = rowsOf("grade");
+                const last = [...document.querySelectorAll(`${PAGE} .o_eduhr_block`)].pop();
+                return rows.length === 1 && countOf("grade") === 1 && last.dataset.block === "grade" &&
+                    /CM76/.test(rows[0].innerText) && /Bậc 4/.test(rows[0].innerText) && /UI-XB/.test(rows[0].innerText);
+            }, "Xếp bậc phải là khối cuối, có đúng 1 dòng CM76, Bậc 4, QĐ UI-XB"),
         },
         {
             trigger: PAGE,
@@ -290,7 +301,7 @@ registry.category("web_tour.tours").add("edu_hr_personal_processes_empty", {
         { trigger: `${PAGE} .o_eduhr_block[data-block="discipline"]`, content: "Trang đã dựng xong" },
         {
             trigger: PAGE,
-            content: "Hồ sơ trống: vẫn đủ 8 khối, số trên tiêu đề bằng số dòng, các khối quyết định có dòng trống",
+            content: "Hồ sơ trống: vẫn đủ 9 khối, số trên tiêu đề bằng số dòng, các khối quyết định có dòng trống",
             run: check(() => {
                 const names = [...document.querySelectorAll(`${PAGE} .o_eduhr_block`)].map((el) => el.dataset.block);
                 if (JSON.stringify(names) !== JSON.stringify(BLOCKS)) {
@@ -305,7 +316,7 @@ registry.category("web_tour.tours").add("edu_hr_personal_processes_empty", {
                             block(name).innerText.includes("Chưa có dữ liệu")
                     )
                 );
-            }, "Hồ sơ trống: 8 khối, số = số dòng, 7 khối quyết định/quá trình trống có dòng 'Chưa có dữ liệu'"),
+            }, "Hồ sơ trống: 9 khối, số = số dòng, 8 khối quyết định/quá trình trống có dòng 'Chưa có dữ liệu'"),
         },
     ],
 });

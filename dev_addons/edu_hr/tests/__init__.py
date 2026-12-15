@@ -73,3 +73,4 @@ from . import test_vtvl_profile
 from . import test_import_vtvl
 from . import test_grade_quota
 from . import test_vtvl_stats
+from . import test_grade_decision

@@ -35,3 +35,4 @@ access_edu_hr_vtvl_headcount_manager,edu.hr.vtvl.headcount manager,model_edu_hr_
 access_edu_hr_grade_report_manager,edu.hr.grade.report manager,model_edu_hr_grade_report,group_edu_hr_manager,1,1,1,1
 access_edu_hr_grade_report_line_manager,edu.hr.grade.report.line manager,model_edu_hr_grade_report_line,group_edu_hr_manager,1,1,1,1
 access_edu_hr_capability_screen_manager,edu.hr.capability.screen manager,model_edu_hr_capability_screen,group_edu_hr_manager,1,1,1,1
+access_edu_hr_grade_decision_manager,edu.hr.grade.decision manager,model_edu_hr_grade_decision,group_edu_hr_manager,1,1,1,1

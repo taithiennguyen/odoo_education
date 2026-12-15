@@ -312,7 +312,7 @@ class PersonalView(models.TransientModel):
 
     @api.model
     def _edu_processes(self, emp):
-        """8 nhóm quá trình của chính nhân sự (chỉ đọc, whitelist trường)."""
+        """Các nhóm quá trình của chính nhân sự (chỉ đọc, whitelist trường); cùng Quá trình công tác là 9 khối."""
         def rows(model, fmt):
             recs = self.env[model].sudo().search(
                 [('employee_id', '=', emp.id)], limit=50)
@@ -367,6 +367,12 @@ class PersonalView(models.TransientModel):
             return {'period': fields.Date.to_string(rec.date) if rec.date else '',
                     'content': content}
 
+        def grade(rec):
+            content = ' – '.join(x for x in (
+                rec.vtvl_id.code, 'Bậc %s' % rec.grade_id.level if rec.grade_id else '',
+                'QĐ số %s' % rec.decision_no if rec.decision_no else '') if x)
+            return {'period': fields.Date.to_string(rec.date_from) if rec.date_from else '', 'content': content}
+
         return [
             {'title': 'Diễn biến lương', 'rows': rows('edu.hr.salary.history', salary)},
             {'title': 'Lịch sử bản thân', 'rows': rows('edu.hr.personal.history', personal)},
@@ -375,6 +381,7 @@ class PersonalView(models.TransientModel):
             {'title': 'Bổ nhiệm', 'rows': rows('edu.hr.appointment', appointment)},
             {'title': 'Khen thưởng', 'rows': rows('edu.hr.reward', reward)},
             {'title': 'Kỷ luật', 'rows': rows('edu.hr.discipline', discipline)},
+            {'title': 'Xếp bậc', 'rows': rows('edu.hr.grade.decision', grade)},       # khối thứ 9 (A5)
         ]
 
 

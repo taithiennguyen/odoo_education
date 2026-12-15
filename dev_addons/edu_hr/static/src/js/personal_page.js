@@ -5,7 +5,7 @@ import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { formatDate, formatDatesIn } from "./edu_hr_format";
 
-// 8 khối của tab Quá trình, đúng thứ tự trước Đợt U. Mỗi khối có thanh tiêu đề riêng; số trên tiêu đề = số dòng hiển thị.
+// 9 khối của tab Quá trình (Xếp bậc là khối thứ 9, A5), 8 khối đầu đúng thứ tự trước Đợt U. Mỗi khối có thanh tiêu đề riêng; số trên tiêu đề = số dòng hiển thị.
 const PROCESS_BLOCKS = [
     { key: "salary", title: "Diễn biến lương" },
     { key: "personal", title: "Lịch sử bản thân" },
@@ -118,7 +118,7 @@ export class EduHrPersonalPage extends Component {
         return rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     }
 
-    /** Tám khối theo thứ tự cố định; mỗi khối: { key, title, type, rows }. */
+    /** Chín khối theo thứ tự cố định; mỗi khối: { key, title, type, rows }. */
     get blocks() {
         const data = this.data;
         const blocks = [{ key: "work", title: "Quá trình công tác", type: "work", rows: this.workRows }];
@@ -136,6 +136,8 @@ export class EduHrPersonalPage extends Component {
                         : formatDate(row.date) || "—",
             });
         }
+        const grade = data.processes.find((item) => item.title === "Xếp bậc");
+        blocks.push({ key: "grade", title: "Xếp bậc", type: "process", rows: grade ? grade.rows : [] });
         return blocks;
     }
 

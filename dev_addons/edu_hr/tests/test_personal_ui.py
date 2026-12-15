@@ -1,4 +1,4 @@
-"""Đợt U (sửa sau nghiệm thu): 8 khối quá trình riêng trong Trang cá nhân + hệ màu mới, mở bằng trình duyệt thật."""
+"""Đợt U (sửa sau nghiệm thu): 9 khối quá trình riêng trong Trang cá nhân + hệ màu mới, mở bằng trình duyệt thật."""
 from datetime import timedelta
 
 from odoo.tests import tagged
@@ -71,9 +71,12 @@ class TestPersonalUi(HttpCase):
             'department_to': other_unit.id})
         confirmed.action_confirm()
         make_file(env, 'edu.hr.departure', cls.owner, 'UI-NV', owner=env.ref('base.user_admin'))
+        env['edu.hr.grade.decision'].create({
+            'employee_id': cls.owner.id, 'date_from': today - timedelta(days=90), 'decision_no': 'UI-XB',
+            'vtvl_id': env.ref('edu_hr.vtvl_cm76').id, 'grade_id': env.ref('edu_hr.grade_4').id})
         env.flush_all()
 
-    def test_owner_sees_eight_separate_blocks_without_departure(self):
+    def test_owner_sees_nine_separate_blocks_without_departure(self):
         self.start_tour('/odoo/action-edu_hr.action_personal_page', 'edu_hr_personal_processes',
                         login=self.u_owner.login)
 

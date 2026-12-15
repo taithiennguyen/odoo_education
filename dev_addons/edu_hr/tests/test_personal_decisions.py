@@ -100,7 +100,7 @@ class TestPersonalDecisions(AttachmentCase):
                     'work_timeline'):
             self.assertIn(key, page)
         self.assertEqual([item['title'] for item in page['processes']], [
-            'Diễn biến lương', 'Lịch sử bản thân', 'Đào tạo', 'Bồi dưỡng', 'Bổ nhiệm', 'Khen thưởng', 'Kỷ luật'])
+            'Diễn biến lương', 'Lịch sử bản thân', 'Đào tạo', 'Bồi dưỡng', 'Bổ nhiệm', 'Khen thưởng', 'Kỷ luật', 'Xếp bậc'])
 
     # ---------------------------------------------------------------- thứ tự
     def test_newest_first_by_date(self):

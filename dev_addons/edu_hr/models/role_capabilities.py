@@ -52,8 +52,8 @@ PROFILE_ROWS = (
     ('delete_profile', 'Xóa mềm hồ sơ'),
     ('end_concurrent', 'Kết thúc kiêm nhiệm'),
 )
-# Quá trình mà không vai theo phạm vi nào được xem hay sửa (Diễn biến lương chỉ bản thân và Phụ trách).
-NO_SCOPED_PROCESSES = (('edu.hr.salary.history', 'Diễn biến lương'),)
+# Quá trình mà không vai theo phạm vi nào được xem hay sửa (Diễn biến lương và Xếp bậc chỉ bản thân và Phụ trách).
+NO_SCOPED_PROCESSES = (('edu.hr.salary.history', 'Diễn biến lương'), ('edu.hr.grade.decision', 'Xếp bậc'))
 
 YES, NO = True, False
 MANAGER_PROFILE_TEXT = 'Được (màn hình Nhân sự của Odoo)'

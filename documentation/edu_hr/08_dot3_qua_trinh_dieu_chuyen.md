@@ -73,3 +73,11 @@ Mã nguồn nằm tại [models/departure.py](../../dev_addons/edu_hr/models/dep
 2. `ir.actions.client` **không có** `group_ids` (chỉ `ir.actions.act_window`/`ir.actions.server` có) → quyền vào trang do menu quyết định.
 3. `views/process_views.xml` khai báo trước `views/menus.xml` → `External ID not found: edu_hr.menu_edu_hr_root`; đã đổi thứ tự trong manifest.
 4. `Registry.new(..., update_module=True)` không tạo bảng cho model mới; phải nâng cấp bằng `odoo-bin -u edu_hr`.
+
+## Quá trình thứ 9: Xếp bậc (A5, 16/12/2026)
+`edu.hr.grade.decision` (`models/process.py`), menu **Quá trình công tác → Xếp bậc**. Trường: nhân sự, **hiệu lực từ ngày** (bắt buộc), ngày quyết định, **VTVL** (chuyên môn/hỗ trợ; VTVL quản lý bị từ chối), **bậc** (phải thuộc các bậc của VTVL), **số quyết định (bắt buộc**, như Bổ nhiệm/Khen thưởng/Kỷ luật), ghi chú. Mỗi bộ (nhân sự, VTVL, bậc, ngày hiệu lực) chỉ một dòng.
+- **Chỉ ghi nhận quyết định.** Không tự đổi VTVL/bậc trên hồ sơ (`hr.version`) và đổi bậc trên hồ sơ cũng không tự tạo quyết định: tránh hai nguồn ghi đè nhau. Bậc đang hiệu lực vẫn là bậc trên hồ sơ (có nhật ký thay đổi).
+- **Ai thấy:** bản thân (khối thứ 9 của tab Quá trình ở Trang cá nhân, chỉ đọc, hiện "VTVL – Bậc N – QĐ số …") và Phụ trách nhân sự (CRUD qua ACL). Vai theo phạm vi (Hiệu trưởng, Trưởng/Phó, Thư ký khoa) **không** thấy, như Diễn biến lương; ô "Xếp bậc" trong bảng quyền theo vai là "Không" cho mọi cột trừ Phụ trách.
+- **Chưa có** tệp đính kèm (khác kế hoạch ban đầu ở doc 21; thêm được bằng cách đưa model vào `FILE_MODELS`), chưa nhập bằng Excel.
+Test: `tests/test_grade_decision.py` (9 test), tour Trang cá nhân (9 khối), bảng quyền theo vai.
+

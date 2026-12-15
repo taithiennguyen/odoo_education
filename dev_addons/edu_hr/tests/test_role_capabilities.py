@@ -117,11 +117,13 @@ class TestCapabilityTableMatchesTheServer(CapabilityCase):
         self.assertEqual({model for model in PROCESS_SPECS if school[model]['allowed']},
                          {'edu.hr.appointment', 'edu.hr.reward', 'edu.hr.discipline'})
         self.assertFalse(school['edu.hr.salary.history']['allowed'])
+        self.assertFalse(school['edu.hr.grade.decision']['allowed'])
 
     def test_discipline_and_salary_are_closed_to_unit_managers(self):
         for column in ('head', 'secretary'):
             self.assertFalse(self.cell('edu.hr.discipline', column)['allowed'])
             self.assertFalse(self.cell('edu.hr.salary.history', column)['allowed'])
+            self.assertFalse(self.cell('edu.hr.grade.decision', column)['allowed'])
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -190,6 +192,8 @@ class TestEveryCellIsProvenByARealCall(CapabilityCase):
             with self.subTest(column=column):
                 self.assertFalse(self.probe(lambda: self.profiles(user).list_processes(
                     self.emp_a.id, 'edu.hr.salary.history')))
+                self.assertFalse(self.probe(lambda: self.profiles(user).list_processes(
+                    self.emp_a.id, 'edu.hr.grade.decision')))
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
@@ -300,6 +304,9 @@ class TestLecturerStaffAndManagerColumns(SixColumnCase):
                 if model == 'edu.hr.salary.history':
                     vals = {'employee_id': self.emp_a.id, 'date_from': '2020-01-01', 'salary_grade_code': 'V.07.01.03',
                             'coefficient': 3.0}
+                elif model == 'edu.hr.grade.decision':
+                    vals = {'employee_id': self.emp_a.id, 'date_from': '2024-01-01', 'decision_no': 'QĐ-XB-1',
+                            'vtvl_id': self.env.ref('edu_hr.vtvl_cm76').id, 'grade_id': self.env.ref('edu_hr.grade_4').id}
                 else:
                     vals = {'employee_id': self.emp_a.id, **self.values(model)}
                 self.assertEqual(self.probe(lambda: Model.create(vals)), flags['create'], 'nhập')

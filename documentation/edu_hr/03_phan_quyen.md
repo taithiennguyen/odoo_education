@@ -60,6 +60,7 @@ Một nguồn duy nhất: `models/role_capabilities.py` (`capability_table()`). 
 | Kỷ luật | Không | Không | Đọc, nhập, sửa bản do mình nhập | Không | Không | Đọc, nhập, sửa, xóa |
 | Lịch sử bản thân, Công tác trước khi vào trường, Đào tạo, Bồi dưỡng | Không | Không | Không | Đọc, nhập, sửa mọi bản ghi, xóa bản do mình nhập | như Trưởng/Phó | Đọc, nhập, sửa, xóa |
 | Diễn biến lương | Không | Không | Không | Không | Không | Đọc, nhập, sửa, xóa |
+| Xếp bậc (quá trình thứ 9, A5) | Không | Không | Không | Không | Không | Đọc, nhập, sửa, xóa |
 | Xem hồ sơ, quá trình, bảng lương mẫu (MINH HỌA) của chính mình | Được | Được | Được | Được | Được | Được |
 | Tự sửa hồ sơ của mình | Không | Không | Không | Không | Không | Được (màn hình Nhân sự của Odoo) |
 
