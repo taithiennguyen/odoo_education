@@ -160,6 +160,11 @@
                                                 <t t-if="post.state === 'pending'"> (chờ hiệu lực)</t>
                                             </div>
                                             <span t-if="!item.row.has_account" class="edu_hr_matrix_noaccount">Chưa có tài khoản</span>
+                                            <button type="button" class="edu_hr_matrix_history_btn" data-action="history"
+                                                    t-att-disabled="state.busy" t-on-click="() => this.openHistory(item.row)"
+                                                    t-att-aria-label="'Lịch sử vai trò: ' + item.row.name">
+                                                <i class="fa fa-history" aria-hidden="true"/> Lịch sử
+                                            </button>
                                         </th>
                                         <td t-esc="item.row.staff_code"/>
                                         <td t-esc="item.row.unit"/>
@@ -237,6 +242,7 @@
                     <t t-set="dialog" t-value="state.dialog"/>
                     <h2 id="edu_hr_matrix_dialog_title">
                         <t t-if="dialog.mode === 'assign'">Cấp vai: <t t-esc="dialog.data.label"/></t>
+                        <t t-elif="dialog.mode === 'history'">Lịch sử vai trò</t>
                         <t t-elif="dialog.mode === 'end'">Kết thúc vai: <t t-esc="dialog.data.assignment.title"/></t>
                         <t t-else="">Hủy vai nhập nhầm: <t t-esc="dialog.data.assignment.title"/></t>
                     </h2>
@@ -247,7 +253,38 @@
                         <dd><strong t-esc="dialog.data.employee.name"/> <span t-esc="dialog.data.employee.staff_code"/></dd>
                     </dl>
 
-                    <t t-if="dialog.mode === 'assign'">
+                    <t t-if="dialog.mode === 'history'">
+                        <p t-if="!dialog.data.items.length" class="edu_hr_matrix_hint" data-hook="history-empty">Người này chưa từng có vai quản lý nào.</p>
+                        <ol t-else="" class="edu_hr_matrix_history" data-hook="history-list">
+                            <li t-foreach="dialog.data.items" t-as="item" t-key="item.kind + item.id"
+                                class="edu_hr_matrix_history_item" t-att-data-kind="item.kind" t-att-data-id="item.id"
+                                t-att-data-outcome="item.outcome">
+                                <div class="edu_hr_matrix_history_head">
+                                    <strong t-esc="item.title"/>
+                                    <span t-if="item.code" class="edu_hr_matrix_history_code" t-esc="item.code"/>
+                                    <span class="edu_hr_matrix_history_state" data-hook="history-outcome" t-esc="historyOutcome(item)"/>
+                                </div>
+                                <div class="edu_hr_matrix_history_meta">
+                                    <t t-esc="item.unit"/> · từ <t t-esc="item.date_from"/><t t-if="item.date_to"> đến <t t-esc="item.date_to"/></t>
+                                    · <t t-esc="item.source_label"/>
+                                    <t t-if="item.decision_no"> · QĐ bổ nhiệm <t t-esc="item.decision_no"/></t>
+                                    <t t-if="item.end_decision_no"> · QĐ miễn nhiệm <t t-esc="item.end_decision_no"/></t>
+                                    <t t-if="item.kind === 'grant'"> (chỉ đọc)</t>
+                                </div>
+                                <div t-if="item.reason" class="edu_hr_matrix_history_reason" data-hook="history-reason" t-esc="item.reason"/>
+                                <ul t-if="item.events.length" class="edu_hr_matrix_history_events">
+                                    <li t-foreach="item.events" t-as="ev" t-key="ev_index">
+                                        <span t-esc="ev.at"/> · <span t-esc="ev.user"/> · <t t-esc="ev.label"/><t t-if="ev.new">: <t t-esc="ev.new"/></t>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <p t-if="dialog.data.total > dialog.data.items.length" class="edu_hr_matrix_hint">
+                            Chỉ hiện <t t-esc="dialog.data.items.length"/> trên <t t-esc="dialog.data.total"/> vai mới nhất.
+                        </p>
+                    </t>
+
+                    <t t-elif="dialog.mode === 'assign'">
                         <dl class="edu_hr_matrix_facts">
                             <dt>Vai</dt><dd t-esc="dialog.data.label"/>
                             <dt>Chức danh · Mã VTVL (QL)</dt>
@@ -343,13 +380,15 @@
                     </t>
 
                     <footer class="edu_hr_matrix_dialog_actions">
-                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="cancel" t-on-click="closeDialog"><t t-if="dialog.mode === 'cancel'">Quay lại</t><t t-else="">Hủy</t></button>
+                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="cancel" t-on-click="closeDialog"><t t-if="dialog.mode === 'cancel'">Quay lại</t><t t-elif="dialog.mode === 'history'">Đóng</t><t t-else="">Hủy</t></button>
+                        <t t-if="dialog.mode !== 'history'">
                         <button t-if="dialog.mode === 'assign'" type="button" class="eh-btn eh-btn-primary" data-hook="confirm"
                                 t-att-disabled="assignInvalid or dialog.busy" t-on-click="submitAssign">Xác nhận</button>
                         <button t-elif="dialog.mode === 'cancel'" type="button" class="eh-btn eh-btn-danger" data-hook="confirm"
                                 t-att-disabled="cancelInvalid or dialog.busy" t-on-click="submitCancel">Hủy vai này</button>
                         <button t-else="" type="button" class="eh-btn eh-btn-primary" data-hook="confirm"
                                 t-att-disabled="endInvalid or dialog.busy" t-on-click="submitEnd">Xác nhận kết thúc</button>
+                        </t>
                     </footer>
                 </div>
             </div>

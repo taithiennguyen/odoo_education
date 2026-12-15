@@ -3,6 +3,7 @@ from datetime import timedelta
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 
+from ..text_utils import norm_text
 from .common import EduHrCase
 
 
@@ -330,24 +331,22 @@ class TestScopedProfile(EduHrCase):
                          {'academic': [faculty.id], 'office': [office.id], 'center': [center.id]})
         self.assertEqual(office.parent_id, board)
 
-    def test_chart_recognizes_actual_position_labels(self):
+    def test_chart_groups_every_catalog_position_by_its_vtvl_code(self):
+        """B4: 23 chức vụ của danh mục đều rơi đúng nhóm nhờ mã VTVL quản lý (QL), không nhờ chữ của tên."""
         chart = self.env['edu.hr.organization.chart']
-        for title, expected in (
-            ('Trưởng khoa', 'head'), ('Phó khoa', 'deputy'),
-            ('Trưởng bộ môn', 'head'), ('Phó bộ môn', 'deputy'),
-            ('Viện trưởng', 'head'), ('Viện phó', 'deputy'),
-            ('Giám đốc trung tâm', 'head'), ('Phó giám đốc trung tâm', 'deputy'),
-            # Tên chức vụ sau căn chỉnh Phụ lục I (12/12/2026)
-            ('Phó Trưởng khoa', 'deputy'), ('Phó Trưởng phòng', 'deputy'), ('Phó Trưởng bộ môn', 'deputy'),
-            ('Phó Viện trưởng', 'deputy'), ('Giám đốc Trung tâm', 'head'), ('Phó Giám đốc Trung tâm', 'deputy'),
-            ('Trưởng ban', 'head'), ('Phó Trưởng ban', 'deputy'),
-            ('Trưởng trạm Y tế', 'head'), ('Phó Trưởng trạm Y tế', 'deputy'),
-            ('Giám đốc Phân hiệu', 'head'), ('Phó Giám đốc Phân hiệu', 'deputy'),
-            ('Chánh văn phòng Đảng ủy', 'head'), ('Phó Chánh văn phòng Đảng ủy', 'deputy'),
-            ('Tổng biên tập Tạp chí khoa học', 'head'), ('Phó Tổng biên tập Tạp chí khoa học', 'deputy'),
-            ('Phó Hiệu trưởng', 'deputy'), ('Hiệu trưởng', 'head'),
-            ('Thư ký khoa', 'secretary'), ('Giảng viên kiêm chuyên viên', 'lecturer'),
-            ('Phó giáo sư', 'staff'), ('', 'staff'),
-        ):
-            with self.subTest(title=title):
-                self.assertEqual(chart._member_group(title), expected)
+        person = self.env['hr.employee'].create({'name': 'Người thử nhóm', 'staff_code': 'GRP-1', 'is_staff': True})
+        heads = ('Hiệu trưởng', 'Trưởng khoa', 'Viện trưởng', 'Trưởng phòng', 'Trưởng ban', 'Trưởng trạm Y tế',
+                 'Giám đốc Trung tâm', 'Giám đốc Phân hiệu', 'Chánh văn phòng Đảng ủy', 'Tổng biên tập Tạp chí khoa học',
+                 'Trưởng bộ môn')
+        deputies = ('Phó Hiệu trưởng', 'Phó Trưởng khoa', 'Phó Viện trưởng', 'Phó Trưởng phòng', 'Phó Trưởng ban',
+                    'Phó Trưởng trạm Y tế', 'Phó Giám đốc Trung tâm', 'Phó Giám đốc Phân hiệu',
+                    'Phó Chánh văn phòng Đảng ủy', 'Phó Tổng biên tập Tạp chí khoa học', 'Phó Trưởng bộ môn')
+        positions = self.env['edu.hr.position'].search([])
+        by_name = {norm_text(position.name): position for position in positions}
+        for names, expected in ((heads, 'head'), (deputies, 'deputy'), (('Thư ký khoa',), 'secretary')):
+            for name in names:
+                with self.subTest(name=name):
+                    self.assertIn(norm_text(name), by_name)
+                    self.assertEqual(chart._member_group(person, by_name[norm_text(name)]), expected)
+        self.assertEqual(len(heads) + len(deputies) + 1, len(positions))              # không sót chức vụ nào của danh mục
+

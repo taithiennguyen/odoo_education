@@ -83,33 +83,36 @@ class TestPosition(EduHrCase):
         self.assertEqual(appointment.position_title, 'Phó chánh thanh tra')
 
     def test_org_chart_group_uses_permission_hint(self):
+        """B4: sơ đồ nhận nhóm từ danh mục chức vụ (gợi ý quyền), không đọc chữ của tên chức vụ."""
         model = self.env['edu.hr.organization.chart']
         Position = self.env['edu.hr.position']
+        lecturer, staff = self._emp('9201'), self._emp('9202', is_lecturer=False, is_staff=True)
         pos_head = Position.create({'name': 'Chủ trì đơn vị', 'permission_hint': 'truong_don_vi'})
         pos_deputy = Position.create({'name': 'Người hỗ trợ chủ trì', 'permission_hint': 'pho_don_vi'})
         pos_secretary = Position.create({'name': 'Người ghi biên bản', 'permission_hint': 'thu_ky'})
+        self.assertEqual(model._member_group(lecturer, pos_head), 'head')
+        self.assertEqual(model._member_group(lecturer, pos_deputy), 'deputy')       # gợi ý Phó nay phân biệt được với Trưởng
+        self.assertEqual(model._member_group(lecturer, pos_secretary), 'secretary')
+        # Tên "Phó trưởng khoa" mà không có gợi ý, không có mã VTVL: KHÔNG còn nhận ra theo chữ, dùng cờ.
         pos_other = Position.create({'name': 'Phó trưởng khoa (thử)'})
-        self.assertEqual(model._member_group('Chủ trì đơn vị', pos_head), 'head')
-        self.assertEqual(model._member_group('Người ghi biên bản', pos_secretary), 'secretary')
-        # Gợi ý "khác" vẫn dùng nhận dạng theo chữ như trước đây (dự phòng)
-        self.assertEqual(model._member_group('Phó trưởng khoa', pos_other), 'deputy')
-        self.assertEqual(model._member_group('Giảng viên'), 'lecturer')
+        self.assertEqual(model._member_group(lecturer, pos_other), 'lecturer')
+        self.assertEqual(model._member_group(staff, pos_other), 'staff')
+        self.assertEqual(model._member_group(lecturer), 'lecturer')
+        self.assertEqual(model._member_group(staff), 'staff')
 
-    def test_org_chart_treats_head_and_deputy_hints_alike(self):
-        """Hành vi giữ nguyên: truong_don_vi và pho_don_vi được sơ đồ nhận như nhau
-        (phân biệt trưởng/phó theo chữ như cũ); gợi ý không đổi quyền thật."""
+    def test_org_chart_vtvl_code_beats_the_hint(self):
+        """Mã VTVL quản lý của chức vụ quyết định trước gợi ý quyền (gợi ý chỉ là dự phòng)."""
         model = self.env['edu.hr.organization.chart']
-        Position = self.env['edu.hr.position']
-        head = Position.create({'name': 'Chức A', 'permission_hint': 'truong_don_vi'})
-        deputy = Position.create({'name': 'Chức B', 'permission_hint': 'pho_don_vi'})
-        for title, expected in (('Chức lạ', 'head'), ('Phó trưởng khoa', 'deputy'),
-                                ('Trưởng bộ môn', 'head'), ('Viện phó', 'deputy'),
-                                ('Phó Trưởng khoa', 'deputy'), ('Phó Viện trưởng', 'deputy'),
-                                ('Trưởng trạm Y tế', 'head'), ('Phó Trưởng trạm Y tế', 'deputy'),
-                                ('Tổng biên tập Tạp chí khoa học', 'head'),
-                                ('Phó Tổng biên tập Tạp chí khoa học', 'deputy')):
-            self.assertEqual(model._member_group(title, head), expected, title)
-            self.assertEqual(model._member_group(title, deputy), expected, title)
+        person = self._emp('9203')
+        deputy = self.env.ref('edu_hr.position_pho_khoa')
+        self.assertEqual(deputy.vtvl_id.code, 'QL41')
+        deputy.sudo().permission_hint = 'truong_don_vi'                              # gợi ý sai cố ý
+        self.assertEqual(model._member_group(person, deputy), 'deputy')
+        for xmlid, expected in (('position_truong_bo_mon', 'head'), ('position_pho_bo_mon', 'deputy'),
+                                ('position_hieu_truong', 'head'), ('position_pho_hieu_truong', 'deputy')):
+            position = self.env.ref('edu_hr.' + xmlid)
+            position.sudo().permission_hint = 'khac'                                  # không còn gợi ý: chỉ còn mã VTVL
+            self.assertEqual(model._member_group(person, position), expected, xmlid)
 
     # ------------------------------------------------------------------
     # Di chuyển dữ liệu cũ: position_title -> edu.hr.position (idempotent, không tự suy nhóm quyền)

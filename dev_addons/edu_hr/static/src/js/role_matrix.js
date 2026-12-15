@@ -454,6 +454,32 @@ class EduHrRoleMatrix extends Component {
         return !dialog || dialog.mode !== "cancel" || !dialog.form.reason.trim();
     }
 
+    async openHistory(row) {
+        if (this.state.busy) {
+            return;
+        }
+        try {
+            const data = await this.orm.call(MODEL, "get_history", [row.id]);
+            this.state.dialog = { mode: "history", data, error: "", busy: false, form: {} };
+            this.state.error = "";
+        } catch (error) {
+            this.state.error = error?.data?.message || "Không mở được lịch sử vai trò.";
+        }
+    }
+
+    historyOutcome(item) {
+        switch (item.outcome) {
+            case "cancelled":
+                return "Đã hủy (nhập nhầm, lưu trữ)";
+            case "revoked":
+                return "Bị thu hồi khi cấp vai quản lý mới cùng đơn vị";
+            case "ended":
+                return item.state === "ended" ? `Đã kết thúc (đến ${item.date_to})` : `Kết thúc đến hết ngày ${item.date_to}`;
+            default:
+                return this.stateLabel(item.state);
+        }
+    }
+
     async openCancel(row, chip) {
         if (this.state.busy) {
             return;

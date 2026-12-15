@@ -184,6 +184,63 @@
         color: var(--eh-ink-muted);
     }
 
+    .edu_hr_matrix_history_btn {
+        display: inline-block;
+        margin-left: .4rem;
+        padding: 0 .4rem;
+        border: 1px solid var(--eh-purple, #451d3f);
+        border-radius: .75rem;
+        background: #fff;
+        color: var(--eh-purple, #451d3f);
+        font-size: .75rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .edu_hr_matrix_history {
+        list-style: none;
+        margin: .75rem 0 0;
+        padding: 0;
+        max-height: 55vh;
+        overflow-y: auto;
+    }
+
+    .edu_hr_matrix_history_item {
+        padding: .5rem 0;
+        border-top: 1px solid #eee;
+    }
+
+    .edu_hr_matrix_history_item[data-outcome="cancelled"],
+    .edu_hr_matrix_history_item[data-outcome="revoked"],
+    .edu_hr_matrix_history_item[data-outcome="ended"] {
+        color: #5f5a66;
+    }
+
+    .edu_hr_matrix_history_state {
+        margin-left: .5rem;
+        font-size: .8rem;
+        font-weight: 600;
+    }
+
+    .edu_hr_matrix_history_code {
+        margin-left: .4rem;
+        font-size: .8rem;
+    }
+
+    .edu_hr_matrix_history_meta, .edu_hr_matrix_history_events {
+        font-size: .85rem;
+    }
+
+    .edu_hr_matrix_history_reason {
+        font-size: .85rem;
+        font-style: italic;
+    }
+
+    .edu_hr_matrix_history_events {
+        margin: .25rem 0 0;
+        padding-left: 1.2rem;
+    }
+
     .edu_hr_matrix_noaccount, .edu_hr_matrix_exception {
         display: inline-block;
         margin-left: .4rem;

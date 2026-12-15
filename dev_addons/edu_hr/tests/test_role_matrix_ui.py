@@ -124,6 +124,22 @@ class TestRoleMatrixUi(HttpCase):
         self.assertEqual((head.date_from, head.decision_no), (today, 'QĐ-MỘT-VAI'))
         self.assertEqual(deputy.grant_id.effective_state, 'expired')
 
+    def test_the_history_button_lists_every_role_of_the_person(self):
+        env = self.env
+        faculty = env['hr.department'].create({
+            'name': 'Khoa Lịch sử B4', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        today = env['edu.hr.scope.grant']._scope_today()
+        person = env['hr.employee'].create({
+            'name': 'Lịch sử B4', 'staff_code': 'LS-001', 'department_id': faculty.id, 'is_lecturer': True})
+        env['edu.hr.role.assignment'].sudo().create({
+            'employee_id': person.id, 'role': 'deputy_faculty', 'department_id': faculty.id,
+            'decision_no': 'QĐ-B4-PHÓ', 'date_from': today - timedelta(days=10)})
+        env['edu.hr.role.matrix'].with_user(self.admin_user).confirm_assign({
+            'employee_id': person.id, 'column': 'head_unit', 'unit_id': faculty.id,
+            'decision_no': 'QĐ-B4-TRƯỞNG', 'date_from': str(today)})
+        env.flush_all()
+        self.start_tour(ACTION, 'edu_hr_role_matrix_history', login=self.admin_user.login)
+
     def test_cancelling_a_mistaken_role_in_the_browser_only_inside_24_hours(self):
         env = self.env
         faculty = env['hr.department'].create({

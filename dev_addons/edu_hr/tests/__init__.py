@@ -64,6 +64,8 @@ from . import test_vtvl_catalog
 from . import test_unit_manager_positions
 from . import test_role_assignment
 from . import test_role_matrix
+from . import test_role_history
+from . import test_chart_roles
 from . import test_role_matrix_ui
 from . import test_role_matrix_write
 from . import test_role_cancel

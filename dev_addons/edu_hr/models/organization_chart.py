@@ -1,9 +1,8 @@
-import re
-
 from odoo import _, api, models
 from odoo.exceptions import AccessError, ValidationError
 
 from ..text_utils import norm_text
+from .scope_grant import SECRETARY_ROLE
 
 
 UNIT_GROUPS = (
@@ -12,14 +11,12 @@ UNIT_GROUPS = (
     ('center', ('trung tam',)),
     ('subject', ('bo mon',)),
 )
-HEAD_TITLE = re.compile(
-    r'^(?:quyen )?(?:hieu truong|vien truong|khoa truong|giam doc|chanh van phong|tong bien tap'
-    r'|truong (?:khoa|bo mon|phong|ban|vien|trung tam|tram)|chu nhiem bo mon)(?: |$)'
-)
-DEPUTY_TITLE = re.compile(
-    r'^(?:vien pho|khoa pho|pho (?:truong )?(?:hieu truong|giam doc|chanh van phong|tong bien tap'
-    r'|khoa|bo mon|phong|ban|vien|trung tam|tram))(?: |$)'
-)
+# Nhóm hiển thị theo mã VTVL quản lý (Phụ lục I) của chức vụ trong danh mục: QL10, QL31..39, QL50 là người đứng đầu;
+# QL20, QL41..49, QL60 là cấp phó.
+HEAD_VTVL = frozenset({'QL10', 'QL50'} | {'QL%d' % n for n in range(31, 40)})
+DEPUTY_VTVL = frozenset({'QL20', 'QL60'} | {'QL%d' % n for n in range(41, 50)})
+HINT_GROUPS = {'thu_ky': 'secretary', 'truong_don_vi': 'head', 'pho_don_vi': 'deputy', 'ban_giam_hieu': 'head'}
+GROUP_RANK = {'head': 0, 'deputy': 1, 'secretary': 2}
 
 
 class EduHrOrganizationChart(models.AbstractModel):
@@ -79,24 +76,53 @@ class EduHrOrganizationChart(models.AbstractModel):
         return assignment.position_id
 
     @api.model
-    def _member_group(self, title, position=None):
-        """Nhóm hiển thị. Ưu tiên nhóm quyền gợi ý của chức vụ trong danh mục; nhận dạng theo chữ là dự phòng."""
-        key = norm_text(title)
-        hint = position.permission_hint if position else 'khac'
-        if hint == 'thu_ky':
-            return 'secretary'
-        # Trưởng và phó đơn vị được nhận như nhau: phân biệt trưởng/phó theo chữ như trước.
-        if hint in ('ban_giam_hieu', 'truong_don_vi', 'pho_don_vi'):
-            return 'deputy' if DEPUTY_TITLE.match(key) else 'head'
-        if DEPUTY_TITLE.match(key):
-            return 'deputy'
-        if HEAD_TITLE.match(key):
-            return 'head'
-        if re.search(r'\bthu ky\b', key):
-            return 'secretary'
-        if re.search(r'\bgiang vien\b', key):
-            return 'lecturer'
-        return 'staff'
+    def _role_groups(self, unit, company_id, today, employee_ids):
+        """Vai quản lý đang hiệu lực của các nhân sự (một truy vấn cho cả lô): `(here, elsewhere)`.
+        `here` = {mã nhân sự: nhóm} theo vai tại `unit` (đơn vị đúng, hoặc vai toàn trường như Hiệu trưởng); `elsewhere` = tập
+        nhân sự chỉ giữ vai ở đơn vị KHÁC (chức vụ trên hồ sơ của họ là của đơn vị đó, không áp cho đơn vị này).
+        Nguồn duy nhất của vai quản lý; không cần có tài khoản (chờ tài khoản hoặc tạm treo vẫn là người đang giữ vai)."""
+        if not employee_ids:
+            return {}, set()
+        assignments = self.env['edu.hr.role.assignment'].sudo().search([
+            ('employee_id', 'in', list(employee_ids)), ('active', '=', True), ('company_id', '=', company_id),
+            ('date_from', '<=', today), '|', ('date_to', '=', False), ('date_to', '>=', today)])
+        here, anywhere = {}, set()
+        for rec in assignments:
+            if rec.role == SECRETARY_ROLE:
+                group = 'secretary'
+            elif rec.role == 'rector' or rec.role.startswith('head_'):
+                group = 'head'
+            elif rec.role == 'vice_rector' or rec.role.startswith('deputy_'):
+                group = 'deputy'
+            else:
+                continue
+            key = rec.employee_id.id
+            anywhere.add(key)
+            if rec.department_id and rec.department_id != unit:
+                continue
+            if key not in here or GROUP_RANK[group] < GROUP_RANK[here[key]]:
+                here[key] = group
+        return here, anywhere - set(here)
+
+    @api.model
+    def _member_group(self, employee, position=None, role_groups=None):
+        """Nhóm hiển thị, theo thứ tự: 1) Vai trò nhân sự đang hiệu lực tại đơn vị; 2) chức vụ trong danh mục (mã VTVL quản
+        lý, rồi gợi ý quyền) - bỏ qua nếu người này chỉ giữ vai ở đơn vị khác; 3) cờ Giảng viên / Chuyên viên.
+        Không nhận dạng theo chữ của tên chức vụ."""
+        here, elsewhere = role_groups or ({}, set())
+        group = here.get(employee.id)
+        if group:
+            return group
+        if position and employee.id not in elsewhere:
+            code = position.sudo().vtvl_id.code
+            if code in HEAD_VTVL:
+                return 'head'
+            if code in DEPUTY_VTVL:
+                return 'deputy'
+            group = HINT_GROUPS.get(position.permission_hint)
+            if group:
+                return group
+        return 'lecturer' if employee.sudo().is_lecturer else 'staff'
 
     @api.model
     def _unit_node(self, unit):
@@ -162,13 +188,14 @@ class EduHrOrganizationChart(models.AbstractModel):
         members = []
         if parent:
             _versions, matches = self._member_data(parent, company_id, today)
+            role_groups = self._role_groups(parent, company_id, today, matches)
             for employee_id, assignment in matches.items():
                 employee = assignment.employee_id
                 title = self._member_label(assignment)
                 members.append({
                     'id': employee_id, 'name': employee.name, 'staff_code': employee.staff_code or '',
                     'title': title,
-                    'group': self._member_group(title, self._member_position(assignment)),
+                    'group': self._member_group(employee, self._member_position(assignment), role_groups),
                     'concurrent': assignment._name != 'hr.version',
                 })
             members.sort(key=lambda member: (member['name'].casefold(), member['id']))

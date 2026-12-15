@@ -386,3 +386,31 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_capabilities", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("edu_hr_role_matrix_history", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="query"]`, content: "Tìm theo tên", run: typeInto(`${ROOT} [data-hook="query"]`, "Lịch sử B4") },
+        { trigger: `${ROOT} [data-hook="total"]:contains("1 nhân sự")`, content: "1 người Lịch sử B4" },
+        { trigger: `${ROW("Lịch sử B4")} button[data-action="history"]`, content: "Mở lịch sử vai trò của dòng", run: "click" },
+        {
+            trigger: `${DIALOG}[data-mode="history"] [data-hook="history-list"] li[data-kind="assignment"]`,
+            content: "Hộp lịch sử liệt kê vai",
+            run: check(() => document.querySelectorAll(`${DIALOG} [data-hook="history-list"] > li`).length === 2,
+                       "Có đúng 2 vai (đang giữ và bị thu hồi)"),
+        },
+        {
+            trigger: `${DIALOG} li[data-outcome="revoked"]:contains("Phó Trưởng khoa") [data-hook="history-outcome"]:contains("thu hồi")`,
+            content: "Vai Phó bị thu hồi, nêu rõ vai và lý do",
+            run: check(() => document.querySelector(`${DIALOG} li[data-outcome="revoked"] [data-hook="history-reason"]`)?.textContent.includes("QĐ-B4-TRƯỞNG"),
+                       "Lý do thu hồi nêu số quyết định"),
+        },
+        { trigger: `${DIALOG} li[data-outcome="running"]:contains("Trưởng khoa")`, content: "Vai Trưởng đang hiệu lực" },
+        {
+            trigger: `${DIALOG} [data-hook="cancel"]:contains("Đóng")`,
+            content: "Hộp chỉ đọc: không có nút xác nhận, chỉ Đóng",
+            run: check(() => !document.querySelector(`${DIALOG} [data-hook="confirm"]`), "Không có nút ghi"),
+        },
+        { trigger: `${DIALOG} [data-hook="cancel"]`, content: "Đóng", run: "click" },
+        { trigger: `${ROOT}:not(:has(.edu_hr_matrix_dialog))`, content: "Hộp đã đóng" },
+    ],
+});

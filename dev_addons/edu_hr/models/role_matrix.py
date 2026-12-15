@@ -567,6 +567,82 @@ class EduHrRoleMatrix(models.AbstractModel):
         self.env['edu.hr.role.assignment'].browse(record.id).action_cancel_mistaken(text)
         return {'status': 'ok', 'row': self._edu_row(record.employee_id)}
 
+    # ------------------------------------------------------------------
+    # Lịch sử vai trò của một người (chỉ đọc)
+    # ------------------------------------------------------------------
+    HISTORY_LIMIT = 200
+
+    @api.model
+    def _edu_history_outcome(self, rec, events):
+        """Kết cục của một vai để hiện trên lịch sử: lý do lấy từ chính nhật ký (không suy đoán)."""
+        cancel, revoke = _('Vai trò nhân sự (hủy nhập nhầm)'), _('Vai trò nhân sự (thu hồi do cấp vai quản lý mới cùng đơn vị)')
+        for event in reversed(events):
+            if event['label'] == cancel:
+                return 'cancelled', event['new']
+            if event['label'] == revoke:
+                return 'revoked', _('Thu hồi khi cấp vai quản lý mới cùng đơn vị: kết thúc ngày %(day)s, QĐ %(decision)s',
+                                    day=rec.date_to or '', decision=rec.end_decision_no or '')
+        if not rec.active:
+            return 'cancelled', ''
+        if rec.date_to:                                                   # đã có ngày kết thúc (có thể là hôm nay hoặc sau này)
+            return 'ended', ''
+        return 'running', ''
+
+    @api.model
+    def _edu_history_events(self, employee, field_names):
+        logs = self.env['edu.hr.audit.log'].sudo().search([
+            ('employee_id', '=', employee.id), ('source', '=', 'role_assignment'),
+            ('field_name', 'in', list(field_names))], order='id')
+        by_name = {}
+        for log in logs:
+            by_name.setdefault(log.field_name, []).append({
+                'label': log.field_label or '', 'old': log.old_value or '', 'new': log.new_value or '',
+                'user': log.user_id.name or '', 'at': str(log.create_date or '')[:16],
+                'effective_date': str(log.effective_date) if log.effective_date else ''})
+        return by_name
+
+    @api.model
+    def get_history(self, employee_id):
+        """Mọi vai quản lý của một người, kể cả đã kết thúc, đã lưu trữ (hủy nhập nhầm), bị thu hồi do quy tắc một vai quản lý
+        mỗi đơn vị, và vai cấp tay. Chỉ đọc; mỗi vai kèm các dòng nhật ký (ai, khi nào, trước/sau, lý do)."""
+        self._edu_check_access()
+        employee = self._edu_employee(employee_id)
+        assignments = self.env['edu.hr.role.assignment'].sudo().with_context(active_test=False).search([
+            ('employee_id', '=', employee.id), ('company_id', 'in', self.env.companies.ids)])
+        grants = self.env['edu.hr.scope.grant'].sudo().with_context(active_test=False)
+        if employee.user_id:
+            grants = grants.search([('user_id', '=', employee.user_id.id)]) - assignments.grant_id
+        names = ['role_assignment:%d' % rec.id for rec in assignments]
+        names += ['role_assignment:revoke:grant:%d' % grant.id for grant in grants]
+        events = self._edu_history_events(employee, names)
+        source_labels = {'matrix': _('Ma trận phân quyền'), 'transfer': _('Điều chuyển'), 'grant': _('Cấp tay')}
+        items = []
+        for rec in assignments:
+            evs = events.get('role_assignment:%d' % rec.id, [])
+            outcome, reason = self._edu_history_outcome(rec, evs)
+            chip = self._edu_chip(rec)
+            items.append({
+                'kind': 'assignment', 'id': rec.id, 'role': rec.role, 'column': chip['column'],
+                'title': chip['title'], 'unit': rec.department_id.name or _('Toàn trường'), 'code': rec.vtvl_code or '',
+                'date_from': str(rec.date_from), 'date_to': str(rec.date_to) if rec.date_to else '',
+                'decision_no': rec.decision_no or '', 'end_decision_no': rec.end_decision_no or '',
+                'source': rec.source, 'source_label': source_labels.get(rec.source, rec.source),
+                'state': rec.state, 'archived': not rec.active, 'outcome': outcome, 'reason': reason, 'events': evs})
+        for grant in grants:
+            evs = events.get('role_assignment:revoke:grant:%d' % grant.id, [])
+            chip = self._edu_grant_chip(grant)
+            revoked = bool(evs)
+            items.append({
+                'kind': 'grant', 'id': grant.id, 'role': grant.role, 'column': chip['column'],
+                'title': chip['title'], 'unit': grant.department_id.name or _('Toàn trường'), 'code': chip['code'],
+                'date_from': chip['date_from'], 'date_to': chip['date_to'], 'decision_no': '', 'end_decision_no': '',
+                'source': 'grant', 'source_label': source_labels['grant'], 'state': chip['state'],
+                'archived': not grant.active, 'outcome': 'revoked' if revoked else ('running' if grant.active and chip['state'] != 'ended' else 'ended'),
+                'reason': evs[-1]['new'] if revoked else '', 'events': evs})
+        items.sort(key=lambda item: (item['date_from'], item['kind'] == 'assignment', item['id']), reverse=True)
+        return {'employee': {'id': employee.id, 'name': employee.name, 'staff_code': employee.staff_code or ''},
+                'items': items[:self.HISTORY_LIMIT], 'total': len(items)}
+
     @api.model
     def set_flag(self, employee_id, flag, value):
         """Cờ Giảng viên/Chuyên viên: chỉ ghi nhật ký (qua `hr.employee.write`), không cần số quyết định."""
