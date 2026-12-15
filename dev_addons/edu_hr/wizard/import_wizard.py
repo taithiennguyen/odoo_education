@@ -1,4 +1,5 @@
 import base64
+import re
 from collections import Counter, defaultdict
 
 from odoo import _, api, fields, models
@@ -537,6 +538,9 @@ class EduHrImportWizard(models.TransientModel):
                     if not job:
                         plan['warnings'].append(_('Sẽ tạo mới chức danh "%s".', job_name))
 
+            # --- Vị trí việc làm (VTVL) và bậc nghề nghiệp (A3) ---
+            self._plan_vtvl(plan, raw, vals, target)
+
             # --- Trạng thái công tác ---
             status_text = U.cell_text(raw.get('status'))
             new_status = None
@@ -612,6 +616,88 @@ class EduHrImportWizard(models.TransientModel):
                         has_changes = True
             self._finish_plan(plan, has_changes)
         return plans
+
+    def _plan_vtvl(self, plan, raw, vals, target):
+        """Cột "Mã VTVL" và "Bậc": kiểm chặt (không tự tạo danh mục, không nhận VTVL quản lý, bậc phải thuộc VTVL). Ô trống
+        = giữ dữ liệu cũ; `[XOA]` = xóa. Tự xác định bậc: VTVL chỉ có một bậc, hoặc CM76 theo chức danh nghề nghiệp
+        (cùng quy tắc `hr.version._edu_auto_grade`); VTVL nhiều bậc khác không bao giờ tự đoán."""
+        errors, warnings = plan['errors'], plan['warnings']
+        code_text, grade_text = U.cell_text(raw.get('vtvl')), U.cell_text(raw.get('grade'))
+        if not code_text and not grade_text:
+            return
+        Vtvl, Grade = self.env['edu.hr.vtvl'], self.env['edu.hr.grade']
+        clear_vtvl = bool(code_text) and code_text.upper() == U.CLEAR_TOKEN
+        clear_grade = bool(grade_text) and grade_text.upper() == U.CLEAR_TOKEN
+        current = target.vtvl_id if target else Vtvl
+        vtvl = current
+        if code_text and clear_vtvl:
+            vtvl = Vtvl
+            vals['vtvl_id'] = False
+            vals['grade_id'] = False
+            if grade_text and not clear_grade:
+                errors.append(_('Xóa Mã VTVL thì không nhập Bậc.'))
+        elif code_text:
+            code = re.sub(r'\s+', '', code_text).upper()
+            found = Vtvl.with_context(active_test=False).search([('code', '=', code)], limit=1)
+            if not found:
+                errors.append(_('Mã VTVL "%s" không có trong danh mục VTVL.', code_text))
+                vtvl = None
+            elif not found.active:
+                errors.append(_('Mã VTVL "%s" đã ngừng sử dụng.', found.code))
+                vtvl = None
+            elif found.vtvl_group == 'QL':
+                errors.append(_('Mã VTVL "%s" là VTVL quản lý: không nhập ở hồ sơ, chức vụ quản lý cấp ở Ma trận phân quyền.',
+                                found.code))
+                vtvl = None
+            else:
+                vtvl = found
+                if found != current:
+                    vals['vtvl_id'] = found                          # cùng VTVL: không ghi lại (tránh tự gán bậc đè [XOA])
+                    if clear_grade:
+                        errors.append(_('Không vừa đổi Mã VTVL vừa [XOA] Bậc: đổi VTVL trước, xóa Bậc ở lần nhập sau.'))
+        if vtvl is None:
+            return                                                    # mã sai: lỗi đã ghi, không kiểm bậc tiếp
+        if grade_text and clear_grade:
+            vals['grade_id'] = False
+        elif grade_text:
+            match = re.match(r'^(?:bac\s*)?(\d+)(?:[.,]0+)?$', U.norm_text(grade_text))
+            if not match:
+                errors.append(_('Bậc "%s" không hợp lệ (nhập số từ 1 đến 5).', grade_text))
+                return
+            grade = Grade.search([('level', '=', int(match.group(1)))], limit=1)
+            valid = ', '.join(str(level) for level in sorted(vtvl.grade_ids.mapped('level')))
+            if not vtvl:
+                errors.append(_('Có Bậc nhưng hồ sơ chưa có VTVL: nhập Mã VTVL cùng dòng.'))
+            elif vtvl.grade_mode == 'inherit':
+                errors.append(_('VTVL %s giữ bậc của vị trí đang giữ, không nhập Bậc.', vtvl.code))
+            elif not grade or grade not in vtvl.grade_ids:
+                errors.append(_('Bậc %(g)s không thuộc các bậc hợp lệ của VTVL %(c)s (%(v)s).',
+                                g=match.group(1), c=vtvl.code, v=valid))
+            else:
+                vals['grade_id'] = grade
+            return
+        if clear_vtvl or not code_text or not vtvl or vtvl == current or vtvl.grade_mode != 'own':
+            return
+        # Đổi sang VTVL khác mà không nêu Bậc: bậc cũ không còn hợp lệ thì bỏ; xem bậc có tự xác định được không.
+        if target and target.grade_id and target.grade_id not in vtvl.grade_ids:
+            vals['grade_id'] = False
+            warnings.append(_('Bậc cũ (%s) không thuộc VTVL mới nên được bỏ.', target.grade_id.display_name))
+        elif target and target.grade_id:
+            return
+        if len(vtvl.grade_ids) == 1:
+            warnings.append(_('Bậc sẽ tự xác định theo VTVL %(c)s: %(g)s.', c=vtvl.code, g=vtvl.grade_ids.display_name))
+            return
+        job = vals.get('job_id', target.job_id if target else None)
+        rank = vals.get('academic_rank_id', target.academic_rank_id if target else None)
+        job_name = job[-1] if isinstance(job, tuple) else (job.name if job else '')
+        rank_name = rank[-1] if isinstance(rank, tuple) else (rank.name if rank else '')
+        suggested, basis = self.env['hr.version']._edu_grade_basis(
+            vtvl, job_name, rank_name, target.job_title if target else '')
+        if suggested:
+            warnings.append(_('Bậc sẽ tự gán theo %(b)s: %(g)s.', b=basis, g=suggested.display_name))
+        else:
+            warnings.append(_('Chưa có bậc: VTVL %(c)s có các bậc %(v)s, hệ thống không tự đoán. Nhập cột Bậc hoặc bổ sung sau.',
+                              c=vtvl.code, v=', '.join(str(lv) for lv in sorted(vtvl.grade_ids.mapped('level')))))
 
     def _apply_staff(self, plan):
         Emp = self.env['hr.employee'].with_context(**QUIET, edu_hr_source='import')

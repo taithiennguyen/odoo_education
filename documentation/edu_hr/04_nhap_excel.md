@@ -28,6 +28,7 @@ Các cột tùy chọn: xem bảng ánh xạ ở [02](02_to_chuc_va_du_lieu.md).
 - **Xung đột** (không tự gộp, không ghi): mã thuộc người A nhưng email thuộc hồ sơ khác; mã chưa có nhưng email đã thuộc hồ sơ khác; email thuộc nhiều hồ sơ.
 - **Lỗi**: mã/email trùng trong file; ô mã nhân sự là số (mất số 0 đầu); email sai định dạng; đơn vị không tồn tại; bộ môn không thuộc Mã đơn vị/Khoa; thiếu đơn vị/email/họ tên khi tạo; không chọn Giảng viên/Chuyên viên; trạng thái không hợp lệ; Đã nghỉ việc/hưu thiếu ngày hiệu lực hoặc lý do; ngày hiệu lực tương lai; ngày/số không hợp lệ.
 - Đơn vị: Bộ môn nếu có, không thì Mã đơn vị (hoặc Khoa); Khoa trong file phải trùng khoa suy ra từ cây.
+- **Cột "Mã VTVL" và "Bậc" (A3, `19.0.2.18.0`, tùy chọn):** mã tra theo `edu.hr.vtvl.code` (bỏ khoảng trắng, không phân biệt hoa/thường); mã không có, ngừng dùng hoặc thuộc nhóm QL ⇒ **lỗi** (không tự tạo danh mục). Bậc là số 1–5 (hoặc "Bậc 3") phải thuộc `grade_ids` của VTVL; có Bậc mà không có VTVL, VTVL giữ bậc (`inherit`, HT55) hoặc bậc ngoài VTVL ⇒ lỗi kèm danh sách bậc hợp lệ. Ô trống = giữ cũ; `[XOA]` = xóa (xóa VTVL xóa luôn bậc; vừa xóa VTVL vừa nhập Bậc, hoặc vừa đổi VTVL vừa `[XOA]` Bậc ⇒ lỗi). Đổi VTVL mà không nêu Bậc: bậc cũ không còn hợp lệ thì bị bỏ (cảnh báo); VTVL một bậc ⇒ bậc tự xác định; CM76 ⇒ tự gán theo Chức danh/Học hàm trong file hoặc trên hồ sơ (cùng quy tắc `hr.version._edu_auto_grade`, không ghi đè bậc có sẵn, có nhật ký); VTVL nhiều bậc khác ⇒ để trống và cảnh báo, không tự đoán. Xem trước hiện cũ → mới như mọi cột khác. Code: `wizard/import_wizard.py::_plan_vtvl`; test: `tests/test_import_vtvl.py`.
 - Hai cột Giảng viên/Chuyên viên nhận 1/0 (hoặc x/có/không). Ô trống khi cập nhật = giữ.
 - Email khác hồ sơ hiện có: nếu hồ sơ **chưa có tài khoản** thì cập nhật; nếu đã có tài khoản chỉ cảnh báo, không đổi login.
 - Tạm nghỉ: ngày hiệu lực chưa bắt buộc (cảnh báo). Đã nghỉ việc/hưu: bắt buộc; thành công thì lưu trữ hồ sơ.
@@ -36,7 +37,7 @@ Các cột tùy chọn: xem bảng ánh xạ ở [02](02_to_chuc_va_du_lieu.md).
 ## File mẫu (`dev_addons\edu_hr\static\xls\`)
 | File | Dùng để |
 |---|---|
-| `mau_don_vi.xlsx`, `mau_nhan_su.xlsx` | Template tải từ nút "Tải file mẫu" |
+| `mau_don_vi.xlsx`, `mau_nhan_su.xlsx` | Template tải từ nút "Tải file mẫu" (`mau_nhan_su.xlsx` có thêm 2 cột Mã VTVL, Bậc ở cuối và hai sheet tra cứu "Hướng dẫn", "Danh mục VTVL"; nhập chỉ đọc sheet đầu) |
 | `du_lieu_don_vi_mau.xlsx` | 37 đơn vị: 20 dòng thấy trong ảnh + 17 dòng suy ra từ sơ đồ (đánh dấu ở cột Ghi chú) |
 | `du_lieu_nhan_su_mau_50.xlsx` | 50 hồ sơ 0760–0809 dựng theo đúng quy luật dữ liệu mẫu (thêm ngày hiệu lực/lý do **minh họa** cho 0808, 0809) |
 | `nghiem_thu_10_lan1.xlsx` | 10 hồ sơ nghiệm thu, **không** có 2 cột ngày/lý do → 0809 báo lỗi |

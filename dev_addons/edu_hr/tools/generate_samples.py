@@ -8,6 +8,7 @@ Các dòng đơn vị NGOÀI ảnh (bộ môn, trung tâm) được suy ra từ 
 được đánh dấu trong cột "Ghi chú" (cột này bị bỏ qua khi nhập).
 """
 import os
+import re
 
 import openpyxl
 from openpyxl.styles import Font
@@ -70,6 +71,36 @@ STAFF_HEADERS = [
     'Tình trạng sức khỏe', 'Nhóm máu', 'Trạng thái nhân sự',
 ]
 STATUS_HEADERS = ['Ngày hiệu lực trạng thái', 'Lý do trạng thái']
+VTVL_HEADERS = ['Mã VTVL', 'Bậc']          # A3: cột tùy chọn, chỉ có trong file mẫu/template
+
+VTVL_GUIDE = [
+    'Cột "Mã VTVL" và "Bậc" (tùy chọn) – vị trí việc làm và bậc nghề nghiệp của viên chức.',
+    '- Mã VTVL: nhập đúng mã CM../HT.. ở sheet "Danh mục VTVL" (không phân biệt hoa/thường, bỏ qua khoảng trắng). '
+    'Mã không có, đã ngừng dùng hoặc là mã quản lý (QL..) thì dòng báo lỗi, hệ thống không tự tạo danh mục.',
+    '- Bậc: nhập số 1–5 (hoặc "Bậc 3"); phải thuộc các bậc hợp lệ của VTVL đó. Bậc không nhập mà không có VTVL, '
+    'hoặc VTVL giữ bậc theo vị trí đang giữ (HT55), thì báo lỗi.',
+    '- Ô trống khi cập nhật = giữ dữ liệu cũ. Muốn xóa, nhập [XOA] (xóa Mã VTVL thì Bậc cũng bị xóa).',
+    '- Bậc tự xác định khi bỏ trống Bậc mà có Mã VTVL: VTVL chỉ có một bậc thì lấy bậc đó; CM76 (Giảng viên đại học) tự gán '
+    'theo cột Chức danh/Học hàm (Giảng viên 3, Giảng viên chính 4, Giảng viên cao cấp/Giáo sư/Phó Giáo sư 5). '
+    'VTVL nhiều bậc khác thì để trống và cảnh báo ở bước xem trước, không tự đoán.',
+    '- Chức vụ quản lý (Hiệu trưởng, Trưởng khoa…) không nhập ở file này mà cấp ở menu "Ma trận phân quyền".',
+]
+
+
+def vtvl_catalog():
+    """Đọc (mã, nhóm, chức danh, các bậc hợp lệ) của VTVL không phải quản lý từ data/edu_hr_vtvl.xml."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'edu_hr_vtvl.xml')
+    with open(path, encoding='utf-8') as handle:
+        text = handle.read()
+    result = []
+    for block in re.findall(r'<record id="vtvl_[^"]+" model="edu.hr.vtvl">(.*?)</record>', text, re.S):
+        field = lambda name: (re.search(r'<field name="%s">(.*?)</field>' % name, block, re.S) or [None, ''])[1]
+        group = field('vtvl_group')
+        if group == 'QL':
+            continue
+        grades = ', '.join(sorted(re.findall(r"ref\('grade_(\d)'\)", block))) or '(giữ bậc đang giữ)'
+        result.append([field('code'), group, field('title'), grades])
+    return result
 
 NAMES = [
     'Nguyễn Minh An', 'Trần Thu Bình', 'Lê Quốc Cường', 'Phạm Ngọc Diễm', 'Hoàng Đức Duy',
@@ -128,7 +159,7 @@ def staff_rows(with_status_extra):
     return rows
 
 
-def save(path, headers, rows, text_cols=()):
+def save(path, headers, rows, text_cols=(), extra_sheets=()):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.append(headers)
@@ -141,6 +172,17 @@ def save(path, headers, rows, text_cols=()):
             cell.number_format = '@'
     for idx, header in enumerate(headers, start=1):
         ws.column_dimensions[openpyxl.utils.get_column_letter(idx)].width = max(12, len(header) + 4)
+    if extra_sheets:
+        for title, sheet_rows in extra_sheets:
+            sheet = wb.create_sheet(title)
+            for row in sheet_rows:
+                sheet.append(row)
+            for cell in sheet[1]:
+                cell.font = Font(bold=True)
+            sheet.column_dimensions['A'].width = 14 if title != 'Hướng dẫn' else 120
+            if title != 'Hướng dẫn':
+                sheet.column_dimensions['C'].width = 70
+                sheet.column_dimensions['D'].width = 22
     wb.save(path)
     print('Da ghi', path, len(rows), 'dong')
 
@@ -165,8 +207,12 @@ def main():
          ('Mã đơn vị', 'Mã đơn vị cha'))
     headers = STAFF_HEADERS + STATUS_HEADERS
     full = staff_rows(True)
-    save(os.path.join(OUT, 'mau_nhan_su.xlsx'), headers, full[:2],
-         ('Mã nhân sự', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Số hiệu công chức', 'CCCD', 'Số tài khoản'))
+    # Sheet đầu là dữ liệu (nhập chỉ đọc sheet đầu); hai sheet sau chỉ để tra cứu.
+    template_rows = [row + ['', ''] for row in full[:2]]
+    save(os.path.join(OUT, 'mau_nhan_su.xlsx'), headers + VTVL_HEADERS, template_rows,
+         ('Mã nhân sự', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Số hiệu công chức', 'CCCD', 'Số tài khoản'),
+         extra_sheets=(('Hướng dẫn', [['Hướng dẫn nhập Mã VTVL và Bậc']] + [[line] for line in VTVL_GUIDE]),
+                       ('Danh mục VTVL', [['Mã VTVL', 'Nhóm', 'Tên VTVL', 'Bậc hợp lệ']] + vtvl_catalog())))
 
     # Dữ liệu mẫu
     text_cols = ('Mã nhân sự', 'Mã đơn vị', 'Khoa', 'Bộ môn', 'Số hiệu công chức', 'CCCD', 'Số tài khoản')

@@ -46,6 +46,8 @@ STAFF_COLUMNS = {
     'contact_address': ['dia chi lien lac'],
     'position_title': ['chuc vu'],
     'job': ['chuc danh'],
+    'vtvl': ['ma vtvl', 'vtvl'],
+    'grade': ['bac', 'bac nghe nghiep'],
     'degree': ['hoc vi'],
     'academic_rank': ['hoc ham'],
     'lecturer_type': ['loai giang vien'],

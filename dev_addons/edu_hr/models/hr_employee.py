@@ -387,9 +387,11 @@ class HrEmployee(models.Model):
             raise AccessError(_('Không được ghi trực tiếp dấu vết xóa mềm.'))
         auditing = EMPLOYEE_AUDITING.set(True)
         try:
-            records = super().create(vals_list)
+            records = super(HrEmployee, self.with_context(edu_hr_defer_grade=True)).create(vals_list)
         finally:
             EMPLOYEE_AUDITING.reset(auditing)
+        # Học hàm/chức danh nằm ở hồ sơ, được ghi SAU bản ghi công tác: tự gán bậc CM76 phải chạy lại khi đã đủ căn cứ.
+        records._edu_regrade(vals_list)
         # Đọc trường edu_hr bằng sudo (không phụ thuộc quyền người gọi); ghi vẫn dùng quyền thật.
         managed = records.sudo().filtered('staff_code')
         if managed:
@@ -402,6 +404,12 @@ class HrEmployee(models.Model):
             if pending:
                 records.browse(pending.ids)._edu_apply_work_status({i: 'active' for i in pending.ids})
         return records
+
+    def _edu_regrade(self, vals_list):
+        """Có chọn VTVL mà không nêu bậc: tự gán bậc (VTVL một bậc, hoặc CM76 theo chức danh/học hàm) sau khi hồ sơ đã
+        đủ dữ liệu. Không ghi đè bậc có sẵn."""
+        if any(vals.get('vtvl_id') and not vals.get('grade_id') for vals in vals_list):
+            self.sudo().mapped('version_id').filtered(lambda v: v.vtvl_id and not v.grade_id)._edu_auto_grade()
 
     def _edu_write_departure(self, decision, vals):
         self.ensure_one()
@@ -473,9 +481,10 @@ class HrEmployee(models.Model):
             status_before = {rec.id: rec.work_status for rec in self.sudo()}
         auditing = EMPLOYEE_AUDITING.set(True)
         try:
-            res = super().write(vals)
+            res = super(HrEmployee, self.with_context(edu_hr_defer_grade=True)).write(vals)
         finally:
             EMPLOYEE_AUDITING.reset(auditing)
+        self._edu_regrade([vals])
         if old_values:
             changes = {}
             for rec in self.sudo():

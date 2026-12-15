@@ -153,7 +153,7 @@ class HrVersion(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         versions = super().create(vals_list)
-        if any(vals.get('vtvl_id') for vals in vals_list):
+        if any(vals.get('vtvl_id') for vals in vals_list) and not self.env.context.get('edu_hr_defer_grade'):
             versions.filtered('vtvl_id')._edu_auto_grade()
         if versions._edu_version_audit_enabled():
             rows = []
@@ -170,7 +170,7 @@ class HrVersion(models.Model):
         return versions
 
     def write(self, vals):
-        if vals.get('vtvl_id') and 'grade_id' not in vals:
+        if vals.get('vtvl_id') and not vals.get('grade_id') and not self.env.context.get('edu_hr_defer_grade'):
             result = self._edu_write_tracked(vals)
             self.filtered('vtvl_id')._edu_auto_grade()
             return result

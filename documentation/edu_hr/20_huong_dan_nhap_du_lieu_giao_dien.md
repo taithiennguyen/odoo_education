@@ -96,6 +96,8 @@ Tiêu chí kiểm bằng `SELECT` chỉ đọc (nếu muốn): `SELECT count(*) 
 | Ngày "…" không hợp lệ (dùng dd/mm/yyyy) / Giới tính không hợp lệ | Sai định dạng | Sửa theo mẫu |
 | CCCD "…" trùng trong file / đã thuộc hồ sơ nhân sự khác | Trùng CCCD | Kiểm lại người đúng, sửa dữ liệu |
 | Trạng thái "Đã nghỉ việc/Đã nghỉ hưu" bắt buộc có Ngày hiệu lực và Lý do | Thiếu hai cột trạng thái | Điền Ngày hiệu lực trạng thái (không ở tương lai) và Lý do |
+| Mã VTVL "…" không có trong danh mục / đã ngừng sử dụng / là VTVL quản lý | Mã sai, hoặc nhập mã QL (chức vụ quản lý cấp ở menu "Ma trận phân quyền") | Dùng đúng mã CM../HT.. ở sheet "Danh mục VTVL" của file mẫu |
+| Bậc … không thuộc các bậc hợp lệ của VTVL … (…) / Bậc "…" không hợp lệ / Có Bậc nhưng hồ sơ chưa có VTVL | Bậc ngoài các bậc của VTVL, không phải số, hoặc thiếu Mã VTVL cùng dòng | Nhập số bậc đúng như thông báo liệt kê; nhập kèm Mã VTVL |
 | Xung đột: mã … nhưng email … thuộc hồ sơ khác | Mã và email trỏ hai người khác nhau (hệ thống không tự gộp) | Xác định đúng người rồi sửa file; có thể trùng email của tài khoản quản trị |
 
 ### B4. Cảnh báo "Sẽ tạo mới …" (không chặn lưu, nhưng phải quyết định trước khi xác nhận)
@@ -116,6 +118,7 @@ Các cảnh báo khác, an toàn:
 **Đã diễn tập bằng mã trên DB tạm (13/12/2026, dữ liệu giả `@example.test`, đã quay lui):** 4 dòng nhập → Xem trước 4 Tạo mới, 0 Lỗi. Dòng có học hàm "Phó giáo sư" báo `Sẽ tạo mới danh mục học hàm "Phó giáo sư".`; dòng có "Tiến sỹ" và chức vụ "Truong khoa" (thiếu dấu) báo hai cảnh báo; sau Lưu, số chức vụ từ 23 lên **24** (chức vụ lạ có nhóm quyền "khac") và học vị có thêm bản trùng nghĩa "Tiến sỹ". Đây là hậu quả cụ thể của việc bỏ qua cảnh báo, nên sửa file trước khi bấm Xác nhận.
 
 ### B5. Lưu ý riêng
+- **Hai cột tùy chọn "Mã VTVL" và "Bậc"** (A3, mã `19.0.2.18.0`): ô trống khi cập nhật = giữ dữ liệu cũ; nhập `[XOA]` để xóa (xóa Mã VTVL thì Bậc cũng bị xóa). Bỏ trống Bậc mà có Mã VTVL: VTVL chỉ có một bậc thì lấy bậc đó, **CM76 (Giảng viên đại học)** tự gán theo cột Chức danh/Học hàm (Giảng viên 3, Giảng viên chính 4, Giảng viên cao cấp/Giáo sư/Phó Giáo sư 5); VTVL nhiều bậc khác để trống và bước xem trước cảnh báo "hệ thống không tự đoán". Bước xem trước hiện cũ → mới của VTVL và Bậc. File mẫu có thêm sheet "Hướng dẫn" và "Danh mục VTVL" (mã, nhóm, các bậc hợp lệ); nhập chỉ đọc sheet đầu.
 - Người ghi **Đã nghỉ hưu/Đã nghỉ việc** trong file bị **lưu trữ** (ẩn khỏi danh sách mặc định, vẫn tra cứu bằng bộ lọc "Đã nghỉ hưu"). Chỉ Admin kiêm Phụ trách đặt được hai trạng thái này bằng Excel.
 - Nhập Excel **không đổi quyền theo phạm vi**; gán chức vụ qua Excel chỉ ghi vào hồ sơ.
 - Lần đầu nên **thử với 3–5 dòng** (cắt từ file thật) để xem cách hệ thống đọc từng cột, rồi nạp phần còn lại (nhập lại không tạo trùng).
