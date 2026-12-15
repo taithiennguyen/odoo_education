@@ -106,6 +106,20 @@ class HrVersion(models.Model):
                     raise ValidationError(_('Bậc %(grade)s không thuộc các bậc hợp lệ của VTVL %(code)s (%(valid)s).',
                                             grade=grade.level, code=vtvl.code,
                                             valid=', '.join(str(g.level) for g in vtvl.grade_ids.sorted('level'))))
+                self._edu_check_quota_block(rec)
+
+    @api.model
+    def _edu_check_quota_block(self, rec):
+        """Chỉ khi tham số `edu_hr.quota_block` bật (mặc định TẮT: vượt chỉ tiêu chỉ báo đỏ ở báo cáo): chặn đặt bậc làm vượt chỉ tiêu.
+        Chỉ xét hồ sơ hiện tại của nhân sự đang công tác."""
+        Quota = self.env['edu.hr.grade.quota']
+        employee = rec.employee_id
+        if (not Quota._edu_block_enabled() or not employee.staff_code or rec != employee.current_version_id
+                or employee.work_status not in ('active', 'on_leave')):
+            return
+        message = Quota._edu_over_quota(rec.vtvl_id, rec.grade_id)
+        if message:
+            raise ValidationError(message)
 
     def _edu_auto_grade(self):
         """Chọn VTVL mà chưa có bậc: VTVL chỉ có MỘT bậc thì bậc đã xác định; CM76 thì tự gán theo chức danh nghề nghiệp

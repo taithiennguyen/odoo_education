@@ -66,6 +66,13 @@
 - **Test:** 12 test `test_role_capabilities.py` (đối chiếu từng ô với `read_profile` và với lời gọi thật cả hai chiều; Phó = Trưởng; Thư ký chỉ khác ở xóa mềm/kết thúc kiêm nhiệm; Hiệu trưởng chỉ 3 loại quyết định; Kỷ luật và Diễn biến lương đóng với Trưởng/Phó; chức năng chỉ Admin) + 1 tour. Đột biến 3/3 điểm có ý nghĩa bị bắt (1 điểm tương đương: danh sách đã lọc).
 - **Chưa làm:** AAA/Sysadmin (câu 20) chỉ ánh xạ ở doc, chưa có màn hình riêng. Cột Giảng viên/Chuyên viên (bản thân) chưa có trong bảng (đã kiểm ở test Trang cá nhân khác).
 
+## A4 – Tỷ lệ bậc, biên chế minh họa, báo cáo kiểm tra (15/12/2026): MÃ VÀ TEST XONG TRÊN DB TẠM, `edu_hr 19.0.2.19.0`, CHƯA nâng cấp `odoo_education`
+- **Phạm vi:** `edu.hr.grade.quota` (328 tỷ lệ, 25 VTVL, 2026 thực trạng + 2027-2031 lộ trình, nhãn phiên bản "Phụ lục II v9 (dự thảo)"), `edu.hr.vtvl.headcount` (125 dòng biên chế **MINH HỌA**), báo cáo "Kiểm tra tỷ lệ bậc" (TransientModel, chỉ Phụ trách), menu Danh mục (tỷ lệ, biên chế), tham số `edu_hr.quota_rounding` (mặc định `down`, **chưa xác nhận**) và `edu_hr.quota_block` (mặc định 0). Công cụ `tools/grade_quota_data.py` trích PDF ⇒ CSV ⇒ XML, tự kiểm tổng 100%, bội 5%, trần khoản 4. Doc 02 (mục A4).
+- **Quyết định đã theo:** vượt chỉ tiêu báo đỏ, không chặn; không lấy số người đang có thay biên chế; mỗi người một lần; chỉ tiêu thiếu không chuyển bậc khác; 2026 không kiểm vượt.
+- **Test:** 29 test mới (`tests/test_grade_quota.py`) xanh; đột biến: làm tròn lên (9 đỏ) và `>=` thay `>` (4 đỏ) bị bắt; bỏ lọc trạng thái công tác sống sót vì tương đương (người nghỉ việc đã bị lưu trữ nên không vào kết quả tìm).
+- **Chưa làm:** dashboard thống kê VTVL (mục 4.6), A5 khối "Xếp bậc", A6/A7/B4; nhập tỷ lệ/biên chế bằng Excel.
+- **Để dùng trên DB demo:** cần dựng lại hoặc nâng cấp DB (có model và dữ liệu mới).
+
 ## Chặng 3b – XONG PHẦN DỰNG VÀ KIỂM (13/12/2026): `odoo_education` SẠCH, `edu_hr 19.0.2.14.0`, ĐANG CHẠY (chỉ nghe 127.0.0.1)
 
 - **Việc làm:** dựng lại `odoo_education` sạch bằng `build_odoo_education.ps1 -Real` để nhận 23 chức vụ và 12 loại đơn vị (dữ liệu nền `noupdate="1"` nên `-u` không đổi tên được). Người dùng chạy từng lệnh và dán kết quả; Claude chỉ hướng dẫn và đối chiếu.

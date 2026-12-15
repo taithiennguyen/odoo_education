@@ -1,0 +1,3503 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinh bởi tools/grade_quota_data.py. KHÔNG sửa tay: sửa CSV/PDF rồi sinh lại. -->
+<odoo noupdate="1">
+    <record id="quota_cm76_b5_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_5"/>
+        <field name="year">2026</field>
+        <field name="rate">12.7</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b5_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_5"/>
+        <field name="year">2027</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b5_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_5"/>
+        <field name="year">2028</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b5_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_5"/>
+        <field name="year">2029</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b5_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_5"/>
+        <field name="year">2030</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b5_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_5"/>
+        <field name="year">2031</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">20.7</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">66.6</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm76_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">90</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm79_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm80_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm63_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm64_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm65_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm103_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_cm113_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">90</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht33_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht34_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b2_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b2_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2027</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b2_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2028</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b2_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2029</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b2_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2030</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht37_b2_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">5</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">100</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">95</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">90</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht43_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht44_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht45_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">5</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">100</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">95</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">90</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b2_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b2_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2027</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b2_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2028</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b2_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2029</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b2_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2030</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht46_b2_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2031</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht47_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht48_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">2.9</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">94.3</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b2_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2026</field>
+        <field name="rate">2.9</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b2_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2027</field>
+        <field name="rate">5</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b2_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2028</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b2_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2029</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b2_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2030</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht49_b2_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2031</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">85.7</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b2_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2026</field>
+        <field name="rate">14.3</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b2_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2027</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b2_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2028</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b2_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2029</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b2_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2030</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht50_b2_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2031</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b2_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b2_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2027</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b2_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2028</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b2_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2029</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b2_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2030</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht51_b2_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2031</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">25</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">75</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht52_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">0</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">5</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">15</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">100</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">95</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">90</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">85</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht54_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b4_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2026</field>
+        <field name="rate">0</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">20</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">30</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">35</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">100</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">80</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">70</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht56_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">65</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b3_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2026</field>
+        <field name="rate">36.4</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b2_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2026</field>
+        <field name="rate">9.1</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b2_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2027</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b2_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2028</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b2_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2029</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b2_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2030</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b2_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_2"/>
+        <field name="year">2031</field>
+        <field name="rate">10</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b1_2026" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_1"/>
+        <field name="year">2026</field>
+        <field name="rate">54.5</field>
+        <field name="kind">actual</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b1_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_1"/>
+        <field name="year">2027</field>
+        <field name="rate">50</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b1_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_1"/>
+        <field name="year">2028</field>
+        <field name="rate">45</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b1_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_1"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b1_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_1"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht61_b1_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="grade_id" ref="grade_1"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b4_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2027</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b4_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2028</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b4_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2029</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b4_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2030</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b4_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_4"/>
+        <field name="year">2031</field>
+        <field name="rate">40</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b3_2027" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2027</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b3_2028" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2028</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b3_2029" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2029</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b3_2030" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2030</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="quota_ht62_b3_2031" model="edu.hr.grade.quota">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="grade_id" ref="grade_3"/>
+        <field name="year">2031</field>
+        <field name="rate">60</field>
+        <field name="kind">plan</field>
+        <field name="version">Phụ lục II v9 (dự thảo)</field>
+    </record>
+    <record id="headcount_cm76_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="year">2027</field>
+        <field name="headcount">350</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm76_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="year">2028</field>
+        <field name="headcount">350</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm76_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="year">2029</field>
+        <field name="headcount">350</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm76_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="year">2030</field>
+        <field name="headcount">350</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm76_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm76"/>
+        <field name="year">2031</field>
+        <field name="headcount">350</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm79_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="year">2027</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm79_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="year">2028</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm79_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="year">2029</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm79_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="year">2030</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm79_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm79"/>
+        <field name="year">2031</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm80_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm80_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm80_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm80_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm80_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm80"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm63_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="year">2027</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm63_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="year">2028</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm63_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="year">2029</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm63_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="year">2030</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm63_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm63"/>
+        <field name="year">2031</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm64_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="year">2027</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm64_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="year">2028</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm64_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="year">2029</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm64_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="year">2030</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm64_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm64"/>
+        <field name="year">2031</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm65_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm65_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm65_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm65_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm65_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm65"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm103_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm103_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm103_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm103_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm103_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm103"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm113_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="year">2027</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm113_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="year">2028</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm113_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="year">2029</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm113_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="year">2030</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_cm113_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_cm113"/>
+        <field name="year">2031</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht33_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="year">2027</field>
+        <field name="headcount">15</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht33_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="year">2028</field>
+        <field name="headcount">15</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht33_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="year">2029</field>
+        <field name="headcount">15</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht33_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="year">2030</field>
+        <field name="headcount">15</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht33_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht33"/>
+        <field name="year">2031</field>
+        <field name="headcount">15</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht34_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="year">2027</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht34_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="year">2028</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht34_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="year">2029</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht34_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="year">2030</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht34_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht34"/>
+        <field name="year">2031</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht37_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="year">2027</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht37_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="year">2028</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht37_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="year">2029</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht37_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="year">2030</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht37_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht37"/>
+        <field name="year">2031</field>
+        <field name="headcount">6</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht43_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht43_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht43_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht43_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht43_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht43"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht44_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="year">2027</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht44_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="year">2028</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht44_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="year">2029</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht44_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="year">2030</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht44_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht44"/>
+        <field name="year">2031</field>
+        <field name="headcount">5</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht45_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht45_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht45_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht45_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht45_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht45"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht46_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="year">2027</field>
+        <field name="headcount">20</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht46_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="year">2028</field>
+        <field name="headcount">20</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht46_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="year">2029</field>
+        <field name="headcount">20</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht46_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="year">2030</field>
+        <field name="headcount">20</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht46_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht46"/>
+        <field name="year">2031</field>
+        <field name="headcount">20</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht47_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="year">2027</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht47_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="year">2028</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht47_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="year">2029</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht47_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="year">2030</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht47_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht47"/>
+        <field name="year">2031</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht48_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="year">2027</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht48_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="year">2028</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht48_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="year">2029</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht48_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="year">2030</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht48_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht48"/>
+        <field name="year">2031</field>
+        <field name="headcount">3</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht49_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="year">2027</field>
+        <field name="headcount">35</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht49_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="year">2028</field>
+        <field name="headcount">35</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht49_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="year">2029</field>
+        <field name="headcount">35</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht49_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="year">2030</field>
+        <field name="headcount">35</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht49_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht49"/>
+        <field name="year">2031</field>
+        <field name="headcount">35</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht50_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="year">2027</field>
+        <field name="headcount">7</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht50_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="year">2028</field>
+        <field name="headcount">7</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht50_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="year">2029</field>
+        <field name="headcount">7</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht50_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="year">2030</field>
+        <field name="headcount">7</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht50_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht50"/>
+        <field name="year">2031</field>
+        <field name="headcount">7</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht51_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht51_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht51_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht51_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht51_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht51"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht52_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="year">2027</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht52_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="year">2028</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht52_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="year">2029</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht52_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="year">2030</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht52_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht52"/>
+        <field name="year">2031</field>
+        <field name="headcount">8</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht54_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht54_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht54_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht54_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht54_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht54"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht56_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="year">2027</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht56_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="year">2028</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht56_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="year">2029</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht56_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="year">2030</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht56_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht56"/>
+        <field name="year">2031</field>
+        <field name="headcount">12</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht61_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="year">2027</field>
+        <field name="headcount">11</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht61_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="year">2028</field>
+        <field name="headcount">11</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht61_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="year">2029</field>
+        <field name="headcount">11</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht61_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="year">2030</field>
+        <field name="headcount">11</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht61_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht61"/>
+        <field name="year">2031</field>
+        <field name="headcount">11</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht62_2027" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="year">2027</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht62_2028" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="year">2028</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht62_2029" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="year">2029</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht62_2030" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="year">2030</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+    <record id="headcount_ht62_2031" model="edu.hr.vtvl.headcount">
+        <field name="vtvl_id" ref="vtvl_ht62"/>
+        <field name="year">2031</field>
+        <field name="headcount">10</field>
+        <field name="illustrative" eval="True"/>
+        <field name="source_label">MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT</field>
+    </record>
+</odoo>

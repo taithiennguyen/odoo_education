@@ -15,6 +15,9 @@
     <menuitem id="menu_edu_hr_units" name="Danh mục đơn vị" parent="menu_edu_hr_root"
               action="action_units" sequence="20"/>
 
+    <menuitem id="menu_edu_hr_grade_report" name="Kiểm tra tỷ lệ bậc" parent="menu_edu_hr_root"
+              action="action_grade_report" sequence="25"/>
+
     <menuitem id="menu_edu_hr_import" name="Nhập dữ liệu" parent="menu_edu_hr_root" sequence="30"/>
     <menuitem id="menu_edu_hr_import_units" name="1. Nhập đơn vị" parent="menu_edu_hr_import"
               action="action_import_units" sequence="10"/>
@@ -51,4 +54,8 @@
               action="action_vtvl" sequence="90"/>
     <menuitem id="menu_edu_hr_cat_grade" name="Bậc nghề nghiệp" parent="menu_edu_hr_catalogs"
               action="action_grade" sequence="100"/>
+    <menuitem id="menu_edu_hr_cat_grade_quota" name="Tỷ lệ bậc (Phụ lục II)" parent="menu_edu_hr_catalogs"
+              action="action_grade_quota" sequence="110"/>
+    <menuitem id="menu_edu_hr_cat_vtvl_headcount" name="Biên chế theo VTVL (minh họa)" parent="menu_edu_hr_catalogs"
+              action="action_vtvl_headcount" sequence="120"/>
 </odoo>

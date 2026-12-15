@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tỷ lệ bậc theo VTVL và năm (Phụ lục II, dự thảo) -->
+    <record id="view_grade_quota_list" model="ir.ui.view">
+        <field name="name">edu.hr.grade.quota.list</field>
+        <field name="model">edu.hr.grade.quota</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="vtvl_id"/>
+                <field name="year"/>
+                <field name="grade_id"/>
+                <field name="rate"/>
+                <field name="kind" widget="badge"/>
+                <field name="version" optional="show"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_grade_quota_search" model="ir.ui.view">
+        <field name="name">edu.hr.grade.quota.search</field>
+        <field name="model">edu.hr.grade.quota</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vtvl_id"/>
+                <field name="year"/>
+                <filter name="plan" string="Tỷ lệ áp dụng (2027-2031)" domain="[('kind', '=', 'plan')]"/>
+                <filter name="actual" string="Thực trạng 2026" domain="[('kind', '=', 'actual')]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_vtvl" string="VTVL" context="{'group_by': 'vtvl_id'}"/>
+                    <filter name="group_year" string="Năm" context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_grade_quota" model="ir.actions.act_window">
+        <field name="name">Tỷ lệ bậc nghề nghiệp (Phụ lục II)</field>
+        <field name="res_model">edu.hr.grade.quota</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_vtvl': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Chưa có tỷ lệ bậc</p>
+            <p>Dữ liệu 25 VTVL, năm 2026 (thực trạng) đến 2031 (lộ trình), lấy từ Phụ lục II bản dự thảo. Có nhãn phiên bản; nạp bản mới thì lưu trữ dòng cũ.</p>
+        </field>
+    </record>
+
+    <!-- Biên chế theo VTVL (MINH HỌA) -->
+    <record id="view_vtvl_headcount_list" model="ir.ui.view">
+        <field name="name">edu.hr.vtvl.headcount.list</field>
+        <field name="model">edu.hr.vtvl.headcount</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-warning="illustrative">
+                <field name="vtvl_id"/>
+                <field name="year"/>
+                <field name="headcount"/>
+                <field name="illustrative"/>
+                <field name="source_label"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_vtvl_headcount" model="ir.actions.act_window">
+        <field name="name">Biên chế theo VTVL (MINH HỌA)</field>
+        <field name="res_model">edu.hr.vtvl.headcount</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Chưa có biên chế</p>
+            <p>Số biên chế được phân bổ cho từng VTVL theo năm. Hiện là số MINH HỌA, KHÔNG PHẢI biên chế được duyệt; thay bằng số thật khi trường cung cấp và bỏ đánh dấu minh họa.</p>
+        </field>
+    </record>
+
+    <!-- Báo cáo kiểm tra -->
+    <record id="view_grade_report_form" model="ir.ui.view">
+        <field name="name">edu.hr.grade.report.form</field>
+        <field name="model">edu.hr.grade.report</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="true">
+                <sheet>
+                    <div class="oe_title"><h1>Kiểm tra tỷ lệ bậc nghề nghiệp</h1></div>
+                    <div class="alert alert-warning" role="alert"><field name="notice" readonly="1"/></div>
+                    <group>
+                        <field name="year"/>
+                        <field name="over_count" readonly="1" decoration-danger="over_count &gt; 0"/>
+                    </group>
+                    <field name="line_ids" readonly="1" nolabel="1">
+                        <list decoration-danger="status == 'over'" decoration-warning="status in ('no_headcount', 'ungraded')"
+                              decoration-muted="status == 'actual'" create="false" delete="false">
+                            <field name="vtvl_id"/>
+                            <field name="grade_id"/>
+                            <field name="rate_kind" column_invisible="1"/>
+                            <field name="rate"/>
+                            <field name="headcount"/>
+                            <field name="cap"/>
+                            <field name="actual"/>
+                            <field name="remaining"/>
+                            <field name="status" widget="badge" decoration-danger="status == 'over'"
+                                   decoration-success="status == 'ok'" decoration-warning="status in ('no_headcount', 'ungraded')"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_grade_report" model="ir.actions.act_window">
+        <field name="name">Kiểm tra tỷ lệ bậc nghề nghiệp</field>
+        <field name="res_model">edu.hr.grade.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

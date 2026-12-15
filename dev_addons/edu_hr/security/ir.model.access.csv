@@ -30,3 +30,7 @@ access_edu_hr_scope_grant_admin,edu.hr.scope.grant admin,model_edu_hr_scope_gran
 access_edu_hr_departure_admin,edu.hr.departure admin,model_edu_hr_departure,base.group_system,1,1,1,0
 access_edu_hr_role_assignment_admin,edu.hr.role.assignment admin,model_edu_hr_role_assignment,base.group_system,1,1,1,0
 access_edu_hr_role_assignment_manager,edu.hr.role.assignment manager,model_edu_hr_role_assignment,group_edu_hr_manager,1,0,0,0
+access_edu_hr_grade_quota_manager,edu.hr.grade.quota manager,model_edu_hr_grade_quota,group_edu_hr_manager,1,1,1,1
+access_edu_hr_vtvl_headcount_manager,edu.hr.vtvl.headcount manager,model_edu_hr_vtvl_headcount,group_edu_hr_manager,1,1,1,1
+access_edu_hr_grade_report_manager,edu.hr.grade.report manager,model_edu_hr_grade_report,group_edu_hr_manager,1,1,1,1
+access_edu_hr_grade_report_line_manager,edu.hr.grade.report.line manager,model_edu_hr_grade_report_line,group_edu_hr_manager,1,1,1,1

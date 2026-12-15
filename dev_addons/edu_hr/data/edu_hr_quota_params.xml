@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A4: làm tròn chỉ tiêu và bật chặn khi vượt chỉ tiêu. Đổi ở Cài đặt > Kỹ thuật > Tham số hệ thống. -->
+    <record id="param_quota_rounding" model="ir.config_parameter">
+        <field name="key">edu_hr.quota_rounding</field>
+        <field name="value">down</field>
+    </record>
+    <record id="param_quota_block" model="ir.config_parameter">
+        <field name="key">edu_hr.quota_block</field>
+        <field name="value">0</field>
+    </record>
+</odoo>

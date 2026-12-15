@@ -59,3 +59,24 @@ Giới tính (`sex`) và CCCD (`identification_id`) nằm ở `hr.version` của
 | Mã số thuế (trường còn trong DB, **ẩn khỏi form và không nhập qua Excel** từ 19.0.2.9.0), Chiều cao, Cân nặng, Tình trạng sức khỏe, Nhóm máu | `tax_code`, `height`, `weight`, `health_status`, `blood_group` (nhạy cảm) |
 | Trạng thái nhân sự | `work_status` |
 | Ngày hiệu lực trạng thái, Lý do trạng thái (cột bổ sung) | `work_status_date`, `work_status_reason` |
+
+## Tỷ lệ bậc nghề nghiệp, biên chế minh họa và báo cáo kiểm tra (A4, 15/12/2026)
+
+Căn cứ: Phụ lục II (bản dự thảo v9) về tỷ lệ bậc theo VTVL giai đoạn 2026-2031. Mã: `models/grade_quota.py`, dữ liệu `data/edu_hr_grade_quota.xml`, tham số `data/edu_hr_quota_params.xml`, màn hình `views/grade_quota_views.xml`.
+
+**Dữ liệu (noupdate; sinh bằng `tools/grade_quota_data.py` từ file PDF, kèm `tools/grade_quota_reference.csv`)**
+- `edu.hr.grade.quota`: VTVL × bậc × năm × tỷ lệ (%) × loại số liệu × nhãn phiên bản. 25 VTVL có bảng (8 chuyên môn, 17 hỗ trợ), 328 dòng. VTVL quản lý, VTVL một bậc và VTVL "không áp dụng" không có cơ cấu nên không được kiểm.
+- Năm 2026 là **thực trạng** (`kind = actual`, không phải tỷ lệ được duyệt, không so với trần); 2027-2031 là lộ trình (`kind = plan`). Bốn VTVL (CM64, HT47, HT48, HT62) chưa có viên chức tháng 11/2026 nên không có dòng 2026.
+- Phụ lục II còn là **dự thảo**: mỗi dòng mang nhãn phiên bản ("Phụ lục II v9 (dự thảo)"). Nạp bản mới = lưu trữ dòng cũ (`active = False`) rồi tạo dòng mới với nhãn khác; không xóa lịch sử.
+- Trần theo tổ hợp bậc (khoản 4 Mục I) là **quy tắc**, kiểm lúc nạp (`grade_quota_data.py`) và kiểm lại bằng test trên dữ liệu đã nạp: tổng mỗi bảng = 100% (thực trạng 2026 sai số ≤ 0,2), tỷ lệ áp dụng là bội của 5%. Tỷ lệ là dữ liệu, không có con số nào nằm cứng trong hàm nghiệp vụ.
+- `edu.hr.vtvl.headcount`: biên chế theo VTVL × năm, **số MINH HỌA** (dựng theo Phụ lục A của yêu cầu), nhãn "MINH HỌA, KHÔNG PHẢI BIÊN CHẾ ĐƯỢC DUYỆT". Hệ thống **không** lấy số người đang có thay biên chế; chưa có biên chế thì báo cáo ghi "Chưa có biên chế".
+
+**Cách tính (menu "Kiểm tra tỷ lệ bậc", chỉ Phụ trách)**
+- Chỉ tiêu = tỷ lệ × biên chế, làm tròn theo tham số hệ thống `edu_hr.quota_rounding` = `down` (xuống, mặc định) / `nearest` / `up`. **Làm tròn xuống chưa được trường xác nhận**; báo cáo ghi rõ điều này.
+- Số người hiện có = nhân sự có mã nhân sự, đang công tác hoặc tạm nghỉ, theo VTVL và bậc trên hồ sơ hiện tại; người giữ chức vụ quản lý tính theo VTVL chuyên môn/hỗ trợ gắn kèm, mỗi người một lần. Người có VTVL nhưng chưa có bậc hiện ở dòng "Chưa gán bậc".
+- Chỉ tiêu còn trống ở một bậc **không** chuyển sang bậc khác.
+- Vượt chỉ tiêu: dòng báo **đỏ** (`VƯỢT CHỈ TIÊU`), **không chặn**. Tham số `edu_hr.quota_block` = `1` mới chặn khi đặt hoặc đổi VTVL/bậc làm bậc đó vượt chỉ tiêu của năm hiện tại (mặc định tắt; chỉ xét hồ sơ hiện tại của nhân sự đang công tác).
+- Hệ thống không tự gán hay đổi bậc theo báo cáo.
+
+**Chưa làm:** dashboard thống kê VTVL (mục 4.6 yêu cầu), khối "Xếp bậc" có số quyết định (A5), nhập bảng tỷ lệ/biên chế bằng Excel.
+
