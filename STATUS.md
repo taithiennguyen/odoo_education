@@ -1,6 +1,6 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1–4, A–H, I1) và mở rộng NCKH/KPIs (G0, GĐ1–GĐ6a)
 
-> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1155** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 12/12/2026, 0 thất bại, 628 giây; trước đó 1154; trước đó 1143 ngày 11/12, 1124 ngày 11/12, 1100 ngày 10/12; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `odoo_education` (DB sạch dựng lại 13/12/2026, chặng 3b): `edu_hr` `19.0.2.14.0`, `edu_hr_openeducat`, `edu_hr_research`, `edu_hr_kpi` đều installed, 98 module installed (xem mục chặng 3b ngay dưới).
+> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1155** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 12/12/2026, 0 thất bại, 628 giây; trước đó 1154; trước đó 1143 ngày 11/12, 1124 ngày 11/12, 1100 ngày 10/12; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `odoo_education` (DB sạch dựng lại 13/12/2026, chặng 3b; mã trong kho đã lên `19.0.2.20.0`, CHƯA nâng cấp DB thật): `edu_hr` `19.0.2.14.0`, `edu_hr_openeducat`, `edu_hr_research`, `edu_hr_kpi` đều installed, 98 module installed (xem mục chặng 3b ngay dưới).
 
 ## VTVL – giai đoạn A1 (15/12/2026): MÃ VÀ TEST XONG trên DB tạm, `edu_hr 19.0.2.15.0`, CHƯA nâng cấp `odoo_education`, CHỜ DUYỆT trước khi sang A1b/B-lite
 
@@ -71,11 +71,11 @@
 - **Sơ đồ tổ chức:** `models/organization_chart.py` bỏ regex tên chức vụ (`HEAD_TITLE`, `DEPUTY_TITLE`); nhóm theo (1) Vai trò nhân sự đang hiệu lực tại đơn vị (hoặc vai toàn trường), (2) chức vụ danh mục theo mã VTVL quản lý rồi gợi ý quyền, (3) cờ Giảng viên/Chuyên viên. Một truy vấn cho cả lô. Chi tiết: doc 12. **Đổi hành vi:** chức vụ tên giống "Trưởng khoa" nhưng ngoài danh mục không còn được nhận theo chữ; gợi ý `pho_don_vi` nay hiện là cấp phó (trước đây phân biệt bằng chữ); người chỉ giữ vai ở đơn vị khác (ví dụ Giám đốc Trung tâm kiêm giảng viên ở Khoa) hiện là Giảng viên ở Khoa.
 - **Test:** `test_role_history.py` (11), `test_chart_roles.py` (13), sửa `test_position.py`, `test_scoped_profile.py` theo quy tắc mới, 1 tour lịch sử. Đột biến: bỏ tầng vai (bị bắt), bỏ kiểm "vai ở đơn vị khác" (bị bắt), bỏ QL50 khỏi mã người đứng đầu (bị bắt sau khi thêm test mã VTVL không gợi ý).
 
-## B3 hoàn thiện, A7, A5 (15-16/12/2026): MÃ VÀ TEST XONG TRÊN DB TẠM; `edu_hr` vẫn `19.0.2.19.0` (chưa nâng số phiên bản dù có model mới), CHƯA nâng cấp `odoo_education`
+## B3 hoàn thiện, A7, A5 (15-16/12/2026): MÃ VÀ TEST XONG TRÊN DB TẠM; `edu_hr` nâng `19.0.2.20.0` (cùng các mục B4, mục 5), CHƯA nâng cấp `odoo_education`
 - **B3 hoàn thiện:** bảng quyền 6 cột (Giảng viên, Chuyên viên, Toàn trường, Trưởng/Phó, Thư ký, Phụ trách) và hai phần Document/Technical (AAA, Sysadmin, Dashboard); màn chỉ đọc "Bảng quyền theo vai" (`edu.hr.capability.screen`) sinh từ chính bảng; doc 03, 11.
 - **A7:** thẻ "VTVL và bậc" của dashboard (chỉ Admin kiêm Phụ trách): đã/chưa xác định VTVL, theo nhóm QL/CM/HT (số người tách số lượt vị trí), theo mã, theo bậc, so với tỷ lệ (khớp báo cáo A4); lọc năm/đơn vị/VTVL. `models/vtvl_stats.py`, 13 test + tour.
 - **A5:** khối thứ 9 **"Xếp bậc"** (`edu.hr.grade.decision`, số QĐ bắt buộc) ở tab Quá trình; chỉ ghi nhận quyết định, không tự đổi VTVL/bậc; chỉ bản thân và Phụ trách thấy; chưa có tệp đính kèm (doc 21 ghi "tệp", chưa làm). CLAUDE.md và doc 00, 03, 08 đã sửa "9 khối". 9 test + tour.
-- **Việc chờ:** hồi quy đầy đủ cuối (chưa chạy lại sau các mục này; lần đầy đủ gần nhất sau A4: 1394 xanh), nâng `19.0.2.20.0` (sửa `test_manifest_version_is_2_19_0`).
+- **Việc chờ:** hồi quy đầy đủ cuối (xem mục cuối khi chạy xong).
 
 ## B3 – Bảng quyền theo vai (15/12/2026): MÃ VÀ TEST XONG TRÊN DB TẠM, không đổi schema, `edu_hr` vẫn `19.0.2.18.0`, CHƯA nâng cấp `odoo_education`
 - **Mã:** `models/role_capabilities.py` (bảng tính từ `_Caps.for_grant`, không gõ tay), RPC `get_capabilities` (chỉ Admin kiêm Phụ trách) trong `models/role_matrix.py`, nút "Bảng quyền theo vai" trên dashboard (`static/src/js|xml/role_matrix.*`). Bảng đầy đủ: doc 03.
