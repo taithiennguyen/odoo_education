@@ -10,3 +10,4 @@ from . import test_research_ui
 from . import test_summary
 from . import test_report
 from . import test_research_mail
+from . import test_staff_research
