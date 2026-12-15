@@ -34,7 +34,6 @@
         <field name="name">Người đứng đầu và tương đương của đơn vị sự nghiệp công lập (ĐVSNCL)</field>
         <field name="title">Hiệu trưởng</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql10</field>
         <field name="sequence">10</field>
         <field name="position_ids" eval="[(4, ref('position_hieu_truong'))]"/>
     </record>
@@ -44,7 +43,6 @@
         <field name="name">Cấp phó người đứng đầu và tương đương của ĐVSNCL</field>
         <field name="title">Phó Hiệu trưởng</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql20</field>
         <field name="sequence">20</field>
         <field name="position_ids" eval="[(4, ref('position_pho_hieu_truong'))]"/>
     </record>
@@ -54,7 +52,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Trưởng khoa</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql31</field>
         <field name="sequence">30</field>
         <field name="position_ids" eval="[(4, ref('position_truong_khoa'))]"/>
     </record>
@@ -64,7 +61,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Viện trưởng</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql32</field>
         <field name="sequence">40</field>
         <field name="position_ids" eval="[(4, ref('position_vien_truong'))]"/>
     </record>
@@ -74,7 +70,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Trưởng phòng</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql33</field>
         <field name="sequence">50</field>
         <field name="position_ids" eval="[(4, ref('position_truong_phong'))]"/>
     </record>
@@ -84,7 +79,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Trưởng ban</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql34</field>
         <field name="sequence">60</field>
         <field name="position_ids" eval="[(4, ref('position_truong_ban'))]"/>
     </record>
@@ -94,7 +88,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Trưởng trạm Y tế</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql35</field>
         <field name="sequence">70</field>
         <field name="position_ids" eval="[(4, ref('position_truong_tram_y_te'))]"/>
     </record>
@@ -104,7 +97,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Giám đốc Trung tâm</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql36</field>
         <field name="sequence">80</field>
         <field name="position_ids" eval="[(4, ref('position_giam_doc_trung_tam'))]"/>
     </record>
@@ -114,7 +106,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Giám đốc Phân hiệu</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql37</field>
         <field name="sequence">90</field>
         <field name="position_ids" eval="[(4, ref('position_giam_doc_phan_hieu'))]"/>
     </record>
@@ -124,7 +115,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Chánh văn phòng Đảng ủy</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql38</field>
         <field name="sequence">100</field>
         <field name="position_ids" eval="[(4, ref('position_chanh_van_phong_dang_uy'))]"/>
     </record>
@@ -134,7 +124,6 @@
         <field name="name">Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, Trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Tổng biên tập Tạp chí khoa học</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql39</field>
         <field name="sequence">110</field>
         <field name="position_ids" eval="[(4, ref('position_tong_bien_tap'))]"/>
     </record>
@@ -144,7 +133,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Trưởng khoa</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql41</field>
         <field name="sequence">120</field>
         <field name="position_ids" eval="[(4, ref('position_pho_khoa'))]"/>
     </record>
@@ -154,7 +142,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Viện trưởng</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql42</field>
         <field name="sequence">130</field>
         <field name="position_ids" eval="[(4, ref('position_vien_pho'))]"/>
     </record>
@@ -164,7 +151,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Trưởng phòng</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql43</field>
         <field name="sequence">140</field>
         <field name="position_ids" eval="[(4, ref('position_pho_phong'))]"/>
     </record>
@@ -174,7 +160,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Trưởng ban</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql44</field>
         <field name="sequence">150</field>
         <field name="position_ids" eval="[(4, ref('position_pho_truong_ban'))]"/>
     </record>
@@ -184,7 +169,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Trưởng trạm Y tế</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql45</field>
         <field name="sequence">160</field>
         <field name="position_ids" eval="[(4, ref('position_pho_truong_tram_y_te'))]"/>
     </record>
@@ -194,7 +178,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Giám đốc Trung tâm</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql46</field>
         <field name="sequence">170</field>
         <field name="position_ids" eval="[(4, ref('position_pho_giam_doc_trung_tam'))]"/>
     </record>
@@ -204,7 +187,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Giám đốc Phân hiệu</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql47</field>
         <field name="sequence">180</field>
         <field name="position_ids" eval="[(4, ref('position_pho_giam_doc_phan_hieu'))]"/>
     </record>
@@ -214,7 +196,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Chánh văn phòng Đảng ủy</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql48</field>
         <field name="sequence">190</field>
         <field name="position_ids" eval="[(4, ref('position_pho_chanh_van_phong_dang_uy'))]"/>
     </record>
@@ -224,7 +205,6 @@
         <field name="name">Phó trưởng ban, Phó trưởng phòng, Phó trưởng khoa, Phó trưởng trung tâm, Phó trưởng chi nhánh, Phó trưởng phân hiệu, Phó trưởng khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó Tổng biên tập Tạp chí khoa học</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql49</field>
         <field name="sequence">200</field>
         <field name="position_ids" eval="[(4, ref('position_pho_tong_bien_tap'))]"/>
     </record>
@@ -234,7 +214,6 @@
         <field name="name">Trưởng bộ môn và tương đương thuộc khoa, phòng, ban, trung tâm, chi nhánh, phân hiệu, khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Trưởng bộ môn</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql50</field>
         <field name="sequence">210</field>
         <field name="position_ids" eval="[(4, ref('position_truong_bo_mon'))]"/>
     </record>
@@ -244,7 +223,6 @@
         <field name="name">Phó trưởng bộ môn và tương đương thuộc khoa, phòng, ban, trung tâm, chi nhánh, phân hiệu, khu vực và tương đương của ĐVSNCL</field>
         <field name="title">Phó trưởng bộ môn</field>
         <field name="grade_mode">none</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ql60</field>
         <field name="sequence">220</field>
         <field name="position_ids" eval="[(4, ref('position_pho_bo_mon'))]"/>
     </record>
@@ -255,7 +233,6 @@
         <field name="title">Giảng viên đại học</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4'), ref('grade_5')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm76</field>
         <field name="special_rule">Giảng viên: bậc 3; Giảng viên chính: bậc 4; Giảng viên cao cấp (bao gồm Giáo sư, Phó giáo sư): bậc 5 (Phụ lục I, mục II).</field>
         <field name="sequence">230</field>
     </record>
@@ -266,7 +243,6 @@
         <field name="title">Quản lý đào tạo</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm79</field>
         <field name="sequence">240</field>
     </record>
     <record id="vtvl_cm80" model="edu.hr.vtvl">
@@ -276,7 +252,6 @@
         <field name="title">Quản lý chất lượng giáo dục</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm80</field>
         <field name="sequence">250</field>
     </record>
     <record id="vtvl_cm63" model="edu.hr.vtvl">
@@ -286,7 +261,6 @@
         <field name="title">Đổi mới sáng tạo</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm63</field>
         <field name="sequence">260</field>
     </record>
     <record id="vtvl_cm64" model="edu.hr.vtvl">
@@ -296,7 +270,6 @@
         <field name="title">Sở hữu trí tuệ</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm64</field>
         <field name="sequence">270</field>
     </record>
     <record id="vtvl_cm65" model="edu.hr.vtvl">
@@ -306,7 +279,6 @@
         <field name="title">Quản lý khoa học, công nghệ</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm65</field>
         <field name="sequence">280</field>
     </record>
     <record id="vtvl_cm103" model="edu.hr.vtvl">
@@ -316,7 +288,6 @@
         <field name="title">Thư viện viên</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm103</field>
         <field name="sequence">290</field>
     </record>
     <record id="vtvl_cm113" model="edu.hr.vtvl">
@@ -326,7 +297,6 @@
         <field name="title">Biên tập viên</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-cm113</field>
         <field name="sequence">300</field>
     </record>
     <record id="vtvl_ht26" model="edu.hr.vtvl">
@@ -336,7 +306,6 @@
         <field name="title">Tư vấn học sinh, sinh viên</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht26</field>
         <field name="sequence">310</field>
     </record>
     <record id="vtvl_ht30" model="edu.hr.vtvl">
@@ -346,7 +315,6 @@
         <field name="title">Trợ giảng</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht30</field>
         <field name="sequence">320</field>
     </record>
     <record id="vtvl_ht31" model="edu.hr.vtvl">
@@ -356,7 +324,6 @@
         <field name="title">Nhân sự hỗ trợ giảng dạy</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht31</field>
         <field name="sequence">330</field>
     </record>
     <record id="vtvl_ht32" model="edu.hr.vtvl">
@@ -366,7 +333,6 @@
         <field name="title">Quản lý đào tạo, bồi dưỡng</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht32</field>
         <field name="sequence">340</field>
     </record>
     <record id="vtvl_ht33" model="edu.hr.vtvl">
@@ -376,7 +342,6 @@
         <field name="title">Quản lý học sinh, sinh viên</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht33</field>
         <field name="sequence">350</field>
     </record>
     <record id="vtvl_ht34" model="edu.hr.vtvl">
@@ -386,7 +351,6 @@
         <field name="title">Kết nối doanh nghiệp</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht34</field>
         <field name="sequence">360</field>
     </record>
     <record id="vtvl_ht35" model="edu.hr.vtvl">
@@ -396,7 +360,6 @@
         <field name="title">Hỗ trợ tổ chức hoạt động giáo dục</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht35</field>
         <field name="sequence">370</field>
     </record>
     <record id="vtvl_ht37" model="edu.hr.vtvl">
@@ -406,7 +369,6 @@
         <field name="title">Y tế trường học</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_2'), ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht37</field>
         <field name="sequence">380</field>
     </record>
     <record id="vtvl_ht43" model="edu.hr.vtvl">
@@ -416,7 +378,6 @@
         <field name="title">Hợp tác, hội nhập quốc tế</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht43</field>
         <field name="sequence">390</field>
     </record>
     <record id="vtvl_ht44" model="edu.hr.vtvl">
@@ -426,7 +387,6 @@
         <field name="title">Pháp chế</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht44</field>
         <field name="sequence">400</field>
     </record>
     <record id="vtvl_ht45" model="edu.hr.vtvl">
@@ -436,7 +396,6 @@
         <field name="title">Tổ chức cán bộ, thi đua khen thưởng</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht45</field>
         <field name="sequence">410</field>
     </record>
     <record id="vtvl_ht46" model="edu.hr.vtvl">
@@ -446,7 +405,6 @@
         <field name="title">Ứng dụng công nghệ thông tin và chuyển đổi số</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_2'), ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht46</field>
         <field name="sequence">420</field>
     </record>
     <record id="vtvl_ht47" model="edu.hr.vtvl">
@@ -456,7 +414,6 @@
         <field name="title">Tiếp công dân, giải quyết khiếu nại, tố cáo</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht47</field>
         <field name="sequence">430</field>
     </record>
     <record id="vtvl_ht48" model="edu.hr.vtvl">
@@ -466,7 +423,6 @@
         <field name="title">Phòng, chống tham nhũng, tiêu cực, lãng phí</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht48</field>
         <field name="sequence">440</field>
     </record>
     <record id="vtvl_ht49" model="edu.hr.vtvl">
@@ -476,7 +432,6 @@
         <field name="title">Hành chính – Tổng hợp</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_2'), ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht49</field>
         <field name="sequence">450</field>
     </record>
     <record id="vtvl_ht50" model="edu.hr.vtvl">
@@ -486,7 +441,6 @@
         <field name="title">Quản trị công sở</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_2'), ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht50</field>
         <field name="sequence">460</field>
     </record>
     <record id="vtvl_ht51" model="edu.hr.vtvl">
@@ -496,7 +450,6 @@
         <field name="title">Truyền thông</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_2'), ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht51</field>
         <field name="sequence">470</field>
     </record>
     <record id="vtvl_ht52" model="edu.hr.vtvl">
@@ -506,7 +459,6 @@
         <field name="title">Kế hoạch, đầu tư</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht52</field>
         <field name="sequence">480</field>
     </record>
     <record id="vtvl_ht54" model="edu.hr.vtvl">
@@ -516,7 +468,6 @@
         <field name="title">Tài chính</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht54</field>
         <field name="sequence">490</field>
     </record>
     <record id="vtvl_ht55" model="edu.hr.vtvl">
@@ -525,7 +476,6 @@
         <field name="name">Kế toán trưởng (Phụ trách kế toán)</field>
         <field name="title">Kế toán trưởng (Phụ trách kế toán)</field>
         <field name="grade_mode">inherit</field>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht55</field>
         <field name="special_rule">Tiếp tục giữ bậc của vị trí chuyên môn, nghiệp vụ hoặc vị trí hỗ trợ đang giữ (Phụ lục I, chú thích *).</field>
         <field name="sequence">500</field>
     </record>
@@ -536,7 +486,6 @@
         <field name="title">Kế toán</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht56</field>
         <field name="sequence">510</field>
     </record>
     <record id="vtvl_ht57" model="edu.hr.vtvl">
@@ -546,7 +495,6 @@
         <field name="title">Thủ quỹ</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht57</field>
         <field name="sequence">520</field>
     </record>
     <record id="vtvl_ht58" model="edu.hr.vtvl">
@@ -556,7 +504,6 @@
         <field name="title">Văn thư</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht58</field>
         <field name="sequence">530</field>
     </record>
     <record id="vtvl_ht59" model="edu.hr.vtvl">
@@ -566,7 +513,6 @@
         <field name="title">Lưu trữ</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht59</field>
         <field name="sequence">540</field>
     </record>
     <record id="vtvl_ht61" model="edu.hr.vtvl">
@@ -576,7 +522,6 @@
         <field name="title">Kỹ thuật</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_1'), ref('grade_2'), ref('grade_3')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht61</field>
         <field name="sequence">550</field>
     </record>
     <record id="vtvl_ht62" model="edu.hr.vtvl">
@@ -586,7 +531,6 @@
         <field name="title">Nghiên cứu viên</field>
         <field name="grade_mode">own</field>
         <field name="grade_ids" eval="[(6, 0, [ref('grade_3'), ref('grade_4')])]"/>
-        <field name="description_url">https://link.hcmute.edu.vn/vtvl-ht62</field>
         <field name="special_rule">Căn cứ Điều 31 Luật Giáo dục Đại học số 125/2025/QH15 ngày 10/12/2025 (Phụ lục I, chú thích **).</field>
         <field name="sequence">560</field>
     </record>

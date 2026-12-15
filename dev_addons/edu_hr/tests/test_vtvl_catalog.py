@@ -60,9 +60,8 @@ class TestVtvlCatalog(EduHrCase):
                 rec = self.vtvl(row['code'])
                 self.assertEqual(len(rec), 1)
                 self.assertEqual(
-                    (rec.vtvl_group, rec.name, rec.title, rec.grade_mode, rec.description_url, rec.special_rule or ''),
-                    (row['group'], row['name'], row['title'], row['grade_mode'], row['description_url'],
-                     row['special_rule']))
+                    (rec.vtvl_group, rec.name, rec.title, rec.grade_mode, rec.special_rule or ''),
+                    (row['group'], row['name'], row['title'], row['grade_mode'], row['special_rule']))
                 self.assertEqual(','.join(str(n) for n in sorted(rec.grade_ids.mapped('level'))), row['grades'])
 
     def test_documented_grade_examples(self):
@@ -157,12 +156,17 @@ class TestVtvlCatalog(EduHrCase):
         with self.assertRaises(ValidationError):
             self._make(code='HT904', vtvl_group='HT', grade_mode='inherit')
 
-    def test_description_url_must_be_http_or_empty(self):
-        self.assertTrue(self._make(code='CM905', description_url='https://link.hcmute.edu.vn/vtvl-cm905'))
-        self.assertTrue(self._make(code='CM906', description_url=False))
-        for bad in ('javascript:alert(1)', 'ftp://x.vn', 'link.hcmute.edu.vn/vtvl-cm907'):
-            with self.subTest(url=bad), self.assertRaises(ValidationError):
-                self._make(code='CM907', description_url=bad)
+    def test_no_job_description_link_is_stored(self):
+        """Quyết định của chủ dự án (15/12/2026): hệ thống không lưu và không hiển thị link bản mô tả công việc."""
+        self.assertNotIn('description_url', self.Vtvl._fields)
+        for name, field in self.Vtvl._fields.items():
+            self.assertFalse('url' in name.lower() or 'link' in name.lower(), 'Trường %s trông như link' % name)
+            self.assertNotEqual(getattr(field, 'widget', None), 'url')
+        self.assertNotIn('description_url', reference_rows()[0])
+        for xmlid in ('edu_hr.view_vtvl_list', 'edu_hr.view_vtvl_form', 'edu_hr.view_vtvl_search'):
+            arch = self.env.ref(xmlid).arch_db or ''
+            self.assertNotIn('description_url', arch)
+            self.assertNotIn('widget="url"', arch)
 
     def test_grade_level_is_unique_and_positive(self):
         with self.assertRaises(ValidationError):

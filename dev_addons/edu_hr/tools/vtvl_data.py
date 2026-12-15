@@ -11,7 +11,8 @@ Nguồn (Phụ lục I dự thảo và file Link các bản mô tả công việ
 Quy ước cột CSV (UTF-8 có BOM để mở bằng Excel):
   code, group (QL/CM/HT), name (cột "Tên VTVL" của Phụ lục I), title (cột "Chức danh tại Trường" của file Link),
   grades (các bậc, cách nhau dấu phẩy; trống nếu không có bậc riêng), grade_mode (own | none | inherit),
-  description_url (cột "Link bản mô tả công việc KHUNG"), special_rule (quy tắc đặc biệt, chữ).
+  special_rule (quy tắc đặc biệt, chữ).
+  KHÔNG có cột link bản mô tả công việc: chủ dự án quyết định không lưu link (15/12/2026).
 """
 import argparse
 import csv
@@ -27,7 +28,7 @@ CSV_PATH = HERE / 'vtvl_reference.csv'
 XML_PATH = HERE.parent / 'data' / 'edu_hr_vtvl.xml'
 PL1_PDF = r'D:\Khóa luận tốt nghiệp\1. PL1 - danh muc VTVL - bac nghe nghiep.pdf'
 LINK_PDF = r'D:\Khóa luận tốt nghiệp\Link cac Ban mo ta cong viec VTVL.pdf'
-FIELDS = ['code', 'group', 'name', 'title', 'grades', 'grade_mode', 'description_url', 'special_rule']
+FIELDS = ['code', 'group', 'name', 'title', 'grades', 'grade_mode', 'special_rule']
 
 # Tên "Tên VTVL" của 22 vị trí quản lý (Phụ lục I, mục I). Chín dòng QL31..QL39 dùng chung một câu, chín dòng QL41..QL49 dùng chung một câu.
 HEAD_SENTENCE = ('Trưởng ban, Trưởng phòng, Trưởng khoa, Trưởng trung tâm, Trưởng chi nhánh, Trưởng phân hiệu, '
@@ -95,11 +96,11 @@ def parse_link(text):
             continue
         code, rest = match.group(2), match.group(3)
         cut = re.search(r'Không\s+áp\s+dụng|Bậc\s*\d', rest)
-        url = re.search(r'https://\S+', rest)
+        url = re.search(r'https://\S+', rest)   # chỉ dùng để xác định nơi hết cột bậc; KHÔNG lưu link
         if not cut or not url:
             raise ValueError('Dòng Link không đọc được: %r' % line)
         rows[code] = {'title': norm(rest[:cut.start()]), 'grades': grades_of(rest[cut.start():url.start()]),
-                      'none_applies': bool(re.match(r'Không', rest[cut.start():])), 'url': url.group(0)}
+                      'none_applies': bool(re.match(r'Không', rest[cut.start():]))}
     return rows
 
 
@@ -173,7 +174,7 @@ def build_rows(link, pl1):
             if code == 'HT55':
                 name = norm(name)
         rows.append({'code': code, 'group': group, 'name': name, 'title': info['title'],
-                     'grades': ','.join(map(str, grades)), 'grade_mode': mode, 'description_url': info['url'],
+                     'grades': ','.join(map(str, grades)), 'grade_mode': mode,
                      'special_rule': SPECIAL.get(code, '')})
     return rows
 
@@ -223,10 +224,6 @@ def check(link, pl1):
         if info:
             if row['title'] != info['title']:
                 mark.append('chức danh khác Link (%r / %r)' % (row['title'], info['title']))
-            if row['description_url'] != info['url']:
-                mark.append('URL khác Link')
-            if row['description_url'] != 'https://link.hcmute.edu.vn/vtvl-%s' % code.lower():
-                mark.append('URL không theo mẫu vtvl-<mã>')
             if csv_grades != info['grades']:
                 mark.append('bậc khác Link %s' % info['grades'])
             if info['none_applies'] != (row['grade_mode'] in ('none', 'inherit')):
@@ -293,7 +290,6 @@ def build_xml(rows):
         if row['grades']:
             refs = ', '.join("ref('grade_%s')" % n for n in row['grades'].split(','))
             out.append('        <field name="grade_ids" eval="[(6, 0, [%s])]"/>' % refs)
-        out.append('        <field name="description_url">%s</field>' % escape(row['description_url']))
         if row['special_rule']:
             out.append('        <field name="special_rule">%s</field>' % escape(row['special_rule']))
         out.append('        <field name="sequence">%d</field>' % (index * 10))

@@ -36,7 +36,6 @@
                 <field name="grade_ids" widget="many2many_tags"/>
                 <field name="grade_mode" optional="hide"/>
                 <field name="name" optional="hide"/>
-                <field name="description_url" widget="url" optional="hide"/>
                 <field name="active" optional="hide"/>
             </list>
         </field>
@@ -56,7 +55,6 @@
                         <group string="Danh mục">
                             <field name="vtvl_group"/>
                             <field name="name"/>
-                            <field name="description_url" widget="url"/>
                             <field name="sequence"/>
                             <field name="active"/>
                         </group>

@@ -5,7 +5,6 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 CODE_RE = re.compile(r'^(QL|CM|HT)\d{2,3}$')
-URL_RE = re.compile(r'^https?://\S+$')
 
 VTVL_GROUPS = [
     ('QL', 'Quản lý'),
@@ -58,7 +57,6 @@ class EduHrVtvl(models.Model):
     grade_mode = fields.Selection(GRADE_MODES, 'Cách áp dụng bậc', required=True, default='own')
     grade_ids = fields.Many2many('edu.hr.grade', 'edu_hr_vtvl_grade_rel', 'vtvl_id', 'grade_id',
                                  string='Bậc nghề nghiệp được dùng')
-    description_url = fields.Char('Link bản mô tả khung', help='Bản mô tả công việc khung cấp Trường; mỗi đơn vị tự cụ thể hóa.')
     special_rule = fields.Text('Quy tắc đặc biệt')
     sequence = fields.Integer('Thứ tự', default=10)
     active = fields.Boolean('Đang dùng', default=True)
@@ -107,9 +105,3 @@ class EduHrVtvl(models.Model):
                 raise ValidationError(_('VTVL %s phải chọn ít nhất một bậc nghề nghiệp.', rec.code))
             elif rec.grade_mode == 'inherit' and rec.grade_ids:
                 raise ValidationError(_('VTVL %s giữ bậc đang giữ nên không chọn bậc riêng.', rec.code))
-
-    @api.constrains('description_url')
-    def _check_url(self):
-        for rec in self.filtered('description_url'):
-            if not URL_RE.match(rec.description_url):
-                raise ValidationError(_('Link bản mô tả của %s phải bắt đầu bằng http:// hoặc https://.', rec.code))
