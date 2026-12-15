@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="edu_hr.RoleMatrix">
+        <section class="o_action edu_hr_matrix eh overflow-auto" t-att-aria-busy="state.busy ? 'true' : 'false'">
+            <div class="edu_hr_matrix_wrap">
+                <header class="edu_hr_matrix_head">
+                    <div>
+                        <h1>Ma trận vai trò</h1>
+                        <p class="edu_hr_matrix_hint">
+                            Vai quản lý (Hiệu trưởng, Phó Hiệu trưởng, Trưởng/Phó đơn vị, Trưởng/Phó bộ môn, Thư ký khoa)
+                            lấy từ Vai trò nhân sự. Quyền truy cập hồ sơ được sinh từ đây; Bổ nhiệm nhập tay không đổi quyền.
+                        </p>
+                    </div>
+                    <div class="edu_hr_matrix_actions">
+                        <button type="button" class="eh-btn eh-btn-secondary" t-on-click="togglePositions"
+                                data-hook="positions" t-att-aria-expanded="state.positionsOpen ? 'true' : 'false'">
+                            <i class="fa fa-id-badge" aria-hidden="true"/> Xem 22 chức danh quản lý
+                        </button>
+                        <button type="button" class="eh-btn eh-btn-secondary" t-on-click="openRoleAssignments">
+                            <i class="fa fa-list" aria-hidden="true"/> Danh sách vai trò
+                        </button>
+                    </div>
+                </header>
+
+                <p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+
+                <section t-if="state.positionsOpen and state.positions" class="edu_hr_matrix_positions"
+                         aria-label="Chức danh quản lý theo mã QL">
+                    <table class="edu_hr_matrix_table edu_hr_matrix_small">
+                        <thead>
+                            <tr><th scope="col">Mã</th><th scope="col">Chức danh</th><th scope="col">Áp dụng cho</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.positions" t-as="position" t-key="position.id">
+                                <td><strong t-esc="position.code || '—'"/></td>
+                                <td t-esc="position.name"/>
+                                <td>
+                                    <t t-esc="position.applies_to.join(', ')"/>
+                                    <span t-if="position.exceptions.length" class="edu_hr_matrix_exception">
+                                        Ngoại lệ: <t t-esc="position.exceptions.join(', ')"/>
+                                    </span>
+                                    <span t-if="!position.code" class="edu_hr_matrix_exception">Không có mã VTVL</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <t t-if="state.config">
+                    <form class="edu_hr_matrix_toolbar" t-on-submit.prevent="onFilterChange" role="search">
+                        <label class="edu_hr_matrix_field edu_hr_matrix_search">
+                            <span>Tìm theo tên hoặc mã</span>
+                            <input type="search" class="form-control" data-hook="query" placeholder="Tên hoặc mã nhân sự"
+                                   t-att-value="state.filters.query" t-on-input="onQueryInput"/>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Đơn vị</span>
+                            <select class="form-select" data-hook="unit" t-on-change="onUnitChange">
+                                <option value="">Tất cả đơn vị</option>
+                                <option t-foreach="state.config.units" t-as="unit" t-key="unit.id" t-att-value="unit.id"
+                                        t-att-selected="state.filters.unit_id === unit.id">
+                                    <t t-esc="unit.name"/><t t-if="unit.type"> (<t t-esc="unit.type"/>)</t>
+                                </option>
+                            </select>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Vai trò</span>
+                            <select class="form-select" data-hook="role" t-model="state.filters.role" t-on-change="onFilterChange">
+                                <option value="">Tất cả vai trò</option>
+                                <option value="none">Chưa có vai quản lý</option>
+                                <option t-foreach="state.config.columns" t-as="col" t-key="col.key" t-att-value="col.key"
+                                        t-esc="col.label"/>
+                            </select>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Hiệu lực</span>
+                            <select class="form-select" data-hook="state" t-model="state.filters.state" t-on-change="onFilterChange">
+                                <option value="">Mọi trạng thái</option>
+                                <option t-foreach="state.config.states" t-as="item" t-key="item.key" t-att-value="item.key"
+                                        t-esc="item.label"/>
+                            </select>
+                        </label>
+                        <label class="edu_hr_matrix_check">
+                            <input type="checkbox" data-hook="group" t-model="state.filters.group_by_unit"
+                                   t-on-change="onFilterChange"/>
+                            <span>Nhóm theo đơn vị</span>
+                        </label>
+                        <button type="button" class="eh-btn eh-btn-secondary" t-if="hasFilters" t-on-click="resetFilters">
+                            Bỏ lọc
+                        </button>
+                    </form>
+
+                    <div class="edu_hr_matrix_scroll">
+                        <table class="edu_hr_matrix_table" data-hook="grid">
+                            <thead>
+                                <tr class="edu_hr_matrix_band">
+                                    <th colspan="5" scope="colgroup">Nhân sự</th>
+                                    <th t-att-colspan="flagColumns.length" scope="colgroup">Chuyên môn</th>
+                                    <th t-att-colspan="managerColumns.length" scope="colgroup">Vai quản lý</th>
+                                </tr>
+                                <tr>
+                                    <th scope="col">Họ tên</th>
+                                    <th scope="col">Mã</th>
+                                    <th scope="col">Đơn vị</th>
+                                    <th scope="col">Bộ môn</th>
+                                    <th scope="col">VTVL · Bậc</th>
+                                    <th t-foreach="state.config.columns" t-as="col" t-key="col.key" scope="col"
+                                        class="edu_hr_matrix_role_head" t-esc="col.label"/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="displayRows" t-as="item" t-key="item_index">
+                                    <tr t-if="item.group !== undefined" class="edu_hr_matrix_group">
+                                        <th t-att-colspan="totalColumns" scope="rowgroup">
+                                            <t t-esc="item.group"/> <span class="edu_hr_matrix_count" t-esc="'(' + item.count + ')'"/>
+                                        </th>
+                                    </tr>
+                                    <tr t-else="" class="edu_hr_matrix_row" t-att-data-employee="item.row.id">
+                                        <th scope="row" class="edu_hr_matrix_name">
+                                            <button type="button" class="edu_hr_matrix_link" t-on-click="() => this.openProfile(item.row)"
+                                                    t-esc="item.row.name"/>
+                                            <div t-foreach="item.row.concurrent" t-as="post" t-key="post.id"
+                                                 class="edu_hr_matrix_concurrent" t-att-title="'Kiêm nhiệm (chỉ đọc), từ ' + post.date_from + (post.date_to ? ' đến ' + post.date_to : '')">
+                                                <i class="fa fa-exchange" aria-hidden="true"/>
+                                                Kiêm nhiệm: <t t-esc="post.title || 'Chưa có chức vụ'"/> · <t t-esc="post.unit"/>
+                                                <t t-if="post.state === 'pending'"> (chờ hiệu lực)</t>
+                                            </div>
+                                            <span t-if="!item.row.has_account" class="edu_hr_matrix_noaccount">Chưa có tài khoản</span>
+                                        </th>
+                                        <td t-esc="item.row.staff_code"/>
+                                        <td t-esc="item.row.unit"/>
+                                        <td t-esc="item.row.subject"/>
+                                        <td>
+                                            <t t-if="item.row.vtvl_code"><strong t-esc="item.row.vtvl_code"/><t t-if="item.row.grade"> · Bậc <t t-esc="item.row.grade"/></t></t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                        <td t-foreach="flagColumns" t-as="col" t-key="col.key" class="edu_hr_matrix_cell edu_hr_matrix_flag"
+                                            t-att-data-column="col.key">
+                                            <input type="checkbox" disabled="disabled" t-att-checked="flagValue(item.row, col.key)"
+                                                   t-att-aria-label="col.label + ': ' + item.row.name"/>
+                                        </td>
+                                        <td t-foreach="managerColumns" t-as="col" t-key="col.key" class="edu_hr_matrix_cell"
+                                            t-att-data-column="col.key">
+                                            <span t-foreach="chipsFor(item.row, col.key)" t-as="chip" t-key="chip.kind + chip.id"
+                                                  class="edu_hr_matrix_chip" t-att-data-state="chip.state" t-att-data-kind="chip.kind"
+                                                  t-att-title="chipTooltip(chip)">
+                                                <strong t-esc="chip.title"/>
+                                                <small t-if="chip.unit" t-esc="chip.unit"/>
+                                                <small class="edu_hr_matrix_state" t-esc="stateLabel(chip.state)"/>
+                                                <small t-if="chip.kind === 'grant'" class="edu_hr_matrix_manual">Cấp tay (chỉ đọc)</small>
+                                            </span>
+                                            <input t-if="!chipsFor(item.row, col.key).length" type="checkbox" disabled="disabled"
+                                                   title="Chưa có thao tác cấp vai trong màn hình này"
+                                                   t-att-aria-label="col.label + ': ' + item.row.name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr t-if="!state.data.rows.length and !state.busy" class="edu_hr_matrix_empty">
+                                    <td t-att-colspan="totalColumns">Không có nhân sự phù hợp bộ lọc.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <footer class="edu_hr_matrix_pager" aria-label="Phân trang">
+                        <span class="edu_hr_matrix_total" data-hook="total">
+                            <t t-esc="state.data.total"/> nhân sự · trang <t t-esc="state.data.page"/>/<t t-esc="state.data.pages"/>
+                        </span>
+                        <label class="edu_hr_matrix_field edu_hr_matrix_limit">
+                            <span>Số dòng</span>
+                            <select class="form-select" data-hook="limit" t-on-change="onLimitChange">
+                                <option t-foreach="[25, 50, 100]" t-as="size" t-key="size" t-att-value="size"
+                                        t-att-selected="size === state.limit" t-esc="size"/>
+                            </select>
+                        </label>
+                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="prev" t-att-disabled="!canPrev"
+                                t-on-click="prevPage">Trang trước</button>
+                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="next" t-att-disabled="!canNext"
+                                t-on-click="nextPage">Trang sau</button>
+                    </footer>
+                </t>
+            </div>
+        </section>
+    </t>
+</templates>

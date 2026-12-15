@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- B2: Dashboard ma trận vai trò (lưới nhân sự x vai). Mọi dữ liệu và thao tác đi qua `edu.hr.role.matrix`, máy chủ kiểm lại
+         "Admin kiêm Phụ trách". Menu gốc cần nhóm Phụ trách, mục này cần quản trị hệ thống: menu con chỉ hiện khi cả hai đều đúng. -->
+    <record id="action_role_matrix" model="ir.actions.client">
+        <field name="name">Ma trận vai trò</field>
+        <field name="tag">edu_hr_role_matrix</field>
+    </record>
+    <menuitem id="menu_role_matrix" name="Ma trận vai trò" parent="menu_edu_hr_root"
+              action="action_role_matrix" sequence="43" groups="base.group_system"/>
+</odoo>

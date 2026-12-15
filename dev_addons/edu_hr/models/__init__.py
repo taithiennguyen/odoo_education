@@ -16,6 +16,7 @@ from . import personal_view
 from . import res_users
 from . import scope_grant
 from . import role_assignment
+from . import role_matrix
 from . import scope_auto
 from . import scoped_profile
 from . import attachment_access

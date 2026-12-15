@@ -20,9 +20,13 @@ _logger = logging.getLogger(__name__)
 
 LIST_LIMIT = 1.0
 DASHBOARD_LIMIT = 3.0
+MATRIX_LIMIT = 1.0           # B2: ma trận vai trò, một trang tối đa 100 dòng; yêu cầu của chủ dự án: dưới 1-2 giây
 CHART_LIMIT = 3.0
 PERSONAL_LIMIT = 1.0
 SIZES = (1000, 5000)
+# Trang 100 dòng "nhóm theo đơn vị" lấy những người khác nhau ở mỗi quy mô (sắp theo đơn vị rồi tên), nên số người có vai trên trang
+# lệch vài người: cho phép lệch nhỏ, vẫn bắt được truy vấn tăng theo số hồ sơ.
+QUERY_TOLERANCE = {'ma trận: 100 dòng nhóm theo đơn vị': 6}
 LIST_SPEC = {
     'staff_code': {}, 'name': {}, 'work_email': {}, 'department_id': {'fields': {'display_name': {}}},
     'faculty_id': {'fields': {'display_name': {}}}, 'staff_role': {}, 'work_status': {}, 'active': {},
@@ -68,6 +72,13 @@ class TestPerformanceH7(ScopeCase):
             # Một nửa hồ sơ thuộc Khoa A (phạm vi của Trưởng khoa A); nửa còn lại rải các khoa khác.
             'department_id': (self.faculty_a_units if i % 2 == 0 else self.other_units)[(i // 2) % 10].id,
         } for i in range(count)])
+        if base == 0:
+            # B2: số vai trò cố định (40) ở mọi quy mô để so số truy vấn giữa 1.000 và 5.000 hồ sơ
+            subject_type = self.env.ref('edu_hr.unit_type_bo_mon')
+            picked = [emp for emp in employees if emp.department_id.unit_type_id == subject_type][:40]
+            self.env['edu.hr.role.assignment'].with_context(**quiet).create([{
+                'employee_id': emp.id, 'role': 'deputy_subject', 'department_id': emp.department_id.id,
+                'decision_no': 'PX-VT-%s' % emp.id, 'date_from': self.today - timedelta(days=5)} for emp in picked])
         self.env['edu.hr.reward'].with_context(**quiet).create([{
             'employee_id': employee.id, 'date': self.today - timedelta(days=1 + index % 20), 'reward_type': 'Tải',
             'decision_no': 'PX-KT-%s' % employee.id} for index, employee in enumerate(employees[::5])])
@@ -101,7 +112,16 @@ class TestPerformanceH7(ScopeCase):
             self.env['edu.hr.dashboard'].with_user(user).list_decisions('reward', None, False, '', 0, grant)))
         chart = self.env['edu.hr.organization.chart']
         grants = {'head': self.grant_head_a.id, 'deputy': self.grant_deputy_sa.id, 'rector': self.grant_rector.id}
-        return [
+        matrix = self.env['edu.hr.role.matrix'].with_user(self.admin)
+        matrix_cases = [
+            ('ma trận: trang đầu (50 dòng)', lambda: matrix.search_rows({}, 1, 50)),
+            ('ma trận: 100 dòng nhóm theo đơn vị', lambda: matrix.search_rows({'group_by_unit': True}, 1, 100)),
+            ('ma trận: tìm theo tên', lambda: matrix.search_rows({'query': 'Thử 0012'}, 1, 50)),
+            ('ma trận: lọc Phó bộ môn', lambda: matrix.search_rows({'role': 'deputy_subject'}, 1, 50)),
+            ('ma trận: chưa có vai quản lý', lambda: matrix.search_rows({'role': 'none'}, 1, 50)),
+            ('ma trận: lọc đơn vị', lambda: matrix.search_rows({'unit_id': self.faculty_a.id}, 1, 50)),
+        ]
+        return [(name, MATRIX_LIMIT, func) for name, func in matrix_cases] + [
             ('list: Quản lý nhân sự', LIST_LIMIT, lambda: Emp.with_user(self.manager).web_search_read(
                 [], LIST_SPEC, limit=80, count_limit=10001)),
             ('tìm kiếm: Quản lý nhân sự', LIST_LIMIT, lambda: Emp.with_user(self.manager).web_search_read(
@@ -141,7 +161,7 @@ class TestPerformanceH7(ScopeCase):
             lines.append('%-52s %7.3fs %8d %7.3fs %8d' % (name, t1, q1, t2, q2))
             if t2 >= limit:
                 problems.append('%s: %.3fs ≥ %.1fs' % (name, t2, limit))
-            if q2 != q1:
+            if abs(q2 - q1) > QUERY_TOLERANCE.get(name, 0):
                 problems.append('%s: số truy vấn tăng %d → %d' % (name, q1, q2))
         _logger.info('H7 – kết quả đo:\n%s', '\n'.join(lines))
         self.assertFalse(problems, 'Vượt ngưỡng:\n%s\n\n%s' % ('\n'.join(problems), '\n'.join(lines)))

@@ -34,16 +34,18 @@ class RoleCase(ScopeAutoCase):
         cls.Grant.create({'user_id': cls.rector_person.user_id.id, 'role': 'rector', 'date_from': sd(2026, 1, 1)})
         cls.pos_head_faculty = env.ref('edu_hr.position_truong_khoa')
 
-    def vals(self, employee, role='head_faculty', unit=None, **extra):
+    @classmethod
+    def vals(cls, employee, role='head_faculty', unit=None, **extra):
         values = {'employee_id': employee.id, 'role': role, 'decision_no': 'QĐ-B1-%d' % employee.id,
                   'date_from': D10}
         if role not in ('rector', 'vice_rector'):
-            values['department_id'] = (unit or self.faculty).id
+            values['department_id'] = (unit or cls.faculty).id
         values.update(extra)
         return values
 
-    def assign(self, employee, role='head_faculty', unit=None, **extra):
-        return self.RA.with_user(self.admin2).create(self.vals(employee, role, unit, **extra))
+    @classmethod
+    def assign(cls, employee, role='head_faculty', unit=None, **extra):
+        return cls.RA.with_user(cls.admin2).create(cls.vals(employee, role, unit, **extra))
 
     def denied(self, func, exc=AccessError):
         with self.assertRaises(exc), self.env.cr.savepoint():

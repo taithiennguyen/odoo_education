@@ -1,0 +1,77 @@
+"""B2: Dashboard ma trận vai trò mở được bằng trình duyệt thật (tour) với Admin kiêm Phụ trách; người khác bị từ chối."""
+from odoo.tests import tagged
+from odoo.tests.common import HttpCase
+
+ACTION = '/odoo/action-edu_hr.action_role_matrix'
+
+
+@tagged('post_install', '-at_install', 'edu_hr')
+class TestRoleMatrixUi(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import websocket  # noqa: F401
+        except ImportError:
+            raise AssertionError(
+                'Thiếu websocket-client nên tour trình duyệt sẽ bị bỏ qua âm thầm. Cài vào .pydeps: '
+                'python -m pip install --target .pydeps websocket-client (scripts/run_edu_hr_tests.ps1 tự dùng .pydeps).'
+            ) from None
+        super().setUpClass()
+        env = cls.env
+        company = env.company.id
+        Dept = env['hr.department']
+        kind = lambda key: env.ref('edu_hr.unit_type_' + key).id           # noqa: E731
+        cls.faculty = Dept.create({'name': 'Khoa Tour B2', 'company_id': company, 'unit_type_id': kind('khoa')})
+        cls.subject = Dept.create({'name': 'Bộ môn Tour B2', 'company_id': company, 'unit_type_id': kind('bo_mon'),
+                                   'parent_id': cls.faculty.id})
+        cls.other = Dept.create({'name': 'Khoa Tour B2 hai', 'company_id': company, 'unit_type_id': kind('khoa')})
+        Users = env['res.users'].with_context(no_reset_password=True, tracking_disable=True)
+
+        def user(login, groups):
+            return Users.create({'name': login, 'login': login, 'email': '%s@test.local' % login,
+                                 'password': login, 'group_ids': [(6, 0, groups)]})
+
+        cls.admin_user = user('b2_ui_admin', [env.ref('edu_hr.group_edu_hr_manager').id, env.ref('base.group_system').id])
+        cls.group_only = user('b2_ui_group_only', [env.ref('edu_hr.group_edu_hr_manager').id])
+        group_user = env.ref('base.group_user').id
+        Employee = env['hr.employee']
+        head_user = user('b2_ui_head', [group_user])
+        employees = {}
+        for name, dept, flags, account in (
+                ('Tour B2 An', cls.faculty, {'is_lecturer': True}, head_user),
+                ('Tour B2 Bình', cls.faculty, {'is_lecturer': True}, False),
+                ('Tour B2 Chi', cls.subject, {'is_staff': True}, False),
+                ('Tour B2 Dũng', cls.other, {'is_lecturer': True}, False)):
+            employees[name] = Employee.create({
+                'name': name, 'staff_code': 'B2-%s' % name[-3:], 'department_id': dept.id,
+                'user_id': account.id if account else False, **flags})
+        env['edu.hr.role.assignment'].with_user(env.ref('base.user_admin')).sudo().create({
+            'employee_id': employees['Tour B2 An'].id, 'role': 'head_faculty', 'department_id': cls.faculty.id,
+            'decision_no': 'QĐ-TOUR-1', 'date_from': env['edu.hr.scope.grant']._scope_today()})
+        env['edu.hr.role.assignment'].sudo().create({
+            'employee_id': employees['Tour B2 Bình'].id, 'role': 'deputy_faculty', 'department_id': cls.faculty.id,
+            'decision_no': 'QĐ-TOUR-2', 'date_from': env['edu.hr.scope.grant']._scope_today()})
+        for index in range(30):
+            Employee.create({'name': 'Trang B2 %02d' % index, 'staff_code': 'PG-B2-%02d' % index,
+                             'department_id': cls.other.id, 'is_lecturer': True})
+        env.flush_all()
+
+    def test_grid_filters_group_and_positions(self):
+        self.start_tour(ACTION, 'edu_hr_role_matrix_grid', login=self.admin_user.login)
+
+    def test_paging_runs_on_the_server(self):
+        self.start_tour(ACTION, 'edu_hr_role_matrix_paging', login=self.admin_user.login)
+
+    def test_a_manager_group_without_admin_is_denied_even_by_direct_url(self):
+        self.assertFalse(self.group_only.has_group('base.group_system'))
+        self.start_tour(ACTION, 'edu_hr_role_matrix_denied', login=self.group_only.login)
+
+    def test_the_menu_entry_needs_both_the_manager_group_and_system_admin(self):
+        menu = self.env.ref('edu_hr.menu_role_matrix')
+        self.assertEqual(menu.parent_id, self.env.ref('edu_hr.menu_edu_hr_root'))
+        self.assertEqual(menu.group_ids, self.env.ref('base.group_system'))
+        self.assertEqual(menu.parent_id.group_ids, self.env.ref('edu_hr.group_edu_hr_manager'))
+        visible = self.env['ir.ui.menu'].with_user(self.group_only)._visible_menu_ids()
+        self.assertNotIn(menu.id, visible)
+        self.assertIn(menu.id, self.env['ir.ui.menu'].with_user(self.admin_user)._visible_menu_ids())

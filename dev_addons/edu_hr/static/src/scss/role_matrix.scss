@@ -1,0 +1,269 @@
+.edu_hr_matrix {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    background: var(--eh-bg);
+    color: var(--eh-ink);
+    line-height: 1.45;
+
+    .edu_hr_matrix_wrap {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 120rem;
+        margin: 0 auto;
+        padding: 1.25rem clamp(.75rem, 2.5vw, 2rem) 2.5rem;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+        font-weight: 700;
+        color: var(--eh-purple);
+    }
+
+    .edu_hr_matrix_head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .edu_hr_matrix_hint {
+        margin: .35rem 0 0;
+        max-width: 52rem;
+        color: var(--eh-ink-muted);
+    }
+
+    .edu_hr_matrix_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .edu_hr_matrix_toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem 1rem;
+        align-items: flex-end;
+        padding: .75rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--eh-title-line);
+        border-left: 3px solid var(--eh-orange);
+        border-radius: .5rem;
+        background: var(--eh-title-bg);
+    }
+
+    .edu_hr_matrix_field {
+        display: flex;
+        flex-direction: column;
+        gap: .2rem;
+        min-width: 11rem;
+
+        > span {
+            font-size: .8125rem;
+            font-weight: 600;
+            color: var(--eh-purple);
+        }
+    }
+
+    .edu_hr_matrix_search {
+        flex: 1 1 14rem;
+    }
+
+    .edu_hr_matrix_check {
+        display: flex;
+        gap: .4rem;
+        align-items: center;
+        padding-bottom: .4rem;
+        font-weight: 600;
+        color: var(--eh-purple);
+    }
+
+    .edu_hr_matrix_scroll {
+        overflow: auto;
+        border: 1px solid var(--eh-line);
+        border-radius: .5rem;
+        max-height: calc(100vh - 20rem);
+        min-height: 12rem;
+    }
+
+    .edu_hr_matrix_table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: .9375rem;
+
+        th, td {
+            padding: .5rem .65rem;
+            border-bottom: 1px solid var(--eh-line);
+            vertical-align: top;
+            text-align: left;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--eh-title-bg);
+            color: var(--eh-purple);
+            font-weight: 700;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--eh-title-line);
+        }
+
+        thead .edu_hr_matrix_band th {
+            text-align: center;
+            border-left: 1px solid var(--eh-title-line);
+        }
+
+        thead tr:nth-child(2) th {
+            top: 2.35rem;
+        }
+
+        .edu_hr_matrix_role_head {
+            text-align: center;
+            min-width: 8.5rem;
+        }
+
+        tbody tr.edu_hr_matrix_row:hover {
+            background: var(--eh-purple-tint);
+        }
+
+        .edu_hr_matrix_group th {
+            background: var(--eh-surface-alt);
+            color: var(--eh-purple);
+            font-weight: 700;
+        }
+
+        .edu_hr_matrix_empty td {
+            padding: 2rem;
+            text-align: center;
+            color: var(--eh-ink-muted);
+        }
+    }
+
+    .edu_hr_matrix_small {
+        font-size: .875rem;
+    }
+
+    .edu_hr_matrix_positions {
+        margin-bottom: 1rem;
+        max-height: 20rem;
+        overflow: auto;
+        border: 1px solid var(--eh-line);
+        border-radius: .5rem;
+    }
+
+    .edu_hr_matrix_name {
+        min-width: 13rem;
+        font-weight: 600;
+    }
+
+    .edu_hr_matrix_link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--eh-purple);
+        font-weight: 700;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .edu_hr_matrix_link:focus-visible {
+        outline: 3px solid var(--eh-focus);
+        outline-offset: 2px;
+    }
+
+    .edu_hr_matrix_concurrent {
+        margin-top: .2rem;
+        font-size: .8125rem;
+        font-weight: 400;
+        color: var(--eh-ink-muted);
+    }
+
+    .edu_hr_matrix_noaccount, .edu_hr_matrix_exception {
+        display: inline-block;
+        margin-left: .4rem;
+        padding: 0 .4rem;
+        border-radius: .75rem;
+        font-size: .75rem;
+        font-weight: 600;
+        background: var(--eh-wait-bg);
+        color: var(--eh-wait);
+    }
+
+    .edu_hr_matrix_cell {
+        text-align: center;
+        min-width: 8.5rem;
+    }
+
+    .edu_hr_matrix_chip {
+        display: flex;
+        flex-direction: column;
+        gap: .05rem;
+        margin: 0 auto .3rem;
+        padding: .3rem .5rem;
+        border: 1px solid var(--eh-line);
+        border-radius: .4rem;
+        text-align: left;
+        background: var(--eh-surface);
+
+        small {
+            color: var(--eh-ink-muted);
+            font-size: .75rem;
+        }
+
+        .edu_hr_matrix_state {
+            font-weight: 700;
+        }
+
+        .edu_hr_matrix_manual {
+            color: var(--eh-wait);
+            font-weight: 600;
+        }
+
+        &[data-state="effective"] {
+            background: var(--eh-ok-bg);
+            border-color: var(--eh-ok);
+
+            .edu_hr_matrix_state { color: var(--eh-ok); }
+        }
+
+        &[data-state="pending"], &[data-state="waiting"], &[data-state="suspended"] {
+            background: var(--eh-wait-bg);
+            border-color: var(--eh-wait);
+
+            .edu_hr_matrix_state { color: var(--eh-wait); }
+        }
+
+        &[data-state="ended"] {
+            background: var(--eh-gone-bg);
+            border-color: var(--eh-gone);
+
+            .edu_hr_matrix_state { color: var(--eh-gone); }
+        }
+    }
+
+    .edu_hr_matrix_pager {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem 1rem;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 1rem;
+
+        .edu_hr_matrix_total {
+            margin-right: auto;
+            font-weight: 600;
+        }
+
+        .edu_hr_matrix_limit {
+            flex-direction: row;
+            align-items: center;
+            min-width: 0;
+        }
+    }
+}
