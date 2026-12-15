@@ -1,4 +1,4 @@
-"""B2 – Dashboard ma trận vai trò: THAO TÁC GHI (tick). Mọi kiểm tra lặp lại ở máy chủ; máy khách không gửi khóa vai/quyền.
+"""B2 – Dashboard ma trận phân quyền: THAO TÁC GHI (tick). Mọi kiểm tra lặp lại ở máy chủ; máy khách không gửi khóa vai/quyền.
 
 Không bao giờ ghi một nửa: lỗi ở bước nào thì không đổi gì. Không có Hoàn tác trong bản này (đang chờ chủ dự án duyệt cách làm).
 """

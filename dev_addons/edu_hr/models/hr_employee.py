@@ -357,9 +357,9 @@ class HrEmployee(models.Model):
             old_id = rec.position_id.id if rec else False
             old_title = (rec.position_title or '').strip() if rec else ''
             if 'position_id' in vals and (vals['position_id'] or False) != (old_id or False):
-                raise UserError(_('Chức vụ quản lý cấp ở Ma trận vai trò (Vai trò nhân sự); không ghi trực tiếp vào hồ sơ.'))
+                raise UserError(_('Chức vụ quản lý cấp ở Ma trận phân quyền (Vai trò nhân sự); không ghi trực tiếp vào hồ sơ.'))
             if 'position_title' in vals and ((vals['position_title'] or '').strip() != old_title):
-                raise UserError(_('Chức vụ quản lý cấp ở Ma trận vai trò (Vai trò nhân sự); không ghi trực tiếp vào hồ sơ.'))
+                raise UserError(_('Chức vụ quản lý cấp ở Ma trận phân quyền (Vai trò nhân sự); không ghi trực tiếp vào hồ sơ.'))
 
     @api.model_create_multi
     def create(self, vals_list):

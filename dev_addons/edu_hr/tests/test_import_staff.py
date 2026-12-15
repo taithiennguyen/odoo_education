@@ -330,7 +330,7 @@ class TestImportStaff(EduHrCase):
         self.assertEqual(again.line_ids.action, 'nochange')
 
     def test_position_column_is_warned_and_ignored_since_b1(self):
-        """B1/P3: chức vụ quản lý cấp ở Ma trận vai trò; cột "Chức vụ" chỉ để file cũ còn dùng được: cảnh báo, bỏ qua,
+        """B1/P3: chức vụ quản lý cấp ở Ma trận phân quyền; cột "Chức vụ" chỉ để file cũ còn dùng được: cảnh báo, bỏ qua,
         không lưu vào hồ sơ và không tạo danh mục chức vụ mới."""
         Position = self.env['edu.hr.position']
         before = Position.search_count([('active', 'in', (True, False))])
@@ -342,7 +342,7 @@ class TestImportStaff(EduHrCase):
         lines = {l.key: l for l in wiz.line_ids}
         for code in ('8311', '8312'):
             self.assertEqual(lines[code].action, 'create')
-            self.assertIn('Ma trận vai trò', lines[code].message)
+            self.assertIn('Ma trận phân quyền', lines[code].message)
         wiz.action_confirm()
         for code in ('8311', '8312'):
             employee = self.employee(code)

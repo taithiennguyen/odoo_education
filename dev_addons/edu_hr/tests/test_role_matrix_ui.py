@@ -1,4 +1,4 @@
-"""B2: Dashboard ma trận vai trò mở được bằng trình duyệt thật (tour) với Admin kiêm Phụ trách; người khác bị từ chối."""
+"""B2: Dashboard ma trận phân quyền mở được bằng trình duyệt thật (tour) với Admin kiêm Phụ trách; người khác bị từ chối."""
 from datetime import timedelta
 
 from odoo.tests import tagged

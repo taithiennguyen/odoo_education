@@ -11,7 +11,7 @@ const STATE_LABELS = {
     effective: "Đang hiệu lực",
     ended: "Đã kết thúc",
 };
-const SOURCE_LABELS = { matrix: "Ma trận", transfer: "Điều chuyển", grant: "Cấp tay" };
+const SOURCE_LABELS = { matrix: "Ma trận phân quyền", transfer: "Điều chuyển", grant: "Cấp tay" };
 
 class EduHrRoleMatrix extends Component {
     static template = "edu_hr.RoleMatrix";
@@ -62,7 +62,7 @@ class EduHrRoleMatrix extends Component {
             this.state.error = "";
             return result || true;
         } catch (error) {
-            this.state.error = error?.data?.message || "Không tải được ma trận vai trò.";
+            this.state.error = error?.data?.message || "Không tải được ma trận phân quyền.";
             return false;
         }
     }

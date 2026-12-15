@@ -30,7 +30,7 @@ _logger = logging.getLogger(__name__)
 
 SCHOOL_POSITIONS = {'rector': 'position_hieu_truong', 'vice_rector': 'position_pho_hieu_truong'}
 SECRETARY_POSITION = 'position_thu_ky_khoa'
-SOURCES = [('matrix', 'Ma trận vai trò'), ('transfer', 'Điều chuyển lên chức vụ')]
+SOURCES = [('matrix', 'Ma trận phân quyền'), ('transfer', 'Điều chuyển lên chức vụ')]
 STATES = [
     ('pending', 'Chờ hiệu lực'), ('waiting', 'Chờ tài khoản'), ('suspended', 'Tạm treo'),
     ('effective', 'Đang có hiệu lực'), ('ended', 'Đã kết thúc'),
@@ -333,7 +333,7 @@ class EduHrRoleAssignment(models.Model):
                     'employee_id': rec.employee_id.id, 'department_id': rec.department_id.id or False,
                     'position_id': rec.position_id.id, 'date_from': rec.date_from, 'date_to': rec.date_to,
                     'decision_no': rec.decision_no, 'company_id': rec.company_id.id,
-                    'note': _('Sinh từ Ma trận vai trò (chỉ đọc); sửa ở Vai trò nhân sự.'),
+                    'note': _('Sinh từ Ma trận phân quyền (chỉ đọc); sửa ở Vai trò nhân sự.'),
                 })
             appointment.write({'assignment_id': rec.id})
         rec._edu_write_raw({'appointment_id': appointment.id})

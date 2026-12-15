@@ -1,4 +1,4 @@
-/** Tour kiểm Dashboard ma trận vai trò (B2) bằng trình duyệt thật. Chỉ nạp khi chạy test (bundle web.assets_tests). */
+/** Tour kiểm Dashboard ma trận phân quyền (B2) bằng trình duyệt thật. Chỉ nạp khi chạy test (bundle web.assets_tests). */
 import { registry } from "@web/core/registry";
 
 const ROOT = ".edu_hr_matrix";

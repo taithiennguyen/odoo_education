@@ -526,7 +526,7 @@ class EduHrImportWizard(models.TransientModel):
                     vals[key] = value
             if U.cell_text(raw.get(POSITION_COLUMN)):
                 plan['warnings'].append(_(
-                    'Chức vụ quản lý cấp ở Ma trận vai trò; giá trị ở cột Chức vụ không được lưu (đã bỏ qua).'))
+                    'Chức vụ quản lý cấp ở Ma trận phân quyền; giá trị ở cột Chức vụ không được lưu (đã bỏ qua).'))
             job_name = U.cell_text(raw.get('job'))
             if job_name:
                 if job_name.upper() == U.CLEAR_TOKEN:

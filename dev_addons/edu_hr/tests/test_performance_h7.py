@@ -20,7 +20,7 @@ _logger = logging.getLogger(__name__)
 
 LIST_LIMIT = 1.0
 DASHBOARD_LIMIT = 3.0
-MATRIX_LIMIT = 1.0           # B2: ma trận vai trò, một trang tối đa 100 dòng; yêu cầu của chủ dự án: dưới 1-2 giây
+MATRIX_LIMIT = 1.0           # B2: ma trận phân quyền, một trang tối đa 100 dòng; yêu cầu của chủ dự án: dưới 1-2 giây
 CHART_LIMIT = 3.0
 PERSONAL_LIMIT = 1.0
 SIZES = (1000, 5000)

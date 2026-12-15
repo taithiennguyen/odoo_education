@@ -205,7 +205,7 @@ class EduHrAppointment(models.Model):
     date_enjoyed = fields.Date('Ngày hưởng')
     assignment_id = fields.Many2one(
         'edu.hr.role.assignment', 'Vai trò nhân sự', readonly=True, copy=False, index=True, ondelete='set null',
-        help='Dòng Bổ nhiệm sinh từ Ma trận vai trò (B1) CHỈ ĐỌC: sửa ở Vai trò nhân sự. Dòng Bổ nhiệm nhập tay '
+        help='Dòng Bổ nhiệm sinh từ Ma trận phân quyền (B1) CHỈ ĐỌC: sửa ở Vai trò nhân sự. Dòng Bổ nhiệm nhập tay '
              '(không có liên kết này) chỉ ghi nhận quyết định, KHÔNG BAO GIỜ đổi quyền của ai.')
 
     # NULL được coi là khác nhau trong SQL: ràng buộc chỉ chặn trùng khi đủ nhân sự, đơn vị, chức vụ, từ ngày.
@@ -241,7 +241,7 @@ class EduHrAppointment(models.Model):
         if vals and 'assignment_id' in vals:
             raise UserError('Liên kết với Vai trò nhân sự chỉ do hệ thống ghi.')
         if self.sudo().filtered('assignment_id'):
-            raise UserError('Dòng Bổ nhiệm này sinh từ Ma trận vai trò nên chỉ đọc; hãy sửa ở Vai trò nhân sự.')
+            raise UserError('Dòng Bổ nhiệm này sinh từ Ma trận phân quyền nên chỉ đọc; hãy sửa ở Vai trò nhân sự.')
 
 
 class EduHrReward(models.Model):

@@ -1,10 +1,10 @@
-"""Dựng DỮ LIỆU GIẢ cho demo (ma trận vai trò, danh mục VTVL) trên DB THỬ NGHIỆM.
+"""Dựng DỮ LIỆU GIẢ cho demo (ma trận phân quyền, danh mục VTVL) trên DB THỬ NGHIỆM.
 
 Chỉ chạy trên DB có tên bắt đầu bằng `edu_hr_test`. Mọi nhân sự, tài khoản, email là dữ liệu giả:
   * mã nhân sự `DM-xxxx` (nhân sự thường) và `DM-9xxx` (người giữ vai quản lý);
   * email `...@demo.invalid` (tên miền dành riêng, không bao giờ gửi được thư thật);
   * tài khoản vai quản lý có mật khẩu ngẫu nhiên, KHÔNG in ra và không lưu ở đâu (chỉ để giữ quyền theo phạm vi,
-    không dùng để đăng nhập; xem Ma trận vai trò bằng tài khoản `admin` của DB thử, là Admin kiêm Phụ trách; `phutrach@test.local` chỉ có nhóm Phụ trách nên KHÔNG thấy menu đó, dùng để kiểm từ chối).
+    không dùng để đăng nhập; xem Ma trận phân quyền bằng tài khoản `admin` của DB thử, là Admin kiêm Phụ trách; `phutrach@test.local` chỉ có nhóm Phụ trách nên KHÔNG thấy menu đó, dùng để kiểm từ chối).
 Không gửi email (ngữ cảnh tắt mời đặt mật khẩu); tên đơn vị lấy theo cơ cấu công khai của trường, người là giả.
 
 Cách dùng (PowerShell, thư mục gốc dự án; thứ tự: dựng DB thử rồi mới nạp dữ liệu giả):

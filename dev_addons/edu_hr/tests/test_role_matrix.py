@@ -1,4 +1,4 @@
-"""B2 – Dashboard ma trận vai trò: lưới CHỈ ĐỌC (dịch vụ máy chủ `edu.hr.role.matrix`).
+"""B2 – Dashboard ma trận phân quyền: lưới CHỈ ĐỌC (dịch vụ máy chủ `edu.hr.role.matrix`).
 
 Quyền: chỉ Admin kiêm Phụ trách đọc được (máy chủ kiểm lại, không tin máy khách). Tham số lạ (đơn vị/vai/trạng thái/trang)
 bị từ chối. Lưới chỉ trả trường cần hiển thị, không lộ dữ liệu riêng tư.

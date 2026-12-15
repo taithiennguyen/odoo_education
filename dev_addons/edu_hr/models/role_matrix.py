@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Dashboard ma trận vai trò (B2): dịch vụ máy chủ cho màn hình lưới nhân sự x vai trò.
+"""Dashboard ma trận phân quyền (B2): dịch vụ máy chủ cho màn hình lưới nhân sự x vai trò.
 
 Mọi hàm công khai kiểm lại quyền Ở MÁY CHỦ: chỉ Admin kiêm Phụ trách (`res.users._edu_is_hr_admin()`) đọc được; mọi tham số
 từ máy khách (đơn vị, vai, trạng thái, mã nhân sự, trang) được kiểm lại, giá trị lạ bị từ chối, không tin giá trị gửi lên.
@@ -56,7 +56,7 @@ STATE_KEYS = [key for key, _label in STATES]
 
 class EduHrRoleMatrix(models.AbstractModel):
     _name = 'edu.hr.role.matrix'
-    _description = 'Dashboard ma trận vai trò'
+    _description = 'Dashboard ma trận phân quyền'
 
     # ------------------------------------------------------------------
     # Kiểm tra quyền và tham số
@@ -67,7 +67,7 @@ class EduHrRoleMatrix(models.AbstractModel):
         if self.env.su:
             return
         if not self.env.user._edu_is_hr_admin():
-            raise AccessError(_('Chỉ Admin kiêm Phụ trách nhân sự được mở ma trận vai trò.'))
+            raise AccessError(_('Chỉ Admin kiêm Phụ trách nhân sự được mở ma trận phân quyền.'))
 
     @api.model
     def _edu_int(self, value, name, default=None, minimum=None, maximum=None):
