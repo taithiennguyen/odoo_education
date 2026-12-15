@@ -1,4 +1,4 @@
-import { Component, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
@@ -29,7 +29,19 @@ class EduHrRoleMatrix extends Component {
             error: "",
             positions: null,
             positionsOpen: false,
+            edited: [],
+            dialog: null,
         });
+        this.dialogRef = useRef("dialog");
+        useEffect(
+            () => {
+                const root = this.dialogRef.el;
+                if (root) {
+                    root.querySelector("select, input:not([disabled])")?.focus();
+                }
+            },
+            () => [this.state.dialog?.mode, this.state.dialog?.data?.employee?.id],
+        );
         this.timer = null;
         this.requestId = 0;
         onWillStart(async () => {
@@ -200,6 +212,199 @@ class EduHrRoleMatrix extends Component {
             }
         }
         this.state.positionsOpen = !this.state.positionsOpen;
+    }
+
+    // ---------- sửa tại chỗ ----------
+    isEdited(row) {
+        return this.state.edited.includes(row.id);
+    }
+
+    replaceRow(row) {
+        const rows = this.state.data.rows;
+        const index = rows.findIndex((item) => item.id === row.id);
+        if (index < 0) {
+            return;
+        }
+        rows[index] = row;
+        if (!this.state.edited.includes(row.id)) {
+            this.state.edited.push(row.id);
+        }
+    }
+
+    async finishEditing() {
+        this.state.edited = [];
+        await this.load(this.state.data.page);
+    }
+
+    activeChips(row, column) {
+        return this.chipsFor(row, column).filter((chip) => chip.kind === "assignment" && chip.state !== "ended");
+    }
+
+    async toggleFlag(row, column) {
+        if (this.state.busy) {
+            return;
+        }
+        const value = !this.flagValue(row, column);
+        this.state.busy = true;
+        try {
+            const result = await this.orm.call(MODEL, "set_flag", [row.id, column, value]);
+            this.replaceRow(result.row);
+            this.state.error = "";
+        } catch (error) {
+            this.state.error = error?.data?.message || "Không đổi được cờ.";
+        } finally {
+            this.state.busy = false;
+        }
+    }
+
+    emptyForm(data) {
+        return {
+            unit_id: data.unit_id || "",
+            decision_no: "",
+            date_from: data.date_from,
+            date_to: "",
+            end_decision_no: "",
+            replace: false,
+            replace_end_decision_no: "",
+        };
+    }
+
+    async openAssign(row, column) {
+        if (this.state.busy) {
+            return;
+        }
+        try {
+            const data = await this.orm.call(MODEL, "prepare_assign", [row.id, column, null]);
+            this.state.dialog = { mode: "assign", data, form: this.emptyForm(data), error: "", busy: false };
+            this.state.error = "";
+        } catch (error) {
+            this.state.error = error?.data?.message || "Không mở được form cấp vai.";
+        }
+    }
+
+    async onDialogUnit(ev) {
+        const dialog = this.state.dialog;
+        dialog.form.unit_id = ev.target.value ? parseInt(ev.target.value, 10) : "";
+        dialog.form.replace = false;
+        try {
+            const data = await this.orm.call(MODEL, "prepare_assign", [
+                dialog.data.employee.id, dialog.data.column, dialog.form.unit_id || null,
+            ]);
+            Object.assign(dialog.data, data);
+            dialog.error = "";
+        } catch (error) {
+            dialog.error = error?.data?.message || "Đơn vị không hợp lệ.";
+        }
+    }
+
+    get assignInvalid() {
+        const dialog = this.state.dialog;
+        if (!dialog || dialog.mode !== "assign") {
+            return false;
+        }
+        const form = dialog.form;
+        if (dialog.data.needs_unit && !form.unit_id) {
+            return true;
+        }
+        if (!form.decision_no.trim() || !form.date_from) {
+            return true;
+        }
+        if (Boolean(form.date_to) !== Boolean(form.end_decision_no.trim())) {
+            return true;
+        }
+        return dialog.data.holders.length > 0 && !form.replace;
+    }
+
+    get endInvalid() {
+        const dialog = this.state.dialog;
+        return !dialog || dialog.mode !== "end" || !dialog.form.date_to || !dialog.form.end_decision_no.trim();
+    }
+
+    async submitAssign() {
+        const dialog = this.state.dialog;
+        if (this.assignInvalid || dialog.busy) {
+            return;
+        }
+        const form = dialog.form;
+        const values = {
+            employee_id: dialog.data.employee.id,
+            column: dialog.data.column,
+            decision_no: form.decision_no,
+            date_from: form.date_from,
+            date_to: form.date_to || null,
+            end_decision_no: form.end_decision_no || null,
+            replace: Boolean(form.replace),
+            replace_end_decision_no: form.replace_end_decision_no || null,
+        };
+        if (dialog.data.needs_unit) {
+            values.unit_id = form.unit_id;
+        }
+        dialog.busy = true;
+        try {
+            const result = await this.orm.call(MODEL, "confirm_assign", [values]);
+            if (result.status === "conflict") {
+                dialog.data.holders = result.holders;
+                dialog.error = "Đã có người giữ chức vụ này. Tick xác nhận thay thế rồi lưu lại.";
+                form.replace = false;
+                return;
+            }
+            this.replaceRow(result.row);
+            for (const other of result.other_rows || []) {
+                this.replaceRow(other);
+            }
+            this.state.dialog = null;
+            this.state.error = result.warning || "";
+        } catch (error) {
+            dialog.error = error?.data?.message || "Không ghi được vai trò.";
+        } finally {
+            dialog.busy = false;
+        }
+    }
+
+    async openEnd(row, chip) {
+        if (this.state.busy) {
+            return;
+        }
+        try {
+            const data = await this.orm.call(MODEL, "prepare_end", [chip.id]);
+            this.state.dialog = {
+                mode: "end", data, error: "", busy: false,
+                form: { date_to: data.date_to, end_decision_no: "" },
+            };
+            this.state.error = "";
+        } catch (error) {
+            this.state.error = error?.data?.message || "Không mở được form kết thúc vai.";
+        }
+    }
+
+    async submitEnd() {
+        const dialog = this.state.dialog;
+        if (this.endInvalid || dialog.busy) {
+            return;
+        }
+        dialog.busy = true;
+        try {
+            const result = await this.orm.call(MODEL, "confirm_end", [
+                dialog.data.assignment.id, dialog.form.date_to, dialog.form.end_decision_no,
+            ]);
+            this.replaceRow(result.row);
+            this.state.dialog = null;
+            this.state.error = "";
+        } catch (error) {
+            dialog.error = error?.data?.message || "Không kết thúc được vai trò.";
+        } finally {
+            dialog.busy = false;
+        }
+    }
+
+    closeDialog() {
+        this.state.dialog = null;
+    }
+
+    onDialogKey(ev) {
+        if (ev.key === "Escape") {
+            this.closeDialog();
+        }
     }
 
     openRoleAssignments() {

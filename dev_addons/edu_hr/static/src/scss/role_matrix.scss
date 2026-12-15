@@ -266,4 +266,107 @@
             min-width: 0;
         }
     }
+
+    tr.edu_hr_matrix_edited {
+        background: #fff6c7;
+
+        > th, > td {
+            background: #fff6c7;
+        }
+    }
+
+    .edu_hr_matrix_edited_note {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem 1rem;
+        align-items: center;
+        margin: 0 0 .75rem;
+        padding: .5rem .75rem;
+        border: 1px solid #e6cf6b;
+        border-radius: .4rem;
+        background: #fff6c7;
+        color: var(--eh-ink);
+    }
+
+    .edu_hr_matrix_untick, .edu_hr_matrix_add {
+        display: inline-flex;
+        gap: .3rem;
+        align-items: center;
+        font-size: .8125rem;
+        color: var(--eh-purple);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .edu_hr_matrix_untick {
+        margin-top: .2rem;
+    }
+
+    .edu_hr_matrix_overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(26, 26, 26, .45);
+    }
+
+    .edu_hr_matrix_dialog {
+        box-sizing: border-box;
+        width: 36rem;
+        max-width: 100%;
+        max-height: calc(100vh - 2rem);
+        overflow: auto;
+        padding: 1.25rem 1.5rem;
+        border-radius: .75rem;
+        border-top: 4px solid var(--eh-orange);
+        background: var(--eh-surface);
+        box-shadow: 0 12px 32px rgba(26, 26, 26, .3);
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+
+        h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--eh-purple);
+        }
+    }
+
+    .edu_hr_matrix_facts {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: .2rem 1rem;
+        margin: 0;
+
+        dt {
+            color: var(--eh-ink-muted);
+            font-weight: 600;
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    .edu_hr_matrix_conflict {
+        padding: .75rem 1rem;
+        border: 1px solid var(--eh-wait);
+        border-radius: .5rem;
+        background: var(--eh-wait-bg);
+        color: var(--eh-ink);
+
+        p, ul {
+            margin: 0 0 .5rem;
+        }
+    }
+
+    .edu_hr_matrix_dialog_actions {
+        display: flex;
+        gap: .75rem;
+        justify-content: flex-end;
+        margin-top: .5rem;
+    }
 }

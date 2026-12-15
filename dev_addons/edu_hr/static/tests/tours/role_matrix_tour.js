@@ -153,3 +153,124 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_denied", {
         },
     ],
 });
+
+const ROW = (name) => `${GRID} tr.edu_hr_matrix_row:has(th.edu_hr_matrix_name:contains("${name}"))`;
+const DIALOG = `${ROOT} .edu_hr_matrix_dialog`;
+
+function setValue(selector, value) {
+    return () => {
+        const input = document.querySelector(selector);
+        if (!input) {
+            fail(`Không thấy ${selector}`);
+        }
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+}
+
+registry.category("web_tour.tours").add("edu_hr_role_matrix_tick", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="query"]`, content: "Tìm theo tên", run: typeInto(`${ROOT} [data-hook="query"]`, "Tick B2") },
+        { trigger: `${ROOT} [data-hook="total"]:contains("4 nhân sự")`, content: "4 người Tick B2" },
+        // --- Trưởng đơn vị đã có người giữ (Tick B2 Cũ): tick người khác thì phải xác nhận thay thế ---
+        {
+            trigger: `${ROW("Tick B2 Mới")} [data-column="head_unit"] input[data-action="assign"]`,
+            content: "Tick Trưởng đơn vị cho người mới",
+            run: "click",
+        },
+        {
+            trigger: `${DIALOG}[data-mode="assign"] [data-hook="title"]:contains("Trưởng khoa · QL31")`,
+            content: "Form hiện chức danh kèm mã QL theo loại đơn vị",
+        },
+        { trigger: `${DIALOG} [data-hook="conflict"]:contains("Tick B2 Cũ")`, content: "Hiện người đang giữ" },
+        {
+            trigger: `${DIALOG} [data-hook="decision"]`,
+            content: "Nhập số quyết định",
+            run: setValue(`${DIALOG} [data-hook="decision"]`, "QĐ-TICK-1"),
+        },
+        { trigger: `${DIALOG} [data-hook="confirm"]:disabled`, content: "Chưa xác nhận thay thế thì chưa lưu được" },
+        { trigger: `${DIALOG} [data-hook="replace"]`, content: "Xác nhận thay thế", run: "click" },
+        { trigger: `${DIALOG} [data-hook="confirm"]:not(:disabled)`, content: "Lưu", run: "click" },
+        {
+            trigger: `${ROW("Tick B2 Mới")}.edu_hr_matrix_edited [data-column="head_unit"] .edu_hr_matrix_chip[data-state="effective"] strong:contains("Trưởng khoa · QL31")`,
+            content: "Dòng tô vàng, chip hiệu lực ngay",
+        },
+        { trigger: `${ROOT} [data-hook="edited-note"]`, content: "Có dải thông báo dòng vừa sửa" },
+        {
+            trigger: `${ROW("Tick B2 Cũ")}.edu_hr_matrix_edited [data-column="head_unit"] .edu_hr_matrix_chip[data-state="ended"]`,
+            content: "Người cũ được kết thúc (không xóa), dòng của họ cũng được làm mới",
+        },
+        // --- Phó đơn vị không giới hạn một người: cấp thẳng, không có xung đột ---
+        {
+            trigger: `${ROW("Tick B2 Thay")} [data-column="deputy_unit"] input[data-action="assign"]`,
+            content: "Tick Phó đơn vị",
+            run: "click",
+        },
+        {
+            trigger: `${DIALOG}[data-mode="assign"] [data-hook="decision"]`,
+            content: "Nhập số quyết định",
+            run: setValue(`${DIALOG} [data-hook="decision"]`, "QĐ-TICK-2"),
+        },
+        {
+            trigger: `${DIALOG} [data-hook="confirm"]:not(:disabled)`,
+            content: "Không có xung đột, lưu ngay",
+            run: check(() => !document.querySelector(`${DIALOG} [data-hook="conflict"]`), "Phó đơn vị không có xung đột"),
+        },
+        { trigger: `${DIALOG} [data-hook="confirm"]:not(:disabled)`, content: "Lưu", run: "click" },
+        {
+            trigger: `${ROW("Tick B2 Thay")}.edu_hr_matrix_edited [data-column="deputy_unit"] .edu_hr_matrix_chip[data-state="effective"]`,
+            content: "Phó đơn vị hiệu lực",
+        },
+        // --- bỏ tick (kết thúc) vai Trưởng của người mới cấp ---
+        {
+            trigger: `${ROW("Tick B2 Mới")} [data-column="head_unit"] input[data-action="end"]`,
+            content: "Bỏ tick vai Trưởng",
+            run: "click",
+        },
+        {
+            trigger: `${DIALOG}[data-mode="end"] [data-hook="end-decision"]`,
+            content: "Form kết thúc hiện số QĐ miễn nhiệm",
+            run: setValue(`${DIALOG} [data-hook="end-decision"]`, "QĐ-MIỄN-TICK"),
+        },
+        { trigger: `${DIALOG} [data-hook="confirm"]:not(:disabled)`, content: "Xác nhận kết thúc", run: "click" },
+        {
+            trigger: `${ROW("Tick B2 Mới")}.edu_hr_matrix_edited [data-column="head_unit"] .edu_hr_matrix_chip [data-hook="until"]`,
+            content: "Vai đã có ngày kết thúc (không xóa)",
+        },
+        // --- hủy form không ghi gì ---
+        {
+            trigger: `${ROW("Tick B2 Cờ")} [data-column="deputy_unit"] input[data-action="assign"]`,
+            content: "Mở form Phó đơn vị",
+            run: "click",
+        },
+        { trigger: `${DIALOG}[data-mode="assign"]`, content: "Form hiện ra" },
+        { trigger: `${DIALOG} [data-hook="cancel"]`, content: "Hủy", run: "click" },
+        {
+            trigger: `${ROW("Tick B2 Cờ")}:not(.edu_hr_matrix_edited)`,
+            content: "Hủy thì dòng không đổi",
+            run: check(() => !document.querySelector(DIALOG), "Form phải đóng"),
+        },
+        // --- cờ Chuyên viên: ghi ngay, không cần số quyết định ---
+        {
+            trigger: `${ROW("Tick B2 Cờ")} [data-column="staff"] input[data-action="flag"]:not(:checked)`,
+            content: "Bật cờ Chuyên viên",
+            run: "click",
+        },
+        {
+            trigger: `${ROW("Tick B2 Cờ")}.edu_hr_matrix_edited [data-column="staff"] input[data-action="flag"]:checked`,
+            content: "Cờ đã bật và dòng tô vàng",
+        },
+        // --- Xong: bỏ tô vàng ---
+        { trigger: `${ROOT} [data-hook="done"]`, content: "Bấm Xong", run: "click" },
+        {
+            trigger: `${GRID} tbody:has(tr.edu_hr_matrix_row)`,
+            content: "Hết tô vàng",
+            run: check(() => !document.querySelector(`${GRID} tr.edu_hr_matrix_edited`), "Không còn dòng tô vàng"),
+        },
+        {
+            trigger: `${ROW("Tick B2 Cũ")} [data-column="head_unit"] .edu_hr_matrix_chip[data-state="ended"]`,
+            content: "Sau khi tải lại, lịch sử người cũ vẫn còn",
+        },
+    ],
+});

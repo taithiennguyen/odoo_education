@@ -4,17 +4,21 @@
 Mọi hàm công khai kiểm lại quyền Ở MÁY CHỦ: chỉ Admin kiêm Phụ trách (`res.users._edu_is_hr_admin()`) đọc được; mọi tham số
 từ máy khách (đơn vị, vai, trạng thái, mã nhân sự, trang) được kiểm lại, giá trị lạ bị từ chối, không tin giá trị gửi lên.
 
-Giai đoạn "lưới chỉ đọc": hàm đọc (`get_config`, `search_rows`, `get_positions`). Thao tác ghi (tick) ở phần sau, đều đi qua
-`edu.hr.role.assignment` (nguồn duy nhất của vai) nên quy tắc xung đột, số QĐ và nhật ký không bị lặp lại ở đây.
+Hàm đọc: `get_config`, `search_rows`, `get_positions`. Hàm ghi (tick): `prepare_assign`/`confirm_assign`,
+`prepare_end`/`confirm_end`, `set_flag`. Mọi thao tác ghi vai đi qua `edu.hr.role.assignment` (nguồn duy nhất của vai) nên quy tắc
+xung đột, số QĐ, nhật ký không bị lặp lại ở đây; máy chủ tự suy ra vai từ (cột, đơn vị), không nhận khóa `role` từ máy khách.
 
 Cột Mã VTVL/Bậc của hồ sơ lấy qua `_vtvl_info` (A2 sẽ cắm vào; trước đó trả rỗng).
 """
+from datetime import datetime
+
 from odoo import _, api, models
 from odoo.exceptions import AccessError, UserError
 
 from ..dates import bangkok_today
-from .role_assignment import STATES
-from .scope_grant import ROLE_SELECTION
+from .hr_employee import DEPARTURE_STATES
+from .role_assignment import STATES, is_single_holder
+from .scope_grant import ROLE_SELECTION, ROLE_UNIT_TYPES
 
 MAX_LIMIT = 100
 DEFAULT_LIMIT = 50
@@ -310,3 +314,219 @@ class EduHrRoleMatrix(models.AbstractModel):
             'state': state, 'source': 'grant', 'date_from': str(grant.date_from),
             'date_to': str(grant.date_to) if grant.date_to else '', 'decision_no': '', 'warning': '',
         }
+
+
+    # ------------------------------------------------------------------
+    # Thao tác ghi (tick). Mỗi hàm: kiểm quyền -> kiểm lại mọi tham số -> gọi `edu.hr.role.assignment`.
+    # ------------------------------------------------------------------
+    UNIT_COLUMNS = ('head_unit', 'deputy_unit', 'head_subject', 'deputy_subject', 'secretary_faculty')
+    SCHOOL_COLUMNS = ('rector', 'vice_rector')
+    ASSIGN_KEYS = frozenset({'employee_id', 'column', 'unit_id', 'decision_no', 'date_from', 'date_to', 'end_decision_no',
+                             'replace', 'replace_end_decision_no'})
+
+    @api.model
+    def _edu_employee(self, employee_id):
+        """Nhân sự do máy khách chỉ định: phải tồn tại, còn đang công tác, thuộc công ty đang làm việc."""
+        employee_id = self._edu_int(employee_id, 'employee_id', minimum=1)
+        employee = self.env['hr.employee'].sudo().browse(employee_id or 0).exists()
+        if not employee or employee.company_id.id not in self.env.companies.ids or not employee.active:
+            raise UserError(_('Nhân sự không hợp lệ.'))
+        if employee.work_status in DEPARTURE_STATES:
+            raise UserError(_('Không cấp vai cho nhân sự đã nghỉ việc/nghỉ hưu.'))
+        return employee
+
+    @api.model
+    def _edu_date(self, value, name, required=False):
+        if value in (None, False, ''):
+            if required:
+                raise UserError(_('Cần nhập "%s".', name))
+            return False
+        if not isinstance(value, str):
+            raise UserError(_('Ngày "%s" không hợp lệ.', name))
+        try:
+            return datetime.strptime(value, '%Y-%m-%d').date()
+        except ValueError:
+            raise UserError(_('Ngày "%s" không hợp lệ.', name)) from None
+
+    @api.model
+    def _edu_text(self, value, name):
+        if value in (None, False):
+            return ''
+        if not isinstance(value, str) or len(value) > 200:
+            raise UserError(_('Giá trị "%s" không hợp lệ.', name))
+        return value.strip()
+
+    @api.model
+    def _edu_column(self, column):
+        if column not in self.UNIT_COLUMNS + self.SCHOOL_COLUMNS:
+            raise UserError(_('Cột vai trò không hợp lệ.'))
+        return column
+
+    @api.model
+    def _edu_units_for(self, column):
+        """Đơn vị chọn được cho cột: đúng loại đơn vị của các vai trong cột, còn hoạt động, đúng công ty."""
+        if column in self.SCHOOL_COLUMNS:
+            return self.env['hr.department']
+        kinds = {ROLE_UNIT_TYPES[role] for role in COLUMN_ROLES[column]}
+        types = self.env['edu.hr.unit.type'].browse([self.env.ref('edu_hr.unit_type_' + kind).id for kind in kinds])
+        return self.env['hr.department'].sudo().search([
+            ('company_id', 'in', self.env.companies.ids), ('unit_type_id', 'in', types.ids)], order='name, id')
+
+    @api.model
+    def _edu_role_for_column(self, column, unit):
+        """Vai cụ thể từ (cột, đơn vị); máy khách KHÔNG được gửi khóa vai. Lệch loại đơn vị thì từ chối."""
+        if column in self.SCHOOL_COLUMNS:
+            if unit:
+                raise UserError(_('Vai Hiệu trưởng/Phó Hiệu trưởng là toàn trường, không chọn đơn vị.'))
+            return column
+        if not unit:
+            raise UserError(_('Chọn đơn vị áp dụng cho vai này.'))
+        if not unit.active or unit.company_id.id not in self.env.companies.ids:
+            raise UserError(_('Đơn vị không hợp lệ.'))
+        for role in COLUMN_ROLES[column]:
+            if self.env.ref('edu_hr.unit_type_' + ROLE_UNIT_TYPES[role]) == unit.unit_type_id:
+                return role
+        raise UserError(_('Đơn vị "%(unit)s" (loại %(type)s) không dùng được cho cột này.',
+                          unit=unit.name, type=unit.unit_type_id.name or '-'))
+
+    @api.model
+    def _edu_suggest_unit(self, employee, column):
+        """Đơn vị gợi ý theo đơn vị công tác chính: Bộ môn thì Trưởng/Phó đơn vị là khoa cha, Trưởng/Phó bộ môn là chính nó."""
+        department = employee.department_id
+        candidates = self._edu_units_for(column)
+        if column == 'head_unit' or column == 'deputy_unit' or column == 'secretary_faculty':
+            for option in (department, department.parent_id):
+                if option and option in candidates:
+                    return option
+            return self.env['hr.department']
+        return department if department in candidates else self.env['hr.department']
+
+    @api.model
+    def _edu_holder_info(self, rec):
+        return {'assignment_id': rec.id, 'name': rec.employee_id.name, 'staff_code': rec.employee_id.staff_code or '',
+                'date_from': str(rec.date_from), 'date_to': str(rec.date_to) if rec.date_to else '',
+                'decision_no': rec.decision_no or '', 'state': rec.state}
+
+    @api.model
+    def prepare_assign(self, employee_id, column, unit_id=None):
+        """Dữ liệu cho form xác nhận khi tick một vai: đơn vị chọn được, chức danh + mã QL, người đang giữ chức vụ một người."""
+        self._edu_check_access()
+        employee = self._edu_employee(employee_id)
+        column = self._edu_column(column)
+        units = self._edu_units_for(column)
+        unit = self._edu_unit(unit_id) if unit_id else self._edu_suggest_unit(employee, column)
+        if unit and unit not in units and column not in self.SCHOOL_COLUMNS:
+            raise UserError(_('Đơn vị "%s" không dùng được cho cột này.', unit.name))
+        today = bangkok_today(self.env)
+        Assignment = self.env['edu.hr.role.assignment']
+        role = self._edu_role_for_column(column, unit if column in self.UNIT_COLUMNS else self.env['hr.department']) \
+            if (unit or column in self.SCHOOL_COLUMNS) else False
+        position = Assignment._position_for(role, unit) if role else self.env['edu.hr.position']
+        holders = Assignment._edu_current_holders(role, unit.id if unit else False, today) if role and is_single_holder(role) \
+            else Assignment.browse()
+        return {
+            'employee': {'id': employee.id, 'name': employee.name, 'staff_code': employee.staff_code or ''},
+            'column': column, 'label': dict((key, label) for key, label, _kind in COLUMNS)[column],
+            'needs_unit': column in self.UNIT_COLUMNS,
+            'units': [{'id': item.id, 'name': item.name, 'type': item.unit_type_id.name or ''} for item in units],
+            'unit_id': unit.id if unit else False,
+            'role': role or '', 'single_holder': bool(role and is_single_holder(role)),
+            'title': self._edu_title(role, unit, position) if role else '',
+            'code': position.vtvl_id.code if position and position.vtvl_id else '',
+            'holders': [self._edu_holder_info(rec) for rec in holders],
+            'date_from': str(today),
+        }
+
+    @api.model
+    def confirm_assign(self, values):
+        """Ghi vai sau khi Admin xác nhận. Chức vụ một người đã có người giữ: trả `conflict` (KHÔNG ghi) cho tới khi máy khách
+        gửi lại `replace=True`; khi đó thay người trong MỘT transaction."""
+        self._edu_check_access()
+        if not isinstance(values, dict) or set(values) - self.ASSIGN_KEYS:
+            raise UserError(_('Dữ liệu cấp vai không hợp lệ.'))
+        employee = self._edu_employee(values.get('employee_id'))
+        column = self._edu_column(values.get('column'))
+        unit = self._edu_unit(values.get('unit_id')) if values.get('unit_id') else self.env['hr.department']
+        role = self._edu_role_for_column(column, unit)
+        decision_no = self._edu_text(values.get('decision_no'), 'Số quyết định')
+        if not decision_no:
+            raise UserError(_('Số quyết định là bắt buộc khi cấp vai quản lý.'))
+        date_from = self._edu_date(values.get('date_from'), 'Ngày hiệu lực', required=True)
+        date_to = self._edu_date(values.get('date_to'), 'Ngày kết thúc')
+        end_no = self._edu_text(values.get('end_decision_no'), 'Số quyết định miễn nhiệm')
+        if date_to and not end_no:
+            raise UserError(_('Có ngày kết thúc thì phải có số quyết định miễn nhiệm.'))
+        if end_no and not date_to:
+            raise UserError(_('Có số quyết định miễn nhiệm thì phải có ngày kết thúc.'))
+        replace = values.get('replace', False)
+        if not isinstance(replace, bool):
+            raise UserError(_('Dữ liệu cấp vai không hợp lệ.'))
+        Assignment = self.env['edu.hr.role.assignment']
+        create_vals = {
+            'employee_id': employee.id, 'role': role, 'department_id': unit.id or False, 'decision_no': decision_no,
+            'date_from': date_from, 'date_to': date_to or False, 'end_decision_no': end_no or False,
+        }
+        holders = Assignment._edu_current_holders(role, unit.id, date_from) if is_single_holder(role) else Assignment.browse()
+        if holders and not replace:
+            return {'status': 'conflict', 'holders': [self._edu_holder_info(rec) for rec in holders]}
+        replaced = self.env['hr.employee']
+        if holders:
+            replaced = holders.mapped('employee_id') - employee
+            replace_no = self._edu_text(values.get('replace_end_decision_no'), 'Số quyết định miễn nhiệm người cũ')
+            record = Assignment.replace_holder(create_vals, end_decision_no=replace_no or None)
+        else:
+            record = Assignment.create(create_vals)
+        return {
+            'status': 'ok', 'assignment_id': record.id, 'row': self._edu_row(employee), 'warning': record.warning or '',
+            'other_rows': [self._edu_row(other) for other in replaced],
+        }
+
+    @api.model
+    def _edu_assignment(self, assignment_id):
+        assignment_id = self._edu_int(assignment_id, 'assignment_id', minimum=1)
+        record = self.env['edu.hr.role.assignment'].sudo().browse(assignment_id or 0).exists()
+        if not record or not record.active or record.company_id.id not in self.env.companies.ids:
+            raise UserError(_('Vai trò không hợp lệ.'))
+        if record.state == 'ended':
+            raise UserError(_('Vai này đã kết thúc.'))
+        return record
+
+    @api.model
+    def prepare_end(self, assignment_id):
+        self._edu_check_access()
+        record = self._edu_assignment(assignment_id)
+        return {'assignment': self._edu_chip(record),
+                'employee': {'id': record.employee_id.id, 'name': record.employee_id.name,
+                             'staff_code': record.employee_id.staff_code or ''},
+                'date_to': str(max(bangkok_today(self.env), record.date_from))}
+
+    @api.model
+    def confirm_end(self, assignment_id, date_to, end_decision_no):
+        """Bỏ tick = kết thúc vai: bắt buộc ngày kết thúc và số quyết định miễn nhiệm; không xóa lịch sử, không đụng VTVL/bậc."""
+        self._edu_check_access()
+        record = self._edu_assignment(assignment_id)
+        day = self._edu_date(date_to, 'Ngày kết thúc', required=True)
+        number = self._edu_text(end_decision_no, 'Số quyết định miễn nhiệm')
+        if not number:
+            raise UserError(_('Số quyết định miễn nhiệm là bắt buộc khi kết thúc vai.'))
+        self.env['edu.hr.role.assignment'].browse(record.id).action_end(day, number)
+        return {'status': 'ok', 'row': self._edu_row(record.employee_id)}
+
+    @api.model
+    def set_flag(self, employee_id, flag, value):
+        """Cờ Giảng viên/Chuyên viên: chỉ ghi nhật ký (qua `hr.employee.write`), không cần số quyết định."""
+        self._edu_check_access()
+        employee = self._edu_employee(employee_id)
+        if flag not in ('lecturer', 'staff'):
+            raise UserError(_('Cờ không hợp lệ.'))
+        if not isinstance(value, bool):
+            raise UserError(_('Giá trị cờ không hợp lệ.'))
+        field = 'is_lecturer' if flag == 'lecturer' else 'is_staff'
+        self.env['hr.employee'].browse(employee.id).write({field: value})
+        return {'status': 'ok', 'row': self._edu_row(employee)}
+
+    @api.model
+    def _edu_row(self, employee):
+        employee = employee.sudo()
+        employee.invalidate_recordset()
+        return self._edu_build_rows(employee)[0]

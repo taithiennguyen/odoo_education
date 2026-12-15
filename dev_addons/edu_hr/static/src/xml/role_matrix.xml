@@ -90,6 +90,11 @@
                         </button>
                     </form>
 
+                    <p t-if="state.edited.length" class="edu_hr_matrix_edited_note" role="status" data-hook="edited-note">
+                        <t t-esc="state.edited.length"/> dòng vừa sửa (tô vàng). Đã ghi ngay khi xác nhận; bấm "Xong" để bỏ tô vàng và tải lại.
+                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="done" t-on-click="finishEditing">Xong</button>
+                    </p>
+
                     <div class="edu_hr_matrix_scroll">
                         <table class="edu_hr_matrix_table" data-hook="grid">
                             <thead>
@@ -115,7 +120,8 @@
                                             <t t-esc="item.group"/> <span class="edu_hr_matrix_count" t-esc="'(' + item.count + ')'"/>
                                         </th>
                                     </tr>
-                                    <tr t-else="" class="edu_hr_matrix_row" t-att-data-employee="item.row.id">
+                                    <tr t-else="" class="edu_hr_matrix_row" t-att-data-employee="item.row.id"
+                                        t-att-class="{'edu_hr_matrix_edited': isEdited(item.row)}">
                                         <th scope="row" class="edu_hr_matrix_name">
                                             <button type="button" class="edu_hr_matrix_link" t-on-click="() => this.openProfile(item.row)"
                                                     t-esc="item.row.name"/>
@@ -136,7 +142,9 @@
                                         </td>
                                         <td t-foreach="flagColumns" t-as="col" t-key="col.key" class="edu_hr_matrix_cell edu_hr_matrix_flag"
                                             t-att-data-column="col.key">
-                                            <input type="checkbox" disabled="disabled" t-att-checked="flagValue(item.row, col.key)"
+                                            <input type="checkbox" t-att-checked="flagValue(item.row, col.key)" data-action="flag"
+                                                   t-att-disabled="state.busy"
+                                                   t-on-click.prevent="() => this.toggleFlag(item.row, col.key)"
                                                    t-att-aria-label="col.label + ': ' + item.row.name"/>
                                         </td>
                                         <td t-foreach="managerColumns" t-as="col" t-key="col.key" class="edu_hr_matrix_cell"
@@ -147,11 +155,21 @@
                                                 <strong t-esc="chip.title"/>
                                                 <small t-if="chip.unit" t-esc="chip.unit"/>
                                                 <small class="edu_hr_matrix_state" t-esc="stateLabel(chip.state)"/>
+                                                <small t-if="chip.date_to" class="edu_hr_matrix_until" data-hook="until">đến <t t-esc="chip.date_to"/></small>
                                                 <small t-if="chip.kind === 'grant'" class="edu_hr_matrix_manual">Cấp tay (chỉ đọc)</small>
+                                                <label t-if="chip.kind === 'assignment' and chip.state !== 'ended' and !chip.date_to" class="edu_hr_matrix_untick">
+                                                    <input type="checkbox" checked="checked" data-action="end" t-att-disabled="state.busy"
+                                                           t-on-click.prevent="() => this.openEnd(item.row, chip)"
+                                                           t-att-aria-label="'Kết thúc vai ' + chip.title + ': ' + item.row.name"/>
+                                                    <span>Kết thúc</span>
+                                                </label>
                                             </span>
-                                            <input t-if="!chipsFor(item.row, col.key).length" type="checkbox" disabled="disabled"
-                                                   title="Chưa có thao tác cấp vai trong màn hình này"
-                                                   t-att-aria-label="col.label + ': ' + item.row.name"/>
+                                            <label class="edu_hr_matrix_add">
+                                                <input type="checkbox" data-action="assign" t-att-disabled="state.busy"
+                                                       t-on-click.prevent="() => this.openAssign(item.row, col.key)"
+                                                       t-att-aria-label="'Cấp ' + col.label + ': ' + item.row.name"/>
+                                                <span t-if="activeChips(item.row, col.key).length">Cấp thêm</span>
+                                            </label>
                                         </td>
                                     </tr>
                                 </t>
@@ -179,6 +197,104 @@
                                 t-on-click="nextPage">Trang sau</button>
                     </footer>
                 </t>
+            </div>
+
+            <div t-if="state.dialog" class="edu_hr_matrix_overlay" t-on-keydown="onDialogKey">
+                <div class="edu_hr_matrix_dialog" role="dialog" aria-modal="true" aria-labelledby="edu_hr_matrix_dialog_title"
+                     t-ref="dialog" t-att-data-mode="state.dialog.mode">
+                    <t t-set="dialog" t-value="state.dialog"/>
+                    <h2 id="edu_hr_matrix_dialog_title">
+                        <t t-if="dialog.mode === 'assign'">Cấp vai: <t t-esc="dialog.data.label"/></t>
+                        <t t-else="">Kết thúc vai: <t t-esc="dialog.data.assignment.title"/></t>
+                    </h2>
+                    <p t-if="dialog.error" class="alert alert-danger" role="alert" data-hook="dialog-error" t-esc="dialog.error"/>
+
+                    <dl class="edu_hr_matrix_facts">
+                        <dt>Nhân sự</dt>
+                        <dd><strong t-esc="dialog.data.employee.name"/> <span t-esc="dialog.data.employee.staff_code"/></dd>
+                    </dl>
+
+                    <t t-if="dialog.mode === 'assign'">
+                        <dl class="edu_hr_matrix_facts">
+                            <dt>Vai</dt><dd t-esc="dialog.data.label"/>
+                            <dt>Chức danh · Mã VTVL (QL)</dt>
+                            <dd data-hook="title"><t t-esc="dialog.data.title || '—'"/></dd>
+                        </dl>
+                        <label t-if="dialog.data.needs_unit" class="edu_hr_matrix_field">
+                            <span>Đơn vị áp dụng *</span>
+                            <select class="form-select" data-hook="dialog-unit" t-on-change="onDialogUnit">
+                                <option value="">Chọn đơn vị</option>
+                                <option t-foreach="dialog.data.units" t-as="unit" t-key="unit.id" t-att-value="unit.id"
+                                        t-att-selected="dialog.form.unit_id === unit.id">
+                                    <t t-esc="unit.name"/> (<t t-esc="unit.type"/>)
+                                </option>
+                            </select>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Số quyết định *</span>
+                            <input type="text" class="form-control" data-hook="decision" maxlength="200"
+                                   t-model="dialog.form.decision_no"/>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Ngày hiệu lực *</span>
+                            <input type="date" class="form-control" data-hook="date-from" t-model="dialog.form.date_from"/>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Ngày kết thúc (nếu có)</span>
+                            <input type="date" class="form-control" data-hook="date-to" t-model="dialog.form.date_to"/>
+                        </label>
+                        <label t-if="dialog.form.date_to" class="edu_hr_matrix_field">
+                            <span>Số quyết định miễn nhiệm *</span>
+                            <input type="text" class="form-control" data-hook="end-decision" maxlength="200"
+                                   t-model="dialog.form.end_decision_no"/>
+                        </label>
+
+                        <section t-if="dialog.data.holders.length" class="edu_hr_matrix_conflict" data-hook="conflict" role="alert">
+                            <p><strong>Chức vụ này chỉ có một người giữ và đã có người đang giữ:</strong></p>
+                            <ul>
+                                <li t-foreach="dialog.data.holders" t-as="holder" t-key="holder.assignment_id">
+                                    <strong t-esc="holder.name"/> (<t t-esc="holder.staff_code"/>) · từ <t t-esc="holder.date_from"/>
+                                    <t t-if="holder.decision_no"> · QĐ <t t-esc="holder.decision_no"/></t>
+                                </li>
+                            </ul>
+                            <p>Xác nhận thay thế: người cũ kết thúc vào ngày trước ngày hiệu lực mới, người mới có hiệu lực, giữ nguyên lịch sử, trong cùng một thao tác.</p>
+                            <label class="edu_hr_matrix_check">
+                                <input type="checkbox" data-hook="replace" t-model="dialog.form.replace"/>
+                                <span>Tôi xác nhận thay thế người đang giữ</span>
+                            </label>
+                            <label class="edu_hr_matrix_field">
+                                <span>Số quyết định miễn nhiệm người cũ (để trống = dùng số quyết định ở trên)</span>
+                                <input type="text" class="form-control" data-hook="replace-decision" maxlength="200"
+                                       t-model="dialog.form.replace_end_decision_no"/>
+                            </label>
+                        </section>
+                    </t>
+
+                    <t t-else="">
+                        <dl class="edu_hr_matrix_facts">
+                            <dt>Hiệu lực từ</dt>
+                            <dd><t t-esc="dialog.data.assignment.date_from"/><t t-if="dialog.data.assignment.decision_no"> · QĐ <t t-esc="dialog.data.assignment.decision_no"/></t></dd>
+                        </dl>
+                        <p class="edu_hr_matrix_hint">Không xóa lịch sử; không ảnh hưởng mã VTVL chuyên môn hay bậc.</p>
+                        <label class="edu_hr_matrix_field">
+                            <span>Ngày kết thúc *</span>
+                            <input type="date" class="form-control" data-hook="end-date" t-model="dialog.form.date_to"/>
+                        </label>
+                        <label class="edu_hr_matrix_field">
+                            <span>Số quyết định miễn nhiệm *</span>
+                            <input type="text" class="form-control" data-hook="end-decision" maxlength="200"
+                                   t-model="dialog.form.end_decision_no"/>
+                        </label>
+                    </t>
+
+                    <footer class="edu_hr_matrix_dialog_actions">
+                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="cancel" t-on-click="closeDialog">Hủy</button>
+                        <button t-if="dialog.mode === 'assign'" type="button" class="eh-btn eh-btn-primary" data-hook="confirm"
+                                t-att-disabled="assignInvalid or dialog.busy" t-on-click="submitAssign">Xác nhận</button>
+                        <button t-else="" type="button" class="eh-btn eh-btn-primary" data-hook="confirm"
+                                t-att-disabled="endInvalid or dialog.busy" t-on-click="submitEnd">Xác nhận kết thúc</button>
+                    </footer>
+                </div>
             </div>
         </section>
     </t>

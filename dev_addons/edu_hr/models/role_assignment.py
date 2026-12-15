@@ -483,6 +483,14 @@ class EduHrRoleAssignment(models.Model):
         return True
 
     @api.model
+    @api.model
+    def _edu_current_holders(self, role, unit_id, date_from):
+        """Những người đang (hoặc sẽ) giữ vai này tại đơn vị tính từ `date_from`: dùng chung cho cảnh báo của dashboard và
+        cho `replace_holder`, để hai nơi không bao giờ lệch nhau."""
+        return self.sudo().search([
+            ('active', '=', True), ('role', '=', role), ('department_id', '=', unit_id or False),
+            '|', ('date_to', '=', False), ('date_to', '>=', date_from)])
+
     def replace_holder(self, vals, end_decision_no=None):
         """Thay người giữ chức vụ một người trong MỘT transaction: người cũ kết thúc ngày hiệu lực mới - 1, người mới có
         hiệu lực. Lỗi ở bất kỳ bước nào thì không đổi gì. `end_decision_no` mặc định là số quyết định của người mới
@@ -495,10 +503,7 @@ class EduHrRoleAssignment(models.Model):
         vals['date_from'] = date_from
         day_before = date_from - timedelta(days=1)
         with self.env.cr.savepoint():
-            holders = self.sudo().search([
-                ('active', '=', True), ('role', '=', vals['role']),
-                ('department_id', '=', vals.get('department_id') or False),
-                '|', ('date_to', '=', False), ('date_to', '>=', date_from)])
+            holders = self._edu_current_holders(vals['role'], vals.get('department_id') or False, date_from)
             if vals['employee_id'] in holders.employee_id.ids:
                 raise ValidationError(_('Người này đang giữ chức vụ này rồi.'))
             end_no = (end_decision_no or vals.get('decision_no') or '').strip()

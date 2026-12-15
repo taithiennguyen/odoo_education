@@ -1,4 +1,6 @@
 """B2: Dashboard ma trận vai trò mở được bằng trình duyệt thật (tour) với Admin kiêm Phụ trách; người khác bị từ chối."""
+from datetime import timedelta
+
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
 
@@ -62,6 +64,38 @@ class TestRoleMatrixUi(HttpCase):
 
     def test_paging_runs_on_the_server(self):
         self.start_tour(ACTION, 'edu_hr_role_matrix_paging', login=self.admin_user.login)
+
+    def test_ticking_replacing_ending_and_flags_in_the_browser(self):
+        env = self.env
+        Employee = env['hr.employee']
+        tick_faculty = env['hr.department'].create({
+            'name': 'Khoa Tick B2', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        today = env['edu.hr.scope.grant']._scope_today()
+        group_user = env.ref('base.group_user').id
+        tick = {}
+        for name in ('Tick B2 Mới', 'Tick B2 Thay', 'Tick B2 Cũ', 'Tick B2 Cờ'):
+            login = 'b2_tick_%d' % len(tick)
+            account = env['res.users'].with_context(no_reset_password=True, tracking_disable=True).create({
+                'name': login, 'login': login, 'email': '%s@test.local' % login, 'password': login,
+                'group_ids': [(6, 0, [group_user])]})
+            tick[name] = Employee.create({
+                'name': name, 'staff_code': 'TK-%s' % name[-3:], 'department_id': tick_faculty.id,
+                'user_id': account.id, 'is_lecturer': True})
+        env['edu.hr.role.assignment'].sudo().create({
+            'employee_id': tick['Tick B2 Cũ'].id, 'role': 'head_faculty', 'department_id': tick_faculty.id,
+            'decision_no': 'QĐ-TICK-CŨ', 'date_from': today - timedelta(days=30)})
+        env.flush_all()
+        self.start_tour(ACTION, 'edu_hr_role_matrix_tick', login=self.admin_user.login)
+        Assignment = self.env['edu.hr.role.assignment'].sudo()
+        first = Assignment.search([('employee_id.name', '=', 'Tick B2 Mới')])
+        deputy = Assignment.search([('employee_id.name', '=', 'Tick B2 Thay')])
+        old = Assignment.search([('employee_id.name', '=', 'Tick B2 Cũ')])
+        self.assertEqual((first.role, first.decision_no, first.date_from), ('head_faculty', 'QĐ-TICK-1', today))
+        self.assertEqual((first.date_to, first.end_decision_no), (today, 'QĐ-MIỄN-TICK'))   # bỏ tick = kết thúc
+        self.assertEqual((deputy.role, deputy.decision_no), ('deputy_faculty', 'QĐ-TICK-2'))
+        self.assertEqual(old.date_to, today - timedelta(days=1))          # bị thay thế: kết thúc trước ngày hiệu lực mới
+        self.assertTrue(old.active and first.active)                      # không xóa lịch sử
+        self.assertTrue(self.env['hr.employee'].search([('name', '=', 'Tick B2 Cờ')]).is_staff)
 
     def test_a_manager_group_without_admin_is_denied_even_by_direct_url(self):
         self.assertFalse(self.group_only.has_group('base.group_system'))
