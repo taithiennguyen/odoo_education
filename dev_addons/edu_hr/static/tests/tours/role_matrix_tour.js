@@ -355,3 +355,34 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_one_per_unit", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("edu_hr_role_matrix_capabilities", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="capabilities"]`, content: "Mở bảng quyền theo vai", run: "click" },
+        {
+            trigger: `${ROOT} [data-hook="capabilities-table"] tr[data-row="delete_profile"]`,
+            content: "Dòng Xóa mềm hồ sơ: Trưởng/Phó được, Hiệu trưởng và Thư ký khoa không",
+            run: check(() => {
+                const cells = [...document.querySelectorAll(
+                    `${ROOT} [data-hook="capabilities-table"] tr[data-row="delete_profile"] td`)];
+                return cells.map((cell) => cell.dataset.allowed).join("") === "010";
+            }, "Xóa mềm: Hiệu trưởng 0, Trưởng/Phó 1, Thư ký khoa 0"),
+        },
+        {
+            trigger: `${ROOT} [data-hook="capabilities-table"] tr[data-row="edu.hr.discipline"]`,
+            content: "Kỷ luật: chỉ Ban Giám hiệu có quyền",
+            run: check(() => {
+                const cells = [...document.querySelectorAll(
+                    `${ROOT} [data-hook="capabilities-table"] tr[data-row="edu.hr.discipline"] td`)];
+                return cells.map((cell) => cell.dataset.allowed).join("") === "100";
+            }, "Kỷ luật: Hiệu trưởng 1, Trưởng/Phó 0, Thư ký khoa 0"),
+        },
+        { trigger: `${ROOT} [data-hook="capabilities-table"] tr[data-row="matrix"]:contains("Chỉ Admin kiêm Phụ trách")`, content: "Có dòng chức năng chỉ Admin" },
+        { trigger: `${ROOT} [data-hook="capabilities"][aria-expanded="true"]`, content: "Nút ở trạng thái mở", run: "click" },
+        {
+            trigger: `${ROOT} [data-hook="capabilities"][aria-expanded="false"]`,
+            content: "Đóng lại: bảng biến mất",
+            run: check(() => !document.querySelector(`${ROOT} [data-hook="capabilities-table"]`), "Bảng đã ẩn"),
+        },
+    ],
+});

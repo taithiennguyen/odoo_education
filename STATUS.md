@@ -61,6 +61,11 @@
 - **Mã:** `models/role_assignment.py` (`_edu_revocations`, `_edu_assign`, `_edu_revoke`, nhãn nhật ký cho `_edu_close`), `models/role_matrix.py` (`prepare_assign(..., date_from)` trả `revocations`, `confirm_assign` trả `revoked`), `static/src/js/role_matrix.js` + `xml/role_matrix.xml` (khối "Sẽ kết thúc: …" trước khi lưu, tải lại khi đổi đơn vị/ngày; không có ô bỏ tick).
 - **Test:** 18 test `test_role_one_per_unit.py` (Trưởng thay Phó, Phó thay Trưởng, Thư ký khoa, đơn vị khác/bộ môn con/trung tâm không bị đụng, cờ vai chuyên môn, dòng cấp tay, vai liên kết dòng cấp tay, hết hiệu lực đúng ngày bằng đồng hồ đóng băng, vai bắt đầu cùng ngày bị lưu trữ, rollback, cùng vai hai lần, thay người đồng thời, vai toàn trường, vai từ điều chuyển, chỉ Admin kiêm Phụ trách) + 1 tour trình duyệt; quyền mất thật kiểm bằng `get_workspace` và `effective_state='expired'`. Đột biến 4/4 điểm bị bắt (không thu hồi, bỏ lọc đơn vị, bỏ dòng cấp tay, sai ngày kết thúc). Bộ I4, B1, B2 (266 test) vẫn xanh.
 
+## B3 – Bảng quyền theo vai (15/12/2026): MÃ VÀ TEST XONG TRÊN DB TẠM, không đổi schema, `edu_hr` vẫn `19.0.2.18.0`, CHƯA nâng cấp `odoo_education`
+- **Mã:** `models/role_capabilities.py` (bảng tính từ `_Caps.for_grant`, không gõ tay), RPC `get_capabilities` (chỉ Admin kiêm Phụ trách) trong `models/role_matrix.py`, nút "Bảng quyền theo vai" trên dashboard (`static/src/js|xml/role_matrix.*`). Bảng đầy đủ: doc 03.
+- **Test:** 12 test `test_role_capabilities.py` (đối chiếu từng ô với `read_profile` và với lời gọi thật cả hai chiều; Phó = Trưởng; Thư ký chỉ khác ở xóa mềm/kết thúc kiêm nhiệm; Hiệu trưởng chỉ 3 loại quyết định; Kỷ luật và Diễn biến lương đóng với Trưởng/Phó; chức năng chỉ Admin) + 1 tour. Đột biến 3/3 điểm có ý nghĩa bị bắt (1 điểm tương đương: danh sách đã lọc).
+- **Chưa làm:** AAA/Sysadmin (câu 20) chỉ ánh xạ ở doc, chưa có màn hình riêng. Cột Giảng viên/Chuyên viên (bản thân) chưa có trong bảng (đã kiểm ở test Trang cá nhân khác).
+
 ## Chặng 3b – XONG PHẦN DỰNG VÀ KIỂM (13/12/2026): `odoo_education` SẠCH, `edu_hr 19.0.2.14.0`, ĐANG CHẠY (chỉ nghe 127.0.0.1)
 
 - **Việc làm:** dựng lại `odoo_education` sạch bằng `build_odoo_education.ps1 -Real` để nhận 23 chức vụ và 12 loại đơn vị (dữ liệu nền `noupdate="1"` nên `-u` không đổi tên được). Người dùng chạy từng lệnh và dán kết quả; Claude chỉ hướng dẫn và đối chiếu.

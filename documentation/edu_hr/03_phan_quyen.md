@@ -43,6 +43,24 @@ Quyền theo phạm vi cấp qua `edu.hr.scope.grant` (màn "Quyền truy cập 
 
 Người quản lý không sửa/xóa/đổi trạng thái hồ sơ của chính mình và của người đang giữ vai phạm vi còn hiệu lực. Từ 12/12/2026 (Phụ lục I) có thêm vai Trưởng/Phó của Phân hiệu, Tạp chí, Trạm Y tế (phạm vi chỉ là chính đơn vị; xem `11_quyen_ho_so_theo_pham_vi.md`). Từ Đợt I4 quyền phạm vi **tự động theo điều chuyển** (tự cấp khi "Lên chức vụ" được áp dụng, tự kết thúc khi đổi đơn vị, tự lưu trữ khi nghỉ việc/hưu; kiêm nhiệm không tự cấp): xem `11_quyen_ho_so_theo_pham_vi.md`, mục "Quyền tự động theo điều chuyển"; màn Điều chuyển và màn Quyền truy cập hiện báo trước việc sẽ xảy ra.
 
+## Bảng quyền theo vai (chức năng × vai trò) – B3, 15/12/2026
+Một nguồn duy nhất: `models/role_capabilities.py` (`capability_table()`), tính từ chính `_Caps.for_grant` mà `scoped_profile` dùng để cho phép/từ chối, nên bảng không thể lệch với máy chủ. Hiện ở dashboard **Ma trận phân quyền → nút "Bảng quyền theo vai"** (RPC `get_capabilities`, chỉ Admin kiêm Phụ trách). Trưởng và Phó của một đơn vị (kể cả bộ môn, phòng, ban, trung tâm, phân hiệu, tạp chí, trạm y tế) cùng một cột.
+
+| Chức năng (trong phạm vi được giao) | Hiệu trưởng, Phó HT | Trưởng/Phó đơn vị | Thư ký khoa |
+|---|---|---|---|
+| Xem tóm tắt hồ sơ | Được | Được | Được |
+| Sửa hồ sơ | Không | Được | Được |
+| Đổi Đang công tác ↔ Tạm nghỉ (ngày, lý do) | Không | Được | Được |
+| Xóa mềm hồ sơ | Không | Được | **Không** |
+| Kết thúc kiêm nhiệm | Không | Được | **Không** |
+| Bổ nhiệm, Khen thưởng | Đọc, nhập, sửa bản do mình nhập | Đọc, nhập, sửa mọi bản ghi, xóa bản do mình nhập | như Trưởng/Phó |
+| Kỷ luật | Đọc, nhập, sửa bản do mình nhập | Không | Không |
+| Lịch sử bản thân, Công tác trước khi vào trường, Đào tạo, Bồi dưỡng | Không | Đọc, nhập, sửa mọi bản ghi, xóa bản do mình nhập | như Trưởng/Phó |
+| Diễn biến lương | Không | Không | Không |
+| Ma trận phân quyền, Dashboard toàn trường, Đồng bộ lại vai trò | Không | Không | Không (chỉ Admin kiêm Phụ trách) |
+
+Test: `tests/test_role_capabilities.py` (12 test): từng ô đối chiếu với `read_profile()['capabilities']` và với lời gọi thật vào RPC (được ⇒ làm được rồi hoàn tác, chặn ⇒ `AccessError`); thêm dòng vào bảng mà không viết cách kiểm thì test đỏ. Tour `edu_hr_role_matrix_capabilities` kiểm giao diện. Đột biến: bảng lệch nguồn (6 test đỏ), bỏ kiểm quyền nhập quá trình ở máy chủ (6 đỏ), bỏ kiểm quyền Admin của RPC bảng (5 đỏ).
+
 ## Hành vi Odoo 19 đã kiểm chứng (cập nhật so với bản ghi chú cũ)
 1. `base.group_user` không có ACL trên `hr.employee`/`hr.version`. Nhưng `hr.employee` override `search_fetch`/`fetch`: người dùng đó **vẫn tìm được và đọc trường công khai** qua `hr.employee.public`; **mọi trường riêng đều `AccessError`**. Form hồ sơ chuyển hướng (`RedirectWarning`) về danh bạ công khai.
 2. Vì vậy trường mới trên `hr.employee` **phải** có `groups="hr.group_hr_user"` (xem docstring `odoo19\odoo\addons\hr\models\hr_employee.py`); thiếu thì người dùng thường đọc tên cũng lỗi (đã gặp và sửa).

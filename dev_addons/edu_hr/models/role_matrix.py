@@ -18,6 +18,7 @@ from odoo.exceptions import AccessError, UserError
 from ..dates import bangkok_today
 from .hr_employee import DEPARTURE_STATES
 from .role_assignment import STATES, is_single_holder
+from .role_capabilities import capability_table
 from .scope_grant import ROLE_SELECTION, ROLE_UNIT_TYPES
 
 MAX_LIMIT = 100
@@ -156,6 +157,12 @@ class EduHrRoleMatrix(models.AbstractModel):
             rows.append({'id': secretary.id, 'code': '', 'name': secretary.name, 'vtvl_name': '',
                          'applies_to': ['Khoa'], 'exceptions': []})
         return rows
+
+    @api.model
+    def get_capabilities(self):
+        """Bảng quyền theo vai (chức năng × vai trò). Các ô tính từ đúng hàm máy chủ dùng để phân quyền, xem `role_capabilities`."""
+        self._edu_check_access()
+        return capability_table()
 
     # ------------------------------------------------------------------
     # Lưới

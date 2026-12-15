@@ -16,6 +16,10 @@
                                 data-hook="positions" t-att-aria-expanded="state.positionsOpen ? 'true' : 'false'">
                             <i class="fa fa-id-badge" aria-hidden="true"/> Xem 22 chức danh quản lý
                         </button>
+                        <button type="button" class="eh-btn eh-btn-secondary" t-on-click="toggleCapabilities"
+                                data-hook="capabilities" t-att-aria-expanded="state.capabilitiesOpen ? 'true' : 'false'">
+                            <i class="fa fa-table" aria-hidden="true"/> Bảng quyền theo vai
+                        </button>
                         <button type="button" class="eh-btn eh-btn-secondary" t-on-click="openRoleAssignments">
                             <i class="fa fa-list" aria-hidden="true"/> Danh sách vai trò
                         </button>
@@ -41,6 +45,29 @@
                                     </span>
                                     <span t-if="!position.code" class="edu_hr_matrix_exception">Không có mã VTVL</span>
                                 </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section t-if="state.capabilitiesOpen and state.capabilities" class="edu_hr_matrix_positions"
+                         data-hook="capabilities-table" aria-label="Bảng quyền theo vai">
+                    <table class="edu_hr_matrix_table edu_hr_matrix_small">
+                        <thead>
+                            <tr>
+                                <th scope="col">Chức năng</th>
+                                <th t-foreach="state.capabilities.columns" t-as="col" t-key="col.key" scope="col" t-esc="col.label"/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.capabilities.rows" t-as="row" t-key="row.key" t-att-data-row="row.key">
+                                <th scope="row" t-esc="row.label"/>
+                                <td t-foreach="state.capabilities.columns" t-as="col" t-key="col.key"
+                                    t-att-data-allowed="row.cells[col.key].allowed ? '1' : '0'" t-esc="row.cells[col.key].text"/>
+                            </tr>
+                            <tr t-foreach="state.capabilities.admin_rows" t-as="row" t-key="row.key" t-att-data-row="row.key">
+                                <th scope="row" t-esc="row.label"/>
+                                <td t-att-colspan="state.capabilities.columns.length" t-esc="row.manager.text"/>
                             </tr>
                         </tbody>
                     </table>

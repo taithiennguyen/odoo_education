@@ -97,6 +97,9 @@ class TestRoleMatrixUi(HttpCase):
         self.assertTrue(old.active and first.active)                      # không xóa lịch sử
         self.assertTrue(self.env['hr.employee'].search([('name', '=', 'Tick B2 Cờ')]).is_staff)
 
+    def test_the_capability_table_opens_and_matches_the_server(self):
+        self.start_tour(ACTION, 'edu_hr_role_matrix_capabilities', login=self.admin_user.login)
+
     def test_ticking_a_head_over_the_same_persons_deputy_shows_and_ends_it(self):
         env = self.env
         faculty = env['hr.department'].create({

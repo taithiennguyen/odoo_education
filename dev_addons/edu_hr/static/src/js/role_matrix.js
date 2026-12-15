@@ -29,6 +29,8 @@ class EduHrRoleMatrix extends Component {
             error: "",
             positions: null,
             positionsOpen: false,
+            capabilities: null,
+            capabilitiesOpen: false,
             edited: [],
             dialog: null,
         });
@@ -212,6 +214,17 @@ class EduHrRoleMatrix extends Component {
             }
         }
         this.state.positionsOpen = !this.state.positionsOpen;
+    }
+
+    // ---------- bảng quyền theo vai ----------
+    async toggleCapabilities() {
+        if (!this.state.capabilitiesOpen && !this.state.capabilities) {
+            const ok = await this.call("get_capabilities", [], "capabilities");
+            if (!ok) {
+                return;
+            }
+        }
+        this.state.capabilitiesOpen = !this.state.capabilitiesOpen;
     }
 
     // ---------- sửa tại chỗ ----------
