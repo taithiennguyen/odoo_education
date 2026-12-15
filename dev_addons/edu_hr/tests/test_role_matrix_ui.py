@@ -97,6 +97,32 @@ class TestRoleMatrixUi(HttpCase):
         self.assertTrue(old.active and first.active)                      # không xóa lịch sử
         self.assertTrue(self.env['hr.employee'].search([('name', '=', 'Tick B2 Cờ')]).is_staff)
 
+    def test_cancelling_a_mistaken_role_in_the_browser_only_inside_24_hours(self):
+        env = self.env
+        faculty = env['hr.department'].create({
+            'name': 'Khoa Hủy B2', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        today = env['edu.hr.scope.grant']._scope_today()
+        records = {}
+        for name in ('Hủy B2 Mới', 'Hủy B2 Quá hạn'):
+            person = env['hr.employee'].create({
+                'name': name, 'staff_code': 'HY-%s' % name[-3:], 'department_id': faculty.id, 'is_lecturer': True})
+            records[name] = env['edu.hr.role.assignment'].sudo().create({
+                'employee_id': person.id, 'role': 'deputy_faculty', 'department_id': faculty.id,
+                'decision_no': 'QĐ-HỦY-1', 'date_from': today})
+        env.flush_all()
+        env.cr.execute("UPDATE edu_hr_role_assignment SET create_date = now() at time zone 'utc' - interval '30 hours' "
+                       "WHERE id = %s", [records['Hủy B2 Quá hạn'].id])
+        records['Hủy B2 Quá hạn'].invalidate_recordset()
+        self.start_tour(ACTION, 'edu_hr_role_matrix_cancel', login=self.admin_user.login)
+        fresh, late = records['Hủy B2 Mới'], records['Hủy B2 Quá hạn']
+        fresh.invalidate_recordset()
+        self.assertFalse(fresh.active)                                    # lưu trữ, không xóa
+        self.assertTrue(fresh.exists())
+        self.assertTrue(late.active)
+        log = env['edu.hr.audit.log'].sudo().search([
+            ('field_name', '=', 'role_assignment:%d' % fresh.id), ('field_label', '=', 'Vai trò nhân sự (hủy nhập nhầm)')])
+        self.assertIn('Chọn nhầm người', log.new_value)
+
     def test_a_manager_group_without_admin_is_denied_even_by_direct_url(self):
         self.assertFalse(self.group_only.has_group('base.group_system'))
         self.start_tour(ACTION, 'edu_hr_role_matrix_denied', login=self.group_only.login)

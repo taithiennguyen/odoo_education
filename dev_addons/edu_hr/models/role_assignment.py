@@ -92,7 +92,12 @@ class EduHrRoleAssignment(models.Model):
         'Quyền do vai này tạo', default=False,
         help='Đúng: dòng quyền do vai này sinh ra nên kết thúc cùng vai. Sai: vai chỉ liên kết với dòng quyền cấp tay '
              'đã có, hệ thống không đổi dòng quyền đó.')
+    appointment_created = fields.Boolean(
+        'Bổ nhiệm do vai này tạo', default=False, copy=False,
+        help='Đúng: dòng Bổ nhiệm chỉ đọc do chính vai này sinh ra (gỡ cùng vai khi hủy nhập nhầm). Sai: vai nhận lại một '
+             'dòng Bổ nhiệm có từ trước, hệ thống không xóa dòng đó.')
     replaced_by_id = fields.Many2one('edu.hr.role.assignment', 'Được thay bởi', ondelete='set null', readonly=True)
+    replaces_ids = fields.One2many('edu.hr.role.assignment', 'replaced_by_id', 'Đã thay', readonly=True)
     active = fields.Boolean('Đang sử dụng', default=True)
     state = fields.Selection(STATES, 'Trạng thái', compute='_compute_state')
     warning = fields.Char('Cảnh báo', compute='_compute_warning')
@@ -328,6 +333,7 @@ class EduHrRoleAssignment(models.Model):
                     ('employee_id', '=', rec.employee_id.id), ('department_id', '=', rec.department_id.id or False),
                     ('position_id', '=', rec.position_id.id), ('date_from', '=', rec.date_from),
                     ('assignment_id', '=', False)], limit=1)
+            created = not appointment
             if not appointment:
                 appointment = Appointment.create({
                     'employee_id': rec.employee_id.id, 'department_id': rec.department_id.id or False,
@@ -336,7 +342,7 @@ class EduHrRoleAssignment(models.Model):
                     'note': _('Sinh từ Ma trận phân quyền (chỉ đọc); sửa ở Vai trò nhân sự.'),
                 })
             appointment.write({'assignment_id': rec.id})
-        rec._edu_write_raw({'appointment_id': appointment.id})
+        rec._edu_write_raw({'appointment_id': appointment.id, 'appointment_created': created})
 
     def _edu_sync_appointment(self):
         self.ensure_one()
@@ -480,6 +486,56 @@ class EduHrRoleAssignment(models.Model):
             if not rec.active:
                 raise ValidationError(_('Vai này đã được lưu trữ.'))
             rec.write({'date_to': fields.Date.to_date(date_to), 'end_decision_no': end_decision_no.strip()})
+        return True
+
+    # -------------------- Hủy vai nhập nhầm --------------------
+    CANCEL_WINDOW = timedelta(hours=24)
+
+    def _edu_cancel_problem(self):
+        """Lý do vai này KHÔNG được hủy (chuỗi rỗng = được hủy). Không ném lỗi: dashboard dùng để ẩn/hiện nút."""
+        self.ensure_one()
+        rec = self.sudo()
+        if not rec.active:
+            return _('Vai này đã được lưu trữ.')
+        if rec.source != 'matrix':
+            return _('Chỉ hủy được vai cấp từ Ma trận phân quyền; vai sinh từ điều chuyển xử lý ở quyết định điều chuyển.')
+        if rec.date_to or rec.end_decision_no:
+            return _('Vai đã có ngày kết thúc hoặc số quyết định miễn nhiệm; không hủy được.')
+        if rec.replaced_by_id or rec.replaces_ids:
+            return _('Vai này có liên quan đến việc thay người; hãy dùng "Kết thúc vai" kèm số quyết định miễn nhiệm.')
+        if not rec.create_date or fields.Datetime.now() - rec.create_date > self.CANCEL_WINDOW:
+            return _('Đã quá 24 giờ kể từ lúc tạo vai; hãy dùng "Kết thúc vai" kèm số quyết định miễn nhiệm.')
+        return ''
+
+    def action_cancel_mistaken(self, reason):
+        """"Hủy vai nhập nhầm": chỉ Admin kiêm Phụ trách, chỉ trong 24 giờ kể từ lúc tạo, lý do bắt buộc. Không xóa vai: lưu trữ
+        kèm lý do và nhật ký; lưu trữ dòng quyền do vai tạo (dòng cấp tay không đụng); gỡ dòng Bổ nhiệm do chính vai sinh ra
+        (dòng nhập tay có từ trước chỉ bị gỡ liên kết). Không đòi số quyết định miễn nhiệm vì vai coi như chưa có hiệu lực."""
+        self._edu_require_hr_admin()
+        reason = (reason or '').strip() if isinstance(reason, str) else ''
+        if not reason:
+            raise ValidationError(_('Hủy vai nhập nhầm bắt buộc có lý do.'))
+        if len(reason) > 500:
+            raise ValidationError(_('Lý do tối đa 500 ký tự.'))
+        for rec in self:
+            problem = rec._edu_cancel_problem()
+            if problem:
+                raise ValidationError(problem)
+        for rec in self.sudo():
+            before = rec._edu_describe()
+            appointment = rec.appointment_id
+            created_here = bool(appointment) and rec.appointment_created
+            rec._edu_write_raw({'active': False})
+            rec._edu_audit(_('Vai trò nhân sự (hủy nhập nhầm)'), '%s; QĐ %s' % (before, rec.decision_no or ''),
+                           _('Lý do hủy: %s', reason))
+            rec._edu_sync_grant()
+            if appointment:
+                with system_operation(self.env):
+                    if created_here:
+                        appointment.unlink()
+                    else:
+                        appointment.write({'assignment_id': False})
+            rec._edu_refresh_employee_position()
         return True
 
     @api.model

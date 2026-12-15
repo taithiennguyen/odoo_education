@@ -157,6 +157,10 @@
                                                 <small class="edu_hr_matrix_state" t-esc="stateLabel(chip.state)"/>
                                                 <small t-if="chip.date_to" class="edu_hr_matrix_until" data-hook="until">đến <t t-esc="chip.date_to"/></small>
                                                 <small t-if="chip.kind === 'grant'" class="edu_hr_matrix_manual">Cấp tay (chỉ đọc)</small>
+                                                <button t-if="chip.can_cancel" type="button" class="edu_hr_matrix_cancel" data-action="cancel"
+                                                        t-att-disabled="state.busy" t-on-click="() => this.openCancel(item.row, chip)"
+                                                        t-att-aria-label="'Hủy vai nhập nhầm ' + chip.title + ': ' + item.row.name"
+                                                        title="Chỉ trong 24 giờ kể từ lúc tạo vai">Hủy (nhập nhầm)</button>
                                                 <label t-if="chip.kind === 'assignment' and chip.state !== 'ended' and !chip.date_to" class="edu_hr_matrix_untick">
                                                     <input type="checkbox" checked="checked" data-action="end" t-att-disabled="state.busy"
                                                            t-on-click.prevent="() => this.openEnd(item.row, chip)"
@@ -205,7 +209,8 @@
                     <t t-set="dialog" t-value="state.dialog"/>
                     <h2 id="edu_hr_matrix_dialog_title">
                         <t t-if="dialog.mode === 'assign'">Cấp vai: <t t-esc="dialog.data.label"/></t>
-                        <t t-else="">Kết thúc vai: <t t-esc="dialog.data.assignment.title"/></t>
+                        <t t-elif="dialog.mode === 'end'">Kết thúc vai: <t t-esc="dialog.data.assignment.title"/></t>
+                        <t t-else="">Hủy vai nhập nhầm: <t t-esc="dialog.data.assignment.title"/></t>
                     </h2>
                     <p t-if="dialog.error" class="alert alert-danger" role="alert" data-hook="dialog-error" t-esc="dialog.error"/>
 
@@ -270,6 +275,19 @@
                         </section>
                     </t>
 
+                    <t t-elif="dialog.mode === 'cancel'">
+                        <dl class="edu_hr_matrix_facts">
+                            <dt>Hiệu lực từ</dt>
+                            <dd><t t-esc="dialog.data.assignment.date_from"/><t t-if="dialog.data.assignment.decision_no"> · QĐ <t t-esc="dialog.data.assignment.decision_no"/></t></dd>
+                        </dl>
+                        <p class="edu_hr_matrix_hint" data-hook="cancel-hint">Chỉ dùng khi vừa cấp nhầm (trong 24 giờ kể từ lúc tạo vai). Vai được lưu trữ kèm lý do và nhật ký, không xóa; không cần số quyết định miễn nhiệm vì vai coi như chưa có hiệu lực. Quá 24 giờ hãy dùng "Kết thúc vai".</p>
+                        <label class="edu_hr_matrix_field">
+                            <span>Lý do hủy *</span>
+                            <input type="text" class="form-control" data-hook="cancel-reason" maxlength="200"
+                                   t-model="dialog.form.reason"/>
+                        </label>
+                    </t>
+
                     <t t-else="">
                         <dl class="edu_hr_matrix_facts">
                             <dt>Hiệu lực từ</dt>
@@ -288,9 +306,11 @@
                     </t>
 
                     <footer class="edu_hr_matrix_dialog_actions">
-                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="cancel" t-on-click="closeDialog">Hủy</button>
+                        <button type="button" class="eh-btn eh-btn-secondary" data-hook="cancel" t-on-click="closeDialog"><t t-if="dialog.mode === 'cancel'">Quay lại</t><t t-else="">Hủy</t></button>
                         <button t-if="dialog.mode === 'assign'" type="button" class="eh-btn eh-btn-primary" data-hook="confirm"
                                 t-att-disabled="assignInvalid or dialog.busy" t-on-click="submitAssign">Xác nhận</button>
+                        <button t-elif="dialog.mode === 'cancel'" type="button" class="eh-btn eh-btn-danger" data-hook="confirm"
+                                t-att-disabled="cancelInvalid or dialog.busy" t-on-click="submitCancel">Hủy vai này</button>
                         <button t-else="" type="button" class="eh-btn eh-btn-primary" data-hook="confirm"
                                 t-att-disabled="endInvalid or dialog.busy" t-on-click="submitEnd">Xác nhận kết thúc</button>
                     </footer>

@@ -297,6 +297,7 @@ class EduHrRoleMatrix(models.AbstractModel):
             'code': rec.vtvl_code or '', 'state': rec.state, 'source': rec.source,
             'date_from': str(rec.date_from), 'date_to': str(rec.date_to) if rec.date_to else '',
             'decision_no': rec.decision_no or '', 'warning': rec.warning or '',
+            'can_cancel': not rec._edu_cancel_problem(),
         }
 
     @api.model
@@ -312,7 +313,7 @@ class EduHrRoleMatrix(models.AbstractModel):
             'title': self._edu_title(grant.role, grant.department_id, position),
             'code': position.vtvl_id.code if position and position.vtvl_id else '',
             'state': state, 'source': 'grant', 'date_from': str(grant.date_from),
-            'date_to': str(grant.date_to) if grant.date_to else '', 'decision_no': '', 'warning': '',
+            'date_to': str(grant.date_to) if grant.date_to else '', 'decision_no': '', 'warning': '', 'can_cancel': False,
         }
 
 
@@ -510,6 +511,29 @@ class EduHrRoleMatrix(models.AbstractModel):
         if not number:
             raise UserError(_('Số quyết định miễn nhiệm là bắt buộc khi kết thúc vai.'))
         self.env['edu.hr.role.assignment'].browse(record.id).action_end(day, number)
+        return {'status': 'ok', 'row': self._edu_row(record.employee_id)}
+
+    @api.model
+    def prepare_cancel(self, assignment_id):
+        """Form "Hủy vai nhập nhầm": chỉ mở được khi vai còn trong 24 giờ và chưa bị sửa gì khác."""
+        self._edu_check_access()
+        record = self._edu_assignment(assignment_id)
+        problem = record._edu_cancel_problem()
+        if problem:
+            raise UserError(problem)
+        return {'assignment': self._edu_chip(record),
+                'employee': {'id': record.employee_id.id, 'name': record.employee_id.name,
+                             'staff_code': record.employee_id.staff_code or ''}}
+
+    @api.model
+    def confirm_cancel(self, assignment_id, reason):
+        """Hủy vai nhập nhầm: lý do bắt buộc; máy chủ kiểm lại quyền, vai và cửa sổ 24 giờ (không tin máy khách)."""
+        self._edu_check_access()
+        record = self._edu_assignment(assignment_id)
+        text = self._edu_text(reason, 'Lý do')
+        if not text:
+            raise UserError(_('Lý do hủy là bắt buộc.'))
+        self.env['edu.hr.role.assignment'].browse(record.id).action_cancel_mistaken(text)
         return {'status': 'ok', 'row': self._edu_row(record.employee_id)}
 
     @api.model

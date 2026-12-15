@@ -8,10 +8,15 @@ function fail(message) {
     throw new Error(message);
 }
 
+/** Kiểm có thời hạn (tối đa 8 giây): sau thao tác của người dùng, dữ liệu mới về sau một lượt gọi máy chủ. */
 function check(condition, message) {
-    return () => {
-        if (!condition()) {
-            fail(typeof message === "function" ? message() : message);
+    return async () => {
+        const deadline = Date.now() + 8000;
+        while (!condition()) {
+            if (Date.now() > deadline) {
+                fail(typeof message === "function" ? message() : message);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 50));
         }
     };
 }
@@ -50,10 +55,16 @@ function waitNames(expected, message) {
     return {
         trigger: `${GRID} tbody:has(tr.edu_hr_matrix_row)`,
         content: message,
-        run: check(
-            () => JSON.stringify(names()) === JSON.stringify(expected),
-            () => `${message}: đang là ${JSON.stringify(names())}`,
-        ),
+        // Chờ có thời hạn: bước trước chỉ đổi bộ lọc, dữ liệu đã lọc về sau một lượt gọi máy chủ.
+        run: async () => {
+            const deadline = Date.now() + 8000;
+            while (JSON.stringify(names()) !== JSON.stringify(expected)) {
+                if (Date.now() > deadline) {
+                    fail(`${message}: đang là ${JSON.stringify(names())}`);
+                }
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
+        },
     };
 }
 
@@ -271,6 +282,44 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_tick", {
         {
             trigger: `${ROW("Tick B2 Cũ")} [data-column="head_unit"] .edu_hr_matrix_chip[data-state="ended"]`,
             content: "Sau khi tải lại, lịch sử người cũ vẫn còn",
+        },
+    ],
+});
+
+/** Dòng theo tên: `:contains`/`:has` chỉ chạy được trong bộ chọn của tour (jQuery), không dùng được với querySelector. */
+function rowByName(name) {
+    return [...document.querySelectorAll(`${GRID} tr.edu_hr_matrix_row`)].find(
+        (tr) => tr.querySelector("th.edu_hr_matrix_name")?.textContent.includes(name));
+}
+
+registry.category("web_tour.tours").add("edu_hr_role_matrix_cancel", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="query"]`, content: "Tìm theo tên", run: typeInto(`${ROOT} [data-hook="query"]`, "Hủy B2") },
+        { trigger: `${ROOT} [data-hook="total"]:contains("2 nhân sự")`, content: "2 người Hủy B2" },
+        {
+            trigger: `${ROW("Hủy B2 Quá hạn")} [data-column="deputy_unit"] .edu_hr_matrix_chip`,
+            content: "Vai đã quá 24 giờ",
+            run: check(() => rowByName("Hủy B2 Quá hạn") && !rowByName("Hủy B2 Quá hạn").querySelector('[data-action="cancel"]'),
+                       "Quá 24 giờ thì không có nút Hủy (nhập nhầm)"),
+        },
+        {
+            trigger: `${ROW("Hủy B2 Mới")} [data-column="deputy_unit"] button[data-action="cancel"]`,
+            content: "Vai mới cấp có nút Hủy (nhập nhầm)",
+            run: "click",
+        },
+        { trigger: `${DIALOG}[data-mode="cancel"] [data-hook="cancel-hint"]:contains("24 giờ")`, content: "Form hủy nêu rõ quy tắc 24 giờ" },
+        { trigger: `${DIALOG} [data-hook="confirm"]:disabled`, content: "Chưa có lý do thì chưa hủy được" },
+        {
+            trigger: `${DIALOG} [data-hook="cancel-reason"]`,
+            content: "Nhập lý do",
+            run: setValue(`${DIALOG} [data-hook="cancel-reason"]`, "Chọn nhầm người"),
+        },
+        { trigger: `${DIALOG} [data-hook="confirm"]:not(:disabled)`, content: "Hủy vai", run: "click" },
+        {
+            trigger: `${ROW("Hủy B2 Mới")}.edu_hr_matrix_edited`,
+            content: "Dòng tô vàng, không còn chip vai",
+            run: check(() => rowByName("Hủy B2 Mới") && !rowByName("Hủy B2 Mới").querySelector(".edu_hr_matrix_chip"),
+                       "Vai đã hủy không còn hiển thị"),
         },
     ],
 });

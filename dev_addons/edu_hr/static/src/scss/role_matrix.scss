@@ -302,6 +302,19 @@
         margin-top: .2rem;
     }
 
+    .edu_hr_matrix_cancel {
+        display: inline-block;
+        margin-top: .2rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--eh-stop);
+        font-size: .8125rem;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
     .edu_hr_matrix_overlay {
         position: fixed;
         inset: 0;
