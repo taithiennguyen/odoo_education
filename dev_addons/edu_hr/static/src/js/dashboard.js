@@ -27,6 +27,12 @@ const TYPES = [["lecturer", "Giảng viên"], ["staff", "Chuyên viên"], ["both
 const STATUSES = [
     ["active", "Đang công tác"], ["on_leave", "Tạm nghỉ"], ["resigned", "Đã nghỉ việc"], ["retired", "Đã nghỉ hưu"],
 ];
+// Trạng thái dòng so với tỷ lệ bậc (báo cáo A4): đỏ = vượt chỉ tiêu, xanh = đạt, hổ phách = thiếu căn cứ, xám = thực trạng.
+const QUOTA_STATUS = {
+    actual: { label: "Thực trạng", badge: "gone" }, ok: { label: "Đạt", badge: "ok" },
+    over: { label: "VƯỢT CHỈ TIÊU", badge: "stop" }, no_headcount: { label: "Chưa có biên chế", badge: "wait" },
+    ungraded: { label: "Chưa gán bậc", badge: "wait" },
+};
 const ENTER_MS = 1400;       // sau thời gian này gỡ lớp hoạt ảnh vào trang (đổi kỳ không phát lại)
 
 function iso(date) {
@@ -55,6 +61,7 @@ export class EduHrDashboard extends Component {
             from: iso(from), to: iso(now),
             movements: null, movementKind: "", movementOffset: 0,
             rewards: null, discipline: null, unit: "", search: "", disciplineUnit: "", disciplineSearch: "",
+            vtvl: null, vtvlFilters: null, vtvlYear: "", vtvlUnit: "", vtvlCode: "",
         });
         onWillStart(() => this.load());
         onMounted(() => {
@@ -72,12 +79,16 @@ export class EduHrDashboard extends Component {
     }
 
     get tabs() {
-        return [
+        const tabs = [
             { key: "overview", label: "Tổng quan" },
             { key: "movements", label: "Biến động" },
             { key: "decisions", label: this.isSchool ? "Khen thưởng & Kỷ luật" : "Khen thưởng" },
             { key: "people", label: "Danh sách nhân sự" },
         ];
+        if (this.state.data?.scope.manager) {
+            tabs.push({ key: "vtvl", label: "VTVL và bậc" });
+        }
+        return tabs;
     }
 
     get period() {
@@ -173,6 +184,32 @@ export class EduHrDashboard extends Component {
 
     selectTab(key) {
         this.state.tab = key;
+        if (key === "vtvl" && !this.state.vtvl) {
+            return this.loadVtvl();
+        }
+    }
+
+    /** Thống kê VTVL và bậc (chỉ Admin kiêm Phụ trách; máy chủ kiểm lại). Bộ lọc nạp một lần. */
+    loadVtvl() {
+        return this.run(async () => {
+            const model = "edu.hr.vtvl.stats";
+            if (!this.state.vtvlFilters) {
+                this.state.vtvlFilters = await this.orm.call(model, "get_filters", []);
+                this.state.vtvlYear = String(this.state.vtvlFilters.default_year);
+            }
+            this.state.vtvl = await this.orm.call(model, "get_stats", [
+                Number(this.state.vtvlYear), this.state.vtvlUnit ? Number(this.state.vtvlUnit) : false,
+                this.state.vtvlCode ? Number(this.state.vtvlCode) : false,
+            ]);
+        });
+    }
+
+    quotaStatus(status) {
+        return QUOTA_STATUS[status] || { label: status, badge: "gone" };
+    }
+
+    groupLabel(code) {
+        return { QL: "Quản lý", CM: "Chuyên môn, nghiệp vụ", HT: "Hỗ trợ" }[code] || code;
     }
 
     selectDecisionKind(kind) {

@@ -75,6 +75,7 @@ ROLE_CAPABILITIES = {
     'sys_catalog': ('sysadmin', 'Quản lý danh mục (chức vụ, VTVL, bậc, tỷ lệ bậc…)', {'manager': (YES, 'Được')}),
     'sys_grant_account': ('sysadmin', 'Cấp tài khoản cho nhân sự', {'manager': (YES, 'Được')}),
     'workspace': ('dashboard', 'Dashboard toàn trường của Phụ trách nhân sự (trong Trang quản lý)', _MANAGER_ONLY),
+    'vtvl_stats': ('dashboard', 'Thống kê VTVL và bậc (tab trong dashboard: đã/chưa xác định, theo nhóm, mã, bậc, so với tỷ lệ)', _MANAGER_ONLY),
     'school_dashboard': ('dashboard', 'Dashboard toàn trường của Ban Giám hiệu (số liệu tổng, chỉ đọc)',
                          {'school': (YES, 'Được')}),
     'personal_dashboard': ('dashboard', 'Trang cá nhân (hồ sơ, quá trình, bảng lương mẫu; cần nhóm Giảng viên, Chuyên viên hoặc Phụ trách)', _ALL_OWN),

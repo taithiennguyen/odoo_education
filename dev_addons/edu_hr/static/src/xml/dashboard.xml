@@ -281,6 +281,137 @@
                     </section>
                 </div>
 
+                <div t-elif="state.tab === 'vtvl'" class="eh-panel o_edu_hr_dash_panel" data-panel="vtvl">
+                    <form class="eh-period mb-3" data-hook="vtvl-filters" t-on-submit.prevent="loadVtvl" t-if="state.vtvlFilters">
+                        <div class="eh-field">
+                            <label for="edu_hr_vtvl_year">Năm (tỷ lệ bậc)</label>
+                            <select id="edu_hr_vtvl_year" class="eh-input" t-model="state.vtvlYear">
+                                <option t-foreach="state.vtvlFilters.years" t-as="item" t-key="item.year"
+                                        t-att-value="item.year" t-esc="item.label"/>
+                            </select>
+                        </div>
+                        <div class="eh-field">
+                            <label for="edu_hr_vtvl_unit">Đơn vị (gồm đơn vị con)</label>
+                            <select id="edu_hr_vtvl_unit" class="eh-input" t-model="state.vtvlUnit">
+                                <option value="">Toàn trường</option>
+                                <option t-foreach="state.vtvlFilters.units" t-as="item" t-key="item.id"
+                                        t-att-value="item.id" t-esc="item.name"/>
+                            </select>
+                        </div>
+                        <div class="eh-field">
+                            <label for="edu_hr_vtvl_code">VTVL</label>
+                            <select id="edu_hr_vtvl_code" class="eh-input" t-model="state.vtvlCode">
+                                <option value="">Tất cả VTVL</option>
+                                <option t-foreach="state.vtvlFilters.vtvls" t-as="item" t-key="item.id"
+                                        t-att-value="item.id" t-esc="item.name"/>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" data-hook="vtvl-apply" t-att-disabled="state.busy">Xem</button>
+                    </form>
+                    <t t-if="state.vtvl">
+                        <section class="eh-kpis mb-3" data-hook="vtvl-identified">
+                            <div class="eh-card"><div class="eh-kpi-label">Nhân sự đang công tác, tạm nghỉ</div>
+                                <div class="eh-kpi-value" data-k="total" t-esc="state.vtvl.identified.total"/></div>
+                            <div class="eh-card"><div class="eh-kpi-label">Đã xác định VTVL</div>
+                                <div class="eh-kpi-value" data-k="with_vtvl" t-esc="state.vtvl.identified.with_vtvl"/></div>
+                            <div class="eh-card"><div class="eh-kpi-label">Chưa xác định VTVL</div>
+                                <div class="eh-kpi-value" data-k="without_vtvl" t-esc="state.vtvl.identified.without_vtvl"/></div>
+                            <div class="eh-card"><div class="eh-kpi-label">Đã có bậc / cần bậc</div>
+                                <div class="eh-kpi-value" data-k="graded"><t t-esc="state.vtvl.identified.with_grade"/> / <t t-esc="state.vtvl.identified.needs_grade"/></div></div>
+                            <div class="eh-card"><div class="eh-kpi-label">Chưa xác định bậc</div>
+                                <div class="eh-kpi-value" data-k="without_grade" t-esc="state.vtvl.identified.without_grade"/></div>
+                        </section>
+                        <p class="eh-muted">Bậc chỉ tính với VTVL chuyên môn, hỗ trợ có bậc riêng (<t t-esc="state.vtvl.identified.no_grade_needed"/> người giữ VTVL không cần bậc riêng).</p>
+
+                        <div class="row g-3 mb-3">
+                            <section class="col-12 col-xl-6">
+                                <div class="eh-card h-100" data-hook="vtvl-groups">
+                                    <h3 class="eh-block-title">Theo nhóm VTVL</h3>
+                                    <table class="eh-table eh-table--stack">
+                                        <thead><tr><th>Nhóm</th><th>Số người (không trùng)</th><th>Số lượt vị trí</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="state.vtvl.groups" t-as="row" t-key="row.group" t-att-data-group="row.group">
+                                                <td data-l="Nhóm"><t t-esc="row.group"/> – <t t-esc="row.label"/></td>
+                                                <td data-l="Số người" data-k="people" t-esc="row.people"/>
+                                                <td data-l="Số lượt" data-k="positions" t-esc="row.positions"/>
+                                            </tr>
+                                            <tr data-group="all">
+                                                <td data-l="Nhóm"><strong>Tổng</strong></td>
+                                                <td data-l="Số người" data-k="people"><strong t-esc="state.vtvl.distinct_people"/></td>
+                                                <td data-l="Số lượt" data-k="positions"><strong t-esc="state.vtvl.total_positions"/></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <p class="eh-muted mt-2 mb-0">Một người giữ chức vụ quản lý và có VTVL chuyên môn hoặc hỗ trợ là một người nhưng hai lượt vị trí, nên tổng số người nhỏ hơn tổng ba nhóm.</p>
+                                </div>
+                            </section>
+                            <section class="col-12 col-xl-6">
+                                <div class="eh-card h-100" data-hook="vtvl-grades">
+                                    <h3 class="eh-block-title">Theo bậc (VTVL chuyên môn, hỗ trợ)</h3>
+                                    <table class="eh-table eh-table--stack">
+                                        <thead><tr><th>Bậc</th><th>Số người</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="state.vtvl.grades" t-as="row" t-key="row.level" t-att-data-level="row.level">
+                                                <td data-l="Bậc"><t t-if="row.level" t-esc="'Bậc ' + row.level"/><t t-else="">Chưa xác định bậc</t></td>
+                                                <td data-l="Số người" data-k="people" t-esc="row.people"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="eh-card mb-3" data-hook="vtvl-codes">
+                            <h3 class="eh-block-title">Theo mã VTVL</h3>
+                            <div class="table-responsive">
+                                <table class="eh-table eh-table--stack">
+                                    <thead><tr><th>Mã</th><th>Chức danh</th><th>Số người</th><th>Bậc 1</th><th>Bậc 2</th><th>Bậc 3</th><th>Bậc 4</th><th>Bậc 5</th><th>Chưa có bậc</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="state.vtvl.codes" t-as="row" t-key="row.id" t-att-data-code="row.code">
+                                            <td data-l="Mã" class="eh-nowrap" t-esc="row.code"/>
+                                            <td data-l="Chức danh" t-esc="row.title"/>
+                                            <td data-l="Số người" data-k="people" t-esc="row.people"/>
+                                            <t t-if="row.group === 'QL'"><td colspan="6" class="eh-muted">Vị trí quản lý: không có bậc riêng</td></t>
+                                            <t t-else="">
+                                                <td t-foreach="[1,2,3,4,5]" t-as="level" t-key="level" t-att-data-l="'Bậc ' + level"
+                                                    t-att-data-grade="level" t-esc="row.by_grade[level]"/>
+                                                <td data-l="Chưa có bậc" data-k="ungraded" t-esc="row.ungraded"/>
+                                            </t>
+                                        </tr>
+                                        <tr t-if="!state.vtvl.codes.length"><td colspan="9" class="eh-empty">Không có nhân sự phù hợp bộ lọc.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="eh-muted mt-2 mb-0"><t t-esc="state.vtvl.codes_without_people"/> mã VTVL chưa có người giữ (không hiện).</p>
+                        </div>
+
+                        <div class="eh-card" data-hook="vtvl-quota">
+                            <h3 class="eh-block-title">So với tỷ lệ bậc – năm <t t-esc="state.vtvl.quota.year"/></h3>
+                            <p class="eh-muted"><t t-esc="state.vtvl.quota.scope_note"/> Biên chế là số MINH HỌA, không phải biên chế được duyệt; làm tròn
+                                <t t-esc="{down: 'xuống', up: 'lên', nearest: 'gần nhất'}[state.vtvl.quota.rounding]"/> (chưa xác nhận với trường).
+                                <strong t-if="state.vtvl.quota.over_count" class="text-danger" data-k="over_count">Có <t t-esc="state.vtvl.quota.over_count"/> dòng vượt chỉ tiêu.</strong></p>
+                            <div class="table-responsive">
+                                <table class="eh-table eh-table--stack">
+                                    <thead><tr><th>VTVL</th><th>Bậc</th><th>Tỷ lệ (%)</th><th>Biên chế (minh họa)</th><th>Chỉ tiêu tối đa</th><th>Hiện có</th><th>Còn lại</th><th>Trạng thái</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="state.vtvl.quota.lines" t-as="row" t-key="row_index"
+                                            t-att-data-code="row.code" t-att-data-level="row.level" t-att-data-status="row.status">
+                                            <td data-l="VTVL" class="eh-nowrap" t-esc="row.code"/>
+                                            <td data-l="Bậc"><t t-if="row.level" t-esc="row.level"/><t t-else="">—</t></td>
+                                            <td data-l="Tỷ lệ" t-esc="row.rate"/>
+                                            <td data-l="Biên chế" t-esc="row.headcount"/>
+                                            <td data-l="Chỉ tiêu" data-k="cap" t-esc="row.cap"/>
+                                            <td data-l="Hiện có" data-k="actual" t-esc="row.actual"/>
+                                            <td data-l="Còn lại" data-k="remaining" t-esc="row.remaining"/>
+                                            <td data-l="Trạng thái"><span t-att-class="'eh-badge eh-badge--' + quotaStatus(row.status).badge" t-esc="quotaStatus(row.status).label"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
                 <div t-elif="state.tab === 'people'" class="eh-panel o_edu_hr_dash_panel o_edu_hr_dash_people" data-panel="people">
                     <t t-slot="people"/>
                 </div>

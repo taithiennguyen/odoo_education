@@ -80,3 +80,13 @@ Căn cứ: Phụ lục II (bản dự thảo v9) về tỷ lệ bậc theo VTVL 
 
 **Chưa làm:** dashboard thống kê VTVL (mục 4.6 yêu cầu), khối "Xếp bậc" có số quyết định (A5), nhập bảng tỷ lệ/biên chế bằng Excel.
 
+## Thống kê VTVL và bậc – tab của dashboard (A7, 16/12/2026)
+Tab **"VTVL và bậc"** trong dashboard nhân sự (`models/vtvl_stats.py`, RPC `edu.hr.vtvl.stats.get_stats/get_filters`; không bảng mới). **Chỉ Admin kiêm Phụ trách**, máy chủ kiểm trong từng lần gọi; Ban Giám hiệu và Trưởng/Phó đơn vị không có tab này.
+- **Bộ lọc:** năm (tỷ lệ bậc; 2026 là thực trạng), đơn vị (gồm đơn vị con), VTVL.
+- **Đã/chưa xác định:** số nhân sự có/không có VTVL chuyên môn, hỗ trợ trên hồ sơ; số người cần bậc (VTVL có bậc riêng), đã có bậc, chưa có bậc; VTVL "giữ bậc đang giữ" và vị trí quản lý không bị tính là thiếu bậc.
+- **Theo nhóm QL, CM, HT:** *số người* (không trùng) và *số lượt vị trí* là hai cột riêng. Lượt vị trí gồm VTVL chuyên môn/hỗ trợ trên hồ sơ, mã QL của chức vụ chính và mã QL của các kiêm nhiệm đang hiệu lực (ngày Bangkok). Một người vừa quản lý vừa có VTVL chuyên môn là một người, nhiều lượt; dòng Tổng đếm người không trùng nên nhỏ hơn tổng ba nhóm.
+- **Theo mã** (chỉ mã có người, kèm số mã chưa có người) và **theo bậc** (bậc 1-5 và "chưa xác định bậc").
+- **So với tỷ lệ:** chính là báo cáo A4 (`grade_quota._edu_lines`), cùng cách đếm, cùng làm tròn, cùng nhãn MINH HỌA; có test đối chiếu từng dòng. Chỉ tiêu và biên chế là của cả trường nên phần này **không đổi theo bộ lọc đơn vị** (có ghi chú trên màn hình); lọc VTVL thì giới hạn.
+- Chỉ đếm nhân sự có mã nhân sự, đang công tác hoặc tạm nghỉ (cùng báo cáo A4). Dashboard trả thêm `scope.manager` để giao diện biết có hiện tab.
+Test: `tests/test_vtvl_stats.py` (13 test) và tour `edu_hr_dashboard_vtvl`; đột biến "số người = số lượt", "bỏ lọc đơn vị", "bỏ kiểm quyền" đều bị bắt.
+

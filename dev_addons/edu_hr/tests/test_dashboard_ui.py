@@ -63,6 +63,18 @@ class TestDashboardUi(HttpCase):
         self.assertTrue(self.u_manager.has_group('base.group_system'))
         self.start_tour('/odoo', 'edu_hr_dashboard_manager', login=self.u_manager.login)
 
+    def test_vtvl_tab_shows_statistics_filters_and_over_quota_rows(self):
+        env = self.env
+        vtvl, grade = (env.ref('edu_hr.vtvl_' + code) for code in ('cm76', 'ht50')), env.ref('edu_hr.grade_4')
+        cm76, ht50 = vtvl
+        env['hr.employee'].create([
+            {'name': 'VTVL UI CM', 'staff_code': 'UI-V1', 'is_lecturer': True, 'department_id': self.subject.id,
+             'vtvl_id': cm76.id, 'grade_id': env.ref('edu_hr.grade_4').id},
+        ] + [{'name': 'VTVL UI HT %d' % i, 'staff_code': 'UI-H%d' % i, 'is_staff': True, 'department_id': self.subject.id,
+              'vtvl_id': ht50.id, 'grade_id': grade.id} for i in range(3)])      # chỉ tiêu bậc 4 của HT50 năm 2027 là 2
+        env.flush_all()
+        self.start_tour('/odoo', 'edu_hr_dashboard_vtvl', login=self.u_manager.login)
+
     def test_manager_group_without_admin_has_no_dashboard_entry(self):
         self.assertFalse(self.u_group_only.has_group('base.group_system'))
         self.start_tour('/odoo', 'edu_hr_dashboard_none', login=self.u_group_only.login)

@@ -447,7 +447,7 @@ class EduHrDashboard(models.AbstractModel):
             decisions['discipline'] = {
                 'count': len(self._decisions(scope, people, departments, 'discipline', date_from, date_to))}
         return {
-            'scope': {'kind': scope.kind, 'label': scope.label},
+            'scope': {'kind': scope.kind, 'label': scope.label, 'manager': scope.kind == 'school' and not scope.grant_id},
             'period': {'kind': kind, 'from': date_from.isoformat(), 'to': date_to.isoformat(), 'label': label},
             'totals': totals, 'by_type': by_type, 'by_status': by_status, 'units': units,
             'movements': {'counts': counts, 'total': len(events), 'rows': movements['rows'],

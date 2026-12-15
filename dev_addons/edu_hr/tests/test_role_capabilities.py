@@ -353,6 +353,7 @@ class TestSelfAndTechnicalRows(SixColumnCase):
             'sys_catalog': lambda: env['edu.hr.vtvl'].with_user(user).check_access('write'),
             'sys_grant_account': lambda: env['edu.hr.grant.user.wizard'].with_user(user).check_access('create'),
             'workspace': workspace,
+            'vtvl_stats': lambda: env['edu.hr.vtvl.stats'].with_user(user).get_stats(2027, False, False),
             'school_dashboard': school_dashboard,
             'personal_dashboard': lambda: self.assertTrue(self.personal(column)['work_timeline'] is not None),
         }
@@ -372,7 +373,7 @@ class TestSelfAndTechnicalRows(SixColumnCase):
             self.assertEqual({column: self.allowed(key, column) for column in ALL_KEYS}, dict.fromkeys(ALL_KEYS, True), key)
 
     def test_only_the_hr_manager_has_the_system_and_audit_rows(self):
-        for key in ('matrix', 'resync', 'aaa_audit', 'sys_import', 'sys_catalog', 'sys_grant_account', 'workspace', 'self_edit'):
+        for key in ('matrix', 'resync', 'aaa_audit', 'sys_import', 'sys_catalog', 'sys_grant_account', 'workspace', 'vtvl_stats', 'self_edit'):
             self.assertEqual({column for column in ALL_KEYS if self.allowed(key, column)}, {'manager'}, key)
         self.assertEqual({column for column in ALL_KEYS if self.allowed('school_dashboard', column)}, {'school'})
 

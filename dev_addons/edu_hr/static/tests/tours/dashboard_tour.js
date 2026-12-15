@@ -174,6 +174,7 @@ registry.category("web_tour.tours").add("edu_hr_dashboard_head", {
         { trigger: ".o_edu_hr_dashboard_systray_root[data-ready='1']", run: mustNotExist(
             `${ROOT} .o_edu_hr_dash_discipline`, "bản đơn vị không có kỷ luật") },
         { trigger: ROOT, run: mustNotExist(`${ROOT} .o_edu_hr_dash_unassigned`, "bản đơn vị không có nhóm chưa phân đơn vị") },
+        { trigger: ROOT, run: mustNotExist(`${ROOT} .eh-tab[data-tab="vtvl"]`, "tab VTVL và bậc chỉ dành cho Admin kiêm Phụ trách") },
         { trigger: ROOT, run: mustNotExist(`${ROOT} [data-section="discipline"]`, "không có kỷ luật dưới mọi dạng") },
         { trigger: ROOT, run: mustNotExist(`${ROOT} [data-decision]`, "bản đơn vị không có nút chuyển Khen thưởng/Kỷ luật") },
         noForbiddenText("Tab Tổng quan"),
@@ -219,5 +220,46 @@ registry.category("web_tour.tours").add("edu_hr_dashboard_none", {
         { trigger: ".o_main_navbar", run: mustNotExist(
             ".o_edu_hr_dashboard_systray button", "người này không có dashboard nào") },
         { trigger: ".o_main_navbar", run: mustNotExist(ROOT, "không mở dashboard") },
+    ],
+});
+
+// A7: tab "VTVL và bậc" của Admin kiêm Phụ trách (thống kê, bộ lọc, so với tỷ lệ bậc).
+const cellsOf = (selector) => [...document.querySelectorAll(selector)];
+registry.category("web_tour.tours").add("edu_hr_dashboard_vtvl", {
+    steps: () => [
+        { trigger: ".o_edu_hr_dashboard_systray button", content: "Mở dashboard", run: "click" },
+        { trigger: `${ROOT}.eh`, content: "Gốc dashboard" },
+        tab("vtvl"),
+        { trigger: `${ROOT} [data-hook="vtvl-identified"] [data-k="total"]`, content: "Thẻ đã/chưa xác định VTVL",
+          run: mustBeNumber(`${ROOT} [data-hook="vtvl-identified"] [data-k="total"]`) },
+        {
+            trigger: `${ROOT} [data-hook="vtvl-groups"] tr[data-group="QL"]`,
+            content: "Theo nhóm: QL, CM, HT và dòng tổng, số người tách khỏi số lượt vị trí",
+            run: check(() => ["QL", "CM", "HT", "all"].every((group) =>
+                document.querySelector(`${ROOT} [data-hook="vtvl-groups"] tr[data-group="${group}"] [data-k="positions"]`)),
+                "Thiếu nhóm hoặc cột số lượt vị trí"),
+        },
+        { trigger: `${ROOT} [data-hook="vtvl-codes"] tr[data-code="CM76"]`, content: "Có dòng CM76 trong thống kê theo mã" },
+        {
+            trigger: `${ROOT} [data-hook="vtvl-quota"] tr[data-code="HT50"][data-level="4"][data-status="over"] .eh-badge--stop:contains("VƯỢT CHỈ TIÊU")`,
+            content: "HT50 bậc 4 vượt chỉ tiêu: nhãn đỏ",
+        },
+        { trigger: `${ROOT} [data-hook="vtvl-apply"]`, content: "Nút Xem là nút cam", run: isOrangeButton(`${ROOT} [data-hook="vtvl-apply"]`) },
+        { trigger: "#edu_hr_vtvl_code", content: "Lọc theo VTVL CM76", run: () => {
+            const select = document.querySelector("#edu_hr_vtvl_code");
+            const option = [...select.options].find((item) => item.textContent.startsWith("CM76"));
+            select.value = option.value;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        } },
+        { trigger: `${ROOT} [data-hook="vtvl-apply"]`, run: "click" },
+        {
+            trigger: `${ROOT} [data-hook="vtvl-quota"] tbody:not(:has(tr[data-code]:not([data-code="CM76"]))) tr[data-code="CM76"]`,
+            content: "Sau lọc (đợi tải lại xong) chỉ còn CM76 ở bảng theo mã và bảng tỷ lệ",
+            run: check(() => {
+                const codes = new Set(cellsOf(`${ROOT} [data-hook="vtvl-codes"] tr[data-code]`).map((row) => row.dataset.code));
+                const quota = new Set(cellsOf(`${ROOT} [data-hook="vtvl-quota"] tr[data-code]`).map((row) => row.dataset.code));
+                return codes.size === 1 && codes.has("CM76") && quota.size === 1 && quota.has("CM76");
+            }, "Lọc VTVL phải giới hạn cả hai bảng"),
+        },
     ],
 });

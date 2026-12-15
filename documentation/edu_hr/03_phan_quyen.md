@@ -73,6 +73,7 @@ Trang cá nhân cần nhóm Giảng viên, Chuyên viên hoặc Phụ trách và
 | AAA – Kiểm toán | Xem nhật ký thay đổi hồ sơ (ai sửa gì, khi nào) | Chỉ Phụ trách (chỉ đọc) |
 | Sysadmin | Đồng bộ lại vai trò; nhập Excel nhân sự; quản lý danh mục (chức vụ, VTVL, bậc, tỷ lệ bậc…); cấp tài khoản | Chỉ Phụ trách |
 | Dashboard | Dashboard toàn trường của Phụ trách (Trang quản lý) | Chỉ Phụ trách |
+| Dashboard | Thống kê VTVL và bậc (tab "VTVL và bậc" của dashboard, A7) | Chỉ Phụ trách |
 | Dashboard | Dashboard toàn trường của Ban Giám hiệu (số liệu tổng, chỉ đọc) | Chỉ Hiệu trưởng, Phó HT |
 | Dashboard | Trang cá nhân | Mọi tài khoản có hồ sơ và nhóm phù hợp |
 
