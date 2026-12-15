@@ -388,6 +388,64 @@ class EduHrRoleAssignment(models.Model):
         for rec in pending:
             rec._edu_sync_grant()
 
+    # -------------------- Đồng bộ lại (cron hằng đêm và nút "Đồng bộ lại") --------------------
+    @api.model
+    def _cron_resync(self):
+        return self.sudo()._edu_resync()
+
+    @api.model
+    def _edu_resync(self):
+        """Đưa dữ liệu dẫn xuất về đúng theo các vai đã lưu; chạy lặp an toàn, không ghi trùng.
+
+        1) Sinh dòng quyền còn thiếu (tài khoản được liên kết mà không qua hook).
+        2) Gỡ/đặt lại `hr.employee.position_id` khi vai hết hạn theo ngày (chỉ khi chức vụ đang là của một vai).
+        3) Vai của tài khoản đã có quyền quản trị/HR rộng: quyền được TREO (dòng quyền giữ nguyên, gỡ quyền rộng thì có
+           lại); ghi nhật ký đúng một lần cho mỗi vai.
+        4) Nhóm menu "người dùng theo phạm vi" khớp với việc còn dòng quyền hiệu lực."""
+        today = bangkok_today(self.env)
+        Grant = self.env['edu.hr.scope.grant'].sudo()
+        records = self.sudo().with_context(active_test=False).search([])
+        active = records.filtered('active')
+        had_grant = active.filtered('grant_id')
+        for rec in active:
+            rec._edu_sync_grant()
+        granted = len(active.filtered('grant_id') - had_grant)
+        employees = records.employee_id
+        before = {employee.id: employee.position_id.id for employee in employees}
+        records._edu_refresh_employee_position()
+        employees.invalidate_recordset(['position_id'])
+        positions = sum(1 for employee in employees if before[employee.id] != employee.position_id.id)
+        suspended = 0
+        for rec in active:
+            rec.invalidate_recordset(['state'])
+            if rec.state != 'suspended' or rec.date_from > today:
+                continue
+            suspended += 1
+            label = _('Vai trò nhân sự (tạm treo: tài khoản có quyền quản trị/HR rộng)')
+            if not self.env['edu.hr.audit.log'].sudo().search_count([
+                    ('field_name', '=', '%s:%d' % (AUDIT_SOURCE, rec.id)), ('field_label', '=', label)]):
+                rec._edu_audit(label, '', rec._edu_describe())
+        users = employees.user_id
+        in_group = self.env.ref('edu_hr.group_edu_hr_scoped_user')
+        with_grants = Grant.with_context(active_test=False).search([
+            ('user_id', 'in', users.ids), ('active', '=', True)]).user_id
+        stale = users.filtered(lambda user: (user in with_grants) != (in_group in user.group_ids))
+        if stale:
+            Grant._sync_menu_group(stale)
+        result = {'granted': granted, 'positions': positions, 'suspended': suspended, 'menus': len(stale)}
+        _logger.info('edu_hr: đồng bộ lại vai trò nhân sự: %s', result)
+        return result
+
+    @api.model
+    def action_resync_all(self):
+        """Nút "Đồng bộ lại" (chỉ Admin kiêm Phụ trách)."""
+        self._edu_require_hr_admin()
+        result = self._edu_resync()
+        message = _('Đã đồng bộ lại: %(granted)s quyền mới sinh, %(positions)s chức vụ hồ sơ được cập nhật, '
+                    '%(suspended)s vai đang tạm treo, %(menus)s tài khoản được chỉnh nhóm menu.', **result)
+        return {'type': 'ir.actions.client', 'tag': 'display_notification',
+                'params': {'title': _('Vai trò nhân sự'), 'message': message, 'type': 'success', 'sticky': False}}
+
     # -------------------- Chức vụ trên hồ sơ (P3) --------------------
     def _edu_refresh_employee_position(self):
         """`hr.employee.position_id` = chức danh của vai cao nhất đang có hiệu lực; hết vai thì gỡ nếu đang là chức danh của vai."""

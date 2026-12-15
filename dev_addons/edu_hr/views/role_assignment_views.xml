@@ -7,6 +7,11 @@
         <field name="model">edu.hr.role.assignment</field>
         <field name="arch" type="xml">
             <list decoration-muted="state == 'ended'" decoration-warning="state in ('waiting', 'suspended')">
+                <header>
+                    <button name="action_resync_all" type="object" string="Đồng bộ lại" display="always"
+                            class="btn-secondary" groups="edu_hr.group_edu_hr_manager"
+                            help="Gỡ chức vụ hồ sơ khi vai hết hạn, treo vai của tài khoản có quyền rộng, sinh quyền còn thiếu"/>
+                </header>
                 <field name="staff_code"/>
                 <field name="employee_id"/>
                 <field name="role"/>

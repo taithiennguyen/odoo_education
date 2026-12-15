@@ -524,3 +524,76 @@ class TestRoleAssignmentReadOnlyBoard(RoleCase):
                 self.denied(lambda: profiles.update_profile(other.id, {'alias_name': 'Sửa'}))
                 self.denied(lambda: profiles.remove_profile(other.id, self.subject.id))
         self.assertFalse(other.alias_name)
+
+
+@tagged('post_install', '-at_install', 'edu_hr')
+class TestRoleAssignmentResync(RoleCase):
+    """B2 (việc nhỏ từ rủi ro B1): cron đồng bộ lại hằng đêm và nút "Đồng bộ lại"."""
+
+    def audits(self, record, label_like='Tạm treo'):
+        return self.env['edu.hr.audit.log'].sudo().search([
+            ('field_name', '=', 'role_assignment:%d' % record.id), ('field_label', 'ilike', label_like)])
+
+    def test_the_nightly_cron_exists_and_runs_as_the_system(self):
+        cron = self.env.ref('edu_hr.ir_cron_edu_hr_resync_role_assignments')
+        self.assertEqual((cron.model_id.model, cron.interval_type, cron.active), ('edu.hr.role.assignment', 'days', True))
+        self.assertIn('_cron_resync', cron.code)
+        self.assertEqual(cron.user_id, self.env.ref('base.user_root'))
+
+    def test_resync_clears_the_profile_position_once_the_role_expired_by_date(self):
+        employee = self._person(self.faculty)
+        record = self.assign(employee, date_from=D09)
+        record.with_user(self.admin2).action_end(D10, 'QĐ-HẾT')
+        self.assertEqual(employee.position_id, self.pos_head_faculty)            # hết hạn vào cuối ngày 10/12: còn giữ
+        with freeze_time(st('2026-12-10 03:00:00')):
+            self.RA._cron_resync()
+        self.assertEqual(employee.position_id, self.pos_head_faculty)            # vẫn đúng ngày cuối: chưa gỡ
+        with freeze_time(st('2026-12-11 03:00:00')):
+            self.RA._cron_resync()
+            self.assertFalse(employee.position_id)
+            self.assertEqual(record.state, 'ended')
+
+    def test_resync_keeps_a_position_that_does_not_belong_to_any_role(self):
+        employee = self._person(self.faculty)
+        employee.sudo().write({'position_id': self.pos_head_faculty.id})         # gán thủ công bằng mã máy chủ (không có vai)
+        self.RA._cron_resync()
+        self.assertEqual(employee.position_id, self.pos_head_faculty)
+
+    def test_resync_suspends_the_role_of_an_account_that_became_wide_and_logs_once(self):
+        employee = self._person(self.faculty)
+        record = self.assign(employee)
+        grant = record.grant_id
+        self.assertEqual(record.state, 'effective')
+        employee.user_id.write({'group_ids': [(4, self.env.ref('hr.group_hr_user').id)]})   # được cấp quyền HR rộng sau đó
+        result = self.RA._cron_resync()
+        self.assertEqual(record.state, 'suspended')
+        self.assertEqual(grant.effective_state, 'suspended')
+        self.assertTrue(grant.active)                                             # treo, không xóa: gỡ quyền rộng thì có lại
+        self.assertEqual(len(self.audits(record)), 1)
+        self.RA._cron_resync()
+        self.assertEqual(len(self.audits(record)), 1)                              # chạy lặp không ghi trùng
+        self.assertEqual(result['suspended'], 1)
+        employee.user_id.write({'group_ids': [(3, self.env.ref('hr.group_hr_user').id)]})
+        self.RA._cron_resync()
+        self.assertEqual(record.state, 'effective')
+
+    def test_resync_creates_the_grant_that_a_linked_account_missed(self):
+        employee = self._person(self.faculty, with_user=False)
+        record = self.assign(employee)
+        self.assertEqual(record.state, 'waiting')
+        user = self._make_user('b2_missed_link', [self.env.ref('base.group_user').id])
+        employee._write({'user_id': user.id})                                      # bỏ qua hook của hr.employee.write
+        self.assertFalse(record.grant_id)
+        result = self.RA._cron_resync()
+        self.assertTrue(record.grant_id)
+        self.assertEqual(record.state, 'effective')
+        self.assertEqual(result['granted'], 1)
+
+    def test_the_resync_button_is_only_for_the_hr_admin(self):
+        for user in (self.head_person.user_id, self.rector_person.user_id, self.manager, self.plain):
+            with self.subTest(user=user.login):
+                self.denied(lambda: self.RA.with_user(user).action_resync_all())
+        system_only = self._make_user('b2_system_only', [self.env.ref('base.group_system').id])
+        self.denied(lambda: self.RA.with_user(system_only).action_resync_all())
+        action = self.RA.with_user(self.admin2).action_resync_all()
+        self.assertEqual(action['tag'], 'display_notification')
