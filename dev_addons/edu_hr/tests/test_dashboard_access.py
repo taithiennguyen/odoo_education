@@ -33,6 +33,9 @@ class TestDashboardWhoMaySee(DashboardCase):
         admin = self.dash(self.env.ref('base.user_admin')).get_dashboard()
         rector = self.dash(self.rector).get_dashboard(None, self.grant_rector.id)
         self.assertEqual(manager, admin)
+        # Cùng số liệu; chỉ khóa scope.manager khác nhau (Phụ trách = True, Hiệu trưởng theo vai = False)
+        self.assertEqual((manager['scope']['manager'], rector['scope']['manager']), (True, False))
+        rector['scope']['manager'] = True
         self.assertEqual(manager, rector)
         self.assertEqual(manager['totals']['active'], 11)
         for kind in ('reward', 'discipline'):
@@ -108,7 +111,8 @@ class TestDashboardWhoMaySee(DashboardCase):
         self.assertEqual((unit['scope']['kind'], unit['totals']['active'], 'unassigned' in unit['totals']),
                          ('unit', 3, False))
         self.assertNotEqual(school['totals'], unit['totals'])
-        self.assertEqual(set(unit['scope']), {'kind', 'label'})       # Đợt U: không còn khóa cờ kỷ luật
+        self.assertEqual(set(unit['scope']), {'kind', 'label', 'manager'})   # Đợt U: không còn khóa cờ kỷ luật; A7 thêm manager
+        self.assertFalse(unit['scope']['manager'])
         self.deny(self.dash(self.deputy_sa).list_decisions, 'discipline', None, False, '', 0, self.grant_deputy_sa.id)
         self.assertEqual(self.dash(self.deputy_sa).list_decisions('discipline', None, False, '', 0, vice.id)['total'], 2)
         self.assertAllDenied(self.deputy_sa, False, 'không chọn vai thì không gộp quyền')
@@ -212,7 +216,7 @@ class TestDashboardUnitScope(DashboardCase):
     # ---------------------------------------------------------------- số liệu đơn vị
     def test_faculty_head_sees_the_faculty_and_its_subjects(self):
         data = self.unit(self.head_a, self.grant_head_a)
-        self.assertEqual(data['scope'], {'kind': 'unit', 'label': 'Khoa A'})
+        self.assertEqual(data['scope'], {'kind': 'unit', 'label': 'Khoa A', 'manager': False})
         self.assertEqual(data['totals'], {'active': 6, 'concurrent': 1})
         self.assertEqual(data['by_type'], {'lecturer': 3, 'staff': 1, 'both': 1, 'none': 1})
         self.assertEqual(data['by_status'], {'active': 5, 'on_leave': 1, 'resigned': 1, 'retired': 0})
