@@ -217,6 +217,21 @@ class EduHrRoleMatrix extends Component {
     }
 
     // ---------- bảng quyền theo vai ----------
+    /** Các phân nhóm của bảng quyền, mỗi phân nhóm kèm các dòng của nó (thứ tự do máy chủ quyết định). */
+    get capabilityGroups() {
+        const table = this.state.capabilities;
+        if (!table) {
+            return [];
+        }
+        const sections = Object.fromEntries(table.sections.map((section) => [section.key, section.label]));
+        return table.subgroups.map((group) => ({
+            key: group.key,
+            label: group.label,
+            sectionLabel: sections[group.section],
+            rows: table.rows.filter((row) => row.subgroup === group.key),
+        }));
+    }
+
     async toggleCapabilities() {
         if (!this.state.capabilitiesOpen && !this.state.capabilities) {
             const ok = await this.call("get_capabilities", [], "capabilities");

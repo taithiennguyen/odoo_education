@@ -59,6 +59,9 @@ Chủ dự án chốt: quyền ở `edu.hr.scope.grant` **tự động theo đi�
 - Không áp dụng cho vai tạo qua điều chuyển (`scope_auto`) vào lúc áp dụng quyết định; vai điều chuyển đã có thì **bị thu hồi như vai khác** khi tick vai mới.
 Test: `tests/test_role_one_per_unit.py` (18 test) và tour `edu_hr_role_matrix_one_per_unit`.
 
+## Bảng quyền theo vai (B3, hoàn thiện 16/12/2026)
+Bảng "vai nào được làm gì" có **sáu cột** (Giảng viên, Chuyên viên, Hiệu trưởng/Phó HT, Trưởng/Phó đơn vị, Thư ký khoa, Phụ trách nhân sự) và hai phần **Document** (hồ sơ, quá trình) và **Technical** (AAA: xác thực, phân quyền, kiểm toán; Sysadmin; Dashboard). Ba cột theo phạm vi tính từ `_Caps.for_grant` (nguồn thi hành quyền của mục "Quản lý quyền"), nên khi đổi quyền phạm vi bảng đổi theo và test đỏ nếu lệch. Vai theo phạm vi **cộng thêm** vào quyền của chính mình (Giảng viên/Chuyên viên). Xem ở dashboard Ma trận phân quyền (nút "Bảng quyền theo vai") và ở màn chỉ đọc **Nhân sự trường → Bảng quyền theo vai** (chỉ Admin kiêm Phụ trách); bảng đầy đủ ở `03_phan_quyen.md`.
+
 ## Màn hình của người được cấp quyền
 
 Trang mặc định của Admin là **Sơ đồ tổ chức**. Hiệu trưởng và Phó Hiệu trưởng vào **Dashboard nhân sự toàn trường** ở chế độ chỉ đọc. Người quản lý đơn vị vào **Quản lý đơn vị**. Giảng viên, Thư ký và Chuyên viên vào **Thông tin cá nhân** theo tài khoản đã cấp. Nếu có nhiều vai trò quản lý còn hiệu lực, người dùng có thể chuyển vai trò trong **Không gian nhân sự**. Khi có cả vai trò toàn trường và vai trò đơn vị, dashboard mở trước.

@@ -361,21 +361,21 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_capabilities", {
         { trigger: `${ROOT} [data-hook="capabilities"]`, content: "Mở bảng quyền theo vai", run: "click" },
         {
             trigger: `${ROOT} [data-hook="capabilities-table"] tr[data-row="delete_profile"]`,
-            content: "Dòng Xóa mềm hồ sơ: Trưởng/Phó được, Hiệu trưởng và Thư ký khoa không",
+            content: "Dòng Xóa mềm hồ sơ: Trưởng/Phó và Phụ trách được, còn lại không",
             run: check(() => {
                 const cells = [...document.querySelectorAll(
                     `${ROOT} [data-hook="capabilities-table"] tr[data-row="delete_profile"] td`)];
-                return cells.map((cell) => cell.dataset.allowed).join("") === "010";
-            }, "Xóa mềm: Hiệu trưởng 0, Trưởng/Phó 1, Thư ký khoa 0"),
+                return cells.map((cell) => cell.dataset.allowed).join("") === "000101";
+            }, "Xóa mềm: GV 0, CV 0, Hiệu trưởng 0, Trưởng/Phó 1, Thư ký khoa 0, Phụ trách 1"),
         },
         {
             trigger: `${ROOT} [data-hook="capabilities-table"] tr[data-row="edu.hr.discipline"]`,
-            content: "Kỷ luật: chỉ Ban Giám hiệu có quyền",
+            content: "Kỷ luật: chỉ Ban Giám hiệu và Phụ trách có quyền",
             run: check(() => {
                 const cells = [...document.querySelectorAll(
                     `${ROOT} [data-hook="capabilities-table"] tr[data-row="edu.hr.discipline"] td`)];
-                return cells.map((cell) => cell.dataset.allowed).join("") === "100";
-            }, "Kỷ luật: Hiệu trưởng 1, Trưởng/Phó 0, Thư ký khoa 0"),
+                return cells.map((cell) => cell.dataset.allowed).join("") === "001001";
+            }, "Kỷ luật: chỉ Hiệu trưởng và Phụ trách"),
         },
         { trigger: `${ROOT} [data-hook="capabilities-table"] tr[data-row="matrix"]:contains("Chỉ Admin kiêm Phụ trách")`, content: "Có dòng chức năng chỉ Admin" },
         { trigger: `${ROOT} [data-hook="capabilities"][aria-expanded="true"]`, content: "Nút ở trạng thái mở", run: "click" },

@@ -17,6 +17,7 @@ from . import res_users
 from . import scope_grant
 from . import role_assignment
 from . import role_matrix
+from . import role_capabilities
 from . import grade_quota
 from . import scope_auto
 from . import scoped_profile

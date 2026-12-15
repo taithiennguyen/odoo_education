@@ -59,15 +59,16 @@
                                 <th t-foreach="state.capabilities.columns" t-as="col" t-key="col.key" scope="col" t-esc="col.label"/>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr t-foreach="state.capabilities.rows" t-as="row" t-key="row.key" t-att-data-row="row.key">
+                        <tbody t-foreach="capabilityGroups" t-as="group" t-key="group.key" t-att-data-group="group.key">
+                            <tr class="edu_hr_matrix_group">
+                                <th t-att-colspan="state.capabilities.columns.length + 1" scope="colgroup">
+                                    <t t-esc="group.sectionLabel"/> › <t t-esc="group.label"/>
+                                </th>
+                            </tr>
+                            <tr t-foreach="group.rows" t-as="row" t-key="row.key" t-att-data-row="row.key">
                                 <th scope="row" t-esc="row.label"/>
                                 <td t-foreach="state.capabilities.columns" t-as="col" t-key="col.key"
                                     t-att-data-allowed="row.cells[col.key].allowed ? '1' : '0'" t-esc="row.cells[col.key].text"/>
-                            </tr>
-                            <tr t-foreach="state.capabilities.admin_rows" t-as="row" t-key="row.key" t-att-data-row="row.key">
-                                <th scope="row" t-esc="row.label"/>
-                                <td t-att-colspan="state.capabilities.columns.length" t-esc="row.manager.text"/>
                             </tr>
                         </tbody>
                     </table>
