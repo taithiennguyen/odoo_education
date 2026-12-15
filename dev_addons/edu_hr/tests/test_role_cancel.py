@@ -4,10 +4,10 @@ Không xóa vai (lưu trữ). Sau 24 giờ chỉ còn "Kết thúc vai" kèm s�
 """
 from datetime import timedelta
 
-from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
+from .common import FROZEN_DATETIME
 from .test_role_assignment import D10
 from .test_role_matrix_write import WriteCase
 
@@ -20,7 +20,7 @@ class CancelCase(WriteCase):
         """Đẩy `create_date` của vai về quá khứ (SQL: ORM không cho ghi trường này)."""
         self.env.flush_all()
         self.env.cr.execute('UPDATE edu_hr_role_assignment SET create_date = %s WHERE id = %s',
-                            [fields.Datetime.now() - timedelta(**delta), record.id])
+                            [FROZEN_DATETIME - timedelta(**delta), record.id])   # mốc đóng băng, không đọc đồng hồ thật
         record.invalidate_recordset()
 
     def cancel(self, record, reason='Nhập nhầm người', user=None):

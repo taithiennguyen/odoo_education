@@ -110,7 +110,7 @@ class TestRoleMatrixUi(HttpCase):
                 'employee_id': person.id, 'role': 'deputy_faculty', 'department_id': faculty.id,
                 'decision_no': 'QĐ-HỦY-1', 'date_from': today})
         env.flush_all()
-        env.cr.execute("UPDATE edu_hr_role_assignment SET create_date = now() at time zone 'utc' - interval '30 hours' "
+        env.cr.execute("UPDATE edu_hr_role_assignment SET create_date = create_date - interval '30 hours' "
                        "WHERE id = %s", [records['Hủy B2 Quá hạn'].id])
         records['Hủy B2 Quá hạn'].invalidate_recordset()
         self.start_tour(ACTION, 'edu_hr_role_matrix_cancel', login=self.admin_user.login)
