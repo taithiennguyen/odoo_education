@@ -323,3 +323,35 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_cancel", {
         },
     ],
 });
+
+registry.category("web_tour.tours").add("edu_hr_role_matrix_one_per_unit", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="query"]`, content: "Tìm theo tên", run: typeInto(`${ROOT} [data-hook="query"]`, "Một vai B2") },
+        { trigger: `${ROOT} [data-hook="total"]:contains("1 nhân sự")`, content: "1 người Một vai B2" },
+        {
+            trigger: `${ROW("Một vai B2")} [data-column="head_unit"] input[data-action="assign"]`,
+            content: "Tick Trưởng đơn vị cho người đang là Phó khoa cùng đơn vị",
+            run: "click",
+        },
+        {
+            trigger: `${DIALOG}[data-mode="assign"] [data-hook="revocations"] [data-hook="revocation"]:contains("Sẽ kết thúc: Phó Trưởng khoa · Khoa Một vai B2")`,
+            content: "Form hiện trước vai sẽ bị thu hồi",
+            run: check(() => !document.querySelector(`${DIALOG} [data-hook="revocations"] input`),
+                       "Không có ô bỏ tick cho vai bị thu hồi"),
+        },
+        {
+            trigger: `${DIALOG} [data-hook="decision"]`,
+            content: "Nhập số quyết định (dùng chung cho vai bị thu hồi)",
+            run: setValue(`${DIALOG} [data-hook="decision"]`, "QĐ-MỘT-VAI"),
+        },
+        { trigger: `${DIALOG} [data-hook="confirm"]:not(:disabled)`, content: "Lưu", run: "click" },
+        {
+            trigger: `${ROW("Một vai B2")}.edu_hr_matrix_edited [data-column="head_unit"] .edu_hr_matrix_chip[data-state="effective"]`,
+            content: "Vai Trưởng có hiệu lực",
+        },
+        {
+            trigger: `${ROW("Một vai B2")} [data-column="deputy_unit"] .edu_hr_matrix_chip[data-state="ended"]`,
+            content: "Vai Phó cũ đã kết thúc (không xóa)",
+        },
+    ],
+});

@@ -10,6 +10,10 @@ Quyết định của chủ dự án (15/12/2026):
 - Chức vụ một người (Hiệu trưởng, Trưởng đơn vị): máy chủ chặn hai người cùng giữ trong cùng khoảng ngày; đổi người bằng
   `replace_holder` (người cũ kết thúc ngày hiệu lực mới - 1, người mới có hiệu lực, một transaction). Phó và Thư ký khoa
   cho nhiều người, cảnh báo khi quá 2.
+- Một vai quản lý mỗi người ở mỗi đơn vị (chủ dự án chốt 15/12/2026): cấp vai quản lý mới (Trưởng thay Phó, Phó thay Trưởng,
+  Thư ký khoa...) thì mọi vai quản lý KHÁC của chính người đó ở CÙNG đơn vị (kể cả dòng quyền cấp tay) tự kết thúc ở ngày
+  hiệu lực mới - 1, dùng số quyết định của vai mới, cùng một transaction (`_edu_assign`). Vai ở đơn vị khác và vai chuyên
+  môn (Giảng viên, Chuyên viên là cờ hồ sơ) không bị đụng.
 - Kết thúc vai: bắt buộc ngày kết thúc và số quyết định miễn nhiệm; không xóa lịch sử; không đụng VTVL hay bậc.
 - Mỗi vai tự tạo một dòng Bổ nhiệm CHỈ ĐỌC liên kết `assignment_id`. Dòng Bổ nhiệm nhập tay KHÔNG BAO GIỜ đổi quyền
   (không có đường nào từ Bổ nhiệm sang quyền: đây là chỗ chặn việc người giữ quyền tự nâng quyền cho người khác).
@@ -572,10 +576,71 @@ class EduHrRoleAssignment(models.Model):
         return new
 
     # ------------------------------------------------------------------
+    # Một vai quản lý mỗi người ở mỗi đơn vị
+    # ------------------------------------------------------------------
+    @api.model
+    def _edu_revocations(self, employee, role, unit_id, date_from):
+        """Vai quản lý KHÁC của `employee` ở CÙNG đơn vị (so đúng đơn vị; `False` = toàn trường) còn hiệu lực từ `date_from`:
+        sẽ bị thu hồi khi cấp `role`. Trả (vai trò nhân sự, dòng quyền cấp tay). Dòng quyền do chính các vai này sinh ra không
+        có trong danh sách thứ hai (kết thúc theo vai). Không đụng vai ở đơn vị khác và không có "vai chuyên môn" nào ở đây."""
+        employee = employee.sudo()
+        unit = unit_id or False
+        current = ['|', ('date_to', '=', False), ('date_to', '>=', date_from)]
+        assignments = self.sudo().search([
+            ('employee_id', '=', employee.id), ('active', '=', True), ('role', '!=', role),
+            ('department_id', '=', unit)] + current)
+        grants = self.env['edu.hr.scope.grant'].sudo()
+        if employee.user_id:
+            grants = grants.search([
+                ('user_id', '=', employee.user_id.id), ('active', '=', True), ('role', '!=', role),
+                ('department_id', '=', unit)] + current) - assignments.filtered('grant_created').grant_id
+        return assignments, grants
+
+    def _edu_assign(self, vals, replace=False, end_decision_no=None):
+        """Cấp vai quản lý mới trong MỘT transaction: thu hồi vai quản lý khác của cùng người ở cùng đơn vị (ngày hiệu lực mới
+        - 1, số quyết định của vai mới, không xóa lịch sử, có nhật ký), rồi tạo vai (hoặc thay người giữ chức vụ một người
+        khi `replace`). Lỗi ở bất kỳ bước nào thì không đổi gì."""
+        self._edu_require_hr_admin()
+        vals = self._edu_prepare_vals(vals)
+        date_from = fields.Date.to_date(vals.get('date_from')) or bangkok_today(self.env)
+        vals['date_from'] = date_from
+        employee = self.env['hr.employee'].sudo().browse(vals['employee_id'])
+        decision_no = (vals.get('decision_no') or '').strip()
+        with self.env.cr.savepoint():
+            assignments, grants = self._edu_revocations(employee, vals['role'], vals.get('department_id'), date_from)
+            self._edu_revoke(assignments, grants, employee, date_from - timedelta(days=1), decision_no)
+            if replace:
+                return self.replace_holder(vals, end_decision_no=end_decision_no)
+            return self.create(vals)
+
+    def _edu_revoke(self, assignments, grants, employee, day_before, decision_no):
+        label = _('Vai trò nhân sự (thu hồi do cấp vai quản lý mới cùng đơn vị)')
+        assignments._edu_close(day_before, decision_no, label=label)
+        auto = self.env['edu.hr.scope.auto']
+        for grant in grants:
+            if not grant.active or (grant.date_to and grant.date_to <= day_before):
+                continue
+            before = '%s, từ %s (cấp tay)' % (auto._describe(grant), grant.date_from)
+            archive = day_before < grant.date_from
+            try:
+                with self.env.cr.savepoint():
+                    grant.write({'active': False} if archive else {'date_to': day_before})
+            except Exception:  # noqa: BLE001 - tài khoản không còn đủ điều kiện: đóng bằng lưu trữ
+                grant.write({'active': False} if archive else {'date_to': day_before, 'active': False})
+            after = _('đã lưu trữ') if (archive or not grant.active) else _('kết thúc đến hết ngày %s', day_before)
+            self.env['edu.hr.audit.log'].sudo().create({
+                'employee_id': employee.id, 'employee_name': employee.name, 'staff_code': employee.staff_code,
+                'action': 'write', 'source': AUDIT_SOURCE, 'user_id': self.env.user.id,
+                'field_name': '%s:revoke:grant:%d' % (AUDIT_SOURCE, grant.id), 'field_label': label,
+                'old_value': before, 'new_value': '%s; QĐ %s' % (after, decision_no), 'effective_date': day_before,
+            })
+
+    # ------------------------------------------------------------------
     # Đồng bộ từ các luồng tự động (điều chuyển, nghỉ việc/hưu): chỉ mã máy chủ gọi
     # ------------------------------------------------------------------
-    def _edu_close(self, date_to, end_decision_no, sync_grant=True):
+    def _edu_close(self, date_to, end_decision_no, sync_grant=True, label=None):
         """Đóng vai (mã máy chủ): lưu trữ nếu ngày kết thúc sớm hơn ngày bắt đầu, ngược lại ghi ngày và số quyết định."""
+        label = label or _('Vai trò nhân sự (tự kết thúc)')
         for rec in self.sudo():
             if not rec.active or (rec.date_to and rec.date_to <= date_to):
                 continue
@@ -585,7 +650,7 @@ class EduHrRoleAssignment(models.Model):
             else:
                 rec._edu_write_raw({'date_to': date_to,
                                     'end_decision_no': (end_decision_no or '').strip() or _('Tự kết thúc theo quyết định')})
-            rec._edu_audit(_('Vai trò nhân sự (tự kết thúc)'), before, rec._edu_describe())
+            rec._edu_audit(label, before, rec._edu_describe())
             rec._edu_sync_appointment()
             if sync_grant:
                 rec._edu_sync_grant()

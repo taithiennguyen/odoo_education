@@ -97,6 +97,30 @@ class TestRoleMatrixUi(HttpCase):
         self.assertTrue(old.active and first.active)                      # không xóa lịch sử
         self.assertTrue(self.env['hr.employee'].search([('name', '=', 'Tick B2 Cờ')]).is_staff)
 
+    def test_ticking_a_head_over_the_same_persons_deputy_shows_and_ends_it(self):
+        env = self.env
+        faculty = env['hr.department'].create({
+            'name': 'Khoa Một vai B2', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        today = env['edu.hr.scope.grant']._scope_today()
+        account = env['res.users'].with_context(no_reset_password=True, tracking_disable=True).create({
+            'name': 'b2_one_role', 'login': 'b2_one_role', 'email': 'b2_one_role@test.local', 'password': 'b2_one_role',
+            'group_ids': [(6, 0, [env.ref('base.group_user').id])]})
+        person = env['hr.employee'].create({
+            'name': 'Một vai B2', 'staff_code': 'MV-001', 'department_id': faculty.id, 'user_id': account.id,
+            'is_lecturer': True})
+        deputy = env['edu.hr.role.assignment'].sudo().create({
+            'employee_id': person.id, 'role': 'deputy_faculty', 'department_id': faculty.id,
+            'decision_no': 'QĐ-PHÓ-CŨ', 'date_from': today - timedelta(days=10)})
+        env.flush_all()
+        self.start_tour(ACTION, 'edu_hr_role_matrix_one_per_unit', login=self.admin_user.login)
+        deputy.invalidate_recordset()
+        head = env['edu.hr.role.assignment'].sudo().search([('employee_id', '=', person.id), ('role', '=', 'head_faculty')])
+        self.assertEqual(len(head), 1)
+        self.assertEqual((deputy.date_to, deputy.end_decision_no, deputy.active),
+                         (today - timedelta(days=1), 'QĐ-MỘT-VAI', True))
+        self.assertEqual((head.date_from, head.decision_no), (today, 'QĐ-MỘT-VAI'))
+        self.assertEqual(deputy.grant_id.effective_state, 'expired')
+
     def test_cancelling_a_mistaken_role_in_the_browser_only_inside_24_hours(self):
         env = self.env
         faculty = env['hr.department'].create({

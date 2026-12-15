@@ -286,14 +286,30 @@ class EduHrRoleMatrix extends Component {
         const dialog = this.state.dialog;
         dialog.form.unit_id = ev.target.value ? parseInt(ev.target.value, 10) : "";
         dialog.form.replace = false;
+        await this.refreshAssign("Đơn vị không hợp lệ.");
+    }
+
+    async onDialogDate(ev) {
+        // Ngày hiệu lực đổi thì danh sách vai sẽ bị thu hồi có thể đổi theo: hỏi lại máy chủ.
+        const dialog = this.state.dialog;
+        dialog.form.date_from = ev.target.value;
+        if (dialog.form.date_from) {
+            await this.refreshAssign("Ngày hiệu lực không hợp lệ.");
+        }
+    }
+
+    async refreshAssign(fallback) {
+        const dialog = this.state.dialog;
         try {
             const data = await this.orm.call(MODEL, "prepare_assign", [
                 dialog.data.employee.id, dialog.data.column, dialog.form.unit_id || null,
+                dialog.form.date_from || null,
             ]);
+            delete data.date_from;      // ngày đang nhập là của người dùng, không ghi đè
             Object.assign(dialog.data, data);
             dialog.error = "";
         } catch (error) {
-            dialog.error = error?.data?.message || "Đơn vị không hợp lệ.";
+            dialog.error = error?.data?.message || fallback;
         }
     }
 
@@ -353,7 +369,15 @@ class EduHrRoleMatrix extends Component {
                 this.replaceRow(other);
             }
             this.state.dialog = null;
-            this.state.error = result.warning || "";
+            const revoked = (result.revoked || []).map((item) => `${item.text} (${item.source_label})`);
+            const notes = [];
+            if (revoked.length) {
+                notes.push(`Đã kết thúc: ${revoked.join("; ")}.`);
+            }
+            if (result.warning) {
+                notes.push(result.warning);
+            }
+            this.state.error = notes.join(" ");
         } catch (error) {
             dialog.error = error?.data?.message || "Không ghi được vai trò.";
         } finally {

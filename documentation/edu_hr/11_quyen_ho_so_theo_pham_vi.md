@@ -50,6 +50,15 @@ Chủ dự án chốt: quyền ở `edu.hr.scope.grant` **tự động theo đi�
 
 **Giới hạn đã biết:** chức vụ mới có gợi ý "Khác" không kết thúc vai tự động hiện hành (hạ chức cần Admin tự lưu trữ); điều chỉnh không khôi phục quyền đã kết thúc; kiêm nhiệm và xóa mềm hồ sơ chưa tự đổi quyền; hai người cùng vai ở một đơn vị chỉ được báo, không tự kết thúc.
 
+## Một vai quản lý mỗi người ở mỗi đơn vị (chủ dự án chốt 15/12/2026)
+Ở **Ma trận phân quyền** (`edu.hr.role.assignment._edu_assign`, gọi từ `edu.hr.role.matrix.confirm_assign`): cấp vai quản lý mới cho một người thì mọi vai quản lý **khác** của chính người đó ở **cùng đơn vị** tự bị thu hồi, không hỏi lại. Vai quản lý gồm Hiệu trưởng, Phó Hiệu trưởng, Trưởng/Phó đơn vị, Trưởng/Phó bộ môn, Thư ký khoa (Trưởng thay Phó và Phó thay Trưởng đều áp dụng).
+- **Cùng đơn vị** = đúng cùng `department_id` (hai vai toàn trường cũng là "cùng đơn vị"). Vai ở đơn vị khác, kể cả bộ môn con của khoa, **không** bị đụng (kiêm nhiệm giữa các đơn vị vẫn được). Cờ Giảng viên/Chuyên viên (vai chuyên môn) không bao giờ bị đụng.
+- **Thu hồi** = kết thúc vai cũ ở `ngày hiệu lực mới - 1`, `end_decision_no` = số quyết định của vai mới, không xóa lịch sử (vai cũ bắt đầu cùng hoặc sau ngày hiệu lực mới thì chỉ **lưu trữ**), ghi nhật ký "thu hồi do cấp vai quản lý mới cùng đơn vị", cùng một transaction với việc tạo vai mới (lỗi ở đâu thì không đổi gì). Dòng quyền do vai sinh ra kết thúc theo vai.
+- **Dòng quyền cấp tay** (`edu.hr.scope.grant` không do vai nào sinh ra, kể cả dòng đang được một vai liên kết) cùng người, cùng đơn vị, khác loại vai cũng bị kết thúc cùng ngày; nhật ký ghi rõ nguồn "cấp tay".
+- **Form xác nhận hiện trước** danh sách "Sẽ kết thúc: <chức danh> · <đơn vị> (nguồn)"; không có ô bỏ tick; danh sách cập nhật khi đổi đơn vị hoặc ngày hiệu lực. Quy tắc "thay người" (chức vụ một người) giữ nguyên và chạy cùng transaction.
+- Không áp dụng cho vai tạo qua điều chuyển (`scope_auto`) vào lúc áp dụng quyết định; vai điều chuyển đã có thì **bị thu hồi như vai khác** khi tick vai mới.
+Test: `tests/test_role_one_per_unit.py` (18 test) và tour `edu_hr_role_matrix_one_per_unit`.
+
 ## Màn hình của người được cấp quyền
 
 Trang mặc định của Admin là **Sơ đồ tổ chức**. Hiệu trưởng và Phó Hiệu trưởng vào **Dashboard nhân sự toàn trường** ở chế độ chỉ đọc. Người quản lý đơn vị vào **Quản lý đơn vị**. Giảng viên, Thư ký và Chuyên viên vào **Thông tin cá nhân** theo tài khoản đã cấp. Nếu có nhiều vai trò quản lý còn hiệu lực, người dùng có thể chuyển vai trò trong **Không gian nhân sự**. Khi có cả vai trò toàn trường và vai trò đơn vị, dashboard mở trước.

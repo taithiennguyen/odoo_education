@@ -242,7 +242,7 @@
                         </label>
                         <label class="edu_hr_matrix_field">
                             <span>Ngày hiệu lực *</span>
-                            <input type="date" class="form-control" data-hook="date-from" t-model="dialog.form.date_from"/>
+                            <input type="date" class="form-control" data-hook="date-from" t-att-value="dialog.form.date_from" t-on-change="onDialogDate"/>
                         </label>
                         <label class="edu_hr_matrix_field">
                             <span>Ngày kết thúc (nếu có)</span>
@@ -253,6 +253,15 @@
                             <input type="text" class="form-control" data-hook="end-decision" maxlength="200"
                                    t-model="dialog.form.end_decision_no"/>
                         </label>
+
+                        <section t-if="dialog.data.revocations and dialog.data.revocations.length" class="edu_hr_matrix_conflict" data-hook="revocations" role="alert">
+                            <p><strong>Mỗi người chỉ giữ một vai quản lý trong cùng một đơn vị. Khi lưu, các vai sau của người này tự kết thúc (vào ngày trước ngày hiệu lực mới, dùng số quyết định ở trên, không xóa lịch sử):</strong></p>
+                            <ul>
+                                <li t-foreach="dialog.data.revocations" t-as="item" t-key="item.kind + item.id" data-hook="revocation">
+                                    Sẽ kết thúc: <strong t-esc="item.text"/> (<t t-esc="item.source_label"/>), từ <t t-esc="item.date_from"/>
+                                </li>
+                            </ul>
+                        </section>
 
                         <section t-if="dialog.data.holders.length" class="edu_hr_matrix_conflict" data-hook="conflict" role="alert">
                             <p><strong>Chức vụ này chỉ có một người giữ và đã có người đang giữ:</strong></p>

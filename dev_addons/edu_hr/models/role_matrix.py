@@ -289,6 +289,26 @@ class EduHrRoleMatrix(models.AbstractModel):
         return '%s · %s' % (name, code) if code else name
 
     @api.model
+    def _edu_revocation_items(self, assignments, grants):
+        """Danh sách vai sẽ bị thu hồi để HIỆN TRƯỚC trên form xác nhận (và báo lại sau khi lưu)."""
+        items = []
+        for rec in assignments:
+            name = rec.position_id.name or ROLE_LABELS.get(rec.role, rec.role)
+            source = _('điều chuyển') if rec.source == 'transfer' else _('ma trận')
+            items.append({'kind': 'assignment', 'id': rec.id, 'role': rec.role, 'source': rec.source,
+                          'unit': rec.department_id.name or '', 'title': name,
+                          'text': '%s · %s' % (name, rec.department_id.name or _('toàn trường')),
+                          'source_label': source, 'date_from': str(rec.date_from)})
+        for grant in grants:
+            position = self.env['edu.hr.role.assignment']._position_for(grant.role, grant.department_id)
+            name = position.name or ROLE_LABELS.get(grant.role, grant.role)
+            items.append({'kind': 'grant', 'id': grant.id, 'role': grant.role, 'source': 'grant',
+                          'unit': grant.department_id.name or '', 'title': name,
+                          'text': '%s · %s' % (name, grant.department_id.name or _('toàn trường')),
+                          'source_label': _('cấp tay'), 'date_from': str(grant.date_from)})
+        return items
+
+    @api.model
     def _edu_chip(self, rec):
         return {
             'kind': 'assignment', 'id': rec.id, 'role': rec.role, 'column': column_of(rec.role),
@@ -409,7 +429,7 @@ class EduHrRoleMatrix(models.AbstractModel):
                 'decision_no': rec.decision_no or '', 'state': rec.state}
 
     @api.model
-    def prepare_assign(self, employee_id, column, unit_id=None):
+    def prepare_assign(self, employee_id, column, unit_id=None, date_from=None):
         """Dữ liệu cho form xác nhận khi tick một vai: đơn vị chọn được, chức danh + mã QL, người đang giữ chức vụ một người."""
         self._edu_check_access()
         employee = self._edu_employee(employee_id)
@@ -419,12 +439,15 @@ class EduHrRoleMatrix(models.AbstractModel):
         if unit and unit not in units and column not in self.SCHOOL_COLUMNS:
             raise UserError(_('Đơn vị "%s" không dùng được cho cột này.', unit.name))
         today = bangkok_today(self.env)
+        day = self._edu_date(date_from, 'Ngày hiệu lực') or today
         Assignment = self.env['edu.hr.role.assignment']
         role = self._edu_role_for_column(column, unit if column in self.UNIT_COLUMNS else self.env['hr.department']) \
             if (unit or column in self.SCHOOL_COLUMNS) else False
         position = Assignment._position_for(role, unit) if role else self.env['edu.hr.position']
         holders = Assignment._edu_current_holders(role, unit.id if unit else False, today) if role and is_single_holder(role) \
             else Assignment.browse()
+        revoked = self._edu_revocation_items(*Assignment._edu_revocations(
+            employee, role, unit.id if unit else False, day)) if role else []
         return {
             'employee': {'id': employee.id, 'name': employee.name, 'staff_code': employee.staff_code or ''},
             'column': column, 'label': dict((key, label) for key, label, _kind in COLUMNS)[column],
@@ -435,7 +458,8 @@ class EduHrRoleMatrix(models.AbstractModel):
             'title': self._edu_title(role, unit, position) if role else '',
             'code': position.vtvl_id.code if position and position.vtvl_id else '',
             'holders': [self._edu_holder_info(rec) for rec in holders],
-            'date_from': str(today),
+            'revocations': revoked,
+            'date_from': str(day),
         }
 
     @api.model
@@ -471,14 +495,14 @@ class EduHrRoleMatrix(models.AbstractModel):
         if holders and not replace:
             return {'status': 'conflict', 'holders': [self._edu_holder_info(rec) for rec in holders]}
         replaced = self.env['hr.employee']
+        revoked = self._edu_revocation_items(*Assignment._edu_revocations(employee, role, unit.id, date_from))
+        replace_no = None
         if holders:
             replaced = holders.mapped('employee_id') - employee
-            replace_no = self._edu_text(values.get('replace_end_decision_no'), 'Số quyết định miễn nhiệm người cũ')
-            record = Assignment.replace_holder(create_vals, end_decision_no=replace_no or None)
-        else:
-            record = Assignment.create(create_vals)
+            replace_no = self._edu_text(values.get('replace_end_decision_no'), 'Số quyết định miễn nhiệm người cũ') or None
+        record = Assignment._edu_assign(create_vals, replace=bool(holders), end_decision_no=replace_no)
         return {
-            'status': 'ok', 'assignment_id': record.id, 'row': self._edu_row(employee), 'warning': record.warning or '',
+            'status': 'ok', 'assignment_id': record.id, 'revoked': revoked, 'row': self._edu_row(employee), 'warning': record.warning or '',
             'other_rows': [self._edu_row(other) for other in replaced],
         }
 
