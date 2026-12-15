@@ -7,6 +7,7 @@ from odoo import SUPERUSER_ID, _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..dates import bangkok_today
+from .process import in_system_operation
 from .status_log import DEPARTURE_STATUS, WORK_STATUS
 
 HR_GROUP = 'hr.group_hr_user'
@@ -345,9 +346,25 @@ class HrEmployee(models.Model):
     # ------------------------------------------------------------------
     # ORM overrides
     # ------------------------------------------------------------------
+    def _edu_guard_position_write(self, vals):
+        """P3 (chủ dự án chốt 15/12/2026): `position_id`/`position_title` chỉ được ghi từ Vai trò nhân sự hoặc quyết định
+        điều chuyển (mã máy chủ trong `system_operation`). Giá trị không đổi hoặc để trống vẫn hợp lệ."""
+        if self.env.su or in_system_operation(self.env):
+            return
+        if not ({'position_id', 'position_title'} & set(vals)):
+            return
+        for rec in (self.sudo() if self else [None]):
+            old_id = rec.position_id.id if rec else False
+            old_title = (rec.position_title or '').strip() if rec else ''
+            if 'position_id' in vals and (vals['position_id'] or False) != (old_id or False):
+                raise UserError(_('Chức vụ quản lý cấp ở Ma trận vai trò (Vai trò nhân sự); không ghi trực tiếp vào hồ sơ.'))
+            if 'position_title' in vals and ((vals['position_title'] or '').strip() != old_title):
+                raise UserError(_('Chức vụ quản lý cấp ở Ma trận vai trò (Vai trò nhân sự); không ghi trực tiếp vào hồ sơ.'))
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            self._edu_guard_position_write(vals)
             self._edu_clean_vals(vals)
         if any(vals.keys() & _DELETE_STAMP for vals in vals_list) and not self._edu_soft_delete_allowed():
             raise AccessError(_('Không được ghi trực tiếp dấu vết xóa mềm.'))
@@ -379,6 +396,7 @@ class HrEmployee(models.Model):
             _CONFIRMED_DEPARTURE.reset(approval)
 
     def write(self, vals):
+        self._edu_guard_position_write(vals)
         vals = self._edu_clean_vals(dict(vals))
         if vals.keys() & _DELETE_STAMP and not self._edu_soft_delete_allowed():
             raise AccessError(_('Không được ghi trực tiếp dấu vết xóa mềm.'))
@@ -454,6 +472,9 @@ class HrEmployee(models.Model):
             self.filtered(lambda r: r.id in changes)._edu_audit_log('write', changes)
         if status_before:
             self._edu_apply_work_status(status_before)
+        if 'user_id' in vals and vals['user_id']:
+            # B1: vai trò đã lưu từ trước nay có tài khoản thì sinh quyền theo phạm vi.
+            self.env['edu.hr.role.assignment']._edu_sync_employees(self)
         return res
 
     # ------------------------------------------------------------------

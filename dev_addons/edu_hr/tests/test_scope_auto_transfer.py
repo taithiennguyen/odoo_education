@@ -276,8 +276,8 @@ class TestScopeAutoGrant(ScopeAutoCase):
     @freeze_time(NOW)
     def test_unexpected_error_in_the_granting_step_does_not_block_the_transfer(self):
         employee = self._person()
-        auto = type(self.env['edu.hr.scope.auto'])
-        with patch.object(auto, '_create_grant', side_effect=ValueError('Bí mật 0760')), \
+        assignments = type(self.env['edu.hr.role.assignment'])         # B1: vai tự cấp đi qua Vai trò nhân sự
+        with patch.object(assignments, '_edu_sync_grant', side_effect=ValueError('Bí mật 0760')), \
                 self.assertLogs(AUTO_LOGGER, level='ERROR') as logs:
             rec = self._promote(employee, 'truong_don_vi', self.faculty)
         self.assertEqual(rec.state, 'applied')

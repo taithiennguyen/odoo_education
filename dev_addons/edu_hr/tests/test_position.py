@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import EduHrCase
@@ -13,6 +13,12 @@ class TestPosition(EduHrCase):
                 'is_lecturer': True}
         vals.update(extra)
         return self.env['hr.employee'].with_user(self.manager).create(vals)
+
+    def _server_emp(self, code, **extra):
+        """B1/P3: chức vụ trên hồ sơ chỉ do mã máy chủ ghi (vai trò/điều chuyển); test dựng dữ liệu bằng sudo."""
+        vals = {'name': 'NV %s' % code, 'staff_code': code, 'work_email': '%s@t.vn' % code, 'is_lecturer': True}
+        vals.update(extra)
+        return self.env['hr.employee'].sudo().create(vals)
 
     def test_default_hint_is_other_and_name_cleaned(self):
         pos = self.env['edu.hr.position'].create({'name': '  Thư ký   ban '})      # tên chưa có trong dữ liệu nền
@@ -40,23 +46,25 @@ class TestPosition(EduHrCase):
         pos = self.env.ref('edu_hr.position_hieu_truong')      # dữ liệu nền, gợi ý ban_giam_hieu
         emp = self._emp('9101')
         emp.sudo().user_id = self.plain
+        with self.assertRaises(UserError):                       # B1/P3: người phụ trách không ghi chức vụ trực tiếp
+            emp.with_user(self.manager).write({'position_id': pos.id})
         groups_before = self.plain.group_ids
         grants_before = self.env['edu.hr.scope.grant'].search_count([])
-        emp.with_user(self.manager).write({'position_id': pos.id})
+        emp.sudo().write({'position_id': pos.id})
         self.assertEqual(emp.position_id, pos)
         self.assertEqual(self.plain.group_ids, groups_before)
         self.assertEqual(self.env['edu.hr.scope.grant'].search_count([]), grants_before)
 
     def test_position_id_syncs_legacy_title(self):
         pos = self.env.ref('edu_hr.position_truong_bo_mon')
-        emp = self._emp('9102', position_id=pos.id)
+        emp = self._server_emp('9102', position_id=pos.id)
         self.assertEqual(emp.position_title, 'Trưởng bộ môn')
         emp.write({'position_id': False})
         self.assertFalse(emp.position_title)
 
     def test_legacy_title_resolves_to_catalog_or_clears(self):
         pos = self.env.ref('edu_hr.position_truong_phong')
-        emp = self._emp('9103', position_title=' trưởng  PHÒNG ')
+        emp = self._server_emp('9103', position_title=' trưởng  PHÒNG ')
         self.assertEqual(emp.position_id, pos)
         emp.write({'position_title': 'Chức vụ không có trong danh mục'})
         self.assertFalse(emp.position_id)

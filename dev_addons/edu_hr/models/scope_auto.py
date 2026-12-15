@@ -23,6 +23,7 @@ import unicodedata
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from .scope_grant import ROLE_UNIT_TYPES
 
@@ -82,6 +83,16 @@ class EduHrScopeAuto(models.AbstractModel):
                 return 'secretary_faculty', None
             return None, _('Vai Thư ký khoa chỉ gắn với đơn vị loại Khoa.')
         if key:
+            # B1: chức vụ gắn mã QL phải đúng chức danh của LOẠI đơn vị (ánh xạ Phụ lục B). Trước đây chỉ nhìn gợi ý quyền nên
+            # "Trưởng khoa" ở một Bộ môn bị cấp nhầm vai Trưởng bộ môn.
+            head, deputy = unit._edu_manager_positions()
+            if position.sudo().vtvl_id and (head or deputy):
+                expected = head if hint == 'truong_don_vi' else deputy
+                if position != expected:
+                    return None, _(
+                        'Chức vụ "%(position)s" không phù hợp với loại đơn vị "%(type)s" (chức danh của loại này là '
+                        '"%(expected)s"); không tự cấp quyền.',
+                        position=position.name, type=unit.unit_type_id.name or '', expected=expected.name or '-')
             for role, role_key in ROLE_UNIT_TYPES.items():
                 if role_key == key and role.startswith(RANKS[hint] + '_'):
                     return role, None
@@ -213,17 +224,11 @@ class EduHrScopeAuto(models.AbstractModel):
             except Exception:  # noqa: BLE001 - tài khoản không còn đủ điều kiện: đóng bằng lưu trữ, vẫn ghi ngày kết thúc
                 grant.write({'active': False} if archive else {'date_to': date_to, 'active': False})
             result = _('đã lưu trữ') if (archive or not grant.active) else _('kết thúc đến hết ngày %s', _fmt(date_to))
+            self.env['edu.hr.role.assignment']._edu_mirror_grant_end(grant, date_to, transfer.decision_no)
             self._audit(employee, 'transfer', '%s:%d:%d' % (END, transfer.id, grant.id),
                         _('Quyền theo phạm vi (tự kết thúc)'), before, result, transfer.effective_date)
             lines.append(_('Đã tự kết thúc quyền %(grant)s: %(result)s (quyết định %(no)s).',
                            grant=self._describe(grant), result=result, no=transfer.decision_no or transfer.id))
-
-    @api.model
-    def _create_grant(self, employee, role, unit, company, date_from):
-        return self.env['edu.hr.scope.grant'].sudo().create({
-            'user_id': employee.sudo().user_id.id, 'company_id': company.id, 'role': role,
-            'department_id': unit.id if unit else False, 'date_from': date_from,
-        })
 
     @api.model
     def _existing_equivalent(self, employee, role, unit, company, day):
@@ -283,10 +288,27 @@ class EduHrScopeAuto(models.AbstractModel):
         if self._existing_equivalent(employee, role, grant_unit, company, day):
             return                                           # đã có dòng tương đương (cấp tay hoặc lần trước): không nhân đôi
         user = employee.user_id
-        with self.env.cr.savepoint():
-            grant = self._create_grant(employee, role, grant_unit, company, day)
-            self._audit(employee, 'transfer', '%s:%d:%d' % (MARK, transfer.id, grant.id),
-                        _('Quyền theo phạm vi (tự cấp)'), '', '%s, từ %s' % (self._describe(grant), _fmt(day)), day)
+        try:
+            with self.env.cr.savepoint():
+                # B1: vai trò là nguồn duy nhất; dòng quyền do chính vai này biên dịch ra (`edu.hr.role.assignment`).
+                assignment = self.env['edu.hr.role.assignment'].sudo().create({
+                    'employee_id': employee.id, 'role': role, 'department_id': grant_unit.id if grant_unit else False,
+                    'date_from': day, 'source': 'transfer', 'source_transfer_id': transfer.id,
+                    'decision_no': transfer.decision_no, 'company_id': company.id,
+                })
+                grant = assignment.grant_id
+                if not grant:
+                    raise ValidationError(_('Vai trò đã ghi nhưng chưa sinh được dòng quyền.'))
+                self._audit(employee, 'transfer', '%s:%d:%d' % (MARK, transfer.id, grant.id),
+                            _('Quyền theo phạm vi (tự cấp)'), '', '%s, từ %s' % (self._describe(grant), _fmt(day)), day)
+        except ValidationError:
+            # Lý do chung chung (không nêu tên người đang giữ chức vụ): ghi chú hồ sơ không được lộ dữ liệu của người khác.
+            line = self._report_skip(transfer, employee, _(
+                'không ghi được vai trò: đơn vị đã có người giữ chức vụ này hoặc dữ liệu chưa hợp lệ. Hãy xử lý ở '
+                'Vai trò nhân sự (dùng "Thay thế" nếu đổi người).'), role, grant_unit)
+            if line:
+                lines.append(line)
+            return
         lines.append(_('Đã tự cấp quyền %(grant)s từ %(day)s theo quyết định %(no)s.',
                        grant=self._describe(grant), day=_fmt(day), no=transfer.decision_no or transfer.id))
         # Mỗi người một vai tự động hiện hành: kết thúc các dòng tự động cũ; dòng cấp tay giữ nguyên, chỉ báo.
@@ -340,6 +362,7 @@ class EduHrScopeAuto(models.AbstractModel):
     def _archive_for_departure(self, employee, decision):
         """Lưu trữ mọi dòng quyền của tài khoản (kể cả cấp tay); có nhật ký và ghi chú. Gọi trong savepoint."""
         employee = employee.sudo()
+        self.env['edu.hr.role.assignment']._edu_end_for_departure(employee, decision)
         user = employee.user_id
         if not user:
             return

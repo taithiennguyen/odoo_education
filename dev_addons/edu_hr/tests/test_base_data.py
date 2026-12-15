@@ -104,6 +104,10 @@ class TestBasePositionsGrantRoles(ScopeAutoCase):
             'khoa': self.faculty, 'bo_mon': self.subject, 'trung_tam': self.center,
             'phong': Dept.create({'name': 'Phòng nền', 'company_id': self.env.company.id,
                                   'unit_type_id': self.env.ref('edu_hr.unit_type_phong').id}),
+            # B1: Chánh Văn phòng Đảng ủy (QL38/QL48) chỉ hợp lệ ở đơn vị ngoại lệ VP-DANGUY (A1b), không ở Phòng thường
+            'phong_dang': Dept.create({'name': 'Văn phòng Đảng ủy nền', 'unit_code': 'VP-DANGUY',
+                                       'company_id': self.env.company.id,
+                                       'unit_type_id': self.env.ref('edu_hr.unit_type_phong').id}),
             'vien': Dept.create({'name': 'Viện nền', 'company_id': self.env.company.id,
                                  'unit_type_id': self.env.ref('edu_hr.unit_type_vien').id}),
         }
@@ -127,8 +131,8 @@ class TestBasePositionsGrantRoles(ScopeAutoCase):
             'position_pho_truong_tram_y_te': ('tram_y_te', 'deputy_clinic'),
             'position_giam_doc_phan_hieu': ('phan_hieu', 'head_campus'),
             'position_pho_giam_doc_phan_hieu': ('phan_hieu', 'deputy_campus'),
-            'position_chanh_van_phong_dang_uy': ('phong', 'head_office'),      # Văn phòng Đảng ủy dùng loại Phòng
-            'position_pho_chanh_van_phong_dang_uy': ('phong', 'deputy_office'),
+            'position_chanh_van_phong_dang_uy': ('phong_dang', 'head_office'),      # Văn phòng Đảng ủy dùng loại Phòng
+            'position_pho_chanh_van_phong_dang_uy': ('phong_dang', 'deputy_office'),
             'position_tong_bien_tap': ('tap_chi', 'head_journal'),
             'position_pho_tong_bien_tap': ('tap_chi', 'deputy_journal'),
         }

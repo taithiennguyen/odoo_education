@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 HR_GROUP = 'hr.group_hr_user'
 
@@ -203,6 +203,10 @@ class EduHrAppointment(models.Model):
     position_title = fields.Char('Chức vụ (chữ, cũ)', help='Trường chữ cũ; đồng bộ theo danh mục Chức vụ.')
     allowance_coefficient = fields.Float('Hệ số phụ cấp chức vụ', digits=(6, 2))
     date_enjoyed = fields.Date('Ngày hưởng')
+    assignment_id = fields.Many2one(
+        'edu.hr.role.assignment', 'Vai trò nhân sự', readonly=True, copy=False, index=True, ondelete='set null',
+        help='Dòng Bổ nhiệm sinh từ Ma trận vai trò (B1) CHỈ ĐỌC: sửa ở Vai trò nhân sự. Dòng Bổ nhiệm nhập tay '
+             '(không có liên kết này) chỉ ghi nhận quyết định, KHÔNG BAO GIỜ đổi quyền của ai.')
 
     # NULL được coi là khác nhau trong SQL: ràng buộc chỉ chặn trùng khi đủ nhân sự, đơn vị, chức vụ, từ ngày.
     _appointment_unique = models.Constraint(
@@ -216,12 +220,28 @@ class EduHrAppointment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if not in_system_operation(self.env) and any(vals.get('assignment_id') for vals in vals_list):
+            raise UserError('Liên kết với Vai trò nhân sự chỉ do hệ thống ghi.')
         for vals in vals_list:
             self.env['edu.hr.position']._edu_sync_title(vals)
         return super().create(vals_list)
 
     def write(self, vals):
+        self._edu_forbid_assignment_rows(vals)
         return super().write(self.env['edu.hr.position']._edu_sync_title(dict(vals)))
+
+    def unlink(self):
+        self._edu_forbid_assignment_rows()
+        return super().unlink()
+
+    def _edu_forbid_assignment_rows(self, vals=None):
+        """Dòng sinh từ vai trò chỉ đọc: chỉ mã máy chủ (đồng bộ vai trò, áp dụng điều chuyển) mới được ghi."""
+        if in_system_operation(self.env):
+            return
+        if vals and 'assignment_id' in vals:
+            raise UserError('Liên kết với Vai trò nhân sự chỉ do hệ thống ghi.')
+        if self.sudo().filtered('assignment_id'):
+            raise UserError('Dòng Bổ nhiệm này sinh từ Ma trận vai trò nên chỉ đọc; hãy sửa ở Vai trò nhân sự.')
 
 
 class EduHrReward(models.Model):

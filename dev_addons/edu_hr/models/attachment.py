@@ -24,7 +24,7 @@ MODEL_PREFIX = 'edu.hr.'
 # Đợt F2: 6 model có tệp đính kèm; vai theo phạm vi chỉ tải lên 3 loại; mỗi bản ghi tối đa 10 tệp.
 FILE_MODELS = (
     'edu.hr.appointment', 'edu.hr.reward', 'edu.hr.discipline',
-    'edu.hr.transfer', 'edu.hr.concurrent.post', 'edu.hr.departure',
+    'edu.hr.transfer', 'edu.hr.concurrent.post', 'edu.hr.departure', 'edu.hr.role.assignment',
 )
 SCOPED_FILE_MODELS = ('edu.hr.appointment', 'edu.hr.reward', 'edu.hr.discipline')
 MAX_FILES_PER_RECORD = 10

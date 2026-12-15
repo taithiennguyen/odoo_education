@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- B1: Vai trò nhân sự (nguồn duy nhất của vai quản lý). Chỉ Admin kiêm Phụ trách ghi được (kiểm ở máy chủ);
+         giao diện lưới tick (B2) sẽ thay màn hình này làm cửa chính. -->
+    <record id="view_role_assignment_list" model="ir.ui.view">
+        <field name="name">edu.hr.role.assignment.list</field>
+        <field name="model">edu.hr.role.assignment</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'ended'" decoration-warning="state in ('waiting', 'suspended')">
+                <field name="staff_code"/>
+                <field name="employee_id"/>
+                <field name="role"/>
+                <field name="department_id"/>
+                <field name="position_id"/>
+                <field name="vtvl_code" string="Mã QL"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="decision_no"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'effective'" decoration-warning="state in ('waiting', 'suspended', 'pending')"/>
+                <field name="source" optional="show"/>
+                <field name="warning" class="text-danger fw-bold" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_role_assignment_form" model="ir.ui.view">
+        <field name="name">edu.hr.role.assignment.form</field>
+        <field name="model">edu.hr.role.assignment</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Vai trò">
+                            <field name="employee_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="role" readonly="id"/>
+                            <field name="department_id" readonly="id" invisible="role in ('rector', 'vice_rector')"
+                                   options="{'no_create': True}"/>
+                            <field name="position_id"/>
+                            <field name="vtvl_code" string="Mã QL"/>
+                            <field name="state"/>
+                            <field name="warning" class="text-danger fw-bold" invisible="not warning"/>
+                        </group>
+                        <group string="Quyết định">
+                            <field name="date_from" readonly="id"/>
+                            <field name="decision_no" required="source != 'transfer'"/>
+                            <field name="date_to"/>
+                            <field name="end_decision_no" required="date_to"/>
+                            <field name="source" readonly="1"/>
+                            <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Liên kết (chỉ đọc)">
+                        <field name="appointment_id"/>
+                        <field name="grant_id"/>
+                        <field name="grant_created"/>
+                        <field name="source_transfer_id" invisible="not source_transfer_id"/>
+                        <field name="replaced_by_id" invisible="not replaced_by_id"/>
+                    </group>
+                    <field name="attachment_ids" widget="many2many_binary"/>
+                    <field name="note" placeholder="Ghi chú"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_role_assignment_search" model="ir.ui.view">
+        <field name="name">edu.hr.role.assignment.search</field>
+        <field name="model">edu.hr.role.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="staff_code"/>
+                <field name="department_id"/>
+                <field name="role"/>
+                <filter name="current" string="Đang giữ" domain="[('active', '=', True), ('date_to', '=', False)]"/>
+                <filter name="archived" string="Đã lưu trữ" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_role" string="Loại vai" context="{'group_by': 'role'}"/>
+                    <filter name="by_unit" string="Đơn vị" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_role_assignment" model="ir.actions.act_window">
+        <field name="name">Vai trò nhân sự</field>
+        <field name="res_model">edu.hr.role.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="group_ids" eval="[(4, ref('group_edu_hr_manager'))]"/>
+    </record>
+    <menuitem id="menu_role_assignment" name="Vai trò nhân sự"
+              parent="menu_edu_hr_root" action="action_role_assignment" sequence="44" groups="group_edu_hr_manager"/>
+</odoo>

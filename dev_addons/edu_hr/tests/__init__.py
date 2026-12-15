@@ -62,3 +62,4 @@ from . import test_personal_layout_ui
 from . import test_base_data
 from . import test_vtvl_catalog
 from . import test_unit_manager_positions
+from . import test_role_assignment

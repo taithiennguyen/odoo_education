@@ -28,3 +28,5 @@ access_edu_hr_concurrent_manager,edu.hr.concurrent.post manager,model_edu_hr_con
 access_edu_hr_transfer_manager,edu.hr.transfer manager,model_edu_hr_transfer,group_edu_hr_manager,1,1,1,1
 access_edu_hr_scope_grant_admin,edu.hr.scope.grant admin,model_edu_hr_scope_grant,base.group_system,1,1,1,1
 access_edu_hr_departure_admin,edu.hr.departure admin,model_edu_hr_departure,base.group_system,1,1,1,0
+access_edu_hr_role_assignment_admin,edu.hr.role.assignment admin,model_edu_hr_role_assignment,base.group_system,1,1,1,0
+access_edu_hr_role_assignment_manager,edu.hr.role.assignment manager,model_edu_hr_role_assignment,group_edu_hr_manager,1,0,0,0

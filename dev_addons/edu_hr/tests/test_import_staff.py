@@ -329,23 +329,29 @@ class TestImportStaff(EduHrCase):
         again = self.run_import('staff', data, confirm=False)
         self.assertEqual(again.line_ids.action, 'nochange')
 
-    def test_position_column_uses_catalog(self):
-        existing = self.env.ref('edu_hr.position_truong_khoa')       # dữ liệu nền
-        headers = STAFF_HEADERS + ['Chức vụ']
-        data = self.xlsx(headers, [
+    def test_position_column_is_warned_and_ignored_since_b1(self):
+        """B1/P3: chức vụ quản lý cấp ở Ma trận vai trò; cột "Chức vụ" chỉ để file cũ còn dùng được: cảnh báo, bỏ qua,
+        không lưu vào hồ sơ và không tạo danh mục chức vụ mới."""
+        Position = self.env['edu.hr.position']
+        before = Position.search_count([('active', 'in', (True, False))])
+        data = self.xlsx(STAFF_HEADERS + ['Chức vụ'], [
             self._row('8311') + ['trưởng  KHOA'],
             self._row('8312') + ['Chức vụ mới lạ'],
         ])
         wiz = self.run_import('staff', data, confirm=False)
-        messages = {l.key: l.message for l in wiz.line_ids}
-        self.assertNotIn('danh mục mới', messages['8311'])
-        self.assertIn('Chức vụ mới lạ', messages['8312'])
+        lines = {l.key: l for l in wiz.line_ids}
+        for code in ('8311', '8312'):
+            self.assertEqual(lines[code].action, 'create')
+            self.assertIn('Ma trận vai trò', lines[code].message)
         wiz.action_confirm()
-        self.assertEqual(self.employee('8311').position_id, existing)
-        new = self.employee('8312').position_id
-        self.assertEqual(new.name, 'Chức vụ mới lạ')
-        self.assertEqual(new.permission_hint, 'khac')     # không tự suy nhóm quyền
-        self.assertEqual(self.employee('8312').position_title, 'Chức vụ mới lạ')
+        for code in ('8311', '8312'):
+            employee = self.employee(code)
+            self.assertTrue(employee)
+            self.assertFalse(employee.position_id)
+            self.assertFalse(employee.position_title)
+        self.assertEqual(Position.search_count([('active', 'in', (True, False))]), before)
+        again = self.run_import('staff', data, confirm=False)
+        self.assertEqual({l.action for l in again.line_ids}, {'nochange'})
 
     def test_blank_position_is_valid_in_excel_and_creates_no_catalog_entry(self):
         """Chức vụ để trống là hợp lệ: có cột nhưng ô trống, hoặc không có cột; hồ sơ vẫn lưu, danh mục không thêm dòng."""

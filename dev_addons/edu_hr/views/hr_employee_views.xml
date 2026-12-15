@@ -52,7 +52,7 @@
                             <field name="deleted_by_id"/>
                         </group>
                         <group string="Công tác và chuyên môn">
-                            <field name="position_id"/>
+                            <field name="position_id" readonly="1" string="Chức vụ (cấp ở Vai trò nhân sự)"/>
                             <field name="position_title" readonly="1" optional="hide"
                                    invisible="not position_title or position_id"/>
                             <field name="degree_id"/>

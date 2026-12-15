@@ -42,8 +42,9 @@ STAFF_CATALOG_FIELDS = [
     ('degree', 'degree_id', 'edu.hr.degree'),
     ('academic_rank', 'academic_rank_id', 'edu.hr.academic.rank'),
     ('lecturer_type', 'lecturer_type_id', 'edu.hr.lecturer.type'),
-    ('position_title', 'position_id', 'edu.hr.position'),
 ]
+# B1 (P3): cột "Chức vụ" giữ để tệp cũ còn dùng được nhưng KHÔNG ghi vào hồ sơ và KHÔNG tạo danh mục chức vụ từ chữ.
+POSITION_COLUMN = 'position_title'
 
 
 class EduHrImportLine(models.TransientModel):
@@ -523,6 +524,9 @@ class EduHrImportWizard(models.TransientModel):
                     plan, model, raw.get(col), self.env[model]._description.lower())
                 if value is not None:
                     vals[key] = value
+            if U.cell_text(raw.get(POSITION_COLUMN)):
+                plan['warnings'].append(_(
+                    'Chức vụ quản lý cấp ở Ma trận vai trò; giá trị ở cột Chức vụ không được lưu (đã bỏ qua).'))
             job_name = U.cell_text(raw.get('job'))
             if job_name:
                 if job_name.upper() == U.CLEAR_TOKEN:
