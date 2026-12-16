@@ -3,7 +3,6 @@ from datetime import timedelta
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 
-from ..text_utils import norm_text
 from .common import EduHrCase
 
 
@@ -293,8 +292,10 @@ class TestScopedProfile(EduHrCase):
         })
         leader = self.env['hr.employee'].create({
             'name': 'Người phụ trách trường', 'staff_code': 'SCOPE-LEADER', 'is_lecturer': True,
-            'department_id': board.id, 'position_title': 'Hiệu trưởng',
+            'department_id': board.id,
         })
+        self.env['edu.hr.role.assignment'].sudo().create({             # T8: nhóm và nhãn theo Vai trò nhân sự, không theo chữ chức vụ
+            'employee_id': leader.id, 'role': 'rector', 'decision_no': 'QĐ-BGH-T8', 'date_from': self.today})
         self.grant(self.rector, 'rector')
         leader_chart = self.chart(self.rector)
         self.assertEqual(leader_chart.get_branch(board.id)['members'][0]['title'], 'Hiệu trưởng')
@@ -331,24 +332,23 @@ class TestScopedProfile(EduHrCase):
                          {'academic': [faculty.id], 'office': [office.id], 'center': [center.id]})
         self.assertEqual(office.parent_id, board)
 
-    def test_chart_groups_every_catalog_position_by_its_vtvl_code(self):
-        """B4: 24 chức vụ của danh mục đều rơi đúng nhóm nhờ mã VTVL quản lý (QL), không nhờ chữ của tên; "Chuyên viên" (T6) là
-        chức vụ không quản lý nên rơi vào nhóm theo cờ của người (ở đây Chuyên viên)."""
+    def test_chart_ignores_every_catalog_position_when_the_person_holds_no_role(self):
+        """T8: không chức vụ nào trong danh mục (24 dòng, kể cả mã QL, gợi ý quyền, Thư ký khoa, Chuyên viên) tự đưa người vào nhóm
+        Trưởng/Phó/Thư ký; chỉ Vai trò nhân sự mới làm được điều đó. Nhóm của người không có vai theo cờ của họ."""
         chart = self.env['edu.hr.organization.chart']
-        person = self.env['hr.employee'].create({'name': 'Người thử nhóm', 'staff_code': 'GRP-1', 'is_staff': True})
-        heads = ('Hiệu trưởng', 'Trưởng khoa', 'Viện trưởng', 'Trưởng phòng', 'Trưởng ban', 'Trưởng trạm Y tế',
-                 'Giám đốc Trung tâm', 'Giám đốc Phân hiệu', 'Chánh văn phòng Đảng ủy', 'Tổng biên tập Tạp chí khoa học',
-                 'Trưởng bộ môn')
-        deputies = ('Phó Hiệu trưởng', 'Phó Trưởng khoa', 'Phó Viện trưởng', 'Phó Trưởng phòng', 'Phó Trưởng ban',
-                    'Phó Trưởng trạm Y tế', 'Phó Giám đốc Trung tâm', 'Phó Giám đốc Phân hiệu',
-                    'Phó Chánh văn phòng Đảng ủy', 'Phó Tổng biên tập Tạp chí khoa học', 'Phó Trưởng bộ môn')
+        unit = self.env['hr.department'].create({
+            'name': 'Khoa thử nhóm T8', 'company_id': self.env.company.id,
+            'unit_type_id': self.env.ref('edu_hr.unit_type_khoa').id})
+        lecturer = self.env['hr.employee'].create({
+            'name': 'Giảng viên thử nhóm', 'staff_code': 'GRP-1', 'is_lecturer': True, 'department_id': unit.id})
+        staff = self.env['hr.employee'].create({
+            'name': 'Chuyên viên thử nhóm', 'staff_code': 'GRP-2', 'is_staff': True, 'department_id': unit.id})
         positions = self.env['edu.hr.position'].search([])
-        by_name = {norm_text(position.name): position for position in positions}
-        for names, expected in ((heads, 'head'), (deputies, 'deputy'), (('Thư ký khoa',), 'secretary'),
-                                (('Chuyên viên',), 'staff')):
-            for name in names:
-                with self.subTest(name=name):
-                    self.assertIn(norm_text(name), by_name)
-                    self.assertEqual(chart._member_group(person, by_name[norm_text(name)]), expected)
-        self.assertEqual(len(heads) + len(deputies) + 2, len(positions))              # không sót chức vụ nào của danh mục
+        self.assertEqual(len(positions), 24)                                              # không sót chức vụ nào của danh mục
+        admin_chart = chart.with_user(self.env.ref('base.user_admin'))
+        for position in positions:
+            with self.subTest(position=position.name):
+                (lecturer | staff).sudo().write({'position_id': position.id})
+                members = {m['id']: m['group'] for m in admin_chart.get_branch(unit.id)['members']}
+                self.assertEqual(members, {lecturer.id: 'lecturer', staff.id: 'staff'})
 

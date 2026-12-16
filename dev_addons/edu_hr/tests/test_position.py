@@ -82,37 +82,23 @@ class TestPosition(EduHrCase):
             'employee_id': emp.id, 'position_id': pos.id, 'decision_no': 'QD-1'})
         self.assertEqual(appointment.position_title, 'Phó chánh thanh tra')
 
-    def test_org_chart_group_uses_permission_hint(self):
-        """B4: sơ đồ nhận nhóm từ danh mục chức vụ (gợi ý quyền), không đọc chữ của tên chức vụ."""
+    def test_org_chart_group_ignores_permission_hint_and_vtvl_code(self):
+        """T8 (Đợt 2.21): sơ đồ không còn nhận nhóm từ gợi ý quyền hay mã QL của chức vụ (chức vụ trên hồ sơ chỉ do vai/điều chuyển
+        ghi); nhóm chỉ theo Vai trò nhân sự đang hiệu lực tại đơn vị, không có vai thì theo cờ Giảng viên/Chuyên viên."""
         model = self.env['edu.hr.organization.chart']
         Position = self.env['edu.hr.position']
         lecturer, staff = self._emp('9201'), self._emp('9202', is_lecturer=False, is_staff=True)
-        pos_head = Position.create({'name': 'Chủ trì đơn vị', 'permission_hint': 'truong_don_vi'})
-        pos_deputy = Position.create({'name': 'Người hỗ trợ chủ trì', 'permission_hint': 'pho_don_vi'})
-        pos_secretary = Position.create({'name': 'Người ghi biên bản', 'permission_hint': 'thu_ky'})
-        self.assertEqual(model._member_group(lecturer, pos_head), 'head')
-        self.assertEqual(model._member_group(lecturer, pos_deputy), 'deputy')       # gợi ý Phó nay phân biệt được với Trưởng
-        self.assertEqual(model._member_group(lecturer, pos_secretary), 'secretary')
-        # Tên "Phó trưởng khoa" mà không có gợi ý, không có mã VTVL: KHÔNG còn nhận ra theo chữ, dùng cờ.
-        pos_other = Position.create({'name': 'Phó trưởng khoa (thử)'})
-        self.assertEqual(model._member_group(lecturer, pos_other), 'lecturer')
-        self.assertEqual(model._member_group(staff, pos_other), 'staff')
-        self.assertEqual(model._member_group(lecturer), 'lecturer')
-        self.assertEqual(model._member_group(staff), 'staff')
-
-    def test_org_chart_vtvl_code_beats_the_hint(self):
-        """Mã VTVL quản lý của chức vụ quyết định trước gợi ý quyền (gợi ý chỉ là dự phòng)."""
-        model = self.env['edu.hr.organization.chart']
-        person = self._emp('9203')
-        deputy = self.env.ref('edu_hr.position_pho_khoa')
-        self.assertEqual(deputy.vtvl_id.code, 'QL41')
-        deputy.sudo().permission_hint = 'truong_don_vi'                              # gợi ý sai cố ý
-        self.assertEqual(model._member_group(person, deputy), 'deputy')
-        for xmlid, expected in (('position_truong_bo_mon', 'head'), ('position_pho_bo_mon', 'deputy'),
-                                ('position_hieu_truong', 'head'), ('position_pho_hieu_truong', 'deputy')):
-            position = self.env.ref('edu_hr.' + xmlid)
-            position.sudo().permission_hint = 'khac'                                  # không còn gợi ý: chỉ còn mã VTVL
-            self.assertEqual(model._member_group(person, position), expected, xmlid)
+        hinted = (Position.create({'name': 'Chủ trì đơn vị', 'permission_hint': 'truong_don_vi'}),
+                  Position.create({'name': 'Người hỗ trợ chủ trì', 'permission_hint': 'pho_don_vi'}),
+                  Position.create({'name': 'Người ghi biên bản', 'permission_hint': 'thu_ky'}),
+                  self.env.ref('edu_hr.position_truong_khoa'), self.env.ref('edu_hr.position_pho_bo_mon'),
+                  self.env.ref('edu_hr.position_hieu_truong'))
+        for position in hinted:
+            lecturer.sudo().position_id = position
+            staff.sudo().position_id = position
+            self.assertEqual((model._member_group(lecturer), model._member_group(staff)), ('lecturer', 'staff'), position.name)
+        self.assertEqual(model._member_group(lecturer, ({lecturer.id: ('head', None)}, set())), 'head')      # có vai ở đơn vị: theo vai
+        self.assertEqual(model._member_group(lecturer, ({}, {lecturer.id})), 'lecturer')              # vai chỉ ở đơn vị khác
 
     # ------------------------------------------------------------------
     # Di chuyển dữ liệu cũ: position_title -> edu.hr.position (idempotent, không tự suy nhóm quyền)

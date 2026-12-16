@@ -2,7 +2,7 @@ from odoo import _, api, models
 from odoo.exceptions import AccessError, ValidationError
 
 from ..text_utils import norm_text
-from .scope_grant import SECRETARY_ROLE
+from .scope_grant import ROLE_SELECTION, SECRETARY_ROLE
 
 
 UNIT_GROUPS = (
@@ -11,12 +11,10 @@ UNIT_GROUPS = (
     ('center', ('trung tam',)),
     ('subject', ('bo mon',)),
 )
-# Nhóm hiển thị theo mã VTVL quản lý (Phụ lục I) của chức vụ trong danh mục: QL10, QL31..39, QL50 là người đứng đầu;
-# QL20, QL41..49, QL60 là cấp phó.
-HEAD_VTVL = frozenset({'QL10', 'QL50'} | {'QL%d' % n for n in range(31, 40)})
-DEPUTY_VTVL = frozenset({'QL20', 'QL60'} | {'QL%d' % n for n in range(41, 50)})
-HINT_GROUPS = {'thu_ky': 'secretary', 'truong_don_vi': 'head', 'pho_don_vi': 'deputy', 'ban_giam_hieu': 'head'}
+# Nhóm hiển thị của người giữ vai (Vai trò nhân sự đang hiệu lực): người đứng đầu, cấp phó, thư ký. Từ Đợt 2.21 (T8) chức vụ trong
+# danh mục không còn quyết định nhóm; người không có vai thì theo Loại nhân sự (Giảng viên / Chuyên viên).
 GROUP_RANK = {'head': 0, 'deputy': 1, 'secretary': 2}
+ROLE_LABELS = dict(ROLE_SELECTION)
 
 
 class EduHrOrganizationChart(models.AbstractModel):
@@ -45,6 +43,9 @@ class EduHrOrganizationChart(models.AbstractModel):
 
     @api.model
     def _member_data(self, unit, company_id, today, employee_id=None):
+        """`(versions, matches, role_groups)`. `matches` = {mã nhân sự: phân công tại đơn vị}: công tác chính (hr.version), kiêm
+        nhiệm đang hiệu lực, và (P3b) người giữ vai tại chính đơn vị này dù đơn vị công tác chính ở nơi khác (khi đó phân công là
+        bản ghi vai). Vai quản lý đọc đúng MỘT truy vấn cho cả lô, không theo số người."""
         profiles = self.env['edu.hr.scoped.profile']
         employee_ids = [employee_id] if employee_id is not None else None
         # Mở cả đơn vị: chỉ cần phiên bản của người đang thuộc đơn vị này (không đọc cả công ty). Mở một hồ sơ: đã giới
@@ -57,71 +58,78 @@ class EduHrOrganizationChart(models.AbstractModel):
         matches.update({
             key: version for key, version in versions.items() if version.department_id == unit
         })
-        return versions, matches
+        roles = self._unit_roles(unit, company_id, today, employee_id, list(matches))
+        role_groups = self._role_groups(roles, unit)
+        for rec in roles:
+            holder = rec.employee_id
+            if rec.department_id == unit and holder.id not in matches and holder.sudo().active:
+                matches[holder.id] = rec
+        return versions, matches, role_groups
 
     @api.model
-    def _member_label(self, assignment):
+    def _member_label(self, assignment, role=None):
+        """Nhãn dưới tên: theo vai tại đơn vị (chức danh của vai) nếu có; không có vai thì theo công việc/chức vụ kiêm nhiệm, rồi
+        Loại nhân sự. Chức vụ ghi trên hồ sơ không dùng làm nhãn: nó có thể là của vai ở đơn vị khác."""
+        if role:
+            return role.position_id.name or ROLE_LABELS.get(role.role, '')
         if assignment._name == 'hr.version':
-            employee = assignment.employee_id
             roles = {'lecturer': _('Giảng viên'), 'staff': _('Chuyên viên'),
                      'both': _('Giảng viên kiêm chuyên viên')}
-            return (employee.position_id.name or employee.position_title or assignment.job_id.name
-                    or roles.get(employee.staff_role, ''))
+            return assignment.job_id.name or roles.get(assignment.employee_id.staff_role, '')
+        if assignment._name == 'edu.hr.role.assignment':
+            return assignment.position_id.name or ROLE_LABELS.get(assignment.role, '')
         return assignment.position_id.name or assignment.position_title or assignment.job_id.name or ''
 
     @api.model
-    def _member_position(self, assignment):
-        if assignment._name == 'hr.version':
-            return assignment.employee_id.position_id
-        return assignment.position_id
+    def _unit_roles(self, unit, company_id, today, employee_id, member_ids):
+        """Vai quản lý đang hiệu lực, MỘT truy vấn: của các thành viên đã biết (ở mọi đơn vị, để biết ai chỉ giữ vai ở nơi khác)
+        và của chính đơn vị này (người giữ vai có thể không thuộc đơn vị). Mở một hồ sơ: chỉ vai của người đó.
+        Nguồn duy nhất của vai quản lý; không cần có tài khoản (chờ tài khoản hoặc tạm treo vẫn là người đang giữ vai)."""
+        domain = [('active', '=', True), ('company_id', '=', company_id),
+                  ('date_from', '<=', today), '|', ('date_to', '=', False), ('date_to', '>=', today)]
+        if employee_id is not None:
+            domain.append(('employee_id', '=', employee_id))
+        elif member_ids:
+            domain += ['|', ('employee_id', 'in', member_ids), ('department_id', '=', unit.id)]
+        else:
+            domain.append(('department_id', '=', unit.id))
+        return self.env['edu.hr.role.assignment'].sudo().search(domain)
 
     @api.model
-    def _role_groups(self, unit, company_id, today, employee_ids):
-        """Vai quản lý đang hiệu lực của các nhân sự (một truy vấn cho cả lô): `(here, elsewhere)`.
-        `here` = {mã nhân sự: nhóm} theo vai tại `unit` (đơn vị đúng, hoặc vai toàn trường như Hiệu trưởng); `elsewhere` = tập
-        nhân sự chỉ giữ vai ở đơn vị KHÁC (chức vụ trên hồ sơ của họ là của đơn vị đó, không áp cho đơn vị này).
-        Nguồn duy nhất của vai quản lý; không cần có tài khoản (chờ tài khoản hoặc tạm treo vẫn là người đang giữ vai)."""
-        if not employee_ids:
-            return {}, set()
-        assignments = self.env['edu.hr.role.assignment'].sudo().search([
-            ('employee_id', 'in', list(employee_ids)), ('active', '=', True), ('company_id', '=', company_id),
-            ('date_from', '<=', today), '|', ('date_to', '=', False), ('date_to', '>=', today)])
+    def _role_group(self, rec):
+        if rec.role == SECRETARY_ROLE:
+            return 'secretary'
+        if rec.role == 'rector' or rec.role.startswith('head_'):
+            return 'head'
+        if rec.role == 'vice_rector' or rec.role.startswith('deputy_'):
+            return 'deputy'
+        return None
+
+    @api.model
+    def _role_groups(self, roles, unit):
+        """`(here, elsewhere)`: `here` = {mã nhân sự: nhóm} theo vai tại `unit` (đơn vị đúng, hoặc vai toàn trường như Hiệu trưởng);
+        `elsewhere` = tập nhân sự chỉ giữ vai ở đơn vị KHÁC (không áp cho đơn vị này). Vai cao nhất thắng khi có nhiều vai."""
         here, anywhere = {}, set()
-        for rec in assignments:
-            if rec.role == SECRETARY_ROLE:
-                group = 'secretary'
-            elif rec.role == 'rector' or rec.role.startswith('head_'):
-                group = 'head'
-            elif rec.role == 'vice_rector' or rec.role.startswith('deputy_'):
-                group = 'deputy'
-            else:
+        for rec in roles:
+            group = self._role_group(rec)
+            if not group:
                 continue
             key = rec.employee_id.id
             anywhere.add(key)
             if rec.department_id and rec.department_id != unit:
                 continue
-            if key not in here or GROUP_RANK[group] < GROUP_RANK[here[key]]:
-                here[key] = group
+            if key not in here or GROUP_RANK[group] < GROUP_RANK[here[key][0]]:
+                here[key] = (group, rec)
         return here, anywhere - set(here)
 
     @api.model
-    def _member_group(self, employee, position=None, role_groups=None):
-        """Nhóm hiển thị, theo thứ tự: 1) Vai trò nhân sự đang hiệu lực tại đơn vị; 2) chức vụ trong danh mục (mã VTVL quản
-        lý, rồi gợi ý quyền) - bỏ qua nếu người này chỉ giữ vai ở đơn vị khác; 3) cờ Giảng viên / Chuyên viên.
-        Không nhận dạng theo chữ của tên chức vụ."""
-        here, elsewhere = role_groups or ({}, set())
-        group = here.get(employee.id)
-        if group:
-            return group
-        if position and employee.id not in elsewhere:
-            code = position.sudo().vtvl_id.code
-            if code in HEAD_VTVL:
-                return 'head'
-            if code in DEPUTY_VTVL:
-                return 'deputy'
-            group = HINT_GROUPS.get(position.permission_hint)
-            if group:
-                return group
+    def _member_group(self, employee, role_groups=None):
+        """Nhóm hiển thị, theo thứ tự: 1) Vai trò nhân sự đang hiệu lực tại đơn vị (hoặc vai toàn trường); 2) cờ Giảng viên /
+        Chuyên viên. Không nhận dạng theo chữ của tên chức vụ, mã QL hay gợi ý quyền của chức vụ."""
+        here, _elsewhere = role_groups or ({}, set())
+        held = here.get(employee.id)
+        if held:
+            return held[0]
         return 'lecturer' if employee.sudo().is_lecturer else 'staff'
 
     @api.model
@@ -187,16 +195,15 @@ class EduHrOrganizationChart(models.AbstractModel):
         )
         members = []
         if parent:
-            _versions, matches = self._member_data(parent, company_id, today)
-            role_groups = self._role_groups(parent, company_id, today, matches)
+            _versions, matches, role_groups = self._member_data(parent, company_id, today)
             for employee_id, assignment in matches.items():
                 employee = assignment.employee_id
-                title = self._member_label(assignment)
+                held = role_groups[0].get(employee_id)
                 members.append({
                     'id': employee_id, 'name': employee.name, 'staff_code': employee.staff_code or '',
-                    'title': title,
-                    'group': self._member_group(employee, self._member_position(assignment), role_groups),
-                    'concurrent': assignment._name != 'hr.version',
+                    'title': self._member_label(assignment, held[1] if held else None),
+                    'group': self._member_group(employee, role_groups),
+                    'concurrent': assignment._name == 'edu.hr.concurrent.post',
                 })
             members.sort(key=lambda member: (member['name'].casefold(), member['id']))
         return {
@@ -215,7 +222,7 @@ class EduHrOrganizationChart(models.AbstractModel):
         if unit_id not in units.ids:
             raise AccessError(_('Không có quyền truy cập đơn vị này.'))
         unit = units.browse(unit_id)
-        versions, matches = self._member_data(unit, company_id, today, employee_id)
+        versions, matches, role_groups = self._member_data(unit, company_id, today, employee_id)
         assignment = matches.get(employee_id)
         if not assignment:
             raise AccessError(_('Hồ sơ không có phân công hiệu lực tại đơn vị này.'))
@@ -225,7 +232,8 @@ class EduHrOrganizationChart(models.AbstractModel):
         # Một người kiêm nhiệm có thể có đơn vị chính ngoài cây người xem được phép mở.
         visible_department = department if department and department.id in units.ids else None
         result = self.env['edu.hr.scoped.profile']._summary(employee, visible_department)
-        result['title'] = self._member_label(assignment)
+        held = role_groups[0].get(employee_id)
+        result['title'] = self._member_label(assignment, held[1] if held else None)
         if is_admin:
             employee.with_user(self.env.user).check_access('read')
             result['management_action'] = {
