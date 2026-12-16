@@ -2,6 +2,7 @@
 
 > **Tài liệu này đã được dùng để nâng cấp `odoo_education` lên `edu_hr 19.0.2.20.0` ngày 16/12/2026 (kết quả ghi ở `STATUS.md`).** Các lệnh đã được thử trên DB tạm `edu_hr_test_*` (xem mục 10: cái gì đã thử, cái gì chưa thể thử). Mọi lệnh chạy bằng **PowerShell** ở thư mục `D:\ERP_EDUCATION`, người chạy là Thiện. Theo CLAUDE.md mục 2.3: được nâng cấp chỉ khi (1) đã sao lưu **cả DB lẫn filestore** vào thư mục mới và kiểm đạt, (2) test đã chạy xanh trên DB tạm, (3) Thiện đồng ý cho **đúng lần này** (đồng ý lần này không áp cho lần sau).
 > Tài liệu này và `scripts\check_after_upgrade.sql` (kiểm chỉ đọc) đã commit local.
+> **Lần nâng cấp tiếp theo (đợt 2.21, `19.0.2.21.0`) xem `25_huong_dan_nang_cap_2_21.md`** (cùng cách làm, thêm bước đổi mã, dọn dữ liệu minh họa và nhập tệp 29 người; bản sao lưu phải là bản mới). Tài liệu này giữ nguyên làm tham chiếu cho lần 2.20.
 > Không nhập, không dán mật khẩu PostgreSQL vào tài liệu, log hay tin nhắn. Mật khẩu chỉ gõ trong phiên PowerShell của bạn.
 
 ## ⚠ Cảnh báo: KHÔNG khởi động lại dịch vụ hay máy cho đến khi nâng cấp xong
