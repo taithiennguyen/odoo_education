@@ -164,7 +164,7 @@ Các cảnh báo khác, an toàn:
 1. **Cấp thí điểm 1–3 người** (chính bạn và vài người cần dùng thử): dùng wizard ở C1 chỉ với vài người; kiểm "Hoàn tất" và danh sách người dùng (**Cài đặt → Người dùng**: đúng nhóm, đúng email). Cấp tiếp khi mọi thứ ổn.
 2. **Chỉ cấp cho người cần đăng nhập** (Trưởng/Phó đơn vị, thư ký, chuyên viên nhập liệu, giảng viên thử): đặt các dòng còn lại là **Bỏ qua**. Người không có tài khoản vẫn có hồ sơ đầy đủ và Phụ trách xem/sửa được.
 3. **Không cấp** cho người Tạm nghỉ/Đã nghỉ việc/Đã nghỉ hưu (hệ thống tự chặn).
-4. Quyền theo phạm vi (Trưởng khoa, Ban Giám hiệu, Thư ký) cấp **riêng** ở menu "Quyền truy cập hồ sơ" hoặc tự động theo điều chuyển "Lên chức vụ"; **cấp tài khoản không cấp các quyền này**.
+4. Quyền theo phạm vi (Trưởng khoa, Ban Giám hiệu, Thư ký) cấp **riêng** bằng **Vai trò nhân sự**: tick ở **Ma trận phân quyền**, ghi ở sheet **Vai và kiêm nhiệm** của tệp nhập (B1b), hoặc tự động theo điều chuyển "Lên chức vụ" (menu "Quyền truy cập hồ sơ" chỉ để xem, kiểm tra, xử lý ngoại lệ); **cấp tài khoản không cấp các quyền này**.
 5. Gán nhóm **Phụ trách nhân sự** chỉ cho Admin (CLAUDE.md §5); đừng gán cho tài khoản thường.
 
 ### C4. Dấu hiệu cấp đúng
