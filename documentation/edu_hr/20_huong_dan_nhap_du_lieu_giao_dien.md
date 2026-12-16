@@ -70,7 +70,7 @@ Tiêu chí kiểm bằng `SELECT` chỉ đọc (nếu muốn): `SELECT count(*) 
 5. **Định dạng cột là Văn bản (Text) TRƯỚC khi gõ dữ liệu** cho: Mã nhân sự (giữ số 0 đầu như `0760`), CCCD, Số tài khoản, Điện thoại. Ô lưu dạng số sẽ mất số 0 đầu: Mã nhân sự dạng số bị báo **Lỗi**, CCCD/Số tài khoản dạng số chỉ cảnh báo nhưng dữ liệu đã sai.
 6. Ngày sinh gõ `dd/mm/yyyy` (hoặc ô kiểu ngày). Giới tính `Nam`/`Nữ`. Giảng viên/Chuyên viên: `1` hoặc `0`. Trạng thái: Đang công tác / Tạm nghỉ / Đã nghỉ việc / Đã nghỉ hưu.
 7. **Đơn vị:** dùng **Mã đơn vị** đã có ở bước A (cột Mã đơn vị, hoặc Khoa/Bộ môn; lưu đơn vị cụ thể nhất, Bộ môn nếu có). Mã không có trong Danh mục đơn vị thì báo lỗi.
-8. Cột **Chức vụ**: chép **đúng 1 trong 23 tên chức vụ** của hệ thống (xem **Nhân sự trường → Danh mục → Chức vụ**). Không khớp thì wizard sẽ **tạo thêm một chức vụ mới** nhóm quyền "Khác" (xem B4).
+8. Cột **Chức vụ**: **không dùng để gán chức vụ.** Hệ thống bỏ qua giá trị ở cột này (bước Xem trước chỉ cảnh báo, không lưu, không tạo thêm danh mục). Cách đúng: nhập hồ sơ bằng Excel trước, rồi gán chức vụ quản lý bằng cách tick **Vai trò nhân sự** trong **Nhân sự trường → Ma trận phân quyền** (nhập số quyết định và ngày hiệu lực). Danh sách 23 chức vụ xem ở **Nhân sự trường → Danh mục → Chức vụ**.
 9. Cột **Mã số thuế** không được nhập (bị bỏ qua, có cảnh báo). Ô trống khi cập nhật = giữ dữ liệu cũ; muốn xóa một giá trị ghi `[XOA]`.
 
 ### B2. Nhập
@@ -101,12 +101,12 @@ Tiêu chí kiểm bằng `SELECT` chỉ đọc (nếu muốn): `SELECT count(*) 
 | Xung đột: mã … nhưng email … thuộc hồ sơ khác | Mã và email trỏ hai người khác nhau (hệ thống không tự gộp) | Xác định đúng người rồi sửa file; có thể trùng email của tài khoản quản trị |
 
 ### B4. Cảnh báo "Sẽ tạo mới …" (không chặn lưu, nhưng phải quyết định trước khi xác nhận)
-Cảnh báo này nghĩa là **giá trị trong file chưa có trong danh mục** nên bước Lưu sẽ **tự tạo thêm một dòng danh mục**. Đó là cách hệ thống nhập `Dân tộc`, `Tôn giáo`, `Học vị`, `Học hàm`, `Loại giảng viên`, `Chức vụ`, `Chức danh`. Trạng thái danh mục trên DB mới: dân tộc `Kinh`; tôn giáo `Không`; học vị `Cử nhân`, `Thạc sĩ`, `Tiến sĩ`; học hàm **trống**; loại giảng viên `Cơ hữu`; chức vụ **23**; chức danh **trống**.
+Cảnh báo này nghĩa là **giá trị trong file chưa có trong danh mục** nên bước Lưu sẽ **tự tạo thêm một dòng danh mục**. Đó là cách hệ thống nhập `Dân tộc`, `Tôn giáo`, `Học vị`, `Học hàm`, `Loại giảng viên`, `Chức danh` (cột `Chức vụ` không thuộc nhóm này: nó bị bỏ qua, xem bước 8). Trạng thái danh mục trên DB mới: dân tộc `Kinh`; tôn giáo `Không`; học vị `Cử nhân`, `Thạc sĩ`, `Tiến sĩ`; học hàm **trống**; loại giảng viên `Cơ hữu`; chức vụ **23**; chức danh **trống**.
 
 Cách quyết định (mỗi giá trị lạ):
 - **Giá trị thật sự mới, đúng chính tả** (ví dụ học hàm "Phó giáo sư", "Giáo sư"; chức danh "Giảng viên chính"; một dân tộc khác `Kinh`): cho phép, chấp nhận tạo mới.
 - **Sai chính tả hoặc khác cách viết** của giá trị đã có (ví dụ "Tiến sỹ" thay vì "Tiến sĩ", "Phó trưởng khoa" thiếu dấu, "Co huu"): **đừng lưu**. Sửa file cho khớp rồi nạp lại. So khớp không phân biệt hoa/thường nhưng **có phân biệt dấu**; nếu lưu rồi sẽ có danh mục trùng nghĩa (xóa/gộp sau rất phiền).
-- **Chức vụ không có trong 23 tên:** nên coi như lỗi nhập liệu. Nếu thật sự là chức vụ mới, thống nhất tên trước (quyền theo chức vụ chỉ hoạt động với chức vụ có "Nhóm quyền gợi ý"; chức vụ do Excel tự tạo có nhóm "Khác" nên không cấp quyền gì).
+- **Cột Chức vụ:** không lưu và không tạo danh mục (chỉ cảnh báo). Muốn gán chức vụ quản lý, tick **Vai trò nhân sự** ở **Ma trận phân quyền** sau khi nhập hồ sơ; chức vụ mới ngoài 23 tên thì thống nhất tên với người phụ trách trước khi thêm vào danh mục Chức vụ.
 - **Tên ngân hàng** lạ **không có cảnh báo**: wizard lặng lẽ tạo ngân hàng mới. Đọc kỹ cột Tên ngân hàng trong file trước (cùng một ngân hàng viết nhiều kiểu sẽ ra nhiều bản ghi).
 
 Các cảnh báo khác, an toàn:
@@ -120,7 +120,7 @@ Các cảnh báo khác, an toàn:
 ### B5. Lưu ý riêng
 - **Hai cột tùy chọn "Mã VTVL" và "Bậc"** (A3, mã `19.0.2.18.0`): ô trống khi cập nhật = giữ dữ liệu cũ; nhập `[XOA]` để xóa (xóa Mã VTVL thì Bậc cũng bị xóa). Bỏ trống Bậc mà có Mã VTVL: VTVL chỉ có một bậc thì lấy bậc đó, **CM76 (Giảng viên đại học)** tự gán theo cột Chức danh/Học hàm (Giảng viên 3, Giảng viên chính 4, Giảng viên cao cấp/Giáo sư/Phó Giáo sư 5); VTVL nhiều bậc khác để trống và bước xem trước cảnh báo "hệ thống không tự đoán". Bước xem trước hiện cũ → mới của VTVL và Bậc. File mẫu có thêm sheet "Hướng dẫn" và "Danh mục VTVL" (mã, nhóm, các bậc hợp lệ); nhập chỉ đọc sheet đầu.
 - Người ghi **Đã nghỉ hưu/Đã nghỉ việc** trong file bị **lưu trữ** (ẩn khỏi danh sách mặc định, vẫn tra cứu bằng bộ lọc "Đã nghỉ hưu"). Chỉ Admin kiêm Phụ trách đặt được hai trạng thái này bằng Excel.
-- Nhập Excel **không đổi quyền theo phạm vi**; gán chức vụ qua Excel chỉ ghi vào hồ sơ.
+- Nhập Excel **không đổi quyền theo phạm vi**; cột Chức vụ trong Excel bị bỏ qua (không gán chức vụ); chức vụ quản lý gán ở Ma trận phân quyền.
 - Lần đầu nên **thử với 3–5 dòng** (cắt từ file thật) để xem cách hệ thống đọc từng cột, rồi nạp phần còn lại (nhập lại không tạo trùng).
 
 ---
