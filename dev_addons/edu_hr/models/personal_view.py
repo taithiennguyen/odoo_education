@@ -522,7 +522,7 @@ class PersonalView(models.TransientModel):
             prefix = 'Chức vụ quản lý %s – ' % index if len(data['manager_posts']) > 1 else 'Chức vụ quản lý – '
             manager_rows += [
                 {'label': prefix + 'Chức vụ', 'value': ('%s (%s)' % (post['title'], post['unit'])) if post['unit'] else post['title'] or '—'},
-                {'label': prefix + 'Mã VTVL quản lý', 'value': post['code'] or '—'},
+                {'label': prefix + 'Mã QL của chức vụ', 'value': post['code'] or '—'},
                 {'label': prefix + 'Số quyết định', 'value': post['decision_no'] or '—'},
                 {'label': prefix + 'Hiệu lực từ', 'value': post['date_from'] or '—'},
             ]

@@ -74,7 +74,7 @@ class HrEmployee(models.Model):
     position_title = fields.Char(
         'Chức vụ (chữ, cũ)', groups=HR_GROUP,
         help='Trường chữ cũ, giữ để tương thích. Dùng "Chức vụ" (danh mục); hai trường được đồng bộ.')
-    position_vtvl_code = fields.Char('Mã VTVL quản lý', related='position_id.vtvl_id.code', groups=HR_GROUP)
+    position_vtvl_code = fields.Char('Mã QL của chức vụ', related='position_id.vtvl_id.code', groups=HR_GROUP)
     degree_id = fields.Many2one('edu.hr.degree', 'Học vị', groups=HR_GROUP)
     academic_rank_id = fields.Many2one('edu.hr.academic.rank', 'Học hàm', groups=HR_GROUP)
     lecturer_type_id = fields.Many2one('edu.hr.lecturer.type', 'Loại giảng viên', groups=HR_GROUP)

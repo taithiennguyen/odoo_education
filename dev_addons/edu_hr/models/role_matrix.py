@@ -8,7 +8,7 @@ Hàm đọc: `get_config`, `search_rows`, `get_positions`. Hàm ghi (tick): `pre
 `prepare_end`/`confirm_end`. (`set_flag` luôn từ chối từ đợt 2.21: hai cột Giảng viên/Chuyên viên chỉ đọc.) Mọi thao tác ghi vai đi qua `edu.hr.role.assignment` (nguồn duy nhất của vai) nên quy tắc
 xung đột, số QĐ, nhật ký không bị lặp lại ở đây; máy chủ tự suy ra vai từ (cột, đơn vị), không nhận khóa `role` từ máy khách.
 
-Cột Mã VTVL/Bậc của hồ sơ lấy qua `_vtvl_info` (A2 sẽ cắm vào; trước đó trả rỗng).
+Cột Mã VTVL/Bậc của hồ sơ lấy qua `_vtvl_info` (từ `vtvl_id`/`grade_id` trên hồ sơ). Lưới chỉ liệt kê hồ sơ có mã nhân sự.
 """
 from datetime import datetime
 
@@ -169,16 +169,9 @@ class EduHrRoleMatrix(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def _vtvl_info(self, employees):
-        """{employee_id: {'code', 'grade'}}. A2 (VTVL và bậc trên hồ sơ) sẽ cắm vào đây; chưa có thì rỗng."""
-        if 'vtvl_id' not in self.env['hr.employee']._fields:
-            return {}
-        info = {}
-        for employee in employees:
-            vtvl = employee.vtvl_id
-            if vtvl:
-                info[employee.id] = {'code': vtvl.code, 'grade': employee.grade_id.name if 'grade_id' in employee._fields
-                                     and employee.grade_id else ''}
-        return info
+        """{employee_id: {'code', 'grade'}} của người đã có VTVL trên hồ sơ (bậc rỗng nếu chưa có)."""
+        return {employee.id: {'code': employee.vtvl_id.code, 'grade': employee.grade_id.name or ''}
+                for employee in employees if employee.vtvl_id}
 
     @api.model
     def _edu_state_assignments(self, domain_extra, state):
@@ -192,7 +185,8 @@ class EduHrRoleMatrix(models.AbstractModel):
     @api.model
     def _edu_employee_domain(self, filters):
         today = bangkok_today(self.env)
-        domain = [('active', '=', True), ('company_id', 'in', self.env.companies.ids)]
+        # Chỉ hồ sơ có mã nhân sự là nhân sự của trường (hồ sơ kỹ thuật của tài khoản quản trị Odoo không có mã): T7, Đợt 2.21.
+        domain = [('active', '=', True), ('company_id', 'in', self.env.companies.ids), ('staff_code', '!=', False)]
         query = filters['query']
         if query:
             domain += ['|', ('name', 'ilike', query), ('staff_code', 'ilike', query)]

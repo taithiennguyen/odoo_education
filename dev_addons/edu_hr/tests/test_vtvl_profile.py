@@ -205,11 +205,17 @@ class TestVtvlPersonalPageAndLists(VtvlCase):
         page = self.page(self.plain)
         rows = self.rows(page)
         self.assertEqual((rows['Mã VTVL'], rows['Bậc hiện tại'], rows['Nhóm VTVL']), ('CM76', 'Bậc 4', 'Chuyên môn, nghiệp vụ'))
-        self.assertEqual(rows['Chức vụ quản lý – Mã VTVL quản lý'], 'QL31')
+        self.assertEqual(rows['Chức vụ quản lý – Mã QL của chức vụ'], 'QL31')          # T7: nhãn mới
+        self.assertNotIn('Chức vụ quản lý – Mã VTVL quản lý', rows)
         self.assertEqual(rows['Chức vụ quản lý – Số quyết định'], 'QĐ-A2-TRANG')
         self.assertIn(self.unit.name, rows['Chức vụ quản lý – Chức vụ'])
         self.assertEqual(head.state, 'effective')
         self.assertNotIn('Bậc 5', rows.values())                              # không lẫn dữ liệu của người khác
+
+    def test_the_manager_code_field_is_labelled_as_the_position_ql_code(self):
+        """T7: mã QL thuộc CHỨC VỤ (không phải VTVL của người), nên nhãn là "Mã QL của chức vụ"."""
+        info = self.env['hr.employee'].fields_get(['position_vtvl_code'])['position_vtvl_code']
+        self.assertEqual(info['string'], 'Mã QL của chức vụ')
 
     def test_a_person_without_vtvl_sees_dashes_and_the_block_is_read_only_data(self):
         self.person(user_id=self.plain.id)

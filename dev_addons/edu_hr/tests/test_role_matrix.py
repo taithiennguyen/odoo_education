@@ -193,6 +193,30 @@ class TestRoleMatrixRows(MatrixCase):
         employee.sudo().write({'active': False})
         self.assertFalse(self.rows({'query': employee.staff_code})['rows'])
 
+    def test_records_without_a_staff_code_are_not_listed(self):
+        """Đợt 2.21 (T7): hồ sơ không có mã nhân sự (ví dụ hồ sơ kỹ thuật của tài khoản quản trị Odoo) không phải nhân sự của
+        trường: không hiện trên lưới và không tính vào tổng, kể cả khi tìm theo tên."""
+        before = self.rows({})['total']
+        ghost = self.env['hr.employee'].create({'name': 'Hồ sơ không mã T7'})
+        self.assertFalse(ghost.staff_code)
+        self.assertFalse(self.rows({'query': 'Hồ sơ không mã T7'})['rows'])
+        self.assertEqual(self.rows({})['total'], before)
+        real = self._person(self.faculty)
+        self.assertEqual(self.rows({})['total'], before + 1)
+        self.assertEqual(self.row_of(real)['staff_code'], real.staff_code)
+
+    def test_the_vtvl_and_grade_columns_show_the_record_values_or_stay_empty(self):
+        """Cột Mã VTVL/Bậc lấy từ hồ sơ: có VTVL + bậc thì hiện cả hai; chỉ VTVL thì bậc rỗng; không có thì cả hai rỗng."""
+        ref = self.env.ref
+        full = self._person(self.faculty, vtvl_id=ref('edu_hr.vtvl_cm76').id, grade_id=ref('edu_hr.grade_4').id)
+        only_code = self._person(self.faculty, vtvl_id=ref('edu_hr.vtvl_cm76').id)
+        nothing = self._person(self.faculty)
+        only_code.sudo().write({'grade_id': False})
+        self.assertEqual({key: self.row_of(full)[key] for key in ('vtvl_code', 'grade')}, {'vtvl_code': 'CM76', 'grade': 'Bậc 4'})
+        self.assertEqual(self.row_of(only_code)['vtvl_code'], 'CM76')
+        self.assertFalse(self.row_of(only_code)['grade'])
+        self.assertEqual({key: self.row_of(nothing)[key] for key in ('vtvl_code', 'grade')}, {'vtvl_code': '', 'grade': ''})
+
 
 @tagged('post_install', '-at_install', 'edu_hr')
 class TestRoleMatrixFilters(MatrixCase):
