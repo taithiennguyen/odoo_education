@@ -10,6 +10,10 @@ import sys
 
 SERVER = r'C:\Program Files\Odoo 19.0.20261102\server'
 DB = sys.argv[1] if len(sys.argv) > 1 else 'edu_hr_test'
+# Thư mục dev_addons: tham số thứ hai, mặc định là dev_addons cạnh thư mục scripts chứa file này
+# (chạy từ git worktree thì dùng mã của worktree).
+DEV_ADDONS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dev_addons'))
 PASSWORD = 'Test@2026'
 TEST_USERS = [
     # (đăng nhập, tên, danh sách nhóm)
@@ -28,7 +32,7 @@ if not DB.startswith('edu_hr_test'):
 
 config.parse_config([
     '-c', os.path.join(SERVER, 'odoo.conf'),
-    '--addons-path', r'%s\odoo\addons,D:\ERP_EDUCATION\dev_addons' % SERVER,
+    '--addons-path', r'%s\odoo\addons,%s' % (SERVER, DEV_ADDONS),
     '-d', DB,
     '--logfile', os.path.join(os.environ['TEMP'], 'edu_hr_test', 'setup_users.log'),
 ])

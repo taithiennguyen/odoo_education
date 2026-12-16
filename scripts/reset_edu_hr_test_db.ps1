@@ -1,7 +1,9 @@
 ﻿# Dựng lại DB THỬ NGHIỆM từ đầu: xóa DB, cài edu_hr, nạp tiếng Việt, tạo tài khoản thử.
 # CHỈ áp dụng cho DB có tên bắt đầu bằng "edu_hr_test". Phải DỪNG server thử trước khi chạy.
 #   .\scripts\reset_edu_hr_test_db.ps1
-param([string]$Database = 'edu_hr_test')
+# Mã được cài: dev_addons cạnh thư mục scripts chứa file này (chạy từ git worktree thì cài mã của worktree),
+# hoặc thư mục chỉ định bằng -DevAddons.
+param([string]$Database = 'edu_hr_test', [string]$DevAddons = '')
 $ErrorActionPreference = 'Continue'
 $env:PYTHONUTF8 = '1'
 if ($Database -notmatch '^edu_hr_test') { Write-Error "Chỉ được thao tác DB thử nghiệm (tên bắt đầu bằng edu_hr_test)."; exit 2 }
@@ -9,7 +11,11 @@ $srv = 'C:\Program Files\Odoo 19.0.20261102\server'
 $py  = 'C:\Program Files\Odoo 19.0.20261102\python\python.exe'
 $run = Join-Path $env:TEMP 'edu_hr_test'
 New-Item -ItemType Directory -Force $run | Out-Null
-$addons = "$srv\odoo\addons,D:\ERP_EDUCATION\dev_addons"
+if (-not $DevAddons) { $DevAddons = Join-Path $PSScriptRoot '..\dev_addons' }
+if (-not (Test-Path (Join-Path $DevAddons 'edu_hr\__manifest__.py'))) { Write-Error "Không thấy edu_hr\__manifest__.py trong $DevAddons"; exit 2 }
+$DevAddons = (Resolve-Path $DevAddons).Path
+$addons = "$srv\odoo\addons,$DevAddons"
+Write-Host "Mã được cài: $DevAddons"
 
 $dropScript = Join-Path $run 'drop_db.py'
 @"
@@ -38,5 +44,5 @@ try {
         --load-language=vi_VN --stop-after-init --http-port=8070 --gevent-port=8073 `
         --max-cron-threads=0 --logfile="$run\reset_install.log" *> $null
 } finally { Pop-Location }
-& $py -I -X utf8 D:\ERP_EDUCATION\scripts\setup_edu_hr_test_users.py $Database 2>&1 | Select-String -Pattern 'Tao moi|Cap nhat|Xong|Error|Traceback'
+& $py -I -X utf8 (Join-Path $PSScriptRoot 'setup_edu_hr_test_users.py') $Database $DevAddons 2>&1 | Select-String -Pattern 'Tao moi|Cap nhat|Xong|Error|Traceback'
 Write-Host "Xong. Mở hệ thống bằng: .\scripts\start_edu_hr_test_server.ps1"

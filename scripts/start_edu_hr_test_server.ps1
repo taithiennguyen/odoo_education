@@ -2,12 +2,18 @@
 # Chỉ lắng nghe 127.0.0.1, không phải server đang dùng (8069 / odoo_education).
 # Dừng bằng Ctrl+C trong cửa sổ này.
 #   .\scripts\start_edu_hr_test_server.ps1
-param([string]$Database = 'edu_hr_test', [int]$Port = 8070)
+# Mã được nạp: dev_addons cạnh thư mục scripts chứa file này (chạy từ git worktree thì nạp mã của worktree),
+# hoặc thư mục chỉ định bằng -DevAddons.
+param([string]$Database = 'edu_hr_test', [int]$Port = 8070, [string]$DevAddons = '')
 $ErrorActionPreference = 'Continue'
 $env:PYTHONUTF8 = '1'   # tránh lỗi mã hóa tiếng Việt trên console Windows
 $srv = 'C:\Program Files\Odoo 19.0.20261102\server'
 $py  = 'C:\Program Files\Odoo 19.0.20261102\python\python.exe'
-$addons = "$srv\odoo\addons,D:\ERP_EDUCATION\dev_addons"
+if (-not $DevAddons) { $DevAddons = Join-Path $PSScriptRoot '..\dev_addons' }
+if (-not (Test-Path (Join-Path $DevAddons 'edu_hr\__manifest__.py'))) { Write-Error "Không thấy edu_hr\__manifest__.py trong $DevAddons"; exit 2 }
+$DevAddons = (Resolve-Path $DevAddons).Path
+$addons = "$srv\odoo\addons,$DevAddons"
+Write-Host "Mã được nạp: $DevAddons"
 $run = Join-Path $env:TEMP 'edu_hr_test'
 New-Item -ItemType Directory -Force $run | Out-Null
 
