@@ -31,9 +31,25 @@ class TestScopeMigration(EduHrCase):
         migration_module().migrate(self.env.cr, '19.0.2.12.0')
         self.transfer_cron.invalidate_recordset()
 
-    def test_manifest_version_is_2_20_0(self):
+    def test_manifest_version_is_2_21_0(self):
         from odoo.modules.module import get_manifest
-        self.assertEqual(get_manifest('edu_hr')['version'], '19.0.2.20.0')
+        self.assertEqual(get_manifest('edu_hr')['version'], '19.0.2.21.0')
+
+    def test_upgrade_check_script_expects_the_manifest_version(self):
+        """`scripts/check_after_upgrade.sql` ([U1]) phải mong đợi đúng phiên bản trong manifest, kèm [U10]/[U11] của "Chuyên viên"."""
+        import os
+        from odoo.modules.module import get_manifest
+        path = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'scripts', 'check_after_upgrade.sql'))
+        if not os.path.exists(path):
+            self.skipTest('Không thấy scripts/check_after_upgrade.sql cạnh dev_addons.')
+        with open(path, encoding='utf-8') as handle:
+            text = handle.read()
+        version = get_manifest('edu_hr')['version']
+        self.assertIn('edu_hr ' + version, text)
+        self.assertNotIn('2.20.0 (tài liệu 22)', text)
+        for marker in ('[U10]', '[U11]'):
+            self.assertIn(marker, text)
+        self.assertIn('MONG ĐỢI 24 chức vụ', text)
 
     def test_far_nextcall_is_pulled_back_to_now(self):
         far = FROZEN_DATETIME + timedelta(hours=7)
