@@ -70,6 +70,7 @@ from . import test_role_matrix_ui
 from . import test_role_matrix_write
 from . import test_role_cancel
 from . import test_role_one_per_unit
+from . import test_role_keeps_vtvl
 from . import test_role_capabilities
 from . import test_vtvl_profile
 from . import test_import_vtvl
