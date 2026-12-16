@@ -59,6 +59,13 @@ class EduHrGradeQuota(models.Model):
         'unique (vtvl_id, grade_id, year, version)', 'Mỗi VTVL, bậc, năm và phiên bản chỉ có một tỷ lệ.')
     _rate_range = models.Constraint('check (rate >= 0 and rate <= 100)', 'Tỷ lệ phải nằm trong khoảng 0 đến 100%.')
 
+    @api.depends('vtvl_id.code', 'grade_id.level', 'year')
+    def _compute_display_name(self):
+        # Không có trường `name`: nếu không đặt, tiêu đề hiện "edu.hr.grade.quota,12".
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [
+                rec.vtvl_id.code, _('Bậc %s', rec.grade_id.level) if rec.grade_id else '', str(rec.year) if rec.year else '']))
+
     @api.constrains('vtvl_id', 'grade_id', 'year', 'kind')
     def _check_quota(self):
         for rec in self:
@@ -157,6 +164,11 @@ class EduHrVtvlHeadcount(models.Model):
     _unique_vtvl_year = models.Constraint('unique (vtvl_id, year)', 'Mỗi VTVL chỉ có một số biên chế cho mỗi năm.')
     _headcount_positive = models.Constraint('check (headcount >= 0)', 'Biên chế không được âm.')
 
+    @api.depends('vtvl_id.code', 'year')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = ' · '.join(filter(None, [rec.vtvl_id.code, str(rec.year) if rec.year else '']))
+
     @api.onchange('illustrative')
     def _onchange_illustrative(self):
         for rec in self:
@@ -171,6 +183,11 @@ class EduHrGradeReport(models.TransientModel):
     notice = fields.Char('Lưu ý', compute='_compute_notice')
     over_count = fields.Integer('Số dòng vượt chỉ tiêu', compute='_compute_notice')
     line_ids = fields.One2many('edu.hr.grade.report.line', 'report_id', 'Chi tiết')
+
+    def _compute_display_name(self):
+        # Màn hình báo cáo mở thẳng một bản ghi tạm: không đặt thì tiêu đề là "edu.hr.grade.report,NewId_0x…".
+        for rec in self:
+            rec.display_name = _('Kiểm tra tỷ lệ bậc nghề nghiệp')
 
     @api.depends('year', 'line_ids.status')
     def _compute_notice(self):

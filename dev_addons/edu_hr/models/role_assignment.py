@@ -109,6 +109,13 @@ class EduHrRoleAssignment(models.Model):
     # ------------------------------------------------------------------
     # Tính toán
     # ------------------------------------------------------------------
+    @api.depends('employee_id.name', 'role', 'department_id.name')
+    def _compute_display_name(self):
+        # Không có trường `name`: các ô liên kết ("Được thay bởi", ...) từng hiện "edu.hr.role.assignment,5".
+        labels = dict(ROLE_SELECTION)
+        for rec in self:
+            parts = [rec.employee_id.name, labels.get(rec.role), rec.department_id.name]
+            rec.display_name = ' – '.join(filter(None, parts)) or _('Vai trò nhân sự')
     @api.model
     def _position_for(self, role, unit):
         """Chức danh (chức vụ gắn mã QL) của vai tại đơn vị, hoặc bản ghi rỗng."""

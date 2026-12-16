@@ -58,6 +58,12 @@ class EduHrQuotaImportHistory(models.Model):
     user_id = fields.Many2one('res.users', 'Người nhập', readonly=True)
     create_date = fields.Datetime('Thời điểm', readonly=True)
     summary = fields.Char('Tóm tắt', readonly=True)
+
+    @api.depends('version', 'filename', 'create_date')
+    def _compute_display_name(self):
+        for rec in self:
+            label = rec.version or rec.filename
+            rec.display_name = _('Lần nhập tỷ lệ – %s', label) if label else _('Lần nhập tỷ lệ bậc và biên chế')
     detail = fields.Text('Chi tiết thay đổi (cũ → mới)', readonly=True)
 
 
@@ -80,6 +86,10 @@ class EduHrQuotaImportWizard(models.TransientModel):
     count_archive = fields.Integer(compute='_compute_counts')
     count_nochange = fields.Integer(compute='_compute_counts')
     count_error = fields.Integer(compute='_compute_counts')
+
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = _('Nhập tỷ lệ bậc và biên chế (Excel)')
 
     @api.depends('line_ids.action')
     def _compute_counts(self):

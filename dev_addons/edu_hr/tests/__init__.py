@@ -79,3 +79,4 @@ from . import test_vtvl_stats
 from . import test_grade_decision
 from . import test_quota_import
 from . import test_list_sums
+from . import test_record_names
