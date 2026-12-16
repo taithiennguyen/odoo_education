@@ -63,6 +63,29 @@ STAFF_COLUMNS = {
     'status_reason': ['ly do trang thai', 'ly do'],
 }
 
+# Đợt 2.21: sheet "Vai và kiêm nhiệm" của tệp nhân sự (tìm theo tên đã chuẩn hóa, không theo vị trí; sheet hồ sơ vẫn là
+# sheet đầu). Dòng Vai cấp vai quản lý như Ma trận phân quyền; dòng Kiêm nhiệm tạo kiêm nhiệm chuyên viên của giảng viên.
+ROLE_SHEET = 'vai va kiem nhiem'
+ROLE_SHEET_TITLE = 'Vai và kiêm nhiệm'
+ROLE_COLUMNS = {
+    'kind': ['loai dong'],
+    'staff_code': ['ma nhan su'],
+    'name': ['ho va ten', 'ho ten'],
+    'role': ['vai'],
+    'unit_code': ['ma don vi'],
+    'post_position': ['chuc vu kiem nhiem'],
+    'decision_no': ['so quyet dinh', 'so qd'],
+    'date_from': ['ngay hieu luc'],
+    'date_to': ['ngay ket thuc'],
+    'end_decision_no': ['so qd mien nhiem', 'so quyet dinh mien nhiem'],
+    'note': ['ghi chu'],
+}
+# Cột bắt buộc của sheet (theo thứ tự hiện trong thông báo lỗi). "Chức vụ kiêm nhiệm" chỉ bắt buộc ở dòng Kiêm nhiệm.
+ROLE_REQUIRED_COLUMNS = [
+    ('kind', 'Loại dòng'), ('staff_code', 'Mã nhân sự'), ('role', 'Vai'), ('unit_code', 'Mã đơn vị'),
+    ('decision_no', 'Số quyết định'), ('date_from', 'Ngày hiệu lực'),
+]
+
 STATUS_ALIASES = {
     'dang cong tac': 'active',
     'tam nghi': 'on_leave',
@@ -149,42 +172,80 @@ def parse_float(value):
         raise ValueError(_('Giá trị số "%s" không hợp lệ.', text))
 
 
-def read_sheet(data, columns):
-    """Đọc sheet đầu tiên.
-
-    Trả về (cột_có_trong_file: set khóa nội bộ, danh_sách [(số_dòng, {khóa_nội_bộ: giá_trị_gốc})]).
-    Dòng tiêu đề là dòng đầu tiên khớp ít nhất 2 tiêu đề đã biết.
-    """
+def _open_workbook(data):
     try:
         import openpyxl
     except ImportError:  # pragma: no cover
         raise UserError(_('Thiếu thư viện openpyxl để đọc file Excel.'))
     try:
-        workbook = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        return openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except Exception as exc:  # noqa: BLE001
         raise UserError(_('Không đọc được file Excel (.xlsx): %s', exc))
-    sheet = workbook.worksheets[0]
+
+
+def _blank(row):
+    return all(c is None or (isinstance(c, str) and not c.strip()) for c in row)
+
+
+def _read_rows(sheet, columns):
+    """(tiêu đề: list khóa nội bộ hoặc None nếu không tìm thấy, các dòng dữ liệu, có ô nào không trống).
+
+    Dòng tiêu đề là dòng đầu tiên khớp ít nhất 2 tiêu đề đã biết."""
     alias_to_key = {alias: key for key, aliases in columns.items() for alias in aliases}
     header = None
     rows = []
+    content = False
     for row_no, row in enumerate(sheet.iter_rows(values_only=True), start=1):
+        if _blank(row):
+            continue
+        content = True
         if header is None:
             normed = [norm_text(c) if c is not None else '' for c in row]
             if sum(1 for h in normed if h in alias_to_key) >= 2:
-                header = []
-                for h in normed:
-                    header.append(alias_to_key.get(h))
-                continue
-            continue
-        if all(c is None or (isinstance(c, str) and not c.strip()) for c in row):
+                header = [alias_to_key.get(h) for h in normed]
             continue
         rec = {}
         for key, value in zip(header, row):
             if key and key not in rec:
                 rec[key] = value
         rows.append((row_no, rec))
-    workbook.close()
+    return header, rows, content
+
+
+def read_sheet(data, columns):
+    """Đọc sheet đầu tiên.
+
+    Trả về (cột_có_trong_file: set khóa nội bộ, danh_sách [(số_dòng, {khóa_nội_bộ: giá_trị_gốc})]).
+    Dòng tiêu đề là dòng đầu tiên khớp ít nhất 2 tiêu đề đã biết.
+    """
+    workbook = _open_workbook(data)
+    try:
+        header, rows, _content = _read_rows(workbook.worksheets[0], columns)
+    finally:
+        workbook.close()
     if header is None:
         raise UserError(_(
             'Không tìm thấy dòng tiêu đề hợp lệ trong file. Hãy dùng file mẫu của hệ thống.'))
     return {k for k in header if k}, rows
+
+
+def read_named_sheet(data, title_key, columns):
+    """Đọc sheet có tên (đã chuẩn hóa bằng `norm_text`) bằng `title_key`, không theo vị trí.
+
+    Trả về None nếu tệp không có sheet đó; ngược lại (vị trí sheet tính từ 0, cột có trong sheet, các dòng dữ liệu). Sheet
+    có nội dung mà không có dòng tiêu đề hợp lệ thì báo lỗi; sheet trống trả về không cột, không dòng."""
+    workbook = _open_workbook(data)
+    try:
+        for index, sheet in enumerate(workbook.worksheets):
+            if norm_text(sheet.title) != title_key:
+                continue
+            header, rows, content = _read_rows(sheet, columns)
+            if header is None:
+                if content:
+                    raise UserError(_('Sheet "%s" không có dòng tiêu đề hợp lệ. Hãy dùng file mẫu của hệ thống.',
+                                      sheet.title))
+                return index, set(), []
+            return index, {k for k in header if k}, rows
+        return None
+    finally:
+        workbook.close()

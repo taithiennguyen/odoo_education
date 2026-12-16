@@ -42,6 +42,7 @@
                               decoration-success="result == 'done'"
                               decoration-info="action in ('create', 'update') and result == 'pending'"
                               decoration-muted="action == 'nochange'">
+                            <field name="sheet" column_invisible="parent.import_type != 'staff'"/>
                             <field name="row_no"/>
                             <field name="key"/>
                             <field name="name"/>

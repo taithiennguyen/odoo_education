@@ -9,6 +9,7 @@ from odoo.models import BaseModel
 from ..dates import bangkok_today
 from ..models.hr_employee import EDU_HR_MANAGER, EMAIL_RE
 from . import import_utils as U
+from .import_roles import RoleSheetPlanner
 
 QUIET = dict(
     tracking_disable=True,
@@ -51,9 +52,10 @@ POSITION_COLUMN = 'position_title'
 class EduHrImportLine(models.TransientModel):
     _name = 'edu.hr.import.line'
     _description = 'Dòng nhập Excel (xem trước / kết quả)'
-    _order = 'row_no, id'
+    _order = 'id'           # đúng thứ tự tạo: sheet hồ sơ trước, sheet "Vai và kiêm nhiệm" sau, mỗi sheet theo dòng Excel
 
     wizard_id = fields.Many2one('edu.hr.import.wizard', required=True, ondelete='cascade')
+    sheet = fields.Selection([('staff', 'Nhân sự'), ('roles', 'Vai và kiêm nhiệm')], 'Sheet')
     row_no = fields.Integer('Dòng Excel')
     key = fields.Char('Khóa (mã)')
     name = fields.Char('Tên')
@@ -126,6 +128,7 @@ class EduHrImportWizard(models.TransientModel):
             'row': row_no, 'key': key or '', 'name': name or '', 'action': None,
             'errors': [], 'warnings': [], 'vals': {}, 'record': None,
             'diff': [], 'bank': None, 'conflict': False, 'depth': 0,
+            'sheet': 'staff' if self.import_type == 'staff' else False,
         }
 
     @staticmethod
@@ -353,6 +356,7 @@ class EduHrImportWizard(models.TransientModel):
             code, email = code_of(raw), email_of(raw)
             name = U.cell_text(raw.get('name'))
             plan = self._plan_new(row_no, code or email, name)
+            plan['code'] = code                   # sheet "Vai và kiêm nhiệm" trỏ tới hồ sơ theo mã của dòng này
             plans.append(plan)
             errors, vals = plan['errors'], plan['vals']
 
@@ -773,7 +777,26 @@ class EduHrImportWizard(models.TransientModel):
     # ------------------------------------------------------------------
     def _build_plans(self):
         data = self._get_data()
-        return self._plan_units(data) if self.import_type == 'unit' else self._plan_staff(data)
+        if self.import_type == 'unit':
+            return self._plan_units(data)
+        roles = RoleSheetPlanner.read(data)
+        if roles is not None and roles[0] == 0:
+            raise UserError(_('Tệp nhập nhân sự phải để sheet hồ sơ ở vị trí sheet đầu tiên; sheet "%s" đặt phía sau.',
+                              U.ROLE_SHEET_TITLE))
+        plans = self._plan_staff(data)
+        if roles is None or not roles[2]:
+            return plans                          # không có sheet vai, hoặc sheet trống: như trước đợt 2.21
+        _index, cols, rows = roles
+        if not self.env.user._edu_is_hr_admin():
+            raise UserError(_('Chỉ Admin kiêm Phụ trách nhân sự nhập được sheet "%s". Hãy bỏ các dòng của sheet này '
+                              'hoặc nhờ Admin kiêm Phụ trách nhập.', U.ROLE_SHEET_TITLE))
+        problem = RoleSheetPlanner.check_columns(cols)
+        if problem:
+            raise UserError(problem)
+        if len(rows) > U.MAX_STAFF_ROWS:
+            raise UserError(_('Sheet "%(sheet)s" có %(n)s dòng, vượt giới hạn %(max)s dòng mỗi lần nhập.',
+                              sheet=U.ROLE_SHEET_TITLE, n=len(rows), max=U.MAX_STAFF_ROWS))
+        return plans + RoleSheetPlanner(self, plans).plan(rows)
 
     @staticmethod
     def _plan_message(plan):
@@ -797,6 +820,7 @@ class EduHrImportWizard(models.TransientModel):
                 message = (message + '\n' if message else '') + extra
             vals_list.append({
                 'wizard_id': self.id,
+                'sheet': plan.get('sheet') or False,
                 'row_no': plan['row'],
                 'key': plan['key'],
                 'name': plan['name'],
@@ -822,6 +846,8 @@ class EduHrImportWizard(models.TransientModel):
         if self.state != 'preview':
             raise UserError(_('Hãy xem trước trước khi xác nhận.'))
         plans = self._build_plans()
+        if any(plan.get('sheet') == 'roles' for plan in plans):
+            raise UserError(_('Lưu sheet "%s" chưa được hỗ trợ trong bản này.', U.ROLE_SHEET_TITLE))
         ordered = sorted(plans, key=lambda p: (p['depth'], p['row'])) \
             if self.import_type == 'unit' else plans
         results = {}
