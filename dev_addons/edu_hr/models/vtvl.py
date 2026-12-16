@@ -27,7 +27,7 @@ class EduHrGrade(models.Model):
     _description = 'Bậc nghề nghiệp'
     _order = 'level'
 
-    level = fields.Integer('Bậc', required=True, index=True, help='Số thứ tự của bậc nghề nghiệp (1, 2, 3...).')
+    level = fields.Integer('Bậc', required=True, index=True, aggregator=None, help='Số thứ tự của bậc nghề nghiệp (1, 2, 3...).')
 
     @api.constrains('level')
     def _check_level(self):

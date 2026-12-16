@@ -46,8 +46,9 @@ class EduHrGradeQuota(models.Model):
 
     vtvl_id = fields.Many2one('edu.hr.vtvl', 'VTVL', required=True, index=True, ondelete='restrict')
     grade_id = fields.Many2one('edu.hr.grade', 'Bậc', required=True, ondelete='restrict')
-    year = fields.Integer('Năm', required=True, index=True)
-    rate = fields.Float('Tỷ lệ (%)', digits=(5, 1), required=True)
+    # Năm và tỷ lệ không cộng được: bỏ tổng khi nhóm (nhóm theo VTVL từng hiện năm "36.513", tỷ lệ "600,0").
+    year = fields.Integer('Năm', required=True, index=True, aggregator=None)
+    rate = fields.Float('Tỷ lệ (%)', digits=(5, 1), required=True, aggregator=None)
     kind = fields.Selection([('actual', 'Thực trạng (không phải tỷ lệ phê duyệt)'), ('plan', 'Tỷ lệ áp dụng trong năm')],
                             'Loại số liệu', required=True, default='plan')
     version = fields.Char('Phiên bản văn bản', required=True, default='Phụ lục II v9 (dự thảo)',
@@ -147,7 +148,7 @@ class EduHrVtvlHeadcount(models.Model):
     _order = 'vtvl_id, year'
 
     vtvl_id = fields.Many2one('edu.hr.vtvl', 'VTVL', required=True, index=True, ondelete='restrict')
-    year = fields.Integer('Năm', required=True)
+    year = fields.Integer('Năm', required=True, aggregator=None)
     headcount = fields.Integer('Biên chế được phân bổ', required=True)
     illustrative = fields.Boolean('Số minh họa', default=True,
                                   help='Đúng: số minh họa để chạy thử, không phải biên chế được duyệt. Tắt khi nhập số thật.')

@@ -41,7 +41,7 @@ class EduHrQuotaImportLine(models.TransientModel):
 
     wizard_id = fields.Many2one('edu.hr.quota.import.wizard', required=True, ondelete='cascade')
     sheet = fields.Char('Sheet')
-    row_no = fields.Integer('Dòng Excel')
+    row_no = fields.Integer('Dòng Excel', aggregator=None)
     key = fields.Char('VTVL · Bậc · Năm')
     action = fields.Selection(ACTIONS, 'Dự kiến')
     diff = fields.Char('Giá trị cũ → mới')
