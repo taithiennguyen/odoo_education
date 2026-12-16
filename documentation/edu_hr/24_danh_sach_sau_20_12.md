@@ -1,6 +1,6 @@
 # Danh sách việc sau 20/12/2026 (kết quả rà soát đồng bộ và chức năng, 16/12/2026)
 
-> Viết cho: Thiện (chủ dự án) và người tiếp tục phát triển `edu_hr`. Mã đã đóng băng ở commit `32eda561`; `odoo_education` đã nâng cấp lên `edu_hr 19.0.2.20.0` ngày 16/12/2026 (xem `STATUS.md`). Tài liệu này **chỉ ghi nhận**, chưa có mục nào được làm. Mọi mục dưới đây cần Thiện duyệt đúng đợt trước khi sửa mã (CLAUDE.md mục 2.1) và, nếu đổi mã, cần một lần nâng cấp riêng theo ba điều kiện của mục 2.3.
+> Viết cho: Thiện (chủ dự án) và người tiếp tục phát triển `edu_hr`. Mã đã đóng băng ở commit `32eda561`; `odoo_education` đã nâng cấp lên `edu_hr 19.0.2.20.0` ngày 16/12/2026 (xem `STATUS.md`). **Cập nhật 17/12/2026:** nhánh `dot-2-21` (`19.0.2.21.0`, chưa nâng cấp lên `odoo_education`; hướng dẫn ở `25_huong_dan_nang_cap_2_21.md`) đã làm một phần danh sách này, xem mục 6; phần còn lại vẫn **chỉ ghi nhận**. Mọi mục dưới đây cần Thiện duyệt đúng đợt trước khi sửa mã (CLAUDE.md mục 2.1) và, nếu đổi mã, cần một lần nâng cấp riêng theo ba điều kiện của mục 2.3.
 
 ## 1. Nguyên nhân gốc (tóm tắt)
 
@@ -73,4 +73,21 @@ Không có migration nào chuyển chức vụ cũ thành vai (`migrations/` ch�
 
 - Chạy `scripts\audit_dong_bo.sql` trên `odoo_education` (chỉ đọc; xem hướng dẫn ở đầu tệp) để biết số người cần tạo vai và nguồn gốc chức vụ cũ.
 - `CLAUDE.md` mục 3 vẫn ghi `odoo_education` ở `19.0.2.14.0` và "CHƯA nâng cấp": cần cập nhật khi Thiện cho phép (chưa sửa trong lượt này).
-- `doc 20` dòng 157 còn nói quyền phạm vi cấp ở menu "Quyền truy cập hồ sơ"; sau đợt rà soát nên chuyển thành "Ma trận phân quyền" (chưa sửa).
+- ~~`doc 20` còn nói quyền phạm vi cấp ở menu "Quyền truy cập hồ sơ"~~: **đã sửa 17/12/2026** (đợt 2.21, mục C2 của doc 20 trỏ về Vai trò nhân sự).
+
+## 6. Đã làm ở đợt 2.21 (nhánh `dot-2-21`, `19.0.2.21.0`, duyệt 16–17/12/2026; chưa nâng cấp lên `odoo_education`)
+
+Đợt này **không** làm wizard "Tạo vai từ chức vụ cũ" (phương án vừa) và **không** gộp ba bảng ánh xạ. Việc đã làm, đối chiếu với danh sách trên (mỗi dòng có test, đỏ trước xanh sau):
+
+| Phát hiện / việc ở mục 4 | Trạng thái sau đợt 2.21 | Làm bằng |
+|---|---|---|
+| #1, #3 (chức vụ cũ không có vai; hướng dẫn Excel sai) | **Một phần.** Có đường mới để cấp vai hàng loạt khi nhập hồ sơ: sheet **"Vai và kiêm nhiệm"** (xem `04_nhap_excel.md`). Không có backfill cho chức vụ cũ đã lưu | T1–T3, T9 |
+| #2, #6 (hai nguồn, ba bảng ánh xạ) | **Một phần.** **Sơ đồ tổ chức** nay chỉ đọc **Vai trò nhân sự** + Loại nhân sự (người giữ vai hiện ở đơn vị giữ chức dù đơn vị công tác chính ở nơi khác); không còn dùng mã QL hay `permission_hint` để xếp nhóm, nên chỉ còn hai trong ba bảng ánh xạ. Thống kê VTVL và "Tất cả nhân sự" vẫn đọc `position_id` | T8 |
+| #5, việc 2 (nhãn "VTVL" hai nghĩa) | **Đã làm.** Nhãn "Mã VTVL quản lý" đổi thành **"Mã QL của chức vụ"** | T7 |
+| #10, việc 6 (mã chết `_vtvl_info`) | **Đã làm.** Hàm gọn lại, không còn nhánh không bao giờ chạy | T7 |
+| #11, việc 7 (Ma trận hiện hồ sơ không mã) | **Đã làm.** Ma trận chỉ liệt kê hồ sơ có **mã nhân sự** (khớp dashboard) | T7 |
+| #13 (chức vụ ngoài danh mục) | **Một phần, hướng khác.** Thêm chức vụ nền **"Chuyên viên"** (24 mục) và **kiêm nhiệm chỉ nhận chức vụ không quản lý** (chức vụ quản lý đi qua vai). Danh mục vẫn cho thêm chức vụ khác | T6 |
+| (không có trong danh sách) cột Giảng viên/Chuyên viên ở Ma trận | Nay **chỉ đọc**; sửa loại nhân sự ở hồ sơ | T5 |
+| (không có trong danh sách) dữ liệu minh họa | Script dọn dữ liệu minh họa `scripts\clean_demo_data.py` (mặc định `dry-run`: làm đủ mọi bước rồi **hoàn tác**; chạy thật cần `EDU_CLEAN_MODE=execute` và `EDU_CLEAN_CONFIRM` đúng tên DB; xóa NCKH đã duyệt/năm đã khóa cần thêm `EDU_CLEAN_RESEARCH_FORCE=1`, chỉ sau khi báo Thiện) và `scripts\check_after_cleanup.sql` | T4 |
+
+**Chưa làm (giữ ở mục 4):** việc 1 (wizard tạo vai từ chức vụ cũ), việc 3 (ẩn menu), việc 4 (gộp bảng ánh xạ còn lại), việc 5 (một điều kiện lọc đếm chung, trừ Ma trận đã lọc có mã), việc 8 (thống kê VTVL và "Tất cả nhân sự" đọc từ vai), và các phát hiện #4, #7, #8, #9, #12, #14.
