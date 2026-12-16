@@ -114,7 +114,7 @@
                         </div>
                     </t>
 
-                    <!-- Tab Quá trình: 8 khối riêng, mỗi khối một thanh tiêu đề + số bản ghi = số dòng hiển thị -->
+                    <!-- Tab Quá trình: 9 khối riêng (Xếp bậc là khối thứ 9, A5), mỗi khối một thanh tiêu đề + số bản ghi = số dòng hiển thị -->
                     <t t-elif="state.tab === 'history'">
                         <t t-foreach="blocks" t-as="block" t-key="block.key">
                             <div class="o_eduhr_card o_eduhr_block mb-3" t-att-data-block="block.key">

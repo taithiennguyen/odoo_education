@@ -35,7 +35,7 @@ def in_system_operation(env):
 
 
 class EduHrProcessMixin(models.AbstractModel):
-    """Phần dùng chung của 8 quá trình."""
+    """Phần dùng chung của 9 quá trình (8 quá trình đợt 3 và Xếp bậc, thêm ở A5)."""
     _name = 'edu.hr.process.mixin'
     _description = 'Quá trình công tác (phần chung)'
 

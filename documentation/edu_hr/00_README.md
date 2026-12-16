@@ -23,7 +23,7 @@ Tiến độ thực tế: [STATUS.md](../../STATUS.md).
 | [05_kiem_thu_nghiem_thu.md](05_kiem_thu_nghiem_thu.md) | Chạy test, danh sách test, hướng dẫn nghiệm thu |
 | [06_cau_hoi_mo.md](06_cau_hoi_mo.md) | Câu hỏi còn mở, điểm chưa xác minh |
 | [07_dot2_tai_khoan_trang_ca_nhan.md](07_dot2_tai_khoan_trang_ca_nhan.md) | Đợt 2: cấp tài khoản, trang cá nhân OWL, giới hạn |
-| [08_dot3_qua_trinh_dieu_chuyen.md](08_dot3_qua_trinh_dieu_chuyen.md) | Đợt 3: 8 quá trình, kiêm nhiệm, điều chuyển, engine ngày hiệu lực |
+| [08_dot3_qua_trinh_dieu_chuyen.md](08_dot3_qua_trinh_dieu_chuyen.md) | Đợt 3: 8 quá trình (từ 16/12/2026 có thêm quá trình thứ 9 **Xếp bậc**, A5), kiêm nhiệm, điều chuyển, engine ngày hiệu lực |
 | [09_ton_dog_dot2_dot3.md](09_ton_dog_dot2_dot3.md) | Việc còn tồn đọng từ Đợt 2–3 để xử lý sau |
 | [10_dot4_bao_cao_cau_noi.md](10_dot4_bao_cao_cau_noi.md) | Đợt 4: báo cáo PDF, sơ yếu lý lịch, cầu nối OpenEduCat |
 

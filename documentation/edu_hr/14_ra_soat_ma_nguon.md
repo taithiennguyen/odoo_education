@@ -43,7 +43,7 @@ Quy ước mức: **P1** sai nghiệp vụ hoặc lỗ hổng quyền; **P2** n�
 | Kiêm nhiệm: trạng thái theo ngày Bangkok, ngoại lệ Q2 (chỉ thu hồi phần chính kiêm nhiệm đó đã cấp, không thu hồi kiêm nhiệm cũ, chuyển dấu cấp cho kiêm nhiệm còn chạy, có nhật ký) | `concurrent.py:198-221, 284-341` |
 | Nghỉ việc/hưu: chỉ Admin kiêm Phụ trách, Nháp → Chờ hiệu lực → Đã áp dụng, khóa tài khoản `Disable` (trừ tài khoản được bảo vệ, có ghi chú + nhật ký + chatter), bắt buộc lý do | `departure.py:60-68, 70-73, 166-237` |
 | Hồ sơ có mã không xóa cứng được (H5a) | `hr_employee.py:489-500` |
-| 8 quá trình, số quyết định bắt buộc khi tạo/sửa (không chặn dòng cũ, không chặn thao tác hệ thống) | `process.py:65-100` |
+| 8 quá trình (thời điểm rà soát; từ 16/12/2026 có thêm Xếp bậc), số quyết định bắt buộc khi tạo/sửa (không chặn dòng cũ, không chặn thao tác hệ thống) | `process.py:65-100` |
 | Chống mạo danh: Trang cá nhân lấy nhân sự từ `env.user` | `hr_employee.py:322-332`, `personal_view.py:90-93` |
 | Q2 đã triển khai trong mã (xem 7.1: tài liệu còn ghi "chưa triển khai") | `concurrent.py:1-10, 284-341` |
 

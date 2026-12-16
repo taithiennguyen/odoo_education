@@ -1,5 +1,7 @@
 # Đợt 3 – 8 quá trình, kiêm nhiệm, điều chuyển
 
+> **Cập nhật 16/12/2026:** sau đợt này đã thêm quá trình thứ 9 **Xếp bậc** (`edu.hr.grade.decision`, A5; số quyết định bắt buộc, chỉ ghi nhận quyết định, chỉ bản thân và Phụ trách thấy). Tài liệu này mô tả **8 quá trình của đợt 3**; Tab Quá trình hiện có 9 khối.
+
 ## Phạm vi đã làm
 | Hạng mục | Model / file |
 |---|---|

@@ -1,7 +1,7 @@
 # 20. Hướng dẫn thao tác giao diện: nhập đơn vị, nhập nhân sự, cấp tài khoản (13/12/2026)
 
 **Đối tượng đọc:** người phụ trách nhân sự (Admin kiêm Phụ trách) thao tác trên `odoo_education` bằng trình duyệt.
-**Phạm vi:** chỉ hướng dẫn, chưa thực hiện gì trên `odoo_education`. Căn cứ: mã `edu_hr 19.0.2.14.0` (wizard nhập `wizard/import_wizard.py`, wizard cấp tài khoản `wizard/grant_user_wizard.py`, các view XML tương ứng) và lần nhập thử trên DB tạm ngày 12/12/2026.
+**Phạm vi:** chỉ hướng dẫn, chưa thực hiện gì trên `odoo_education`. Căn cứ: mã `edu_hr 19.0.2.14.0` khi viết; đã cập nhật phần cột Mã VTVL/Bậc (từ `19.0.2.18.0`), mã hiện hành `19.0.2.20.0` (wizard nhập `wizard/import_wizard.py`, wizard cấp tài khoản `wizard/grant_user_wizard.py`, các view XML tương ứng) và lần nhập thử trên DB tạm ngày 12/12/2026.
 **Chưa xác minh bằng giao diện thật:** tên nút và menu **của Odoo chuẩn** (ví dụ "Hành động", "Lưu trữ", "Tìm kiếm thêm…") ghi theo hiểu biết về Odoo 19, có thể lệch một vài chữ trong bản dịch tiếng Việt. Tên menu và nút **của `edu_hr`** lấy trực tiếp từ mã nguồn.
 
 Điều kiện chung: đăng nhập `admin` (đã thuộc nhóm Phụ trách nhân sự, kiểm `SELECT` ngày 13/12/2026). Thứ tự bắt buộc: **A (đơn vị) → B (nhân sự) → C (tài khoản)**. Mọi lệnh ở đây chạy trong trình duyệt, không có lệnh PowerShell.

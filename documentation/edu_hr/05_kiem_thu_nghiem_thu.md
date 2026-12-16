@@ -115,6 +115,6 @@ Khi có file `.xlsx` thật của bạn, dùng chúng ở bước 5–8 thay fil
 | Tương thích OpenEduCat | Đạt (test trên `edu_hr_test_oe`) |
 | Cấp/liên kết tài khoản theo loại nhân sự, chỉ whitelist | Đạt |
 | Trang cá nhân OWL + nút chuyển vai trò (không đổi hồ sơ/quyền) | Đạt (test tự động + HTTP) |
-| 8 quá trình, kiêm nhiệm, điều chuyển + engine ngày hiệu lực (cron idempotent) | Đạt (test tự động + HTTP) |
+| 8 quá trình (đợt 3; từ 16/12/2026 có thêm Xếp bậc, quá trình thứ 9, xem `STATUS.md`), kiêm nhiệm, điều chuyển + engine ngày hiệu lực (cron idempotent) | Đạt (test tự động + HTTP) |
 | Đổi mật khẩu dùng tính năng sẵn của Odoo (không có nút riêng) | Đạt (kiểm tra không còn mã xử lý riêng) |
 | Duyệt giao diện bằng mắt trên trình duyệt | **Chưa** (cần bạn thực hiện theo mục ở trên) |
