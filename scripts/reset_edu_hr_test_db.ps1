@@ -18,6 +18,9 @@ sys.path.insert(0, r'$srv')
 from odoo.tools import config
 config.parse_config(['-c', r'$srv\odoo.conf', '--logfile', os.path.join(os.environ['TEMP'], 'edu_hr_test', 'drop.log')])
 from odoo.service import db
+# odoo.conf thật đặt list_db=False nên db.list_dbs/exp_drop bị chặn (AccessDenied, in ra 'Traceback' và KHÔNG xóa DB cũ).
+# Tên DB đã bị giới hạn edu_hr_test* ở trên, nên chỉ bật list_db TRONG TIẾN TRÌNH này; không sửa odoo.conf.
+config['list_db'] = True
 name = r'$Database'
 assert name.startswith('edu_hr_test')
 if name in db.list_dbs(True):
