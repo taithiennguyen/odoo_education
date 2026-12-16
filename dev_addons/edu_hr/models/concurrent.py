@@ -147,6 +147,19 @@ class EduHrConcurrentPost(models.Model):
                     'Nhân sự %s không phải giảng viên: chỉ giảng viên mới được kiêm nhiệm chuyên viên.',
                     rec.staff_code or rec.employee_id.name or ''))
 
+    @api.constrains('employee_id')
+    def _check_employee_working(self):
+        """Không tạo (hoặc chuyển) kiêm nhiệm cho nhân sự đã nghỉ việc/nghỉ hưu hoặc hồ sơ đã lưu trữ – giống dòng Kiêm nhiệm
+        của Excel (Đợt 2.21). Chỉ kiểm khi tạo/đổi nhân sự của dòng: kiêm nhiệm có từ trước khi nghỉ việc vẫn sửa được."""
+        if in_system_operation(self.env):
+            return
+        for rec in self:
+            emp = rec.employee_id.sudo()
+            if not emp.active or emp.work_status in DEPARTURE_STATES:
+                raise ValidationError(_(
+                    'Nhân sự %s đã nghỉ việc/nghỉ hưu hoặc hồ sơ đã lưu trữ: không tạo kiêm nhiệm mới.',
+                    rec.staff_code or emp.name or ''))
+
     @api.constrains('employee_id', 'department_id', 'date_from', 'date_to')
     def _check_no_overlap(self):
         """Không được trùng đơn vị chính và không chồng lấn cùng đơn vị."""

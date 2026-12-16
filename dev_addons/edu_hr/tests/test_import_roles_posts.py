@@ -313,8 +313,7 @@ class TestPostRowMatchesTheRealWritePath(PostImportCase):
             ('đã có kiêm nhiệm chồng lấn', post_row(p['same'].staff_code), self.vals(p['same']), 'error', 'error'),
             ('điều chuyển đã xác nhận tới đơn vị', post_row(p['transfer'].staff_code), self.vals(p['transfer']),
              'error', 'error'),
-            # Excel chặt hơn: mô hình kiêm nhiệm không kiểm nhân sự đã nghỉ việc (chỉ không kích hoạt vai Chuyên viên).
-            ('đã nghỉ việc', post_row(gone.staff_code), self.vals(gone), 'error', 'ok'),
+            ('đã nghỉ việc', post_row(gone.staff_code), self.vals(gone), 'error', 'error'),
             # Excel chặt hơn: mô hình chưa chặn chức vụ quản lý ở kiêm nhiệm (P4b, T6, sẽ chặn).
             ('chức vụ quản lý', post_row(p['manage'].staff_code, post='Trưởng phòng'),
              self.vals(p['manage'], position_id=head.id), 'error', 'ok'),

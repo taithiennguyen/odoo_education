@@ -407,8 +407,8 @@ class RoleSheetPlanner:
     # -------------------- Dòng Kiêm nhiệm --------------------
     def _plan_post(self, plan, raw, person):
         """Kiêm nhiệm chuyên viên của giảng viên (Q20). Cùng điều kiện với `edu.hr.concurrent.post` (K01, K02, K05, K06,
-        số QĐ, ngày) và chặt hơn ở: chức vụ phải có sẵn trong danh mục, đang dùng, không phải chức vụ quản lý (K03, K04);
-        nhân sự đã nghỉ việc bị từ chối (E05, kiểm ở `_plan_row`)."""
+        số QĐ, ngày, nhân sự còn công tác – E05 kiểm ở `_plan_row`) và chặt hơn ở: chức vụ phải có sẵn trong danh mục, đang
+        dùng, không phải chức vụ quản lý (K03, K04)."""
         errors, data = plan['errors'], plan['data']
         if U.cell_text(raw.get('role')):
             errors.append(_('Dòng Kiêm nhiệm để trống cột Vai (cột đó chỉ dành cho dòng Vai).'))
