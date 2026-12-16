@@ -89,3 +89,4 @@ from . import test_import_roles_posts
 from . import test_concurrent_departed
 from . import test_clean_demo_script
 from . import test_position_chuyen_vien
+from . import test_import_sample29
