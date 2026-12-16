@@ -87,7 +87,7 @@
                             <field name="vtvl_id"/>
                             <field name="grade_id"/>
                             <field name="rate_kind" column_invisible="1"/>
-                            <field name="rate"/>
+                            <field name="rate" invisible="status == 'ungraded'"/>
                             <field name="headcount"/>
                             <field name="cap"/>
                             <field name="actual"/>
