@@ -87,3 +87,4 @@ from . import test_import_roles
 from . import test_import_roles_apply
 from . import test_import_roles_posts
 from . import test_concurrent_departed
+from . import test_clean_demo_script
