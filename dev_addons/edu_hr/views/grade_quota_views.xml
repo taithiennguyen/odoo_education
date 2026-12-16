@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <list>
                 <field name="vtvl_id"/>
-                <field name="year"/>
+                <field name="year" options="{'enable_formatting': false}"/>
                 <field name="grade_id"/>
                 <field name="rate"/>
                 <field name="kind" widget="badge"/>
@@ -51,7 +51,7 @@
         <field name="arch" type="xml">
             <list editable="bottom" decoration-warning="illustrative">
                 <field name="vtvl_id"/>
-                <field name="year"/>
+                <field name="year" options="{'enable_formatting': false}"/>
                 <field name="headcount"/>
                 <field name="illustrative"/>
                 <field name="source_label"/>
