@@ -56,15 +56,12 @@ class TestRoleMatrixWriteAccess(WriteCase):
         for bad in (10 ** 9, -1, 0, 'x', 1.5, True, None, [employee.id]):
             with self.subTest(employee=bad):
                 self.denied(lambda: matrix.confirm_assign(self.values(employee, employee_id=bad)), UserError)
-                self.denied(lambda: matrix.set_flag(bad, 'staff', True), UserError)
             with self.subTest(assignment=bad):
                 self.denied(lambda: matrix.prepare_end(bad), UserError)
                 self.denied(lambda: matrix.confirm_end(bad, str(D11), 'QĐ'), UserError)
         for column in ('root', 'lecturer', '', None, 'head_faculty'):
             with self.subTest(column=column):
                 self.denied(lambda: matrix.confirm_assign(self.values(employee, column=column)), UserError)
-        self.denied(lambda: matrix.set_flag(employee.id, 'admin', True), UserError)
-        self.denied(lambda: matrix.set_flag(employee.id, 'staff', 'yes'), UserError)
         self.assertFalse(self.RA.search([('employee_id', '=', employee.id)]))
 
     def test_the_client_cannot_send_a_role_key_a_grant_or_any_unknown_key(self):
@@ -298,25 +295,56 @@ class TestRoleMatrixEnd(WriteCase):
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
-class TestRoleMatrixFlags(WriteCase):
+class TestRoleMatrixFlagsAreReadOnly(WriteCase):
+    """Đợt 2.21 (P2): loại nhân sự gốc (Giảng viên/Chuyên viên) sửa ở form hồ sơ hoặc nhập Excel, KHÔNG sửa trên Ma trận.
 
-    def test_flags_toggle_without_a_decision_and_are_logged(self):
+    `set_flag` còn đó (máy khách cũ gọi vẫn nhận lời giải thích thay vì lỗi lạ) nhưng luôn từ chối sau khi kiểm quyền."""
+
+    def audit_count(self, employee):
+        return self.env['edu.hr.audit.log'].sudo().search_count([
+            ('employee_id', '=', employee.id), ('field_name', 'in', ('is_staff', 'is_lecturer'))])
+
+    def refused(self, user, *args):
+        """Gọi set_flag, trả về ngoại lệ (không đổi gì được phép xảy ra)."""
+        with self.assertRaises(UserError) as caught, self.env.cr.savepoint():
+            self.Matrix.with_user(user).set_flag(*args)
+        return caught.exception
+
+    def test_set_flag_refuses_every_valid_call_even_for_the_hr_admin(self):
         employee = self._person(self.faculty)
-        result = self.Matrix.with_user(self.admin2).set_flag(employee.id, 'staff', True)
-        self.assertTrue(result['row']['is_staff'])
-        self.assertTrue(employee.is_staff)
-        logs = self.env['edu.hr.audit.log'].sudo().search([('employee_id', '=', employee.id), ('field_name', '=', 'is_staff')])
-        self.assertTrue(logs)
-        result = self.Matrix.with_user(self.admin2).set_flag(employee.id, 'lecturer', False)
-        self.assertFalse(result['row']['is_lecturer'])
+        flags = (employee.is_lecturer, employee.is_staff)
+        logs = self.audit_count(employee)
+        for flag, value in (('staff', True), ('lecturer', False), ('lecturer', True), ('staff', False)):
+            with self.subTest(flag=flag, value=value):
+                error = self.refused(self.admin2, employee.id, flag, value)
+                self.assertNotIsInstance(error, AccessError)
+                self.assertIsNot(type(error), ValidationError)
+                self.assertIn('hồ sơ', str(error))            # chỉ cách sửa: form hồ sơ ...
+                self.assertIn('Excel', str(error))             # ... hoặc nhập Excel
+        employee.invalidate_recordset()
+        self.assertEqual((employee.is_lecturer, employee.is_staff), flags)
+        self.assertEqual(self.audit_count(employee), logs)     # không có nhật ký nào được sinh
 
-    def test_the_last_flag_cannot_be_removed_and_nothing_changes(self):
+    def test_forged_arguments_are_refused_too_and_nothing_is_written(self):
         employee = self._person(self.faculty)
-        self.denied(lambda: self.Matrix.with_user(self.admin2).set_flag(employee.id, 'lecturer', False), ValidationError)
-        self.assertTrue(employee.is_lecturer)
+        flags = (employee.is_lecturer, employee.is_staff)
+        for args in ((10 ** 9, 'staff', True), (-1, 'staff', True), ('x', 'staff', True), (None, 'staff', True),
+                     (employee.id, 'admin', True), (employee.id, 'staff', 'yes'), (employee.id, '', None)):
+            with self.subTest(args=args):
+                self.refused(self.admin2, *args)
+        employee.invalidate_recordset()
+        self.assertEqual((employee.is_lecturer, employee.is_staff), flags)
 
-    def test_a_flag_never_changes_a_role(self):
+    def test_a_non_admin_still_gets_an_access_error_not_the_explanation(self):
+        employee = self._person(self.faculty)
+        for user in (self.head_person.user_id, self.rector_person.user_id, self.manager, self.plain, self.system_only):
+            with self.subTest(user=user.login):
+                self.denied(lambda: self.Matrix.with_user(user).set_flag(employee.id, 'staff', True))
+        self.assertFalse(employee.is_staff)
+
+    def test_a_refused_flag_call_leaves_the_role_untouched(self):
         employee = self._person(self.faculty)
         record = self.assign(employee)
-        self.Matrix.with_user(self.admin2).set_flag(employee.id, 'staff', True)
+        self.refused(self.admin2, employee.id, 'staff', True)
         self.assertEqual((record.state, record.active, record.date_to), ('effective', True, False))
+        self.assertFalse(employee.is_staff)

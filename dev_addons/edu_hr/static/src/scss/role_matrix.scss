@@ -257,6 +257,42 @@
         min-width: 8.5rem;
     }
 
+    // Hai cột Giảng viên/Chuyên viên chỉ đọc (đợt 2.21): dấu có/không, không phải ô tick.
+    .edu_hr_matrix_readonly_note {
+        display: block;
+        font-size: .7rem;
+        font-weight: 400;
+        color: var(--eh-ink-muted);
+    }
+
+    .edu_hr_matrix_flag_mark {
+        display: inline-block;
+        min-width: 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+
+        &[data-state="on"] { color: var(--eh-ok); }
+        &[data-state="off"] { color: var(--eh-ink-muted); }
+    }
+
+    .edu_hr_matrix_staff_post {
+        display: block;
+        margin: .2rem auto 0;
+        padding: .15rem .45rem;
+        border: 1px solid var(--eh-ok);
+        border-radius: .75rem;
+        background: var(--eh-ok-bg);
+        font-size: .75rem;
+        font-weight: 600;
+        text-align: left;
+
+        &[data-state="pending"] {
+            border-color: var(--eh-wait);
+            background: var(--eh-wait-bg);
+            color: var(--eh-wait);
+        }
+    }
+
     .edu_hr_matrix_chip {
         display: flex;
         flex-direction: column;

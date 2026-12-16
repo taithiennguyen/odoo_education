@@ -268,23 +268,6 @@ class EduHrRoleMatrix extends Component {
         return this.chipsFor(row, column).filter((chip) => chip.kind === "assignment" && chip.state !== "ended");
     }
 
-    async toggleFlag(row, column) {
-        if (this.state.busy) {
-            return;
-        }
-        const value = !this.flagValue(row, column);
-        this.state.busy = true;
-        try {
-            const result = await this.orm.call(MODEL, "set_flag", [row.id, column, value]);
-            this.replaceRow(result.row);
-            this.state.error = "";
-        } catch (error) {
-            this.state.error = error?.data?.message || "Không đổi được cờ.";
-        } finally {
-            this.state.busy = false;
-        }
-    }
-
     emptyForm(data) {
         return {
             unit_id: data.unit_id || "",

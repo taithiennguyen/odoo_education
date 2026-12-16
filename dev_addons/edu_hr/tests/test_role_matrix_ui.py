@@ -95,7 +95,32 @@ class TestRoleMatrixUi(HttpCase):
         self.assertEqual((deputy.role, deputy.decision_no), ('deputy_faculty', 'QĐ-TICK-2'))
         self.assertEqual(old.date_to, today - timedelta(days=1))          # bị thay thế: kết thúc trước ngày hiệu lực mới
         self.assertTrue(old.active and first.active)                      # không xóa lịch sử
-        self.assertTrue(self.env['hr.employee'].search([('name', '=', 'Tick B2 Cờ')]).is_staff)
+        self.assertFalse(self.env['hr.employee'].search([('name', '=', 'Tick B2 Cờ')]).is_staff)   # Ma trận không ghi cờ
+
+    def test_flag_columns_are_read_only_and_show_the_concurrent_staff_chip(self):
+        env = self.env
+        today = env['edu.hr.scope.grant']._scope_today()
+        faculty = env['hr.department'].create({
+            'name': 'Khoa Cờ B2', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        other = env['hr.department'].create({
+            'name': 'Khoa Cờ B2 hai', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        Employee = env['hr.employee']
+        lecturer = Employee.create({'name': 'Cờ B2 Giảng viên', 'staff_code': 'CO-001', 'department_id': faculty.id,
+                                    'is_lecturer': True})
+        officer = Employee.create({'name': 'Cờ B2 Chuyên viên', 'staff_code': 'CO-002', 'department_id': faculty.id,
+                                   'is_staff': True})
+        both = Employee.create({'name': 'Cờ B2 Kiêm nhiệm', 'staff_code': 'CO-003', 'department_id': faculty.id,
+                                'is_lecturer': True})
+        position = env['edu.hr.position'].create({'name': 'Chức vụ Cờ B2', 'permission_hint': 'khac'})
+        env['edu.hr.concurrent.post'].sudo().create({
+            'employee_id': both.id, 'department_id': other.id, 'position_id': position.id,
+            'date_from': today, 'decision_no': 'QĐ-CỜ-1'})
+        env.flush_all()
+        self.assertTrue(both.is_staff, 'kiêm nhiệm đang chạy bật cờ Chuyên viên (ngoại lệ Q2)')
+        self.start_tour(ACTION, 'edu_hr_role_matrix_flags_readonly', login=self.admin_user.login)
+        for employee, flags in ((lecturer, (True, False)), (officer, (False, True)), (both, (True, True))):
+            employee.invalidate_recordset()
+            self.assertEqual((employee.is_lecturer, employee.is_staff), flags, employee.name)
 
     def test_the_capability_table_opens_and_matches_the_server(self):
         self.start_tour(ACTION, 'edu_hr_role_matrix_capabilities', login=self.admin_user.login)

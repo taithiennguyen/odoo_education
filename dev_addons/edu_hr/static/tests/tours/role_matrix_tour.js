@@ -262,16 +262,6 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_tick", {
             content: "Hủy thì dòng không đổi",
             run: check(() => !document.querySelector(DIALOG), "Form phải đóng"),
         },
-        // --- cờ Chuyên viên: ghi ngay, không cần số quyết định ---
-        {
-            trigger: `${ROW("Tick B2 Cờ")} [data-column="staff"] input[data-action="flag"]:not(:checked)`,
-            content: "Bật cờ Chuyên viên",
-            run: "click",
-        },
-        {
-            trigger: `${ROW("Tick B2 Cờ")}.edu_hr_matrix_edited [data-column="staff"] input[data-action="flag"]:checked`,
-            content: "Cờ đã bật và dòng tô vàng",
-        },
         // --- Xong: bỏ tô vàng ---
         { trigger: `${ROOT} [data-hook="done"]`, content: "Bấm Xong", run: "click" },
         {
@@ -412,6 +402,59 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_history", {
         },
         { trigger: `${DIALOG} [data-hook="cancel"]`, content: "Đóng", run: "click" },
         { trigger: `${ROOT}:not(:has(.edu_hr_matrix_dialog))`, content: "Hộp đã đóng" },
+    ],
+});
+
+// Đợt 2.21 (P2): hai cột Giảng viên/Chuyên viên chỉ đọc. Không có ô tick; bấm vào ô không đổi gì; người có kiêm nhiệm đang chạy
+// hiện chip "Chuyên viên (kiêm nhiệm tại X)". Loại nhân sự gốc sửa ở form hồ sơ hoặc nhập Excel.
+const FLAG = (name, column) => `${ROW(name)} [data-column="${column}"] .edu_hr_matrix_flag_mark`;
+
+registry.category("web_tour.tours").add("edu_hr_role_matrix_flags_readonly", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="query"]`, content: "Tìm theo tên", run: typeInto(`${ROOT} [data-hook="query"]`, "Cờ B2") },
+        { trigger: `${ROOT} [data-hook="total"]:contains("3 nhân sự")`, content: "3 người Cờ B2" },
+        {
+            trigger: `${GRID} tbody:has(tr.edu_hr_matrix_row)`,
+            content: "Hai cột chỉ đọc: không có ô tick nào ở cột Giảng viên/Chuyên viên",
+            run: check(() => rows().length === 3 && !document.querySelector(`${GRID} .edu_hr_matrix_flag input`)
+                       && !document.querySelector(`${GRID} [data-action="flag"]`),
+                       "Cột cờ không được còn ô tick"),
+        },
+        {
+            trigger: `${FLAG("Cờ B2 Giảng viên", "lecturer")}[data-state="on"]`,
+            content: "Giảng viên thuần: cờ Giảng viên bật",
+        },
+        {
+            trigger: `${FLAG("Cờ B2 Giảng viên", "staff")}[data-state="off"]`,
+            content: "Giảng viên thuần: cờ Chuyên viên tắt",
+            run: check(() => !rowByName("Cờ B2 Giảng viên").querySelector('[data-column="staff"] .edu_hr_matrix_staff_post'),
+                       "Không có kiêm nhiệm thì không có chip"),
+        },
+        {
+            trigger: `${FLAG("Cờ B2 Chuyên viên", "staff")}[data-state="on"]`,
+            content: "Chuyên viên thuần: cờ Chuyên viên bật",
+        },
+        { trigger: `${FLAG("Cờ B2 Chuyên viên", "lecturer")}[data-state="off"]`, content: "Chuyên viên thuần: cờ Giảng viên tắt" },
+        {
+            trigger: `${ROW("Cờ B2 Kiêm nhiệm")} [data-column="staff"] .edu_hr_matrix_staff_post[data-state="running"]`,
+            content: "Giảng viên đang kiêm nhiệm: chip nêu đơn vị kiêm nhiệm",
+            run: check(() => rowByName("Cờ B2 Kiêm nhiệm").querySelector('[data-column="staff"] .edu_hr_matrix_staff_post')
+                       ?.textContent.includes("Chuyên viên (kiêm nhiệm tại Khoa Cờ B2 hai)"),
+                       "Chip phải ghi \"Chuyên viên (kiêm nhiệm tại Khoa Cờ B2 hai)\""),
+        },
+        { trigger: `${FLAG("Cờ B2 Kiêm nhiệm", "staff")}[data-state="on"]`, content: "Cờ Chuyên viên bật theo kiêm nhiệm" },
+        { trigger: `${FLAG("Cờ B2 Kiêm nhiệm", "lecturer")}[data-state="on"]`, content: "Vẫn là giảng viên" },
+        {
+            trigger: `${FLAG("Cờ B2 Giảng viên", "staff")}`,
+            content: "Bấm vào ô cờ Chuyên viên: không đổi gì, không dòng nào tô vàng, không báo lỗi",
+            run: "click",
+        },
+        {
+            trigger: `${FLAG("Cờ B2 Giảng viên", "staff")}[data-state="off"]`,
+            content: "Cờ vẫn tắt",
+            run: check(() => !document.querySelector(`${GRID} tr.edu_hr_matrix_edited`)
+                       && !document.querySelector(`${ROOT} .alert-danger`), "Không đổi gì, không lỗi"),
+        },
     ],
 });
 

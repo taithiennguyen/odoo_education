@@ -138,7 +138,7 @@
                                     <th scope="col">Bộ môn</th>
                                     <th scope="col">VTVL · Bậc</th>
                                     <th t-foreach="state.config.columns" t-as="col" t-key="col.key" scope="col"
-                                        class="edu_hr_matrix_role_head" t-esc="col.label"/>
+                                        class="edu_hr_matrix_role_head"><t t-esc="col.label"/><small t-if="col.kind === 'flag'" class="edu_hr_matrix_readonly_note">chỉ đọc</small></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -174,11 +174,16 @@
                                             <t t-else="">—</t>
                                         </td>
                                         <td t-foreach="flagColumns" t-as="col" t-key="col.key" class="edu_hr_matrix_cell edu_hr_matrix_flag"
-                                            t-att-data-column="col.key">
-                                            <input type="checkbox" t-att-checked="flagValue(item.row, col.key)" data-action="flag"
-                                                   t-att-disabled="state.busy"
-                                                   t-on-click.prevent="() => this.toggleFlag(item.row, col.key)"
-                                                   t-att-aria-label="col.label + ': ' + item.row.name"/>
+                                            t-att-data-column="col.key"
+                                            title="Chỉ đọc: sửa loại nhân sự ở form hồ sơ hoặc nhập Excel">
+                                            <span class="edu_hr_matrix_flag_mark" role="img"
+                                                  t-att-data-state="flagValue(item.row, col.key) ? 'on' : 'off'"
+                                                  t-att-aria-label="col.label + ': ' + (flagValue(item.row, col.key) ? 'có' : 'không') + ' — ' + item.row.name"><t t-if="flagValue(item.row, col.key)">✓</t><t t-else="">–</t></span>
+                                            <t t-if="col.key === 'staff'">
+                                                <span t-foreach="item.row.concurrent" t-as="post" t-key="post.id" class="edu_hr_matrix_staff_post"
+                                                      t-att-data-state="post.state"
+                                                      t-att-title="'Kiêm nhiệm (chỉ đọc), từ ' + post.date_from + (post.date_to ? ' đến ' + post.date_to : '')">Chuyên viên (kiêm nhiệm tại <t t-esc="post.unit"/>)<t t-if="post.state === 'pending'"> — chờ hiệu lực</t></span>
+                                            </t>
                                         </td>
                                         <td t-foreach="managerColumns" t-as="col" t-key="col.key" class="edu_hr_matrix_cell"
                                             t-att-data-column="col.key">

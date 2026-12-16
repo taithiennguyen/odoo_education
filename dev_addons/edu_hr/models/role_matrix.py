@@ -5,7 +5,7 @@ Mọi hàm công khai kiểm lại quyền Ở MÁY CHỦ: chỉ Admin kiêm Ph�
 từ máy khách (đơn vị, vai, trạng thái, mã nhân sự, trang) được kiểm lại, giá trị lạ bị từ chối, không tin giá trị gửi lên.
 
 Hàm đọc: `get_config`, `search_rows`, `get_positions`. Hàm ghi (tick): `prepare_assign`/`confirm_assign`,
-`prepare_end`/`confirm_end`, `set_flag`. Mọi thao tác ghi vai đi qua `edu.hr.role.assignment` (nguồn duy nhất của vai) nên quy tắc
+`prepare_end`/`confirm_end`. (`set_flag` luôn từ chối từ đợt 2.21: hai cột Giảng viên/Chuyên viên chỉ đọc.) Mọi thao tác ghi vai đi qua `edu.hr.role.assignment` (nguồn duy nhất của vai) nên quy tắc
 xung đột, số QĐ, nhật ký không bị lặp lại ở đây; máy chủ tự suy ra vai từ (cột, đơn vị), không nhận khóa `role` từ máy khách.
 
 Cột Mã VTVL/Bậc của hồ sơ lấy qua `_vtvl_info` (A2 sẽ cắm vào; trước đó trả rỗng).
@@ -655,16 +655,16 @@ class EduHrRoleMatrix(models.AbstractModel):
 
     @api.model
     def set_flag(self, employee_id, flag, value):
-        """Cờ Giảng viên/Chuyên viên: chỉ ghi nhật ký (qua `hr.employee.write`), không cần số quyết định."""
+        """Từ đợt 2.21 (P2) hai cột Giảng viên/Chuyên viên của Ma trận CHỈ ĐỌC: hàm này luôn từ chối.
+
+        Vẫn kiểm quyền trước (người không đủ quyền nhận AccessError như mọi hàm khác của dịch vụ), rồi từ chối kèm hướng dẫn,
+        không đọc và không ghi hồ sơ nào. Giữ hàm (thay vì xóa) để máy khách cũ chưa tải lại trang nhận lời giải thích.
+        Loại nhân sự gốc sửa ở form hồ sơ hoặc nhập Excel; chuyên viên kiêm nhiệm tạo ở menu Kiêm nhiệm hoặc sheet "Vai và kiêm nhiệm".
+        """
         self._edu_check_access()
-        employee = self._edu_employee(employee_id)
-        if flag not in ('lecturer', 'staff'):
-            raise UserError(_('Cờ không hợp lệ.'))
-        if not isinstance(value, bool):
-            raise UserError(_('Giá trị cờ không hợp lệ.'))
-        field = 'is_lecturer' if flag == 'lecturer' else 'is_staff'
-        self.env['hr.employee'].browse(employee.id).write({field: value})
-        return {'status': 'ok', 'row': self._edu_row(employee)}
+        raise UserError(_(
+            'Loại nhân sự (Giảng viên/Chuyên viên) không sửa được trên Ma trận. Hãy sửa ở form hồ sơ nhân sự hoặc nhập Excel; '
+            'muốn một giảng viên kiêm nhiệm chuyên viên thì tạo ở menu Kiêm nhiệm hoặc ở sheet "Vai và kiêm nhiệm" của tệp nhập.'))
 
     @api.model
     def _edu_row(self, employee):
