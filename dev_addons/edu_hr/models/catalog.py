@@ -206,6 +206,12 @@ class EduHrPosition(models.Model):
             if others:
                 raise ValidationError(_('Mã %s đã gắn với một chức vụ khác.', rec.vtvl_id.code))
 
+    def _edu_is_management(self):
+        """Chức vụ quản lý: có mã QL hoặc nhóm quyền gợi ý khác "Khác" (kể cả Thư ký khoa). Chỉ ghi nhận qua vai quản lý
+        (Ma trận, điều chuyển "Lên chức vụ", dòng Vai của Excel), không qua kiêm nhiệm."""
+        self.ensure_one()
+        return bool(self.sudo().vtvl_id) or self.permission_hint != 'khac'
+
     @api.model
     def _edu_sync_title(self, vals):
         """Đồng bộ `position_id` <-> `position_title` trong `vals` (sửa tại chỗ rồi trả về).

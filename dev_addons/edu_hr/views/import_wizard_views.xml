@@ -10,7 +10,7 @@
                             invisible="state != 'upload'"/>
                     <button name="action_confirm" string="Xác nhận lưu các dòng hợp lệ" type="object"
                             class="btn-primary" invisible="state != 'preview'"
-                            confirm="Chỉ các dòng Tạo mới / Cập nhật hợp lệ được lưu. Dòng lỗi và xung đột sẽ bị bỏ qua. Tiếp tục?"/>
+                            confirm="Chỉ các dòng Tạo mới / Cập nhật hợp lệ được lưu. Dòng lỗi và xung đột sẽ bị bỏ qua. Riêng tệp có sheet &quot;Vai và kiêm nhiệm&quot;: chỉ lưu khi cả tệp không còn dòng lỗi hoặc xung đột, nếu không thì không lưu gì. Tiếp tục?"/>
                     <button name="action_reset" string="Chọn file khác" type="object"
                             invisible="state == 'upload'"/>
                     <button name="action_download_template" string="Tải file mẫu" type="object"

@@ -29,7 +29,7 @@ KINDS = {'vai': 'role', 'kiem nhiem': 'post'}
 class Person:
     """Nhân sự mà một dòng trỏ tới, theo trạng thái SAU khi sheet hồ sơ của cùng tệp được lưu."""
 
-    def __init__(self, code, record, name, department, is_lecturer, status, active):
+    def __init__(self, code, record, name, department, is_lecturer, status, active, is_staff=False):
         self.code = code
         self.record = record                  # hồ sơ đã có, hoặc None nếu sẽ được tạo từ sheet hồ sơ
         self.name = name
@@ -37,6 +37,11 @@ class Person:
         self.is_lecturer = is_lecturer
         self.status = status
         self.active = active
+        self.is_staff = is_staff
+
+    @property
+    def department_id(self):
+        return self.department.id if self.department else False
 
     @property
     def user(self):
@@ -91,13 +96,14 @@ class RoleSheetPlanner:
                 vals.get('is_lecturer', record.is_lecturer if record else False),
                 vals.get('work_status') or (record.work_status if record else 'active'),
                 record.active if record else True,
+                vals.get('is_staff', record.is_staff if record else False),
             ), None
         record = self.env['hr.employee'].sudo().with_context(active_test=False).search(
             [('staff_code', '=', code)], limit=1)
         if not record:
             return None, _('Không tìm thấy nhân sự mã "%s" trong file hoặc trong hệ thống.', code)
         return Person(code, record, record.name, record.department_id, record.is_lecturer, record.work_status,
-                      record.active), None
+                      record.active, record.is_staff), None
 
     # ------------------------------------------------------------------
     # Kế hoạch
@@ -113,6 +119,8 @@ class RoleSheetPlanner:
         for plan in candidates:
             if not plan['errors']:
                 self._warn_many_holders(plan, candidates)
+        self._check_post_file_conflicts([plan for plan in plans if not plan['errors'] and plan['kind'] == 'post'
+                                         and plan['record'] is None])
         for plan in plans:
             self.wizard._finish_plan(plan, False)
         return plans
@@ -150,6 +158,21 @@ class RoleSheetPlanner:
         else:
             self._plan_post(plan, raw, person)
         return plan
+
+    # -------------------- Dùng chung cho hai loại dòng --------------------
+    def _unit(self, errors, unit_code, missing_message):
+        """Đơn vị đang hoạt động theo mã, hoặc None (đã ghi lỗi)."""
+        if not unit_code:
+            errors.append(missing_message)
+            return None
+        unit = self.units.get(unit_code)
+        if not unit:
+            errors.append(_('Không tìm thấy đơn vị mã "%s".', unit_code))
+            return None
+        if not unit.active:
+            errors.append(_('Đơn vị "%s" đã ngừng hoạt động.', unit.name))
+            return None
+        return unit
 
     # -------------------- Dòng Vai --------------------
     def _dates(self, plan, raw):
@@ -194,15 +217,8 @@ class RoleSheetPlanner:
                 errors.append(_('Vai Hiệu trưởng/Phó Hiệu trưởng là toàn trường: để trống Mã đơn vị.'))
                 return
         else:
-            if not unit_code:
-                errors.append(_('Thiếu Mã đơn vị cho vai "%s".', COLUMN_LABELS[column]))
-                return
-            unit = self.units.get(unit_code)
-            if not unit:
-                errors.append(_('Không tìm thấy đơn vị mã "%s".', unit_code))
-                return
-            if not unit.active:
-                errors.append(_('Đơn vị "%s" đã ngừng hoạt động.', unit.name))
+            unit = self._unit(errors, unit_code, _('Thiếu Mã đơn vị cho vai "%s".', COLUMN_LABELS[column]))
+            if unit is None:
                 return
         try:
             role = self.Matrix._edu_role_for_column(column, unit)
@@ -335,36 +351,154 @@ class RoleSheetPlanner:
     # ------------------------------------------------------------------
     def apply(self, plans):
         """Dòng Vai qua ĐÚNG `edu.hr.role.assignment._edu_assign` (nguồn "Nhập Excel", không thay người), theo ngày hiệu lực
-        tăng dần để vai kế tiếp của cùng người không bao giờ thu hồi vai trước nó. Mọi lỗi nêu đúng dòng Excel."""
-        Emp = self.env['hr.employee'].sudo().with_context(active_test=False)
-        RA = self.env['edu.hr.role.assignment']          # KHÔNG sudo: `_edu_assign` tự kiểm Admin kiêm Phụ trách
-        todo = sorted((plan for plan in plans if plan['action'] == 'create' and plan['kind'] == 'role'),
-                      key=lambda plan: (plan['data']['date_from'], plan['row']))
+        tăng dần để vai kế tiếp của cùng người không bao giờ thu hồi vai trước nó; sau đó dòng Kiêm nhiệm qua ĐÚNG
+        `edu.hr.concurrent.post.create` (bật/thu hồi vai Chuyên viên theo ngày như mọi kiêm nhiệm). Mọi lỗi nêu đúng dòng."""
+        todo = sorted((plan for plan in plans if plan['action'] == 'create'),
+                      key=lambda plan: (plan['kind'] != 'role', plan['data']['date_from'], plan['row']))
         for plan in todo:
-            data = plan['data']
-            employee = Emp.search([('staff_code', '=', data['person'].code)], limit=1)
-            if not employee:
-                raise UserError(self._row_error(plan, _('không tìm thấy hồ sơ mã "%s" sau khi lưu sheet hồ sơ.',
-                                                        data['person'].code)))
-            assignments, grants = self.RA._edu_revocations(employee, data['role'], data['unit'].id or False,
-                                                            data['date_from'])
-            if assignments or grants:                     # phòng xa: Excel không bao giờ tự thu hồi
-                raise UserError(self._row_error(plan, _('vai này sẽ thu hồi vai quản lý khác cùng đơn vị; Excel không tự '
-                                                        'thu hồi.')))
-            try:
-                RA._edu_assign({
-                    'employee_id': employee.id, 'role': data['role'], 'department_id': data['unit'].id or False,
-                    'decision_no': data['decision_no'], 'date_from': data['date_from'], 'date_to': data['date_to'],
-                    'end_decision_no': data['end_decision_no'], 'source': 'import',
-                }, replace=False)
-            except (UserError, ValidationError, AccessError) as exc:
-                raise UserError(self._row_error(plan, exc.args[0] if exc.args else str(exc)))
+            employee = self._saved_employee(plan)
+            if plan['kind'] == 'role':
+                self._apply_role(plan, employee)
+            else:
+                self._apply_post(plan, employee)
+
+    def _saved_employee(self, plan):
+        code = plan['data']['person'].code
+        employee = self.env['hr.employee'].sudo().with_context(active_test=False).search(
+            [('staff_code', '=', code)], limit=1)
+        if not employee:
+            raise UserError(self._row_error(plan, _('không tìm thấy hồ sơ mã "%s" sau khi lưu sheet hồ sơ.', code)))
+        return employee
+
+    def _apply_post(self, plan, employee):
+        data = plan['data']
+        try:
+            self.env['edu.hr.concurrent.post'].create({   # KHÔNG sudo: quyền và ràng buộc như người dùng tạo tay
+                'employee_id': employee.id, 'department_id': data['unit'].id, 'position_id': data['position'].id,
+                'decision_no': data['decision_no'], 'date_from': data['date_from'], 'date_to': data['date_to'],
+                'note': data['note'],
+            })
+        except (UserError, ValidationError, AccessError) as exc:
+            raise UserError(self._row_error(plan, exc.args[0] if exc.args else str(exc)))
+
+    def _apply_role(self, plan, employee):
+        data = plan['data']
+        RA = self.env['edu.hr.role.assignment']          # KHÔNG sudo: `_edu_assign` tự kiểm Admin kiêm Phụ trách
+        assignments, grants = self.RA._edu_revocations(employee, data['role'], data['unit'].id or False,
+                                                        data['date_from'])
+        if assignments or grants:                         # phòng xa: Excel không bao giờ tự thu hồi
+            raise UserError(self._row_error(plan, _('vai này sẽ thu hồi vai quản lý khác cùng đơn vị; Excel không tự '
+                                                    'thu hồi.')))
+        try:
+            RA._edu_assign({
+                'employee_id': employee.id, 'role': data['role'], 'department_id': data['unit'].id or False,
+                'decision_no': data['decision_no'], 'date_from': data['date_from'], 'date_to': data['date_to'],
+                'end_decision_no': data['end_decision_no'], 'source': 'import',
+            }, replace=False)
+        except (UserError, ValidationError, AccessError) as exc:
+            raise UserError(self._row_error(plan, exc.args[0] if exc.args else str(exc)))
 
     @staticmethod
     def _row_error(plan, message):
         return _('Sheet "%(sheet)s", dòng %(row)s: %(message)s', sheet=U.ROLE_SHEET_TITLE, row=plan['row'],
                  message=message)
 
-    # -------------------- Dòng Kiêm nhiệm (T3) --------------------
+    # -------------------- Dòng Kiêm nhiệm --------------------
     def _plan_post(self, plan, raw, person):
-        plan['errors'].append(_('Dòng Kiêm nhiệm chưa được hỗ trợ trong bản này.'))
+        """Kiêm nhiệm chuyên viên của giảng viên (Q20). Cùng điều kiện với `edu.hr.concurrent.post` (K01, K02, K05, K06,
+        số QĐ, ngày) và chặt hơn ở: chức vụ phải có sẵn trong danh mục, đang dùng, không phải chức vụ quản lý (K03, K04);
+        nhân sự đã nghỉ việc bị từ chối (E05, kiểm ở `_plan_row`)."""
+        errors, data = plan['errors'], plan['data']
+        if U.cell_text(raw.get('role')):
+            errors.append(_('Dòng Kiêm nhiệm để trống cột Vai (cột đó chỉ dành cho dòng Vai).'))
+            return
+        if not person.is_lecturer:
+            errors.append(_('Chỉ giảng viên được kiêm nhiệm chuyên viên: "%s" không phải giảng viên.',
+                            person.name or person.code))
+            return
+        unit = self._unit(errors, U.norm_code(raw.get('unit_code')), _('Thiếu Mã đơn vị cho dòng Kiêm nhiệm.'))
+        if unit is None:
+            return
+        if unit.id == person.department_id:
+            errors.append(_('Đơn vị kiêm nhiệm trùng đơn vị công tác chính ("%s").', unit.name))
+            return
+        position = self._post_position(errors, U.cell_text(raw.get('post_position')))
+        if position is None:
+            return
+        decision_no = U.cell_text(raw.get('decision_no'))
+        if not decision_no:
+            errors.append(_('Thiếu Số quyết định.'))
+        dates = self._dates(plan, raw)
+        if dates is None or errors:
+            return
+        date_from, date_to = dates
+        end_no = U.cell_text(raw.get('end_decision_no'))
+        if end_no:
+            plan['warnings'].append(_('Dòng Kiêm nhiệm không dùng Số QĐ miễn nhiệm; giá trị "%s" được bỏ qua.', end_no))
+        data.update(unit=unit, position=position, decision_no=decision_no, date_from=date_from,
+                    date_to=date_to or False, note=U.cell_text(raw.get('note')) or False)
+        plan['name'] = plan['name'] or person.name
+        self._check_existing_post(plan, person)
+        if not errors and plan['record'] is None and not person.is_staff:
+            plan['warnings'].append(_('Khi có hiệu lực sẽ bật loại Chuyên viên và nhóm Chuyên viên (nếu có tài khoản); '
+                                      'thu hồi khi kết thúc.'))
+
+    def _post_position(self, errors, text):
+        if not text:
+            errors.append(_('Thiếu Chức vụ kiêm nhiệm.'))
+            return None
+        name = ' '.join(text.split())
+        position = self.env['edu.hr.position'].sudo()._edu_find(name)
+        if not position:
+            errors.append(_('Không có chức vụ "%s" trong danh mục.', name))
+            return None
+        if not position.active:
+            errors.append(_('Chức vụ "%s" đã ngừng dùng.', position.name))
+            return None
+        if position._edu_is_management():
+            errors.append(_('"%s" là chức vụ quản lý: nhập ở dòng Vai, không nhập kiêm nhiệm.', position.name))
+            return None
+        return position
+
+    def _check_existing_post(self, plan, person):
+        """So với kiêm nhiệm đã lưu cùng đơn vị (K05) và quyết định điều chuyển đã xác nhận tới đơn vị đó (K06)."""
+        data, errors = plan['data'], plan['errors']
+        employee = person.record
+        if not employee:
+            return
+        Post = self.env['edu.hr.concurrent.post'].sudo()
+        for other in Post.search([('employee_id', '=', employee.id), ('department_id', '=', data['unit'].id)]):
+            if not _overlap(data['date_from'], data['date_to'], other.date_from, other.date_to):
+                continue
+            if (other.date_from == data['date_from'] and (other.date_to or False) == data['date_to']
+                    and (other.decision_no or '') == data['decision_no'] and other.position_id == data['position']):
+                plan['record'] = other                      # đã có đúng kiêm nhiệm này: không đổi
+                return
+            plan['conflict'] = True
+            errors.append(_('Đã có kiêm nhiệm tại "%(unit)s" trong khoảng thời gian này (từ %(day)s, QĐ %(no)s); Excel '
+                            'không sửa kiêm nhiệm đã ghi.', unit=data['unit'].name, day=other.date_from,
+                            no=other.decision_no or '-'))
+            return
+        transfers = self.env['edu.hr.transfer'].sudo().search([
+            ('employee_id', '=', employee.id), ('state', '=', 'confirmed'), ('department_to', '=', data['unit'].id)])
+        for transfer in transfers:
+            if not data['date_to'] or data['date_to'] >= transfer.effective_date:
+                errors.append(_('Có quyết định điều chuyển đã xác nhận tới "%(unit)s" (hiệu lực %(day)s): không kiêm '
+                                'nhiệm tại đó cùng thời gian.', unit=data['unit'].name, day=transfer.effective_date))
+                return
+
+    @staticmethod
+    def _check_post_file_conflicts(plans):
+        """Hai dòng Kiêm nhiệm hợp lệ của cùng người, cùng đơn vị, trùng thời gian: cả hai đều là lỗi."""
+        for index, plan in enumerate(plans):
+            data = plan['data']
+            for other in plans[index + 1:]:
+                odata = other['data']
+                if (data['person'].code != odata['person'].code or data['unit'] != odata['unit']
+                        or not _overlap(data['date_from'], data['date_to'], odata['date_from'], odata['date_to'])):
+                    continue
+                message = _('Dòng %(rows)s của file: cùng người kiêm nhiệm tại "%(unit)s" trùng thời gian.',
+                            rows='%s, %s' % (plan['row'], other['row']), unit=data['unit'].name)
+                for item in (plan, other):
+                    if message not in item['errors']:
+                        item['errors'].append(message)
