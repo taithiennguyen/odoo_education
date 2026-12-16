@@ -63,6 +63,7 @@ class RoleSheetPlanner:
         self.RA = self.env['edu.hr.role.assignment'].sudo()
         self.Matrix = self.env['edu.hr.role.matrix']
         self.role_labels = dict(ROLE_SELECTION)
+        self._positions = None                     # danh mục Chức vụ, đọc một lần khi gặp dòng Kiêm nhiệm đầu tiên
 
     # ------------------------------------------------------------------
     # Đọc sheet
@@ -444,16 +445,26 @@ class RoleSheetPlanner:
                                       'thu hồi khi kết thúc.'))
 
     def _post_position(self, errors, text):
+        """Chức vụ trong danh mục, so tên KHÔNG phân biệt dấu và hoa/thường (`norm_text`, như cột Vai; Thiện chốt 16/12/2026).
+        Hai chức vụ đang dùng trùng nhau khi bỏ dấu thì không đoán: báo lỗi dòng. Bản đã lưu trữ không gây nhập nhằng."""
         if not text:
             errors.append(_('Thiếu Chức vụ kiêm nhiệm.'))
             return None
         name = ' '.join(text.split())
-        position = self.env['edu.hr.position'].sudo()._edu_find(name)
-        if not position:
+        if self._positions is None:
+            self._positions = self.env['edu.hr.position'].sudo().with_context(active_test=False).search([])
+        key = norm_text(name)
+        matches = self._positions.filtered(lambda rec: norm_text(rec.name or '') == key)
+        if not matches:
             errors.append(_('Không có chức vụ "%s" trong danh mục.', name))
             return None
-        if not position.active:
-            errors.append(_('Chức vụ "%s" đã ngừng dùng.', position.name))
+        position = matches.filtered('active')
+        if not position:
+            errors.append(_('Chức vụ "%s" đã ngừng dùng.', matches[0].name))
+            return None
+        if len(position) > 1:
+            errors.append(_('Chức vụ "%(name)s" khớp nhiều chức vụ trùng nhau khi bỏ dấu: %(names)s. Hãy sửa danh mục Chức '
+                            'vụ cho khỏi trùng.', name=name, names=', '.join('"%s"' % rec.name for rec in position)))
             return None
         if position._edu_is_management():
             errors.append(_('"%s" là chức vụ quản lý: nhập ở dòng Vai, không nhập kiêm nhiệm.', position.name))

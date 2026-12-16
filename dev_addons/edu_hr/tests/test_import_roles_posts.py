@@ -105,6 +105,26 @@ class TestPostRowPreview(PostImportCase):
                 self.assertEqual(line.action, 'error')
                 self.assertIn(expected, line.message)
 
+    def test_the_position_name_ignores_accents_and_case_like_the_role_column(self):
+        line = self.post_line(self.book(role_rows=[post_row(self.person().staff_code, post='  chuyen VIEN ri ')]))
+        self.assertEqual(line.action, 'create')
+
+    def test_two_positions_equal_without_accents_make_the_row_an_error(self):
+        Position = self.env['edu.hr.position']
+        Position.create({'name': 'Cán sự RI', 'permission_hint': 'khac'})
+        Position.create({'name': 'Can su RI', 'permission_hint': 'khac'})
+        line = self.post_line(self.book(role_rows=[post_row(self.person().staff_code, post='Cán sự RI')]))
+        self.assertEqual(line.action, 'error')
+        self.assertIn('trùng nhau khi bỏ dấu', line.message)
+        self.assertIn('Can su RI', line.message)
+
+    def test_an_archived_twin_does_not_make_the_name_ambiguous(self):
+        Position = self.env['edu.hr.position']
+        Position.create({'name': 'Kỹ thuật viên RI', 'permission_hint': 'khac'})
+        Position.create({'name': 'Ky thuat vien RI', 'permission_hint': 'khac', 'active': False})
+        line = self.post_line(self.book(role_rows=[post_row(self.person().staff_code, post='ky thuat vien ri')]))
+        self.assertEqual(line.action, 'create')
+
     def test_a_dismissal_number_is_ignored_with_a_warning(self):
         line = self.post_line(self.book(role_rows=[post_row(self.person().staff_code, end_no='QĐ-MN')]))
         self.assertEqual(line.action, 'create')
@@ -178,6 +198,11 @@ class TestPostRowSave(PostImportCase):
         self.assertEqual(self.Post.search([('employee_id', '=', new.id)]).department_id, self.office)
         self.assertTrue(new.sudo().is_staff)
         self.assertTrue(self.RA.search([('employee_id', '=', new.id), ('source', '=', 'import')]))
+
+    def test_a_position_written_without_accents_is_saved_as_the_catalog_record(self):
+        person = self.person()
+        self.confirm(self.book(role_rows=[post_row(person.staff_code, post='chuyen vien ri')]))
+        self.assertEqual(self.Post.search([('employee_id', '=', person.id)]).position_id, self.other_position)
 
     def test_a_future_post_waits_and_an_ended_post_changes_nothing(self):
         waiting, ended = self.person(), self.person()
