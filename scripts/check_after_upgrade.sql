@@ -70,15 +70,15 @@ SELECT (SELECT count(*) FROM hr_version WHERE employee_id IS NULL) AS hr_version
 \echo [U9] Module edu_hr* không ở trạng thái lạ: MONG ĐỢI 0 dòng (không có to upgrade / to install / to remove).
 SELECT name, state FROM ir_module_module WHERE name LIKE 'edu_hr%' AND state NOT IN ('installed', 'uninstalled');
 
-\echo [U10] ĐIỀU KIỆN TRƯỚC `-u`: chưa có chức vụ nào tên "Chuyên viên" (không phân biệt hoa/thường, dấu cách thừa, dạng mã hóa NFC/NFD). TRƯỚC nâng cấp MONG ĐỢI 0 dòng; SAU nâng cấp MONG ĐỢI đúng 1 dòng có xml_id = position_chuyen_vien.
-\echo Nếu TRƯỚC nâng cấp ra 1 dòng (xml_id trống): chức vụ trùng tên đã tồn tại, `-u` sẽ báo "đã tồn tại trong danh mục" và dừng. DỪNG, không nâng cấp, báo người phụ trách quyết định (đổi tên hoặc dùng lại bản ghi đó).
+\echo [U10] ĐIỀU KIỆN TRƯỚC -u: chưa có chức vụ nào tên "Chuyên viên" (không phân biệt hoa/thường, dấu cách thừa, dạng mã hóa NFC/NFD). TRƯỚC nâng cấp MONG ĐỢI 0 dòng; SAU nâng cấp MONG ĐỢI đúng 1 dòng có xml_id = position_chuyen_vien.
+\echo Nếu TRƯỚC nâng cấp ra 1 dòng (xml_id trống): chức vụ trùng tên đã tồn tại, -u sẽ báo "đã tồn tại trong danh mục" và dừng. DỪNG, không nâng cấp, báo người phụ trách quyết định (đổi tên hoặc dùng lại bản ghi đó).
 SELECT p.id AS chuc_vu_id, p.name AS ten, p.permission_hint AS goi_y_quyen, p.vtvl_id AS ma_ql, p.active AS dang_dung,
        (SELECT d.module || '.' || d.name FROM ir_model_data d
          WHERE d.model = 'edu.hr.position' AND d.res_id = p.id AND d.name = 'position_chuyen_vien') AS xml_id
 FROM edu_hr_position p
 WHERE lower(normalize(btrim(regexp_replace(p.name, '\s+', ' ', 'g')), NFC)) = lower(normalize('Chuyên viên', NFC));
 
-\echo [U11] SAU `-u`: "Chuyên viên" chỉ dùng cho kiêm nhiệm, nên MONG ĐỢI 0 ở mọi nơi khác (vai trò nhân sự, bổ nhiệm sinh từ vai, điều chuyển, chức vụ trên hồ sơ). Kiêm nhiệm có thể > 0 sau khi người dùng nhập.
+\echo [U11] SAU -u: "Chuyên viên" chỉ dùng cho kiêm nhiệm, nên MONG ĐỢI 0 ở mọi nơi khác (vai trò nhân sự, bổ nhiệm sinh từ vai, điều chuyển, chức vụ trên hồ sơ). Kiêm nhiệm có thể > 0 sau khi người dùng nhập.
 SELECT (SELECT count(*) FROM edu_hr_role_assignment a JOIN ir_model_data d ON d.model = 'edu.hr.position' AND d.res_id = a.position_id AND d.name = 'position_chuyen_vien') AS vai_tro_nhan_su,
        (SELECT count(*) FROM edu_hr_appointment b JOIN ir_model_data d ON d.model = 'edu.hr.position' AND d.res_id = b.position_id AND d.name = 'position_chuyen_vien') AS bo_nhiem,
        (SELECT count(*) FROM edu_hr_transfer t JOIN ir_model_data d ON d.model = 'edu.hr.position' AND d.res_id = t.position_to_id AND d.name = 'position_chuyen_vien') AS dieu_chuyen_chuc_vu_moi,

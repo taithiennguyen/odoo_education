@@ -50,6 +50,8 @@ class TestScopeMigration(EduHrCase):
         for marker in ('[U10]', '[U11]'):
             self.assertIn(marker, text)
         self.assertIn('MONG ĐỢI 24 chức vụ', text)
+        # psql hiểu dấu huyền trong dòng \echo là lệnh shell (đã gặp 16/12 và 17/12/2026): không được có.
+        self.assertEqual([line[:40] for line in text.splitlines() if line.startswith('\\echo') and '`' in line], [])
 
     def test_far_nextcall_is_pulled_back_to_now(self):
         far = FROZEN_DATETIME + timedelta(hours=7)
