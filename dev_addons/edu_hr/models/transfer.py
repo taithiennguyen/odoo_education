@@ -229,6 +229,11 @@ class EduHrTransfer(models.Model):
                     raise ValidationError(_('Điều chuyển của %s: đơn vị đến trùng đơn vị hiện tại.', who))
             elif not rec.position_to_id:
                 raise ValidationError(_('Lên chức vụ của %s: bắt buộc chọn chức vụ mới.', who))
+            elif rec.position_to_id == self.env.ref('edu_hr.position_chuyen_vien', raise_if_not_found=False):
+                # Đợt 2.21 (P4b): "Chuyên viên" chỉ dùng cho kiêm nhiệm; đặt làm chức vụ chính sẽ để hồ sơ mang chức vụ không có vai.
+                raise ValidationError(_(
+                    'Lên chức vụ của %s: "Chuyên viên" chỉ dùng cho kiêm nhiệm, không dùng làm chức vụ mới. '
+                    'Hãy chọn chức vụ khác hoặc tạo kiêm nhiệm.', who))
 
     # ------------------------------------------------------------------
     # Xung đột với kiêm nhiệm

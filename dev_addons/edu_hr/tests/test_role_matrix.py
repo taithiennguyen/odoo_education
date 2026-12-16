@@ -174,10 +174,10 @@ class TestRoleMatrixRows(MatrixCase):
         employee = self._person(self.faculty)
         self.env['edu.hr.concurrent.post'].sudo().create({
             'employee_id': employee.id, 'department_id': self.center.id, 'date_from': D10,
-            'decision_no': 'QĐ-KN-B2', 'position_id': self.env.ref('edu_hr.position_pho_giam_doc_trung_tam').id})
+            'decision_no': 'QĐ-KN-B2', 'position_id': self.env.ref('edu_hr.position_chuyen_vien').id})   # P4b: kiêm nhiệm nhận chức vụ không quản lý
         row = self.row_of(employee)
         post, = row['concurrent']
-        self.assertEqual((post['unit'], post['title']), (self.center.name, 'Phó Giám đốc Trung tâm'))
+        self.assertEqual((post['unit'], post['title']), (self.center.name, 'Chuyên viên'))
         self.assertEqual(row['chips'], [])                                       # kiêm nhiệm không phải vai quản lý
 
     def test_ended_roles_stay_visible_as_ended_only_while_active_records(self):

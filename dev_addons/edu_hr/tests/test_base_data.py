@@ -1,6 +1,6 @@
 """Dữ liệu nền (noupdate) của chức vụ và loại đơn vị, và quyền tự cấp theo chức vụ nền (11/12/2026).
 
-Danh sách 13 chức vụ và 3 loại đơn vị bổ sung lấy từ `odoo_education` cũ (chỉ đọc); từ 12/12/2026 căn chỉnh theo Phụ lục I: đổi tên 6 chức vụ, thêm 10 chức vụ (23) và 2 loại đơn vị (12). Cài mới KHÔNG chạy migration, nên
+Danh sách 13 chức vụ và 3 loại đơn vị bổ sung lấy từ `odoo_education` cũ (chỉ đọc); từ 12/12/2026 căn chỉnh theo Phụ lục I: đổi tên 6 chức vụ, thêm 10 chức vụ (23) và 2 loại đơn vị (12); Đợt 2.21 thêm chức vụ "Chuyên viên" (24). Cài mới KHÔNG chạy migration, nên
 danh mục chức vụ chỉ có khi dữ liệu nền nằm trong `data/edu_hr_data.xml`; thiếu nó thì quyết định "Lên chức vụ" không tự cấp quyền.
 """
 from freezegun import freeze_time
@@ -35,7 +35,10 @@ POSITIONS = {
     'position_pho_chanh_van_phong_dang_uy': ('Phó Chánh văn phòng Đảng ủy', 'pho_don_vi'),
     'position_tong_bien_tap': ('Tổng biên tập Tạp chí khoa học', 'truong_don_vi'),
     'position_pho_tong_bien_tap': ('Phó Tổng biên tập Tạp chí khoa học', 'pho_don_vi'),
+    # Đợt 2.21 (T6): chức vụ không quản lý, chỉ dùng cho kiêm nhiệm chuyên viên
+    'position_chuyen_vien': ('Chuyên viên', 'khac'),
 }
+MANAGEMENT_POSITIONS = {xmlid: value for xmlid, value in POSITIONS.items() if value[1] != 'khac'}
 UNIT_TYPES = {
     'unit_type_truong': ('Trường', False), 'unit_type_khoa': ('Khoa', True), 'unit_type_vien': ('Viện', True),
     'unit_type_bo_mon': ('Bộ môn', False), 'unit_type_phong': ('Phòng', False), 'unit_type_ban': ('Ban', False),
@@ -48,7 +51,7 @@ UNIT_TYPES = {
 @tagged('post_install', '-at_install', 'edu_hr')
 class TestBaseCatalogData(EduHrCase):
 
-    def test_twenty_three_positions_with_hints_come_from_module_data(self):
+    def test_twenty_four_positions_with_hints_come_from_module_data(self):
         for xmlid, (name, hint) in POSITIONS.items():
             with self.subTest(xmlid=xmlid):
                 position = self.env.ref('edu_hr.' + xmlid)
@@ -136,7 +139,7 @@ class TestBasePositionsGrantRoles(ScopeAutoCase):
             'position_tong_bien_tap': ('tap_chi', 'head_journal'),
             'position_pho_tong_bien_tap': ('tap_chi', 'deputy_journal'),
         }
-        self.assertEqual(set(cases), set(POSITIONS))
+        self.assertEqual(set(cases), set(MANAGEMENT_POSITIONS))             # "Chuyên viên" (gợi ý khác) không có vai: xem test_position_chuyen_vien
         for xmlid, (unit_key, role) in cases.items():
             with self.subTest(position=xmlid):
                 employee = self._person()

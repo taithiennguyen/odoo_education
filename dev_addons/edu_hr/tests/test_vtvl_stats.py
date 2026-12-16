@@ -2,6 +2,7 @@
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 
+from ..models.process import system_operation
 from .test_vtvl_profile import VtvlCase
 
 
@@ -54,12 +55,17 @@ class TestVtvlStatsNumbers(StatsCase):
         manager = self.person(vtvl_id=self.cm76.id, grade_id=self.g[3].id,
                               position_id=self.env.ref('edu_hr.position_truong_phong').id)      # QL33 + CM76
         lecturer = self.person(vtvl_id=self.cm76.id, grade_id=self.g[4].id)
-        self.env['edu.hr.concurrent.post'].create({                                  # kiêm nhiệm đang hiệu lực: thêm một lượt QL
-            'employee_id': lecturer.id, 'department_id': self.other_unit.id, 'date_from': self.env['edu.hr.scope.grant']._scope_today(),
-            'position_id': self.env.ref('edu_hr.position_truong_khoa').id, 'decision_no': 'QĐ-A7'})
-        self.env['edu.hr.concurrent.post'].create({                                  # người giữ chức vụ chính còn kiêm nhiệm thêm một chức vụ
-            'employee_id': manager.id, 'department_id': self.other_unit.id, 'date_from': self.env['edu.hr.scope.grant']._scope_today(),
-            'position_id': self.env.ref('edu_hr.position_pho_khoa').id, 'decision_no': 'QĐ-A7-2'})
+        # Từ Đợt 2.21 (P4b) kiêm nhiệm MỚI không nhận chức vụ quản lý; thống kê vẫn phải đếm kiêm nhiệm có từ trước (dữ liệu cũ,
+        # ghi bằng thao tác hệ thống như migration), nên dựng chúng trong system_operation.
+        with system_operation(self.env):
+            self.env['edu.hr.concurrent.post'].create({                              # kiêm nhiệm đang hiệu lực: thêm một lượt QL
+                'employee_id': lecturer.id, 'department_id': self.other_unit.id,
+                'date_from': self.env['edu.hr.scope.grant']._scope_today(),
+                'position_id': self.env.ref('edu_hr.position_truong_khoa').id, 'decision_no': 'QĐ-A7'})
+            self.env['edu.hr.concurrent.post'].create({                              # người giữ chức vụ chính còn kiêm nhiệm thêm một chức vụ
+                'employee_id': manager.id, 'department_id': self.other_unit.id,
+                'date_from': self.env['edu.hr.scope.grant']._scope_today(),
+                'position_id': self.env.ref('edu_hr.position_pho_khoa').id, 'decision_no': 'QĐ-A7-2'})
         after = self.get()
         self.assertEqual(manager.vtvl_id, self.cm76)
         ql, cm = self.group(after, 'QL'), self.group(after, 'CM')
@@ -77,9 +83,10 @@ class TestVtvlStatsNumbers(StatsCase):
         before = self.get()
         person = self.person(vtvl_id=self.cm76.id, grade_id=self.g[4].id)
         today = self.env['edu.hr.scope.grant']._scope_today()
-        self.env['edu.hr.concurrent.post'].create({
-            'employee_id': person.id, 'department_id': self.other_unit.id, 'date_from': today.replace(year=today.year + 1),
-            'position_id': self.env.ref('edu_hr.position_truong_khoa').id, 'decision_no': 'QĐ-A7-CHỜ'})
+        with system_operation(self.env):                                            # kiêm nhiệm cũ có chức vụ quản lý (xem chú thích ở trên)
+            self.env['edu.hr.concurrent.post'].create({
+                'employee_id': person.id, 'department_id': self.other_unit.id, 'date_from': today.replace(year=today.year + 1),
+                'position_id': self.env.ref('edu_hr.position_truong_khoa').id, 'decision_no': 'QĐ-A7-CHỜ'})
         after = self.get()
         self.assertEqual(self.group(after, 'QL')['positions'], self.group(before, 'QL')['positions'])
 

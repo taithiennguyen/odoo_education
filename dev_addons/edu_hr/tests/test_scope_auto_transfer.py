@@ -18,6 +18,7 @@ from freezegun import freeze_time
 
 from odoo.tests import tagged
 
+from ..models.process import system_operation
 from .common import EduHrCase, sd, st
 
 NOW = st('2026-12-10 03:00:00')        # 10:00 ngày 10/12/2026 giờ Bangkok
@@ -228,9 +229,17 @@ class TestScopeAutoGrant(ScopeAutoCase):
     @freeze_time(NOW)
     def test_concurrent_post_does_not_grant_scope_rights(self):
         employee = self._person()
-        self.env['edu.hr.concurrent.post'].with_user(self.manager).create({
-            'employee_id': employee.id, 'department_id': self.faculty2.id, 'date_from': D10,
-            'position_id': self.hint['truong_don_vi'].id, 'decision_no': 'QĐ-KN-I4'})
+        # P4b (Đợt 2.21): kiêm nhiệm MỚI không nhận chức vụ quản lý; dữ liệu cũ (ghi bằng thao tác hệ thống như migration) có thể
+        # còn, và kiêm nhiệm vẫn không bao giờ tự cấp quyền theo phạm vi, kể cả khi chức vụ có gợi ý Trưởng đơn vị.
+        with system_operation(self.env):
+            self.env['edu.hr.concurrent.post'].create({
+                'employee_id': employee.id, 'department_id': self.faculty2.id, 'date_from': D10,
+                'position_id': self.hint['truong_don_vi'].id, 'decision_no': 'QĐ-KN-I4'})
+        self.assertFalse(self._grants(employee))
+        post = self.env['edu.hr.concurrent.post'].with_user(self.manager).create({         # chức vụ mới (không quản lý): cũng không cấp
+            'employee_id': employee.id, 'department_id': self.center.id, 'date_from': D10,
+            'position_id': self.env.ref('edu_hr.position_chuyen_vien').id, 'decision_no': 'QĐ-KN-I4-2'})
+        self.assertTrue(post.exists())
         self.assertFalse(self._grants(employee))
 
     @freeze_time(NOW)

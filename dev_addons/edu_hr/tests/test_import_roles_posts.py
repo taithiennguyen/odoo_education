@@ -314,9 +314,9 @@ class TestPostRowMatchesTheRealWritePath(PostImportCase):
             ('điều chuyển đã xác nhận tới đơn vị', post_row(p['transfer'].staff_code), self.vals(p['transfer']),
              'error', 'error'),
             ('đã nghỉ việc', post_row(gone.staff_code), self.vals(gone), 'error', 'error'),
-            # Excel chặt hơn: mô hình chưa chặn chức vụ quản lý ở kiêm nhiệm (P4b, T6, sẽ chặn).
+            # P4b (T6): mô hình cũng chặn chức vụ quản lý ở kiêm nhiệm, nên xem trước và đường ghi cùng kết luận.
             ('chức vụ quản lý', post_row(p['manage'].staff_code, post='Trưởng phòng'),
-             self.vals(p['manage'], position_id=head.id), 'error', 'ok'),
+             self.vals(p['manage'], position_id=head.id), 'error', 'error'),
         ]
         for name, row, vals, expected_preview, expected_write in cases:
             with self.subTest(case=name):

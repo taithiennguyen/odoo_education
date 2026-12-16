@@ -332,7 +332,8 @@ class TestScopedProfile(EduHrCase):
         self.assertEqual(office.parent_id, board)
 
     def test_chart_groups_every_catalog_position_by_its_vtvl_code(self):
-        """B4: 23 chức vụ của danh mục đều rơi đúng nhóm nhờ mã VTVL quản lý (QL), không nhờ chữ của tên."""
+        """B4: 24 chức vụ của danh mục đều rơi đúng nhóm nhờ mã VTVL quản lý (QL), không nhờ chữ của tên; "Chuyên viên" (T6) là
+        chức vụ không quản lý nên rơi vào nhóm theo cờ của người (ở đây Chuyên viên)."""
         chart = self.env['edu.hr.organization.chart']
         person = self.env['hr.employee'].create({'name': 'Người thử nhóm', 'staff_code': 'GRP-1', 'is_staff': True})
         heads = ('Hiệu trưởng', 'Trưởng khoa', 'Viện trưởng', 'Trưởng phòng', 'Trưởng ban', 'Trưởng trạm Y tế',
@@ -343,10 +344,11 @@ class TestScopedProfile(EduHrCase):
                     'Phó Chánh văn phòng Đảng ủy', 'Phó Tổng biên tập Tạp chí khoa học', 'Phó Trưởng bộ môn')
         positions = self.env['edu.hr.position'].search([])
         by_name = {norm_text(position.name): position for position in positions}
-        for names, expected in ((heads, 'head'), (deputies, 'deputy'), (('Thư ký khoa',), 'secretary')):
+        for names, expected in ((heads, 'head'), (deputies, 'deputy'), (('Thư ký khoa',), 'secretary'),
+                                (('Chuyên viên',), 'staff')):
             for name in names:
                 with self.subTest(name=name):
                     self.assertIn(norm_text(name), by_name)
                     self.assertEqual(chart._member_group(person, by_name[norm_text(name)]), expected)
-        self.assertEqual(len(heads) + len(deputies) + 1, len(positions))              # không sót chức vụ nào của danh mục
+        self.assertEqual(len(heads) + len(deputies) + 2, len(positions))              # không sót chức vụ nào của danh mục
 

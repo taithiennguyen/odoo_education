@@ -91,8 +91,9 @@
         <field name="name">Không</field>
     </record>
 
-    <!-- Chức vụ và nhóm quyền GỢI Ý (23 dòng: 13 dòng chốt 11/12/2026 đối chiếu odoo_education cũ chỉ đọc, 6 dòng trong đó đổi tên
-         theo Phụ lục I dự thảo ngày 12/12/2026 giữ nguyên xml_id, và 10 dòng bổ sung cuối danh sách). Nhóm quyền chỉ là gợi ý:
+    <!-- Chức vụ và nhóm quyền GỢI Ý (24 dòng: 13 dòng chốt 11/12/2026 đối chiếu odoo_education cũ chỉ đọc, 6 dòng trong đó đổi tên
+         theo Phụ lục I dự thảo ngày 12/12/2026 giữ nguyên xml_id, 10 dòng bổ sung, và dòng "Chuyên viên" thêm ở Đợt 2.21).
+         Nhóm quyền chỉ là gợi ý:
          từ Đợt I4, quyết định "Lên chức vụ" đã áp dụng tự cấp vai theo gợi ý (Hiệu trưởng phải đúng tên chuẩn hóa
          "Hiệu trưởng" mới ra vai rector). Để trống chức vụ là hợp lệ (hồ sơ và Excel vẫn lưu được). -->
     <record id="position_giam_doc_trung_tam" model="edu.hr.position">
@@ -190,5 +191,12 @@
     <record id="position_pho_tong_bien_tap" model="edu.hr.position">
         <field name="name">Phó Tổng biên tập Tạp chí khoa học</field>
         <field name="permission_hint">pho_don_vi</field>
+    </record>
+    <!-- Đợt 2.21 (T6): chức vụ thứ 24 dành cho kiêm nhiệm chuyên viên của giảng viên. Không phải chức vụ quản lý: gợi ý
+         "Khác", không gắn VTVL quản lý nên không sinh vai, quyền, Bổ nhiệm, không vào thống kê VTVL/sơ đồ nhóm Trưởng–Phó.
+         Chỉ dùng cho kiêm nhiệm: quyết định "Lên chức vụ" không nhận chức vụ này. -->
+    <record id="position_chuyen_vien" model="edu.hr.position">
+        <field name="name">Chuyên viên</field>
+        <field name="permission_hint">khac</field>
     </record>
 </odoo>

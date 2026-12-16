@@ -160,6 +160,23 @@ class EduHrConcurrentPost(models.Model):
                     'Nhân sự %s đã nghỉ việc/nghỉ hưu hoặc hồ sơ đã lưu trữ: không tạo kiêm nhiệm mới.',
                     rec.staff_code or emp.name or ''))
 
+    @api.constrains('position_id')
+    def _check_position_not_management(self):
+        """Đợt 2.21 (P4b): kiêm nhiệm là kiêm nhiệm CHUYÊN VIÊN, chỉ nhận chức vụ không quản lý (ví dụ "Chuyên viên"). Chức vụ
+        quản lý (có mã QL hoặc gợi ý quyền khác "Khác") chỉ ghi nhận qua vai: Ma trận phân quyền, điều chuyển "Lên chức vụ" hoặc
+        dòng Vai của Excel, nên không nhập ở đây (giống dòng Kiêm nhiệm của Excel, K04). Chỉ kiểm khi tạo hoặc đổi chức vụ của
+        dòng; kiêm nhiệm có từ trước (ghi bằng thao tác hệ thống/migration) không bị quét lại."""
+        if in_system_operation(self.env):
+            return
+        for rec in self:
+            position = rec.position_id
+            if position and position._edu_is_management():
+                raise ValidationError(_(
+                    'Kiêm nhiệm của nhân sự %(code)s: "%(position)s" là chức vụ quản lý. Kiêm nhiệm chỉ nhận chức vụ không '
+                    'quản lý (ví dụ "Chuyên viên"); chức vụ quản lý được cấp ở Ma trận phân quyền (menu Vai trò) hoặc bằng '
+                    'quyết định "Lên chức vụ".',
+                    code=rec.staff_code or rec.employee_id.name or '', position=position.name))
+
     @api.constrains('employee_id', 'department_id', 'date_from', 'date_to')
     def _check_no_overlap(self):
         """Không được trùng đơn vị chính và không chồng lấn cùng đơn vị."""
