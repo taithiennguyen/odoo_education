@@ -1,6 +1,16 @@
 # STATUS – Module Nhân sự `edu_hr` (Đợt 1–4, A–H, I1) và mở rộng NCKH/KPIs (G0, GĐ1–GĐ6a)
 
-> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1484** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 16/12/2026, 0 lỗi, 0 thất bại, 849 giây; trước đó 1469 cùng ngày (chưa có 5 test N2, 1 test + 1 tour cảnh báo Phó, 8 test `test_role_keeps_vtvl`); 1155 ngày 12/12/2026, 628 giây; trước đó 1154; trước đó 1143 ngày 11/12, 1124 ngày 11/12, 1100 ngày 10/12; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `odoo_education` (DB sạch dựng lại 13/12/2026, chặng 3b; mã trong kho đã lên `19.0.2.20.0`, CHƯA nâng cấp DB thật): `edu_hr` `19.0.2.14.0`, `edu_hr_openeducat`, `edu_hr_research`, `edu_hr_kpi` đều installed, 98 module installed (xem mục chặng 3b ngay dưới).
+> **Cách đọc file:** mục mới nhất ở đầu file; từ mục "Mốc Đợt 1–4 trước khi chuẩn bị bản cài" trở xuống là **lịch sử** (tình trạng tại thời điểm đó). **Số test hiện tại: 1498** (`run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi`, 16/12/2026, mã `32eda561`, 0 lỗi, 0 thất bại, 895 giây; trước đó 1494 và 1484 (849 giây) cùng ngày; 1469 (chưa có 5 test N2, 1 test + 1 tour cảnh báo Phó, 8 test `test_role_keeps_vtvl`); 1155 ngày 12/12/2026, 628 giây; trước đó 1154; trước đó 1143 ngày 11/12, 1124 ngày 11/12, 1100 ngày 10/12; xem ghi chú lượt chạy ở mục GĐ5; gốc 815 trước G0); `odoo_education` (DB sạch dựng lại 13/12/2026, chặng 3b; **ĐÃ NÂNG CẤP lên `19.0.2.20.0` ngày 16/12/2026**, xem mục ngay dưới): `edu_hr` `19.0.2.20.0`, `edu_hr_openeducat`, `edu_hr_research`, `edu_hr_kpi` đều installed, 98 module installed (xem mục chặng 3b ngay dưới).
+
+## Nâng cấp `odoo_education` lên `edu_hr 19.0.2.20.0` (16/12/2026): ĐÃ XONG, ĐẠT
+Thiện tự chạy theo `documentation/edu_hr/22_huong_dan_nang_cap_odoo_education.md` (số liệu dưới đây theo báo cáo của Thiện sau khi chạy; trợ lý không tự kiểm lại bằng `SELECT` trên `odoo_education`).
+- **Giờ:** dừng dịch vụ 16:35, bật lại 16:46 (khoảng 11 phút).
+- **Mã:** commit `32eda561` (tag `ma-2.20.0-truoc-nang-cap`); mã đóng băng từ thời điểm này.
+- **Sao lưu (DB + filestore, kiểm đạt trước khi nâng cấp):** `D:\ERP_EDUCATION_BACKUPS\odoo_education\2026-12-16_163740`.
+- **Nâng cấp:** `-u edu_hr`, mã thoát 0, 0 ERROR/CRITICAL.
+- **[U0] số đếm trước == sau, giống hệt:** hồ sơ 21, phiên bản hồ sơ 21, đơn vị 91, tài khoản 6, điều chuyển 0, kiêm nhiệm 2, bổ nhiệm 0, quyền phạm vi 0, nhật ký thay đổi 23, chức vụ 23, loại đơn vị 12, tệp đính kèm 0 (21/21/91/6/0/2/0/0/23/23/12/0).
+- **[U1]–[U9]:** đạt; 4 cron nhân sự đều bật.
+- **Việc còn lại sau nâng cấp:** Thiện thấy sơ đồ tổ chức hiện Trưởng bộ môn, Trưởng khoa nhưng Ma trận không tick, và bảng Vai trò nhân sự, Bổ nhiệm, Quyền phạm vi đều 0 dòng. Rà soát (đọc mã, tái hiện trên DB tạm) cho thấy sơ đồ đọc chức vụ cũ trên hồ sơ còn Ma trận chỉ đọc Vai trò nhân sự, và không có bước chuyển chức vụ cũ thành vai; nguồn chức vụ cũ trên DB thật CHƯA xác minh (chạy `scripts\audit_dong_bo.sql`). Cách xử lý: tick Vai trò nhân sự ở Ma trận phân quyền; danh sách việc sau 20/12 ở `documentation/edu_hr/24_danh_sach_sau_20_12.md`.
 
 ## VTVL – giai đoạn A1 (15/12/2026): MÃ VÀ TEST XONG trên DB tạm, `edu_hr 19.0.2.15.0`, CHƯA nâng cấp `odoo_education`, CHỜ DUYỆT trước khi sang A1b/B-lite
 
