@@ -328,6 +328,10 @@
                             </ul>
                         </section>
 
+                        <section t-if="dialog.data.warning" class="edu_hr_matrix_conflict" data-hook="many-warning" role="alert">
+                            <p><strong>Cảnh báo (không chặn):</strong> <t t-esc="dialog.data.warning"/></p>
+                        </section>
+
                         <section t-if="dialog.data.holders.length" class="edu_hr_matrix_conflict" data-hook="conflict" role="alert">
                             <p><strong>Chức vụ này chỉ có một người giữ và đã có người đang giữ:</strong></p>
                             <ul>

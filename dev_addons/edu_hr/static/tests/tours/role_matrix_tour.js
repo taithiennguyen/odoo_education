@@ -414,3 +414,26 @@ registry.category("web_tour.tours").add("edu_hr_role_matrix_history", {
         { trigger: `${ROOT}:not(:has(.edu_hr_matrix_dialog))`, content: "Hộp đã đóng" },
     ],
 });
+
+// Cảnh báo (không chặn) ngay ở form xác nhận khi vai nhiều người (Phó) sẽ vượt mức khuyến nghị.
+registry.category("web_tour.tours").add("edu_hr_role_matrix_many_warning", {
+    steps: () => [
+        { trigger: `${ROOT} [data-hook="query"]`, content: "Tìm theo tên", run: typeInto(`${ROOT} [data-hook="query"]`, "Người thứ ba B2") },
+        { trigger: `${ROOT} [data-hook="total"]:contains("1 nhân sự")`, content: "1 người" },
+        {
+            trigger: `${ROW("Người thứ ba B2")} [data-column="deputy_unit"] input[data-action="assign"]`,
+            content: "Tick Phó đơn vị cho người sẽ là Phó thứ ba của khoa",
+            run: "click",
+        },
+        {
+            trigger: `${DIALOG}[data-mode="assign"] [data-hook="many-warning"]:contains("3 người")`,
+            content: "Form hiện cảnh báo trước khi lưu",
+            run: check(() => {
+                const confirm = document.querySelector(`${DIALOG} [data-hook="confirm"]`);
+                return !!confirm; // nút Lưu vẫn có: cảnh báo không chặn (bật khi nhập số quyết định)
+            }, "Cảnh báo không được thay nút Lưu"),
+        },
+        { trigger: `${DIALOG} [data-hook="cancel"]`, content: "Đóng", run: "click" },
+        { trigger: `${ROOT}:not(:has(.edu_hr_matrix_dialog))`, content: "Hộp đã đóng" },
+    ],
+});

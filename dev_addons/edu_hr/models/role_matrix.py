@@ -17,7 +17,7 @@ from odoo.exceptions import AccessError, UserError
 
 from ..dates import bangkok_today
 from .hr_employee import DEPARTURE_STATES
-from .role_assignment import STATES, is_single_holder
+from .role_assignment import STATES, WARN_MORE_THAN, is_single_holder
 from .role_capabilities import capability_table
 from .scope_grant import ROLE_SELECTION, ROLE_UNIT_TYPES
 
@@ -455,6 +455,14 @@ class EduHrRoleMatrix(models.AbstractModel):
             else Assignment.browse()
         revoked = self._edu_revocation_items(*Assignment._edu_revocations(
             employee, role, unit.id if unit else False, day)) if role else []
+        # Cảnh báo (không chặn) ngay ở form, trước khi lưu: vai nhiều người (Phó, Thư ký khoa) sẽ vượt mức khuyến nghị.
+        warning = ''
+        if role and not is_single_holder(role):
+            others = Assignment._edu_current_holders(role, unit.id if unit else False, day).filtered(
+                lambda rec: rec.employee_id != employee)
+            if len(others) + 1 > WARN_MORE_THAN:
+                warning = _('Sau khi lưu, đơn vị sẽ có %(count)s người cùng giữ vai này (khuyến nghị tối đa %(max)s). '
+                            'Vẫn lưu được; hãy kiểm tra lại cho chắc.', count=len(others) + 1, max=WARN_MORE_THAN)
         return {
             'employee': {'id': employee.id, 'name': employee.name, 'staff_code': employee.staff_code or ''},
             'column': column, 'label': dict((key, label) for key, label, _kind in COLUMNS)[column],
@@ -466,6 +474,7 @@ class EduHrRoleMatrix(models.AbstractModel):
             'code': position.vtvl_id.code if position and position.vtvl_id else '',
             'holders': [self._edu_holder_info(rec) for rec in holders],
             'revocations': revoked,
+            'warning': warning,
             'date_from': str(day),
         }
 

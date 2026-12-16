@@ -124,6 +124,27 @@ class TestRoleMatrixUi(HttpCase):
         self.assertEqual((head.date_from, head.decision_no), (today, 'QĐ-MỘT-VAI'))
         self.assertEqual(deputy.grant_id.effective_state, 'expired')
 
+    def test_the_confirmation_form_warns_about_a_third_deputy_in_the_browser(self):
+        env = self.env
+        faculty = env['hr.department'].create({
+            'name': 'Khoa Cảnh báo B2', 'company_id': env.company.id, 'unit_type_id': env.ref('edu_hr.unit_type_khoa').id})
+        today = env['edu.hr.scope.grant']._scope_today()
+        for index in (1, 2, 3):
+            account = env['res.users'].with_context(no_reset_password=True, tracking_disable=True).create({
+                'name': 'b2_many_%d' % index, 'login': 'b2_many_%d' % index, 'email': 'b2_many_%d@test.local' % index,
+                'password': 'b2_many_%d' % index, 'group_ids': [(6, 0, [env.ref('base.group_user').id])]})
+            person = env['hr.employee'].create({
+                'name': 'Người thứ ba B2' if index == 3 else 'Phó có sẵn B2 %d' % index, 'staff_code': 'CB-00%d' % index,
+                'department_id': faculty.id, 'user_id': account.id, 'is_lecturer': True})
+            if index < 3:
+                env['edu.hr.role.assignment'].sudo().create({
+                    'employee_id': person.id, 'role': 'deputy_faculty', 'department_id': faculty.id,
+                    'decision_no': 'QĐ-CB-%d' % index, 'date_from': today - timedelta(days=10)})
+        env.flush_all()
+        before = env['edu.hr.role.assignment'].sudo().search_count([])
+        self.start_tour(ACTION, 'edu_hr_role_matrix_many_warning', login=self.admin_user.login)
+        self.assertEqual(env['edu.hr.role.assignment'].sudo().search_count([]), before, 'xem trước không được ghi gì')
+
     def test_the_history_button_lists_every_role_of_the_person(self):
         env = self.env
         faculty = env['hr.department'].create({

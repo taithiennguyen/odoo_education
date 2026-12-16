@@ -221,6 +221,26 @@ class TestRoleMatrixAssign(WriteCase):
         self.assertTrue(result['warning'])
         self.assertEqual(self.confirm(self.values(self._person(self.faculty), 'secretary_faculty'))['status'], 'ok')
 
+    def test_the_confirmation_form_warns_before_saving_when_a_third_deputy_is_added(self):
+        """Cảnh báo (không chặn) ngay ở form xác nhận, TRƯỚC khi lưu: người thứ ba cùng vai Phó trong một đơn vị."""
+        def preview(person, column='deputy_unit', unit=None):
+            return self.Matrix.with_user(self.admin2).prepare_assign(person.id, column, (unit or self.faculty).id)
+
+        self.confirm(self.values(self._person(self.faculty), 'deputy_unit'))
+        self.assertFalse(preview(self._person(self.faculty)).get('warning'), 'người thứ hai chưa bị cảnh báo')
+        self.confirm(self.values(self._person(self.faculty), 'deputy_unit'))
+        third = self._person(self.faculty)
+        data = preview(third)
+        self.assertTrue(data.get('warning'))
+        self.assertIn('3', data['warning'])
+        # Cảnh báo không chặn và chỉ là xem trước: chưa ghi gì, rồi vẫn lưu được.
+        before = self.count()
+        self.assertEqual(self.count(), before)
+        self.assertEqual(self.confirm(self.values(third, 'deputy_unit'))['status'], 'ok')
+        # Vai một người (Trưởng) không dùng cảnh báo này; đơn vị khác không bị tính chung.
+        self.assertFalse(preview(self._person(self.faculty), 'head_unit').get('warning'))
+        self.assertFalse(preview(self._person(self.faculty2), 'deputy_unit', unit=self.faculty2).get('warning'))
+
     def test_a_person_without_an_account_gets_a_waiting_role_and_the_rector_has_no_unit(self):
         waiting = self._person(self.faculty, with_user=False)
         chip, = self.confirm(self.values(waiting))['row']['chips']
