@@ -156,7 +156,7 @@ class EduHrVtvlHeadcount(models.Model):
 
     vtvl_id = fields.Many2one('edu.hr.vtvl', 'VTVL', required=True, index=True, ondelete='restrict')
     year = fields.Integer('Năm', required=True, aggregator=None)
-    headcount = fields.Integer('Biên chế được phân bổ', required=True)
+    headcount = fields.Integer('Biên chế được phân bổ', required=True, aggregator=None)
     illustrative = fields.Boolean('Số minh họa', default=True,
                                   help='Đúng: số minh họa để chạy thử, không phải biên chế được duyệt. Tắt khi nhập số thật.')
     source_label = fields.Char('Nguồn', default=ILLUSTRATIVE_LABEL)

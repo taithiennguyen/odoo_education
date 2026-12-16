@@ -9,6 +9,7 @@ NO_SUM = [
     ('edu.hr.grade.quota', 'year'),
     ('edu.hr.grade.quota', 'rate'),
     ('edu.hr.vtvl.headcount', 'year'),
+    ('edu.hr.vtvl.headcount', 'headcount'),
     ('edu.hr.grade', 'level'),
     ('edu.hr.quota.import.line', 'row_no'),
 ]
@@ -31,7 +32,9 @@ class TestNoMeaninglessSum(TransactionCase):
                  for name, info in Quota.fields_get(['year', 'rate', 'grade_id']).items() if info.get('aggregator')]
         self.assertFalse([spec for spec in specs if spec.split(':')[0] in ('year', 'rate')], specs)
 
-    def test_a_count_that_does_add_up_still_has_its_total(self):
-        """Biên chế cộng được (số người) nên giữ tổng: chỉ bỏ cột Năm và Bậc, không bỏ hết mọi tổng."""
-        info = self.env['edu.hr.vtvl.headcount'].fields_get(['headcount'])['headcount']
-        self.assertEqual(info.get('aggregator'), 'sum')
+    def test_grouping_headcount_by_vtvl_or_by_year_shows_no_total(self):
+        """Nhóm theo VTVL thì cộng biên chế của nhiều năm, nhóm theo Năm thì cộng biên chế MINH HỌA của nhiều VTVL: bỏ tổng cả hai."""
+        Head = self.env['edu.hr.vtvl.headcount']
+        specs = ['%s:%s' % (name, info['aggregator']) for name, info in Head.fields_get(['year', 'headcount']).items()
+                 if info.get('aggregator')]
+        self.assertEqual(specs, [])
