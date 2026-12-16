@@ -1,7 +1,7 @@
 # Hướng dẫn nâng cấp `odoo_education` lên `edu_hr 19.0.2.20.0` (soạn 16/12/2026, cho Thiện tự chạy)
 
-> **Chưa chạy lệnh nào trong tài liệu này trên `odoo_education`.** Các lệnh đã được thử trên DB tạm `edu_hr_test_*` (xem mục 10: cái gì đã thử, cái gì chưa thể thử). Mọi lệnh chạy bằng **PowerShell** ở thư mục `D:\ERP_EDUCATION`, người chạy là Thiện. Theo CLAUDE.md mục 2.3: được nâng cấp chỉ khi (1) đã sao lưu **cả DB lẫn filestore** vào thư mục mới và kiểm đạt, (2) test đã chạy xanh trên DB tạm, (3) Thiện đồng ý cho **đúng lần này** (đồng ý lần này không áp cho lần sau).
-> Tài liệu này **chưa commit** để Thiện xem trước. Cùng với nó có `scripts\check_after_upgrade.sql` (kiểm chỉ đọc, cũng chưa commit).
+> **Tài liệu này đã được dùng để nâng cấp `odoo_education` lên `edu_hr 19.0.2.20.0` ngày 16/12/2026 (kết quả ghi ở `STATUS.md`).** Các lệnh đã được thử trên DB tạm `edu_hr_test_*` (xem mục 10: cái gì đã thử, cái gì chưa thể thử). Mọi lệnh chạy bằng **PowerShell** ở thư mục `D:\ERP_EDUCATION`, người chạy là Thiện. Theo CLAUDE.md mục 2.3: được nâng cấp chỉ khi (1) đã sao lưu **cả DB lẫn filestore** vào thư mục mới và kiểm đạt, (2) test đã chạy xanh trên DB tạm, (3) Thiện đồng ý cho **đúng lần này** (đồng ý lần này không áp cho lần sau).
+> Tài liệu này và `scripts\check_after_upgrade.sql` (kiểm chỉ đọc) đã commit local.
 > Không nhập, không dán mật khẩu PostgreSQL vào tài liệu, log hay tin nhắn. Mật khẩu chỉ gõ trong phiên PowerShell của bạn.
 
 ## ⚠ Cảnh báo: KHÔNG khởi động lại dịch vụ hay máy cho đến khi nâng cấp xong
@@ -47,7 +47,7 @@ Thời gian dự kiến: 60–90 phút cho cả diễn tập và nâng cấp th�
 
 ```powershell
 cd D:\ERP_EDUCATION
-git status --short            # chỉ được thấy các tệp ngoài mã (.claude/, hocsql.txt, doc 21, hai tệp Yeu_cau_v2*, doc 22, scripts\check_after_upgrade.sql)
+git status --short            # chỉ còn các tệp ngoài mã: .claude/, hocsql.txt, "Yeu_cau_v2_VTVL_va_ma_tran_phan_quyen (1).md"
 git log --oneline -1          # GHI LẠI mã băm (commit mà dịch vụ sẽ nạp); không đổi mã giữa diễn tập và bước thật
 .\scripts\run_edu_hr_tests.ps1 -Bridge -Modules edu_hr_research,edu_hr_kpi    # hồi quy đầy đủ trên DB tạm tự xóa: phải 0 failed, 0 error
 ```
@@ -116,8 +116,13 @@ Chụp **số đếm trước** nâng cấp (phần [U0] của tệp kiểm). Ha
 # ở các phần [U2]-[U5]: BÌNH THƯỜNG (chưa nâng cấp nên chưa có bảng mới), không phải sự cố.
 & "$pgbin\psql.exe" --no-password -h localhost -U odoo_education -d odoo_education -f scripts\check_after_upgrade.sql -o "$env:TEMP\truoc_nang_cap.txt"
 
-# In riêng phần [U0] (12 con số) ra màn hình để bạn thấy; hãy chép/chụp lại hoặc giữ tệp truoc_nang_cap.txt.
-Select-String -Path "$env:TEMP\truoc_nang_cap.txt" -Pattern 'U0' -Context 0,4
+# `psql -o` ghi bảng số liệu vào TỆP, KHÔNG in ra màn hình. Muốn xem, đọc tệp (giữ tệp này để so sau nâng cấp):
+Get-Content "$env:TEMP\truoc_nang_cap.txt" -Encoding UTF8
+```
+
+Phần [U0] là **4 dòng đầu** của tệp: dòng tên cột, dòng gạch ngang, dòng 12 con số đếm, dòng `(1 row)`. Sau nâng cấp (mục 6) chạy lại tệp kiểm vào `sau_nang_cap.txt`, rồi so đúng 4 dòng đầu của hai tệp; **không in gì nghĩa là giống hệt**:
+```powershell
+Compare-Object (Get-Content "$env:TEMP\truoc_nang_cap.txt" -Encoding UTF8 -TotalCount 4) (Get-Content "$env:TEMP\sau_nang_cap.txt" -Encoding UTF8 -TotalCount 4)
 ```
 
 ## 3. Sao lưu DB + filestore (bắt buộc, điều kiện 1)
@@ -224,7 +229,7 @@ notepad "$env:TEMP\dien_tap_sau.txt"
 - [U6] các tài khoản có nhóm Phụ trách nhân sự vẫn giữ nhóm (so với lần chụp trước; có thêm `__system__` active = f);
 - [U7] 4 cron (trên bản sao đã neutralize vài dòng có thể `f`: bình thường); [U8] mồ côi 0 và máy chủ thư **1** (máy chủ giả do neutralize; trên `odoo_education` thật phải là 0).
 
-**Dừng và KHÔNG nâng cấp thật** nếu bất kỳ mục nào lệch hoặc log có `ERROR`/`CRITICAL`; gửi lại log và kết quả cho Claude. Lúc đó dịch vụ vẫn đang dừng: chạy `Start-Service odoo-server-19.0` **chỉ khi** mã trong kho vẫn tương thích DB (xem cảnh báo thứ tự ở mục 0: mã mới + DB cũ sẽ báo lỗi), nếu không thì hỏi Claude trước.
+**Dừng và KHÔNG nâng cấp thật** nếu bất kỳ mục nào lệch hoặc log có `ERROR`/`CRITICAL`; gửi lại log và kết quả cho Claude. Lúc đó dịch vụ vẫn đang dừng: chạy `Start-Service odoo-server-19.0` **chỉ khi** mã trong kho vẫn tương thích DB (xem cảnh báo thứ tự ở mục 0: mã mới + DB cũ sẽ báo lỗi), nếu không thì hỏi Claude trước. **Sau một lần diễn tập hỏng, mã trong kho (2.20.0) KHÔNG tương thích DB 2.14.0**: trước khi bật lại dịch vụ hãy đưa mã về bản cũ bằng `git switch --detach 008846d9` (cách quay lại nhánh nằm ở khối cảnh báo đầu tài liệu), rồi mới `Start-Service odoo-server-19.0`.
 
 (Tùy chọn, nên làm: chạy `-u edu_hr` **lần hai** trên chính bản sao này để chứng minh nâng cấp chạy lặp không đổi gì. Chạy trước (lệnh `UPDATE` này **ghi**, nên phải bỏ chế độ chỉ đọc trước): `Remove-Item Env:PGOPTIONS -ErrorAction SilentlyContinue`, rồi `& "$pgbin\psql.exe" --no-password -h localhost -U odoo_education -d edu_rehearsal -c "UPDATE ir_module_module SET latest_version='19.0.2.14.0' WHERE name='edu_hr'"`; rồi lặp lại lệnh `-u` ở trên với `$log2` khác tên; rồi chạy lại phần kiểm: [U0] vẫn giống hệt.)
 
