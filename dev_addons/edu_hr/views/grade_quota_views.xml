@@ -88,10 +88,10 @@
                             <field name="grade_id"/>
                             <field name="rate_kind" column_invisible="1"/>
                             <field name="rate" invisible="status == 'ungraded'"/>
-                            <field name="headcount"/>
-                            <field name="cap"/>
+                            <field name="headcount" invisible="status == 'no_headcount'"/>
+                            <field name="cap" invisible="status == 'no_headcount'"/>
                             <field name="actual"/>
-                            <field name="remaining"/>
+                            <field name="remaining" invisible="status == 'no_headcount'"/>
                             <field name="status" widget="badge" decoration-danger="status == 'over'"
                                    decoration-success="status == 'ok'" decoration-warning="status in ('no_headcount', 'ungraded')"/>
                             <field name="note"/>
