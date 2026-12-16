@@ -3,7 +3,7 @@ import re
 from collections import Counter, defaultdict
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.models import BaseModel
 
 from ..dates import bangkok_today
@@ -812,7 +812,7 @@ class EduHrImportWizard(models.TransientModel):
         self.line_ids.unlink()
         vals_list = []
         for plan in plans:
-            result, extra = results.get(plan['row'], ('pending', ''))
+            result, extra = results.get(self._result_key(plan), ('pending', ''))
             if plan['action'] in ('nochange', 'error', 'conflict') and result == 'pending':
                 result = 'skipped' if results else 'pending'
             message = self._plan_message(plan)
@@ -847,7 +847,7 @@ class EduHrImportWizard(models.TransientModel):
             raise UserError(_('Hãy xem trước trước khi xác nhận.'))
         plans = self._build_plans()
         if any(plan.get('sheet') == 'roles' for plan in plans):
-            raise UserError(_('Lưu sheet "%s" chưa được hỗ trợ trong bản này.', U.ROLE_SHEET_TITLE))
+            return self._confirm_all_or_nothing(plans)
         ordered = sorted(plans, key=lambda p: (p['depth'], p['row'])) \
             if self.import_type == 'unit' else plans
         results = {}
@@ -859,9 +859,9 @@ class EduHrImportWizard(models.TransientModel):
                         self._apply_unit(plan)
                     else:
                         self._apply_staff(plan)
-                results[plan['row']] = ('done', '')
+                results[self._result_key(plan)] = ('done', '')
             except Exception as exc:  # noqa: BLE001 - mỗi dòng độc lập
-                results[plan['row']] = ('failed', _('Lưu thất bại: %s', exc))
+                results[self._result_key(plan)] = ('failed', _('Lưu thất bại: %s', exc))
 
         reserved = {p['vals']['staff_code'] for p in plans
                     if p['vals'].get('staff_code') and p['vals']['staff_code'] != GEN_CODE}
@@ -875,7 +875,7 @@ class EduHrImportWizard(models.TransientModel):
                 with self.env.cr.savepoint():
                     self._apply_staff_batch(chunk, reserved)
                 for plan in chunk:
-                    results[plan['row']] = ('done', '')
+                    results[self._result_key(plan)] = ('done', '')
             except Exception:  # noqa: BLE001 - tìm đúng dòng lỗi bằng cách lưu lại từng dòng
                 for plan in chunk:
                     apply_one(plan)
@@ -892,9 +892,61 @@ class EduHrImportWizard(models.TransientModel):
             flush()                       # dòng cập nhật/đơn vị chạy sau khi mọi hồ sơ mới trước nó đã được lưu
             apply_one(plan)
         flush()
-        self._write_lines(plans, results or {0: ('pending', '')})
+        self._write_lines(plans, results or {None: ('pending', '')})
         self.state = 'done'
         return self._reopen()
+
+    SHEET_LABELS = {'staff': 'Nhân sự', 'roles': U.ROLE_SHEET_TITLE}
+
+    def _confirm_all_or_nothing(self, plans):
+        """Tệp có dòng ở sheet "Vai và kiêm nhiệm" (đợt 2.21, chủ dự án chốt G2): CẢ tệp phải sạch Lỗi/Xung đột, rồi lưu
+        hồ sơ, vai, kiêm nhiệm trong MỘT giao dịch. Lỗi ở bất kỳ dòng nào thì không lưu gì (kể cả hồ sơ)."""
+        blocking = [plan for plan in plans if plan['action'] in ('error', 'conflict')]
+        if blocking:
+            details = '\n'.join('- %s dòng %s: %s' % (self.SHEET_LABELS[plan['sheet']], plan['row'], plan['errors'][0])
+                                for plan in blocking[:20])
+            more = _('\n... và %s dòng khác.', len(blocking) - 20) if len(blocking) > 20 else ''
+            raise UserError(_('Tệp có sheet "%(sheet)s" chỉ lưu khi cả tệp không còn dòng Lỗi hoặc Xung đột. Chưa lưu gì. '
+                              'Hãy sửa:\n%(rows)s%(more)s', sheet=U.ROLE_SHEET_TITLE, rows=details, more=more))
+        staff = [plan for plan in plans if plan['sheet'] == 'staff']
+        roles = [plan for plan in plans if plan['sheet'] == 'roles']
+        try:
+            with self.env.cr.savepoint():
+                self._apply_staff_strict(staff)
+                RoleSheetPlanner(self, staff).apply(roles)
+        except (UserError, ValidationError, AccessError) as exc:
+            raise UserError(_('Không lưu gì (toàn bộ tệp được hoàn tác). Lỗi: %s', exc.args[0] if exc.args else exc))
+        results = {self._result_key(plan): ('done', '') for plan in plans if plan['action'] in ('create', 'update')}
+        self._write_lines(plans, results or {None: ('pending', '')})
+        self.state = 'done'
+        return self._reopen()
+
+    def _apply_staff_strict(self, plans):
+        """Lưu hồ sơ như `action_confirm` (lô tạo mới, cập nhật theo thứ tự dòng) nhưng KHÔNG nuốt lỗi từng dòng."""
+        reserved = {p['vals']['staff_code'] for p in plans
+                    if p['vals'].get('staff_code') and p['vals']['staff_code'] != GEN_CODE}
+        chunk = []
+
+        def flush():
+            if chunk:
+                self._apply_staff_batch(list(chunk), reserved)
+                chunk.clear()
+
+        for plan in plans:
+            if plan['action'] not in ('create', 'update'):
+                continue
+            if plan['action'] == 'create' and plan['record'] is None:
+                chunk.append(plan)
+                if len(chunk) >= STAFF_CHUNK:
+                    flush()
+                continue
+            flush()
+            self._apply_staff(plan)
+        flush()
+
+    @staticmethod
+    def _result_key(plan):
+        return (plan.get('sheet') or False, plan['row'])
 
     def action_reset(self):
         self._check_manager()

@@ -84,3 +84,4 @@ from . import test_year_format
 from . import test_report_blank_rate
 from . import test_report_blank_headcount
 from . import test_import_roles
+from . import test_import_roles_apply

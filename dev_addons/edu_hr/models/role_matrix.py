@@ -301,7 +301,7 @@ class EduHrRoleMatrix(models.AbstractModel):
         items = []
         for rec in assignments:
             name = rec.position_id.name or ROLE_LABELS.get(rec.role, rec.role)
-            source = _('điều chuyển') if rec.source == 'transfer' else _('ma trận')
+            source = {'transfer': _('điều chuyển'), 'import': _('nhập Excel')}.get(rec.source, _('ma trận'))
             items.append({'kind': 'assignment', 'id': rec.id, 'role': rec.role, 'source': rec.source,
                           'unit': rec.department_id.name or '', 'title': name,
                           'text': '%s · %s' % (name, rec.department_id.name or _('toàn trường')),
@@ -624,7 +624,8 @@ class EduHrRoleMatrix(models.AbstractModel):
         names = ['role_assignment:%d' % rec.id for rec in assignments]
         names += ['role_assignment:revoke:grant:%d' % grant.id for grant in grants]
         events = self._edu_history_events(employee, names)
-        source_labels = {'matrix': _('Ma trận phân quyền'), 'transfer': _('Điều chuyển'), 'grant': _('Cấp tay')}
+        source_labels = {'matrix': _('Ma trận phân quyền'), 'transfer': _('Điều chuyển'), 'import': _('Nhập Excel'),
+                         'grant': _('Cấp tay')}
         items = []
         for rec in assignments:
             evs = events.get('role_assignment:%d' % rec.id, [])

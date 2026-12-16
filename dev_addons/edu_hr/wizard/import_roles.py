@@ -9,6 +9,7 @@ Excel chặt hơn Ma trận ở ba chỗ (chủ dự án chốt 16/12/2026): kh�
 vai quản lý khác của cùng người ở cùng đơn vị, và hai dòng mâu thuẫn trong cùng tệp đều là lỗi.
 """
 from odoo import _
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..models.hr_employee import DEPARTURE_STATES
 from ..models.role_assignment import WARN_MORE_THAN, _overlap, is_single_holder
@@ -328,6 +329,41 @@ class RoleSheetPlanner:
         if count > WARN_MORE_THAN:
             plan['warnings'].append(_('Sau khi lưu, %(role)s có %(count)s người giữ (khuyến nghị tối đa %(max)s). '
                                       'Vẫn lưu được.', role=self._role_text(data), count=count, max=WARN_MORE_THAN))
+
+    # ------------------------------------------------------------------
+    # Lưu (gọi sau khi sheet hồ sơ đã lưu, trong cùng giao dịch; lỗi thì nơi gọi hoàn tác cả tệp)
+    # ------------------------------------------------------------------
+    def apply(self, plans):
+        """Dòng Vai qua ĐÚNG `edu.hr.role.assignment._edu_assign` (nguồn "Nhập Excel", không thay người), theo ngày hiệu lực
+        tăng dần để vai kế tiếp của cùng người không bao giờ thu hồi vai trước nó. Mọi lỗi nêu đúng dòng Excel."""
+        Emp = self.env['hr.employee'].sudo().with_context(active_test=False)
+        RA = self.env['edu.hr.role.assignment']          # KHÔNG sudo: `_edu_assign` tự kiểm Admin kiêm Phụ trách
+        todo = sorted((plan for plan in plans if plan['action'] == 'create' and plan['kind'] == 'role'),
+                      key=lambda plan: (plan['data']['date_from'], plan['row']))
+        for plan in todo:
+            data = plan['data']
+            employee = Emp.search([('staff_code', '=', data['person'].code)], limit=1)
+            if not employee:
+                raise UserError(self._row_error(plan, _('không tìm thấy hồ sơ mã "%s" sau khi lưu sheet hồ sơ.',
+                                                        data['person'].code)))
+            assignments, grants = self.RA._edu_revocations(employee, data['role'], data['unit'].id or False,
+                                                            data['date_from'])
+            if assignments or grants:                     # phòng xa: Excel không bao giờ tự thu hồi
+                raise UserError(self._row_error(plan, _('vai này sẽ thu hồi vai quản lý khác cùng đơn vị; Excel không tự '
+                                                        'thu hồi.')))
+            try:
+                RA._edu_assign({
+                    'employee_id': employee.id, 'role': data['role'], 'department_id': data['unit'].id or False,
+                    'decision_no': data['decision_no'], 'date_from': data['date_from'], 'date_to': data['date_to'],
+                    'end_decision_no': data['end_decision_no'], 'source': 'import',
+                }, replace=False)
+            except (UserError, ValidationError, AccessError) as exc:
+                raise UserError(self._row_error(plan, exc.args[0] if exc.args else str(exc)))
+
+    @staticmethod
+    def _row_error(plan, message):
+        return _('Sheet "%(sheet)s", dòng %(row)s: %(message)s', sheet=U.ROLE_SHEET_TITLE, row=plan['row'],
+                 message=message)
 
     # -------------------- Dòng Kiêm nhiệm (T3) --------------------
     def _plan_post(self, plan, raw, person):

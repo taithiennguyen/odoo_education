@@ -34,7 +34,10 @@ _logger = logging.getLogger(__name__)
 
 SCHOOL_POSITIONS = {'rector': 'position_hieu_truong', 'vice_rector': 'position_pho_hieu_truong'}
 SECRETARY_POSITION = 'position_thu_ky_khoa'
-SOURCES = [('matrix', 'Ma trận phân quyền'), ('transfer', 'Điều chuyển lên chức vụ')]
+SOURCES = [('matrix', 'Ma trận phân quyền'), ('transfer', 'Điều chuyển lên chức vụ'), ('import', 'Nhập Excel')]
+# Nguồn do Admin kiêm Phụ trách nhập trực tiếp (Ma trận, sheet "Vai và kiêm nhiệm" của tệp nhân sự - đợt 2.21): cùng quy tắc
+# đồng bộ Bổ nhiệm và "Hủy vai nhập nhầm" trong 24 giờ. Vai sinh từ điều chuyển xử lý ở quyết định điều chuyển.
+DIRECT_SOURCES = ('matrix', 'import')
 STATES = [
     ('pending', 'Chờ hiệu lực'), ('waiting', 'Chờ tài khoản'), ('suspended', 'Tạm treo'),
     ('effective', 'Đang có hiệu lực'), ('ended', 'Đã kết thúc'),
@@ -350,7 +353,8 @@ class EduHrRoleAssignment(models.Model):
                     'employee_id': rec.employee_id.id, 'department_id': rec.department_id.id or False,
                     'position_id': rec.position_id.id, 'date_from': rec.date_from, 'date_to': rec.date_to,
                     'decision_no': rec.decision_no, 'company_id': rec.company_id.id,
-                    'note': _('Sinh từ Ma trận phân quyền (chỉ đọc); sửa ở Vai trò nhân sự.'),
+                    'note': _('Sinh từ Nhập Excel (chỉ đọc); sửa ở Vai trò nhân sự.') if rec.source == 'import'
+                    else _('Sinh từ Ma trận phân quyền (chỉ đọc); sửa ở Vai trò nhân sự.'),
                 })
             appointment.write({'assignment_id': rec.id})
         rec._edu_write_raw({'appointment_id': appointment.id, 'appointment_created': created})
@@ -358,7 +362,7 @@ class EduHrRoleAssignment(models.Model):
     def _edu_sync_appointment(self):
         self.ensure_one()
         rec = self.sudo()
-        if rec.appointment_id and rec.source == 'matrix' and rec.appointment_id.date_to != rec.date_to:
+        if rec.appointment_id and rec.source in DIRECT_SOURCES and rec.appointment_id.date_to != rec.date_to:
             with system_operation(self.env):
                 rec.appointment_id.write({'date_to': rec.date_to})
 
@@ -508,8 +512,9 @@ class EduHrRoleAssignment(models.Model):
         rec = self.sudo()
         if not rec.active:
             return _('Vai này đã được lưu trữ.')
-        if rec.source != 'matrix':
-            return _('Chỉ hủy được vai cấp từ Ma trận phân quyền; vai sinh từ điều chuyển xử lý ở quyết định điều chuyển.')
+        if rec.source not in DIRECT_SOURCES:
+            return _('Chỉ hủy được vai cấp từ Ma trận phân quyền hoặc Nhập Excel; vai sinh từ điều chuyển xử lý ở quyết định '
+                     'điều chuyển.')
         if rec.date_to or rec.end_decision_no:
             return _('Vai đã có ngày kết thúc hoặc số quyết định miễn nhiệm; không hủy được.')
         if rec.replaced_by_id or rec.replaces_ids:
