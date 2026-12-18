@@ -285,6 +285,43 @@ class TestRoleMatrixFilters(MatrixCase):
 
 
 @tagged('post_install', '-at_install', 'edu_hr')
+class TestRoleMatrixOrder(MatrixCase):
+    """Thứ tự lưới: theo MÃ NHÂN SỰ tăng dần (khóa phụ: họ tên, id); khi nhóm theo đơn vị thì theo mã trong từng nhóm."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Tên đặt NGƯỢC thứ tự chữ cái so với mã, để thứ tự theo tên và theo mã khác hẳn nhau.
+        cls.p_0201 = cls._person(cls.faculty, with_user=False, name='An Thứ Tự Mã', staff_code='0201')
+        cls.p_0101 = cls._person(cls.faculty2, with_user=False, name='Bình Thứ Tự Mã', staff_code='0101')
+        cls.p_0007 = cls._person(cls.faculty, with_user=False, name='Yến Thứ Tự Mã', staff_code='0007')
+        cls.p_0001 = cls._person(cls.faculty2, with_user=False, name='Zeta Thứ Tự Mã', staff_code='0001')
+
+    def codes(self, filters=None, **kwargs):
+        data = self.rows(dict(filters or {}, query='Thứ Tự Mã'), limit=100, **kwargs)
+        return [row['staff_code'] for row in data['rows']]
+
+    def test_rows_are_ordered_by_staff_code_ascending(self):
+        self.assertEqual(self.codes(), ['0001', '0007', '0101', '0201'])
+
+    def test_group_by_unit_keeps_each_unit_in_one_block_ordered_by_staff_code(self):
+        data = self.rows({'query': 'Thứ Tự Mã', 'group_by_unit': True}, limit=100)
+        by_unit = {}
+        blocks = []
+        for row in data['rows']:
+            if not blocks or blocks[-1] != row['unit_id']:
+                blocks.append(row['unit_id'])
+            by_unit.setdefault(row['unit_id'], []).append(row['staff_code'])
+        self.assertEqual(len(blocks), len(set(blocks)), 'mỗi đơn vị là MỘT khối liền nhau')
+        self.assertEqual(by_unit, {self.faculty.id: ['0007', '0201'], self.faculty2.id: ['0001', '0101']})
+
+    def test_paging_follows_the_staff_code_order(self):
+        pages = [[row['staff_code'] for row in self.rows({'query': 'Thứ Tự Mã'}, page=page, limit=3)['rows']]
+                 for page in (1, 2)]
+        self.assertEqual(pages, [['0001', '0007', '0101'], ['0201']])
+
+
+@tagged('post_install', '-at_install', 'edu_hr')
 class TestRoleMatrixPaging(MatrixCase):
 
     def test_pages_split_on_the_server_and_are_clamped(self):
@@ -297,7 +334,8 @@ class TestRoleMatrixPaging(MatrixCase):
         beyond = self.rows({'query': 'Phân'}, page=99, limit=3)
         self.assertEqual((beyond['page'], len(beyond['rows'])), (3, 1))
         names = [row['name'] for page in (1, 2, 3) for row in self.rows({'query': 'Phân'}, page=page, limit=3)['rows']]
-        self.assertEqual(names, sorted(person.name for person in people))
+        by_code = sorted(people, key=lambda person: (person.staff_code, person.name))   # thứ tự theo mã nhân sự
+        self.assertEqual(names, [person.name for person in by_code])
         huge = self.rows({'query': 'Phân'}, limit=10 ** 6)
         self.assertEqual(huge['limit'], 100)
 

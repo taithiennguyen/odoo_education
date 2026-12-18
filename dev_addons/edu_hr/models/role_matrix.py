@@ -220,7 +220,7 @@ class EduHrRoleMatrix(models.AbstractModel):
         total = Employee.search_count(domain)
         pages = max(1, -(-total // limit))
         page = min(page, pages)
-        order = 'department_id, name, id' if filters['group_by_unit'] else 'name, id'
+        order = 'department_id, staff_code, name, id' if filters['group_by_unit'] else 'staff_code, name, id'
         employees = Employee.search(domain, order=order, offset=(page - 1) * limit, limit=limit)
         return {
             'rows': self._edu_build_rows(employees),
